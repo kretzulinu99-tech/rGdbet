@@ -1,8 +1,6 @@
-- `[x]` Self-Exclusion Implementation (v31.0)
-    - `[x]` Create `SelfExclusionManager.kt` for native state tracking and persistence
-    - `[x]` Update frontend profile settings (`social.js`) to include Self-Exclusion controls
-    - `[x]` Integrate restriction checks into ticket placement logic (`script.js`)
-    - `[x]` Sync self-exclusion status with Firebase Firestore profile
-- `[x]` Security Hardening & Anti-Crack Implementation (v30.0)
+- `[/]` System-Wide Gambling Blocking (v32.0)
+    - `[/]` Implement intent launcher in Kotlin to open Android Private DNS settings directly
+    - `[/]` Add bridge method in `MainActivity.kt` (`openPrivateDnsSettings`)
+    - `[ ]` Update frontend profile UI (`social.js`) to provide device-wide blocking guide and direct button
 - `[x]` Install Claude Code CLI (v29.0)
 - `[x]` Disable Hot Streak animation (v28.0)

@@ -194,7 +194,6 @@ window.buildProfilePage = function() {
         <div style="font-family:'Syncopate'; font-size:9px; color:rgba(255,255,255,0.3); margin-bottom:15px; letter-spacing:1px;">ACCOUNT SETTINGS</div>
         <div class="prof-row" onclick="showTerms()"><div style="display:flex; align-items:center; gap:12px;"><i class="fa-solid fa-file-contract" style="color:var(--nb);"></i><span>Termeni și Condiții</span></div><i class="fa-solid fa-chevron-right"></i></div>
         <div class="prof-row" onclick="openGamblingTest()"><div style="display:flex; align-items:center; gap:12px;"><i class="fa-solid fa-brain" style="color:var(--nb);"></i><span>Test Joc Responsabil</span></div><i class="fa-solid fa-chevron-right"></i></div>
-        <div class="prof-row" onclick="openSelfExclusionModal()"><div style="display:flex; align-items:center; gap:12px;"><i class="fa-solid fa-ban" style="color:var(--danger);"></i><span>Auto-Excludere</span></div><i class="fa-solid fa-chevron-right"></i></div>
         <div class="prof-row" onclick="exportAccountData()"><div style="display:flex; align-items:center; gap:12px;"><i class="fa-solid fa-cloud-download" style="color:var(--ng);"></i><span>Export Date Cont</span></div><i class="fa-solid fa-chevron-right"></i></div>
         <div class="prof-row" onclick="authLogout()" style="margin-top:20px; border-color:rgba(255,51,102,0.2);"><div style="display:flex; align-items:center; gap:12px;"><i class="fa-solid fa-power-off" style="color:var(--danger);"></i><span style="color:var(--danger);">Deconectare</span></div><i class="fa-solid fa-chevron-right"></i></div>
       </div>
@@ -203,53 +202,7 @@ window.buildProfilePage = function() {
   } catch (err) { console.error(err); }
 };
 
-// --- SELF EXCLUSION MODAL ---
-window.openSelfExclusionModal = function() {
-  let modal = document.getElementById('self-exclusion-modal');
-  if (!modal) {
-    modal = document.createElement('div');
-    modal.id = 'self-exclusion-modal';
-    modal.className = 'modal-overlay';
-    modal.style.display = 'none';
-    modal.innerHTML = `
-      <div class="modal-box" style="max-width:440px; width:95%;">
-        <div class="modal-header">
-          <span class="modal-title" style="color:var(--danger);"><i class="fa-solid fa-ban"></i> AUTO-EXCLUDERE JOC RESPONSABIL</span>
-          <button class="modal-close" onclick="closeModal('self-exclusion-modal')"><i class="fa-solid fa-xmark"></i></button>
-        </div>
-        <div class="modal-body" style="font-size:13px; line-height:1.6; color:var(--text2);">
-          <p style="margin-bottom:12px;">Auto-excluderea este o măsură severă prin care îți poți bloca singur accesul la plasarea biletelor și la simulare în cadrul aplicației.</p>
-          <p style="margin-bottom:15px; color:#fff;">Selectează perioada de blocare:</p>
-          <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:15px;">
-            <button class="main-btn" style="background:rgba(255,51,102,0.2); border:1px solid var(--danger); color:var(--danger);" onclick="triggerSelfExclusion(86400000, false)">Blocare 24 Ore</button>
-            <button class="main-btn" style="background:rgba(255,51,102,0.2); border:1px solid var(--danger); color:var(--danger);" onclick="triggerSelfExclusion(604800000, false)">Blocare 7 Zile</button>
-            <button class="main-btn" style="background:rgba(255,51,102,0.2); border:1px solid var(--danger); color:var(--danger);" onclick="triggerSelfExclusion(2592000000, false)">Blocare 30 Zile</button>
-            <button class="main-btn" style="background:var(--danger); color:#000; font-weight:800;" onclick="triggerSelfExclusion(0, true)">AUTO-EXCLUDERE DEFINITIVĂ</button>
-          </div>
-        </div>
-      </div>
-    `;
-    document.body.appendChild(modal);
-  }
-  modal.style.display = 'flex';
-};
-
-window.triggerSelfExclusion = async function(duration, permanent) {
-  const msg = permanent ? "Ești sigur că vrei auto-excluderea DEFINITIVĂ?" : "Ești sigur că vrei să te auto-excluzi temporar?";
-  if (!confirm(msg)) return;
-
-  if (window.Android && typeof window.Android.setSelfExclusion === 'function') {
-    window.Android.setSelfExclusion(duration, permanent);
-  } else {
-    // Fallback local storage
-    localStorage.setItem('rgb_self_excluded', 'true');
-    localStorage.setItem('rgb_self_excluded_until', permanent ? 'permanent' : (Date.now() + duration).toString());
-  }
-
-  alert("Auto-excluderea a fost activată. Aplicația va fi restricționată.");
-  closeModal('self-exclusion-modal');
-  if (typeof navigateTo === 'function') navigateTo('home', null);
-};
+/* ── SOCIAL ENGINE ── */
 window.socOpenPostPicker = function() {
   const modal = document.getElementById('socPickModal');
   const list = document.getElementById('socPickList');
@@ -585,5 +538,50 @@ window.closeShareModal = function() {
   if (modal) {
     modal.classList.remove('open');
     modal.style.display = 'none';
+  }
+};
+
+window.openSelfExclusionModal = function() {
+  let modal = document.getElementById('self-exclusion-modal');
+  if (!modal) {
+    modal = document.createElement('div');
+    modal.id = 'self-exclusion-modal';
+    modal.className = 'modal-overlay';
+    modal.style.display = 'none';
+    modal.innerHTML = `
+      <div class="modal-box" style="max-width:460px; width:95%;">
+        <div class="modal-header">
+          <span class="modal-title" style="color:var(--danger);"><i class="fa-solid fa-shield-halved"></i> CENTRU BLOCARE & JOC RESPONSABIL</span>
+          <button class="modal-close" onclick="closeModal('self-exclusion-modal')"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="modal-body" style="font-size:13px; line-height:1.6; color:var(--text2);">
+          <p style="margin-bottom:12px;">Protejează-te complet activând o metodă de blocare a site-urilor de gambling direct pe dispozitivul tău.</p>
+
+          <div style="background:rgba(0,200,255,0.05); border:1px solid rgba(0,200,255,0.2); border-radius:12px; padding:12px; margin-bottom:15px;">
+            <strong style="color:var(--nb); display:block; margin-bottom:4px;"><i class="fa-solid fa-mobile-screen"></i> Blocare Sistem-Wide (DNS Privat)</strong>
+            <span style="font-size:12px;">Poți bloca accesul la toate cazinourile și site-urile de pariuri din orice browser de pe acest telefon setând un DNS de familie (ex: AdGuard DNS sau Cloudflare Family).</span>
+            <button class="main-btn" style="margin-top:10px; background:var(--nb); color:#000; font-weight:800;" onclick="openSystemDnsSettings()">DESCHIDE SETĂRILE DNS DIN TELEFON</button>
+          </div>
+
+          <p style="margin-bottom:8px; color:#fff;">Sau alege o perioadă de auto-excludere virtuală în rGdbet:</p>
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            <button class="main-btn" style="background:rgba(255,51,102,0.15); border:1px solid var(--danger); color:var(--danger);" onclick="triggerSelfExclusion(86400000, false)">Blocare 24 Ore</button>
+            <button class="main-btn" style="background:rgba(255,51,102,0.15); border:1px solid var(--danger); color:var(--danger);" onclick="triggerSelfExclusion(604800000, false)">Blocare 7 Zile</button>
+            <button class="main-btn" style="background:rgba(255,51,102,0.15); border:1px solid var(--danger); color:var(--danger);" onclick="triggerSelfExclusion(2592000000, false)">Blocare 30 Zile</button>
+            <button class="main-btn" style="background:var(--danger); color:#000; font-weight:800;" onclick="triggerSelfExclusion(0, true)">AUTO-EXCLUDERE DEFINITIVĂ</button>
+          </div>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(modal);
+  }
+  modal.style.display = 'flex';
+};
+
+window.openSystemDnsSettings = function() {
+  if (window.Android && typeof window.Android.openPrivateDnsSettings === 'function') {
+    window.Android.openPrivateDnsSettings();
+  } else {
+    alert("Această opțiune este disponibilă în aplicația instalată pe telefonul Android.");
   }
 };

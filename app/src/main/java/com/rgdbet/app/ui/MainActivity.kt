@@ -393,5 +393,22 @@ class MainActivity : AppCompatActivity() {
             // Verificăm atât local (BillingClient) cât și remote (Firestore)
             return app.billingManager.isPremium.value || app.premiumManager.isPremium.value
         }
+
+        @JavascriptInterface
+        fun openPrivateDnsSettings() {
+            try {
+                // Deschide setările native de DNS Privat din Android (disponibil din Android 9+)
+                val intent = Intent(android.provider.Settings.ACTION_PRIVACY_SETTINGS)
+                mContext.startActivity(intent)
+            } catch (e: Exception) {
+                try {
+                    // Fallback la setările generale de rețea dacă intentul specific nu este suportat
+                    val fallbackIntent = Intent(android.provider.Settings.ACTION_SETTINGS)
+                    mContext.startActivity(fallbackIntent)
+                } catch (ex: Exception) {
+                    Toast.makeText(mContext, "Nu s-au putut deschide setările sistemului.", Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
     }
 }

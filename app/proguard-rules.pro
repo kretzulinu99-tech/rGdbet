@@ -1,12 +1,7 @@
-# --- rGdbet Proguard Rules (Hardened v30.0) ---
-
-# Optimizări și obfucare avansată
--optimizations !code/simplification/arithmetic,!code/field/*,!class/merging/*
--optimizationpasses 5
--allowaccessmodification
+# --- rGdbet Proguard Rules ---
 
 # Păstrăm interfața JavaScript pentru WebView (CRITIC!)
--keepattributes JavascriptInterface, InnerClasses, Signature, *Annotation*
+-keepattributes JavascriptInterface
 -keepclassmembers class * {
     @android.webkit.JavascriptInterface <methods>;
 }
@@ -27,5 +22,3 @@
 -keep class com.rgdbet.app.ui.** { *; }
 -keep class com.rgdbet.app.auth.** { *; }
 -keep class com.rgdbet.app.billing.** { *; }
--keep class com.rgdbet.app.RgdbetApplication { *; }
-

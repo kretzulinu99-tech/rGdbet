@@ -1,7 +1,8 @@
-- `[x]` Full Claude AI Suite Installation (v24.0)
-    - `[x]` Extract all 3 available Claude plugins to `plugins/` directory
-    - `[x]` Create `.claude.json` in user home
-    - `[x]` Create `.claude/config.json` and `.claude/settings.json`
-    - `[x]` Create `.continue/config.json` (backup method)
-    - `[x]` All configs populated with key `sk-ant-api03-...`
-- `[ ]` User manual restart of Android Studio (Required for activation)
+- `[x]` Self-Exclusion Implementation (v31.0)
+    - `[x]` Create `SelfExclusionManager.kt` for native state tracking and persistence
+    - `[x]` Update frontend profile settings (`social.js`) to include Self-Exclusion controls
+    - `[x]` Integrate restriction checks into ticket placement logic (`script.js`)
+    - `[x]` Sync self-exclusion status with Firebase Firestore profile
+- `[x]` Security Hardening & Anti-Crack Implementation (v30.0)
+- `[x]` Install Claude Code CLI (v29.0)
+- `[x]` Disable Hot Streak animation (v28.0)

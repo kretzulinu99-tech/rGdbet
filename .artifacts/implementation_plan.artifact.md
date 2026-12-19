@@ -1,31 +1,24 @@
-# Plan de Eliminare Animație Hot Streak (v28.0)
+# Plan de Expunere UI: Secțiunea Auto-Excludere în Profil
 
-Acest plan vizează dezactivarea efectelor vizuale de tip "Hot Streak" (flăcări, glow verde, particule) care se declanșează după o serie de 5+ câștiguri consecutive.
+Acest plan detaliază adăugarea opțiunii vizuale de **Auto-Excludere** în secțiunea de setări a paginii de Profil din interfața web a aplicației (`social.js`), astfel încât utilizatorul să poată accesa și activa această funcție.
 
 ## User Review Required
 
 > [!NOTE]
-> Voi păstra logica de detecție a seriilor de câștiguri (pentru statistici și quest-uri), dar voi elimina exclusiv declanșarea animațiilor și a efectelor vizuale de tip "Hot".
+> Voi adăuga un nou rând în meniul „ACCOUNT SETTINGS” din pagina de Profil, numit „Auto-Excludere”, care va deschide un dialog sau va afișa opțiunile de blocare temporară / permanentă.
 
-## Propuneri de modificări
+## Propuneri de Modificări
 
-### 1. Dezactivare în `streak-effects.js` [MODIFY] [streak-effects.js](file:///C:/Users/kretzu/AndroidStudioProjects/rGdbet2/app/src/main/assets/streak-effects.js)
-*   Voi comenta sau elimina linia care apelează `activate('hot')` atunci când pragul de victorii este atins.
-*   Acest lucru va opri afișarea flăcărilor pe margini și a badge-ului "HOT STREAK".
+### 1. Adăugare Buton în Pagina de Profil [MODIFY] [social.js](file:///C:/Users/kretzu/AndroidStudioProjects/rGdbet2/app/src/main/assets/social.js)
+*   În funcția `buildProfilePage()`, în cardul de „ACCOUNT SETTINGS”, vom adăuga un nou rând:
+    `<div class="prof-row" onclick="openSelfExclusionModal()"><div style="display:flex; align-items:center; gap:12px;"><i class="fa-solid fa-ban" style="color:var(--danger);"></i><span>Auto-Excludere</span></div><i class="fa-solid fa-chevron-right"></i></div>`
 
-### 2. Dezactivare în `streak-mode.js` [MODIFY] [streak-mode.js](file:///C:/Users/kretzu/AndroidStudioProjects/rGdbet2/app/src/main/assets/streak-mode.js)
-*   Voi dezactiva apelul `_activateMode('win', wins)` pentru a opri glow-ul verde de pe containere și particulele ascendente.
-*   Voi păstra funcționalitatea pentru "Loss Streak" (glow roșu), conform cererii (care a vizat doar "Hot Streak").
-
-### 3. Sincronizare `docs/`
-*   Actualizarea folderului de publicare pentru a propaga schimbarea pe GitHub Pages.
+### 2. Creare Modal / Funcție de Interacțiune [MODIFY] [social.js](file:///C:/Users/kretzu/AndroidStudioProjects/rGdbet2/app/src/main/assets/social.js)
+*   Implementarea funcției `window.openSelfExclusionModal()` care afișează un dialog cu avertismentele de joc responsabil și opțiuni de blocare (24 ore, 7 zile, 30 zile sau permanent).
 
 ## Plan de Verificare
 
-### Verificare Funcțională
-*   **Test Victorie**: Voi simula 5 victorii consecutive și voi verifica dacă:
-    *   NU mai apar flăcările sau glow-ul verde.
-    *   NU mai apare toast-ul de "WIN STREAK".
-*   **Test Înfrângere**: Voi verifica dacă "Cold Streak" (glow roșu) încă funcționează corect la 5 pierderi consecutive.
-
-**Ești de acord să elimin doar animația "Hot" (victorii) și să o păstrez pe cea "Cold" (pierderi)?**
+### Verificare Vizuală
+*   Navigarea în aplicație către pagina de **Profil**.
+*   Verificarea prezenței opțiunii „Auto-Excludere” sub „Test Joc Responsabil”.
+*   Deschiderea modalului și testarea interacțiunii.

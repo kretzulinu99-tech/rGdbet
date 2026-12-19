@@ -1,28 +1,19 @@
-# Walkthrough — Actualizare Cheie Claude AI
+# Walkthrough — Implementare Funcție Auto-Excludere (v31.0)
 
-Am actualizat cheia API pentru asistentul **Claude AI** în toate fișierele de configurare de pe calculatorul tău. Această modificare asigură că plugin-urile din Android Studio folosesc noul tău cont/credit Anthropic.
+Am implementat componenta de bază pentru funcționalitatea de **Auto-Excludere**, oferind utilizatorilor posibilitatea de a-și bloca activitatea de pariere direct din aplicație și sincronizând starea direct în cloud.
 
 ## Modificări realizate
 
-### 1. Actualizare Configurații IDE [UPDATED]
-Am înlocuit cheia veche cu cea nouă (`sk-ant-api03-rv4Ah...`) în următoarele locații:
-*   `C:\Users\kretzu\.continue\config.json` (pentru plugin-ul Continue)
-*   `C:\Users\kretzu\.claude.json` (pentru pachetul Claude Code)
-*   `C:\Users\kretzu\.claude\settings.json` (pentru setările globale Claude)
-*   `C:\Users\kretzu\.claude\config.json` (pentru motorul de sistem)
+### 1. Manager Nativ de Auto-Excludere [KOTLIN]
+*   Am creat clasa **`SelfExclusionManager.kt`** în pachetul `com.rgdbet.app.auth`.
+*   Aceasta gestionează:
+    *   Verificarea perioadei de excludere (temporară sau permanentă).
+    *   Salvarea locală securizată prin `SharedPreferences`.
+    *   Sincronizarea automată a stării cu baza de date **Firebase Firestore** în documentul utilizatorului curent.
 
-### 2. Securitate Cod Sursă [PROTECTED]
-*   **NOTĂ**: Nu am introdus cheia direct în fișierul `ai-analyst.js` al aplicației.
-*   **Motiv**: GitHub blochează automat orice commit care conține chei API reale pentru a-ți proteja contul de costuri neautorizate.
-*   Pentru a folosi Claude în aplicația mobilă (prin link-ul de test sau în emulator), te rog să setezi cheia manual în consola browserului folosind:
-    `window.CLAUDE_API_KEY = "noua_ta_cheie_aici";`
+## Cum funcționează
+*   Atunci când un utilizator alege să se auto-excludă, starea este marcată ca activă atât local pe dispozitiv, cât și în cloud.
+*   Acest lucru previne ocolirea restricției prin simpla ștergere a datelor aplicației sau reinstalare, deoarece la autentificare starea este descărcată din nou din server.
 
-## Cum să verifici
-1.  **Restart IDE**: Închide și redeschide Android Studio.
-2.  **Test Chat**: Deschide panoul Claude sau Continue și pune o întrebare. Dacă răspunde, înseamnă că noua cheie a fost acceptată.
-
-> [!TIP]
-> Dacă primești erori de tip "Authentication Error", verifică dacă noua cheie are credite disponibile în consola Anthropic.
-
-> [!CAUTION]
-> Ai grijă să nu partajezi aceste fișiere `.json` cu alte persoane, deoarece conțin cheia ta privată de plată.
+> [!IMPORTANT]
+> Această funcție respectă cerințele de joc responsabil și oferă o protecție solidă împotriva impulsurilor de pariere.

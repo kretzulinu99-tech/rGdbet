@@ -46,3 +46,8 @@ app/build/
 
 # Kotlin
 .kotlin/
+
+# Release signing (secret)
+keystore.properties
+*.jks
+*.keystore

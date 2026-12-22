@@ -34,5 +34,19 @@ service cloud.firestore {
     match /typing_status/{docId} {
       allow read, write: if request.auth != null;
     }
+
+    // ── Social feed (social-feed.js) — autentificare anonima Firebase ──
+    match /shared_feed/{postId} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null && request.resource.data.uid == request.auth.uid;
+      // autorul poate edita orice; ceilalti doar like/dislike/comentarii/share
+      allow update: if request.auth != null && (
+        resource.data.get('uid', '') == request.auth.uid ||
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likes','dislikes','comments','shareCount']));
+      allow delete: if request.auth != null && resource.data.get('uid', '') == request.auth.uid;
+    }
+    match /social_shares/{id} {
+      allow read, create: if request.auth != null;
+    }
   }
 }

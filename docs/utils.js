@@ -111,3 +111,8 @@ window.getMyFollows = function() {
     if (!user) return [];
     return window.getFollows()[(user.username||'').toLowerCase()] || [];
 };
+
+// --- PERFORMANCE: pauză animații + intervale când aplicația nu e vizibilă ---
+document.addEventListener('visibilitychange', function() {
+  if (document.body) document.body.classList.toggle('app-hidden', document.hidden);
+});

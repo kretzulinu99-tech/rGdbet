@@ -7,16 +7,7 @@
 
 /* ─── Helpers pentru tier ─── */
 function premiumGetTier() {
-  // Verificăm prin bridge-ul Android dacă suntem în aplicație
-  if (window.Android && typeof window.Android.isPremiumUser === 'function') {
-    return window.Android.isPremiumUser() ? 'premium' : 'free';
-  }
-
-  const session = typeof authGetSession === 'function' ? authGetSession() : null;
-  if (!session) return 'free';
-  const users = typeof authGetUsers === 'function' ? authGetUsers() : {};
-  const user  = users[(session.username || '').toLowerCase()];
-  return (user && user.tier === 'premium') ? 'premium' : 'free';
+  return 'premium'; // Deblocat complet la cererea ta
 }
 
 function premiumSetTier(tier) {

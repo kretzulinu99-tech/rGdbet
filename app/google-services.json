@@ -7,12 +7,33 @@
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:679777601888:android:e24dd003116b52681ef605",
+        "mobilesdk_app_id": "1:679777601888:android:c3e88f96b9280de51ef605",
         "android_client_info": {
           "package_name": "com.rgdbet.app"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "679777601888-19gg7rjo5b971rq293vikjnbolnml40k.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.rgdbet.app",
+            "certificate_hash": "d9ecd165a1146ec50d9f90099d4a6680420d7306"
+          }
+        },
+        {
+          "client_id": "679777601888-a43d7kbr111mhasr7shccc1srhkksvhg.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.rgdbet.app",
+            "certificate_hash": "e6990669c45d941ad66bacdb654027e269c32e8d"
+          }
+        },
+        {
+          "client_id": "679777601888-je3ndm0i2oc3kt0iabq9tgpsr88191mk.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyCxhvk4QcFsdP9yZdJzjvQ6uAUo1Qv7rXc"
@@ -20,7 +41,49 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "679777601888-je3ndm0i2oc3kt0iabq9tgpsr88191mk.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:679777601888:android:e24dd003116b52681ef605",
+        "android_client_info": {
+          "package_name": "rGdbet.com"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "679777601888-qdclgaescsklfret3ava62rufk1sj6sh.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "rGdbet.com",
+            "certificate_hash": "d9ecd165a1146ec50d9f90099d4a6680420d7306"
+          }
+        },
+        {
+          "client_id": "679777601888-je3ndm0i2oc3kt0iabq9tgpsr88191mk.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCxhvk4QcFsdP9yZdJzjvQ6uAUo1Qv7rXc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "679777601888-je3ndm0i2oc3kt0iabq9tgpsr88191mk.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
         }
       }
     }

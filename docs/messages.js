@@ -179,44 +179,6 @@ window.onChatImageUploaded = async function(base64Data) {
 };
 
 /* ── UI RENDERING ── */
-function renderMsgBubble(msg, myKey) {
-  const isMe = msg.from === myKey;
-  const time = formatMsgTime(msg.ts);
-
-  if (msg.isSystem) {
-    return `<div class="msg-bubble-row" style="justify-content:center;margin:10px 0;">
-      <div style="background:rgba(255,255,255,0.05);padding:6px 16px;border-radius:20px;font-size:11px;color:rgba(255,255,255,0.5);">${escMsgHtml(msg.text)}</div>
-    </div>`;
-  }
-
-  let content = `<div class="msg-text-content">${escMsgHtml(msg.text)}</div>`;
-  if (msg.type === "ticket" && msg.data) {
-    content = `<div class="chat-ticket-mini" onclick="viewUserProfile('${msg.from}')">
-      <div class="t-head"><span>TICKET</span><span>${msg.data.status}</span></div>
-      <div style="font-weight:700;">⚽ ${msg.data.name}</div><div class="t-odds">@${(msg.data.odds||0).toFixed(2)}</div>
-    </div>`;
-  } else if (msg.type === "image" && msg.data) {
-    content = `<div class="chat-img-wrap"><img src="${msg.data}" class="chat-img-msg" onclick="viewFullImage('${msg.data}')"/></div>`;
-  }
-
-  const reactions = Object.values(msg.reactions || {});
-  const reactHtml = reactions.length > 0 ? `<div class="msg-reactions-wrap">${[...new Set(reactions)].join('')} <span>${reactions.length}</span></div>` : '';
-
-  return `<div class="msg-bubble-row ${isMe ? 'msg-bubble-row-me' : 'msg-bubble-row-other'}" id="msg_${msg.id || Date.now()}">
-    <div class="msg-bubble ${isMe ? 'msg-bubble-me' : 'msg-bubble-other'}" onclick="msgToggleReactionMenu('${msg.id}')">
-      ${content}
-      <div class="msg-bubble-time" style="font-size:8px;opacity:0.5;margin-top:4px;">${time} ${isMe && msg.read ? '✓✓' : ''}</div>
-      ${reactHtml}
-    </div>
-    <div id="react_menu_${msg.id}" class="reaction-menu" style="display:none;">
-      <span onclick="msgSetReaction('${msg.id}', '👍')">👍</span>
-      <span onclick="msgSetReaction('${msg.id}', '❤️')">❤️</span>
-      <span onclick="msgSetReaction('${msg.id}', '😂')">😂</span>
-      <span onclick="msgSetReaction('${msg.id}', '🔥')">🔥</span>
-    </div>
-  </div>`;
-}
-
 function updateChatUIWithFirestoreMessages(conv, myKey) {
   const list = document.getElementById('msgChatList');
   if (!list) return;
@@ -406,7 +368,7 @@ function formatLastSeen(ts) {
   const isToday = d.toDateString() === now.toDateString();
   const timeStr = d.getHours().toString().padStart(2, '0') + ":" + d.getMinutes().toString().padStart(2, '0');
   if (isToday) return `Văzut azi la ${timeStr}`;
-  return `Văzut pe ${d.toLocaleDateString('ro-RO')}`;
+  return `Văzut pe ${d.toLocaleDateString((window.I18N?I18N.locale():'ro-RO'))}`;
 }
 
 const EMOJI_LIST = ['👍','❤️','😂','🔥','😢','😡','⚽','🏆','💎','🤝','🚀','💰','📈','🎯','⭐','👏','🙌','😮','🤔','💯','⚽','🏀','🎾','🏒','🏐','🎮','🎰','🔥','✅','❌'];
@@ -437,10 +399,17 @@ window.openConversation = function(username) {
 
   // Messages Listener (WhatsApp Style Sync)
   if (_msgUnsub) _msgUnsub();
+  let _msgFxReady = false;   // primul snapshot = istoricul, nu mesaj nou
   _msgUnsub = fbDb.collection('chat_messages')
     .where('cid', '==', cid)
     .limitToLast(100)
     .onSnapshot(snap => {
+      if (_msgFxReady) {
+        const incoming = snap.docChanges().some(ch => ch.type === 'added' && !ch.doc.metadata.hasPendingWrites &&
+          (ch.doc.data().from || '') !== me.username.toLowerCase() && !ch.doc.data().isSystem);
+        if (incoming && window.rgbFx) rgbFx.message();
+      }
+      _msgFxReady = true;
       const msgs = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }))
         .sort((a,b) => (a.ts || 0) - (b.ts || 0));
       updateChatUIWithFirestoreMessages(msgs, me.username.toLowerCase());
@@ -519,16 +488,16 @@ function renderMsgBubble(msg, myKey) {
   if (msg.type === "ticket" && msg.data) {
     const t = msg.data;
     contentHtml = `
-      <div class="chat-ticket-mini" onclick="if(typeof viewFullImage==='function') viewFullImage('${t.photo || ''}')">
-        <div class="t-head"><span>rGdbet Ticket</span> <span>${t.status?.toUpperCase() || ''}</span></div>
-        <div class="t-event">⚽ ${t.name || 'Bilet'}</div>
+      <div class="chat-ticket-mini" onclick="if(typeof viewFullImage==='function') viewFullImage('${escMsgHtml(t.photo || '')}')">
+        <div class="t-head"><span>rGdbet Ticket</span> <span>${escMsgHtml(t.status?.toUpperCase() || '')}</span></div>
+        <div class="t-event">⚽ ${escMsgHtml(t.name || 'Bilet')}</div>
         <div class="t-odds"><span>Cotă: @${(t.odds || 1).toFixed(2)}</span> <span>Miză: ${t.stake || 0} RON</span></div>
       </div>
     `;
   } else if (msg.type === "image" && msg.data) {
     contentHtml = `
       <div class="chat-img-wrap">
-        <img src="${msg.data}" class="chat-img-msg" onclick="viewFullImage('${msg.data}')"/>
+        <img src="${escMsgHtml(msg.data)}" class="chat-img-msg" onclick="viewFullImage(this.src)"/>
       </div>
     `;
   }
@@ -618,7 +587,7 @@ window.msgSetReaction = async function(id, emoji) {
 };
 
 function formatMsgTime(ts) { if(!ts) return ""; const d = new Date(ts); return d.getHours() + ":" + String(d.getMinutes()).padStart(2,'0'); }
-function escMsgHtml(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function escMsgHtml(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
 window.showMsgToast = function(text, type = 'info') {
   let toast = document.getElementById('msg-toast');
   if (!toast) { toast = document.createElement('div'); toast.id = 'msg-toast'; document.body.appendChild(toast); }

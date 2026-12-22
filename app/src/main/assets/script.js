@@ -1,40 +1,40 @@
 /* --- TRANSLATION DICTIONARY --- */
       const translations = {
         en: {
-          resp: "PLAY RESPONSIBLY", upgrade_btn: "UPGRADE ELITE", net_profit: "Net Profit", start_bal: "Starting Balance", win_rate: "Win Rate", recent_form: "Recent Form", target_goal: "Target Goal (RON)", realized: "realized", cashout_reset: "CASHOUT (RESET)", filter_all: "ALL", filter_pending: "PENDING", filter_win: "WIN", filter_loss: "LOSS", sport_all: "ALL SPORTS", sport_foot: "FOOTBALL", sport_ten: "TENNIS", sport_basket: "BASKETBALL", sport_other: "OTHER", sport_foot_short: "Football", sport_ten_short: "Tennis", sport_basket_short: "Basketball", sport_other_short: "Other", place_new: "PLACE NEW TICKET", match_name: "Match / Selection", odds: "Odds", events_on: "EVENTS ON TICKET", total_odds: "Total Odds:", conf_meter: "CONFIDENCE METER", ticket_name: "Ticket name (optional)", stake: "Stake (RON)", add_photo: "ADD TICKET PHOTO", no_file: "No file selected", photo_added: "Photo added!", risk_meter: "RISK METER", risk_low: "LOW RISK", risk_med: "MEDIUM RISK", risk_high: "HIGH RISK! CAUTION", add_ticket: "ADD TICKET", perf_last5: "PERFORMANCE (LAST 5)", active_hist: "ACTIVE & HISTORY TICKETS", no_tickets: "NO TICKETS FOUND", miza: "Stake:", payout: "Payout:", cashout_txt: "Cashout:", btn_win: "WIN", btn_cashout: "CASHOUT", btn_loss: "LOSS", err_odds: "Valid name and odds > 1 required!", err_stake: "Enter valid stake!", err_event: "Add at least one event!", prompt_cashout: "Enter cashout amount (RON):", alert_bal: "rGdbet: Add balance!", sport_football: "FOOTBALL", sport_tennis: "TENNIS", sport_basketball: "BASKETBALL", sport_other: "OTHER", income_calc: "INCOME CALCULATOR", calc_btn: "CALCULATE", calc_result_label: "Period Profit:", calendar_title: "PROFIT CALENDAR", create_port: "+ Create Portfolio...", prompt_name: "New portfolio name:", prompt_bank: "Initial bank (RON):", main_bank: "Main Bank", total_budget: "Total Budget", total_tickets: "Total Tickets", sport_stats_title: "SPORT DISTRIBUTION", win_streak: "Win Streak", bh_title: "BANKROLL HEALTH & ANALYTICS", bh_roi: "ROI (RETURN ON INV.)", bh_yield: "YIELD", bh_staked: "TOTAL STAKED", bh_drawdown: "MAX DRAWDOWN", ticket: "Ticket"
+          resp: "PLAY RESPONSIBLY", upgrade_btn: "UPGRADE ELITE", net_profit: "Net Profit", start_bal: "Starting Balance", win_rate: "Win Rate", recent_form: "Recent Form", target_goal: "Target Goal (RON)", realized: "realized", cashout_reset: "CASHOUT (RESET)", filter_all: "ALL", filter_pending: "PENDING", filter_win: "WIN", filter_loss: "LOSS", sport_all: "ALL SPORTS", sport_foot: "FOOTBALL", sport_ten: "TENNIS", sport_basket: "BASKETBALL", sport_other: "OTHER", sport_foot_short: "Football", sport_ten_short: "Tennis", sport_basket_short: "Basketball", sport_other_short: "Other", place_new: "PLACE NEW TICKET", match_name: "Match / Selection", odds: "Odds", events_on: "EVENTS ON TICKET", total_odds: "Total Odds:", conf_meter: "CONFIDENCE METER", ticket_name: "Ticket name (optional)", stake: "Stake (RON)", add_photo: "ADD TICKET PHOTO", no_file: "No file selected", photo_added: "Photo added!", risk_meter: "RISK METER", risk_low: "LOW RISK", risk_med: "MEDIUM RISK", risk_high: "HIGH RISK! CAUTION", add_ticket: "ADD TICKET", perf_last5: "PERFORMANCE (LAST 5)", active_hist: "ACTIVE & HISTORY TICKETS", no_tickets: "NO TICKETS FOUND", miza: "Stake:", payout: "Payout:", cashout_txt: "Cashout:", btn_win: "WIN", btn_cashout: "CASHOUT", btn_loss: "LOSS", err_odds: "Valid name and odds > 1 required!", err_stake: "Enter valid stake!", err_event: "Add at least one event!", prompt_cashout: "Enter cashout amount (RON):", alert_bal: "rGdbet: Add balance!", sport_football: "FOOTBALL", sport_tennis: "TENNIS", sport_basketball: "BASKETBALL", income_calc: "INCOME CALCULATOR", calc_btn: "CALCULATE", calc_result_label: "Period Profit:", calendar_title: "PROFIT CALENDAR", create_port: "+ Create Portfolio...", prompt_name: "New portfolio name:", prompt_bank: "Initial bank (RON):", main_bank: "Main Bank", total_budget: "Total Budget", total_tickets: "Total Tickets", sport_stats_title: "SPORT DISTRIBUTION", win_streak: "Win Streak", bh_title: "BANKROLL HEALTH & ANALYTICS", bh_roi: "ROI (RETURN ON INV.)", bh_yield: "YIELD", bh_staked: "TOTAL STAKED", bh_drawdown: "MAX DRAWDOWN", ticket: "Ticket"
         },
         ro: {
-          resp: "PARIAZĂ RESPONSABIL", upgrade_btn: "FĂ-ȚI UPGRADE!", net_profit: "Profit Net", start_bal: "Balanță Start", win_rate: "Rată Câștig", recent_form: "Formă Recentă", target_goal: "Obiectiv (RON)", realized: "realizat", cashout_reset: "CASHOUT (RESETARE)", filter_all: "TOATE", filter_pending: "ÎN AȘTEPTARE", filter_win: "CÂȘTIG", filter_loss: "PIERDUT", sport_all: "TOATE SPORTURILE", sport_foot: "FOTBAL", sport_ten: "TENIS", sport_basket: "BASCHET", sport_other: "ALTELE", sport_foot_short: "Fotbal", sport_ten_short: "Tenis", sport_basket_short: "Baschet", sport_other_short: "Altele", place_new: "PLASEAZĂ BILET NOU", match_name: "Nume Meci / Selecție", odds: "Cotă", events_on: "Categorie", total_odds: "Cotă Totală:", conf_meter: "NIVEL DE ÎNCREDERE", ticket_name: "Nume bilet (opțional)", stake: "Miză (RON)", add_photo: "ADAUGĂ POZĂ", no_file: "Niciun fișier selectat", photo_added: "Poză adăugată!", risk_meter: "NIVEL DE RISC", risk_low: "RISC SCĂZUT", risk_med: "RISC MEDIU", risk_high: "RISC RIDICAT! ATENȚIE", add_ticket: "ADAUGĂ BILET", perf_last5: "PERFORMANȚĂ (ULTIMELE 5)", active_hist: "BILETE ACTIVE & ISTORIC", no_tickets: "NICIUN BILET GĂSIT", miza: "Miză:", payout: "Câștig:", cashout_txt: "Cashout:", btn_win: "CÂȘTIG", btn_cashout: "CASHOUT", btn_loss: "PIERDUT", err_odds: "Introduceți nume și cotă > 1!", err_stake: "Introduceți o miză validă!", err_event: "Adăugați minim un EVENIMENT!", prompt_cashout: "Suma de cashout (RON):", alert_bal: "rGdbet: Adaugă balanță!", sport_football: "FOTBAL", sport_tennis: "TENIS", sport_basketball: "BASCHET", sport_other: "ALTELE", income_calc: "CALCULATOR VENIT", calc_btn: "CALCULEAZĂ", calc_result_label: "Profit Perioadă:", calendar_title: "CALENDAR PROFIT", create_port: "+ Creare Portofoliu...", prompt_name: "Nume portofoliu nou:", prompt_bank: "Bancă inițială (RON):", main_bank: "Banca Principală", total_budget: "Buget Total", total_tickets: "Total Bilete", sport_stats_title: "DISTRIBUȚIE SPORTURI", win_streak: "Serie Victorie", bh_title: "BANKROLL HEALTH & ANALYTICS", bh_roi: "ROI (RETURN ON INV.)", bh_yield: "YIELD (RANDAMENT)", bh_staked: "TOTAL MIZAT", bh_drawdown: "MAX DRAWDOWN", ticket: "Bilet"
+          resp: "PARIAZĂ RESPONSABIL", upgrade_btn: "FĂ-ȚI UPGRADE!", net_profit: "Profit Net", start_bal: "Balanță Start", win_rate: "Rată Câștig", recent_form: "Formă Recentă", target_goal: "Obiectiv (RON)", realized: "realizat", cashout_reset: "CASHOUT (RESETARE)", filter_all: "TOATE", filter_pending: "ÎN AȘTEPTARE", filter_win: "CÂȘTIG", filter_loss: "PIERDUT", sport_all: "TOATE SPORTURILE", sport_foot: "FOTBAL", sport_ten: "TENIS", sport_basket: "BASCHET", sport_other: "ALTELE", sport_foot_short: "Fotbal", sport_ten_short: "Tenis", sport_basket_short: "Baschet", sport_other_short: "Altele", place_new: "PLASEAZĂ BILET NOU", match_name: "Nume Meci / Selecție", odds: "Cotă", events_on: "Categorie", total_odds: "Cotă Totală:", conf_meter: "NIVEL DE ÎNCREDERE", ticket_name: "Nume bilet (opțional)", stake: "Miză (RON)", add_photo: "ADAUGĂ POZĂ", no_file: "Niciun fișier selectat", photo_added: "Poză adăugată!", risk_meter: "NIVEL DE RISC", risk_low: "RISC SCĂZUT", risk_med: "RISC MEDIU", risk_high: "RISC RIDICAT! ATENȚIE", add_ticket: "ADAUGĂ BILET", perf_last5: "PERFORMANȚĂ (ULTIMELE 5)", active_hist: "BILETE ACTIVE & ISTORIC", no_tickets: "NICIUN BILET GĂSIT", miza: "Miză:", payout: "Câștig:", cashout_txt: "Cashout:", btn_win: "CÂȘTIG", btn_cashout: "CASHOUT", btn_loss: "PIERDUT", err_odds: "Introduceți nume și cotă > 1!", err_stake: "Introduceți o miză validă!", err_event: "Adăugați minim un EVENIMENT!", prompt_cashout: "Suma de cashout (RON):", alert_bal: "rGdbet: Adaugă balanță!", sport_football: "FOTBAL", sport_tennis: "TENIS", sport_basketball: "BASCHET", income_calc: "CALCULATOR VENIT", calc_btn: "CALCULEAZĂ", calc_result_label: "Profit Perioadă:", calendar_title: "CALENDAR PROFIT", create_port: "+ Creare Portofoliu...", prompt_name: "Nume portofoliu nou:", prompt_bank: "Bancă inițială (RON):", main_bank: "Banca Principală", total_budget: "Buget Total", total_tickets: "Total Bilete", sport_stats_title: "DISTRIBUȚIE SPORTURI", win_streak: "Serie Victorie", bh_title: "BANKROLL HEALTH & ANALYTICS", bh_roi: "ROI (RETURN ON INV.)", bh_yield: "YIELD (RANDAMENT)", bh_staked: "TOTAL MIZAT", bh_drawdown: "MAX DRAWDOWN", ticket: "Bilet"
         },
         it: {
-          resp: "GIOCA RESPONSABILMENTE", upgrade_btn: "PASSA A ELITE", net_profit: "Profitto Netto", start_bal: "Saldo Iniziale", win_rate: "Vittorie", recent_form: "Forma", target_goal: "Obiettivo (RON)", realized: "realizzato", cashout_reset: "INCASSA (RESET)", filter_all: "TUTTI", filter_pending: "IN ATTESA", filter_win: "VINTI", filter_loss: "PERSI", sport_all: "TUTTI GLI SPORT", sport_foot: "CALCIO", sport_ten: "TENNIS", sport_basket: "BASKET", sport_other: "ALTRO", sport_foot_short: "Calcio", sport_ten_short: "Tennis", sport_basket_short: "Basket", sport_other_short: "Altro", place_new: "NUOVO BIGLIETTO", match_name: "Nome Partita", odds: "Quota", events_on: "EVENTI SUL BIGLIETTO", total_odds: "Quota Totale:", conf_meter: "LIVELLO FIDUCIA", ticket_name: "Nome biglietto", stake: "Puntata (RON)", add_photo: "AGGIUNGI FOTO", no_file: "Nessun file", photo_added: "Foto aggiunta!", risk_meter: "LIVELLO RISCHIO", risk_low: "RISCHIO BASSO", risk_med: "RISCHIO MEDIO", risk_high: "RISCHIO ALTO!", add_ticket: "AGGIUNGI BIGLIETTO", perf_last5: "RENDIMENTO (ULTIME 5)", active_hist: "BIGLIETTI ATTIVI E STORICO", no_tickets: "NESSUN BIGLIETTO", miza: "Puntata:", payout: "Vincita:", cashout_txt: "Incasso:", btn_win: "VINTA", btn_cashout: "INCASSA", btn_loss: "PERSA", err_odds: "Inserisci nome e quota > 1!", err_stake: "Puntata valida!", err_event: "Aggiungi un evento!", prompt_cashout: "Importo incasso (RON):", alert_bal: "rGdbet: Aggiungi saldo!", sport_football: "CALCIO", sport_tennis: "TENNIS", sport_basketball: "BASKET", sport_other: "ALTRO", income_calc: "CALCOLATORE ENTRATE", calc_btn: "CALCOLA", calc_result_label: "Profitto periodo:", calendar_title: "CALENDARIO PROFITTO", create_port: "+ Crea Portfolio...", prompt_name: "Nome nuovo portfolio:", prompt_bank: "Banca iniziale (RON):", main_bank: "Banca Principale", total_budget: "Budget Totale", total_tickets: "Totale Biglietti"
+          resp: "GIOCA RESPONSABILMENTE", upgrade_btn: "PASSA A ELITE", net_profit: "Profitto Netto", start_bal: "Saldo Iniziale", win_rate: "Vittorie", recent_form: "Forma", target_goal: "Obiettivo (RON)", realized: "realizzato", cashout_reset: "INCASSA (RESET)", filter_all: "TUTTI", filter_pending: "IN ATTESA", filter_win: "VINTI", filter_loss: "PERSI", sport_all: "TUTTI GLI SPORT", sport_foot: "CALCIO", sport_ten: "TENNIS", sport_basket: "BASKET", sport_other: "ALTRO", sport_foot_short: "Calcio", sport_ten_short: "Tennis", sport_basket_short: "Basket", sport_other_short: "Altro", place_new: "NUOVO BIGLIETTO", match_name: "Nome Partita", odds: "Quota", events_on: "EVENTI SUL BIGLIETTO", total_odds: "Quota Totale:", conf_meter: "LIVELLO FIDUCIA", ticket_name: "Nome biglietto", stake: "Puntata (RON)", add_photo: "AGGIUNGI FOTO", no_file: "Nessun file", photo_added: "Foto aggiunta!", risk_meter: "LIVELLO RISCHIO", risk_low: "RISCHIO BASSO", risk_med: "RISCHIO MEDIO", risk_high: "RISCHIO ALTO!", add_ticket: "AGGIUNGI BIGLIETTO", perf_last5: "RENDIMENTO (ULTIME 5)", active_hist: "BIGLIETTI ATTIVI E STORICO", no_tickets: "NESSUN BIGLIETTO", miza: "Puntata:", payout: "Vincita:", cashout_txt: "Incasso:", btn_win: "VINTA", btn_cashout: "INCASSA", btn_loss: "PERSA", err_odds: "Inserisci nome e quota > 1!", err_stake: "Puntata valida!", err_event: "Aggiungi un evento!", prompt_cashout: "Importo incasso (RON):", alert_bal: "rGdbet: Aggiungi saldo!", sport_football: "CALCIO", sport_tennis: "TENNIS", sport_basketball: "BASKET", income_calc: "CALCOLATORE ENTRATE", calc_btn: "CALCOLA", calc_result_label: "Profitto periodo:", calendar_title: "CALENDARIO PROFITTO", create_port: "+ Crea Portfolio...", prompt_name: "Nome nuovo portfolio:", prompt_bank: "Banca iniziale (RON):", main_bank: "Banca Principale", total_budget: "Budget Totale", total_tickets: "Totale Biglietti"
         },
         es: {
-          resp: "JUEGA CON RESPONSABILIDAD", upgrade_btn: "MEJORAR A ELITE", net_profit: "Beneficio Neto", start_bal: "Saldo Inicial", win_rate: "Tasa Victorias", recent_form: "Forma", target_goal: "Objetivo (RON)", realized: "logrado", cashout_reset: "RETIRAR (RESET)", filter_all: "TODOS", filter_pending: "PENDIENTE", filter_win: "GANADO", filter_loss: "PERDIDO", sport_all: "TODOS LOS DEPORTES", sport_foot: "FÚTBOL", sport_ten: "TENIS", sport_basket: "BALONCESTO", sport_other: "OTROS", sport_foot_short: "Fútbol", sport_ten_short: "Tenis", sport_basket_short: "Baloncesto", sport_other_short: "Otros", place_new: "NUEVO BOLETO", match_name: "Nombre Partido", odds: "Cuota", events_on: "EVENTOS EN BOLETO", total_odds: "Cuota Total:", conf_meter: "NIVEL CONFIANZA", ticket_name: "Nombre boleto", stake: "Apuesta (RON)", add_photo: "AÑADIR FOTO", no_file: "Sin archivo", photo_added: "¡Foto añadida!", risk_meter: "NIVEL DE RIESGO", risk_low: "RIESGO BAJO", risk_med: "RIESGO MEDIO", risk_high: "¡RIESGO ALTO!", add_ticket: "AÑADIR BOLETO", perf_last5: "RENDIMIENTO (ÚLTIMAS 5)", active_hist: "BOLETOS ACTIVOS E HISTORIAL", no_tickets: "SIN BOLETOS", miza: "Apuesta:", payout: "Ganancia:", cashout_txt: "Retiro:", btn_win: "GANADO", btn_cashout: "RETIRAR", btn_loss: "PERDIDO", err_odds: "¡Nombre y cuota > 1!", err_stake: "¡Apuesta válida!", err_event: "¡Añade un evento!", prompt_cashout: "Importo a retirar (RON):", alert_bal: "rGdbet: ¡Añade saldo!", sport_football: "FÚTBOL", sport_tennis: "TENIS", sport_basketball: "BALONCESTO", sport_other: "OTROS", income_calc: "CALCULADORA INGRESOS", calc_btn: "CALCULAR", calc_result_label: "Beneficio período:", calendar_title: "CALENDARIO BENEFICIOS", create_port: "+ Crear Portafolio...", prompt_name: "Nombre portafolio:", prompt_bank: "Banco inicial (RON):", main_bank: "Banco Principal", total_budget: "Presupuesto Total", total_tickets: "Total Boletos"
+          resp: "JUEGA CON RESPONSABILIDAD", upgrade_btn: "MEJORAR A ELITE", net_profit: "Beneficio Neto", start_bal: "Saldo Inicial", win_rate: "Tasa Victorias", recent_form: "Forma", target_goal: "Objetivo (RON)", realized: "logrado", cashout_reset: "RETIRAR (RESET)", filter_all: "TODOS", filter_pending: "PENDIENTE", filter_win: "GANADO", filter_loss: "PERDIDO", sport_all: "TODOS LOS DEPORTES", sport_foot: "FÚTBOL", sport_ten: "TENIS", sport_basket: "BALONCESTO", sport_other: "OTROS", sport_foot_short: "Fútbol", sport_ten_short: "Tenis", sport_basket_short: "Baloncesto", sport_other_short: "Otros", place_new: "NUEVO BOLETO", match_name: "Nombre Partido", odds: "Cuota", events_on: "EVENTOS EN BOLETO", total_odds: "Cuota Total:", conf_meter: "NIVEL CONFIANZA", ticket_name: "Nombre boleto", stake: "Apuesta (RON)", add_photo: "AÑADIR FOTO", no_file: "Sin archivo", photo_added: "¡Foto añadida!", risk_meter: "NIVEL DE RIESGO", risk_low: "RIESGO BAJO", risk_med: "RIESGO MEDIO", risk_high: "¡RIESGO ALTO!", add_ticket: "AÑADIR BOLETO", perf_last5: "RENDIMIENTO (ÚLTIMAS 5)", active_hist: "BOLETOS ACTIVOS E HISTORIAL", no_tickets: "SIN BOLETOS", miza: "Apuesta:", payout: "Ganancia:", cashout_txt: "Retiro:", btn_win: "GANADO", btn_cashout: "RETIRAR", btn_loss: "PERDIDO", err_odds: "¡Nombre y cuota > 1!", err_stake: "¡Apuesta válida!", err_event: "¡Añade un evento!", prompt_cashout: "Importo a retirar (RON):", alert_bal: "rGdbet: ¡Añade saldo!", sport_football: "FÚTBOL", sport_tennis: "TENIS", sport_basketball: "BALONCESTO", income_calc: "CALCULADORA INGRESOS", calc_btn: "CALCULAR", calc_result_label: "Beneficio período:", calendar_title: "CALENDARIO BENEFICIOS", create_port: "+ Crear Portafolio...", prompt_name: "Nombre portafolio:", prompt_bank: "Banco inicial (RON):", main_bank: "Banco Principal", total_budget: "Presupuesto Total", total_tickets: "Total Boletos"
         },
         de: {
-          resp: "VERANTWORTUNGSBEWUSST SPIELEN", upgrade_btn: "ELITE-UPGRADE", net_profit: "Nettogewinn", start_bal: "Startguthaben", win_rate: "Gewinnquote", recent_form: "Letzte Form", target_goal: "Ziel (RON)", realized: "erreicht", cashout_reset: "AUSZAHLEN (RESET)", filter_all: "ALLE", filter_pending: "AUSSTEHEND", filter_win: "GEWONNEN", filter_loss: "VERLOREN", sport_all: "ALLE SPORTARTEN", sport_foot: "FUSSBALL", sport_ten: "TENNIS", sport_basket: "BASKETBALL", sport_other: "ANDERE", sport_foot_short: "Fußball", sport_ten_short: "Tennis", sport_basket_short: "Basketball", sport_other_short: "Andere", place_new: "NEUES TICKET", match_name: "Spielname", odds: "Quote", events_on: "EVENTS AUF TICKET", total_odds: "Gesamtquote:", conf_meter: "VERTRAUENSLEVEL", ticket_name: "Ticketname", stake: "Einsatz (RON)", add_photo: "FOTO HINZUFÜGEN", no_file: "Kein Datei", photo_added: "Foto hinzugefügt!", risk_meter: "RISIKO-LEVEL", risk_low: "GERINGES RISIKO", risk_med: "MITTLERES RISIKO", risk_high: "HOHES RISIKO!", add_ticket: "TICKET HINZUFÜGEN", perf_last5: "LEISTUNG (LETZTE 5)", active_hist: "AKTIVE & VERGANGENE TICKETS", no_tickets: "KEINE TICKETS", miza: "Einsatz:", payout: "Gewinn:", cashout_txt: "Auszahlung:", btn_win: "GEWONNEN", btn_cashout: "AUSZAHLEN", btn_loss: "VERLOREN", err_odds: "Gültiger Name & Quote > 1!", err_stake: "Gültiger Einsatz!", err_event: "Mindestens ein Event!", prompt_cashout: "Auszahlungsbetrag (RON):", alert_bal: "rGdbet: Guthaben hinzufügen!", sport_football: "FUSSBALL", sport_tennis: "TENNIS", sport_basketball: "BASKETBALL", sport_other: "ANDERE", income_calc: "EINKOMMENSRECHNER", calc_btn: "BERECHNEN", calc_result_label: "Periodengewinn:", calendar_title: "PROFITKALENDER", create_port: "+ Portfolio erstellen...", prompt_name: "Name des Portfolios:", prompt_bank: "Anfangsbank (RON):", main_bank: "Hauptbank", total_budget: "Gesamtbudget", total_tickets: "Gesamttickets"
+          resp: "VERANTWORTUNGSBEWUSST SPIELEN", upgrade_btn: "ELITE-UPGRADE", net_profit: "Nettogewinn", start_bal: "Startguthaben", win_rate: "Gewinnquote", recent_form: "Letzte Form", target_goal: "Ziel (RON)", realized: "erreicht", cashout_reset: "AUSZAHLEN (RESET)", filter_all: "ALLE", filter_pending: "AUSSTEHEND", filter_win: "GEWONNEN", filter_loss: "VERLOREN", sport_all: "ALLE SPORTARTEN", sport_foot: "FUSSBALL", sport_ten: "TENNIS", sport_basket: "BASKETBALL", sport_other: "ANDERE", sport_foot_short: "Fußball", sport_ten_short: "Tennis", sport_basket_short: "Basketball", sport_other_short: "Andere", place_new: "NEUES TICKET", match_name: "Spielname", odds: "Quote", events_on: "EVENTS AUF TICKET", total_odds: "Gesamtquote:", conf_meter: "VERTRAUENSLEVEL", ticket_name: "Ticketname", stake: "Einsatz (RON)", add_photo: "FOTO HINZUFÜGEN", no_file: "Kein Datei", photo_added: "Foto hinzugefügt!", risk_meter: "RISIKO-LEVEL", risk_low: "GERINGES RISIKO", risk_med: "MITTLERES RISIKO", risk_high: "HOHES RISIKO!", add_ticket: "TICKET HINZUFÜGEN", perf_last5: "LEISTUNG (LETZTE 5)", active_hist: "AKTIVE & VERGANGENE TICKETS", no_tickets: "KEINE TICKETS", miza: "Einsatz:", payout: "Gewinn:", cashout_txt: "Auszahlung:", btn_win: "GEWONNEN", btn_cashout: "AUSZAHLEN", btn_loss: "VERLOREN", err_odds: "Gültiger Name & Quote > 1!", err_stake: "Gültiger Einsatz!", err_event: "Mindestens ein Event!", prompt_cashout: "Auszahlungsbetrag (RON):", alert_bal: "rGdbet: Guthaben hinzufügen!", sport_football: "FUSSBALL", sport_tennis: "TENNIS", sport_basketball: "BASKETBALL", income_calc: "EINKOMMENSRECHNER", calc_btn: "BERECHNEN", calc_result_label: "Periodengewinn:", calendar_title: "PROFITKALENDER", create_port: "+ Portfolio erstellen...", prompt_name: "Name des Portfolios:", prompt_bank: "Anfangsbank (RON):", main_bank: "Hauptbank", total_budget: "Gesamtbudget", total_tickets: "Gesamttickets"
         },
         pt: {
-          resp: "JOGUE COM RESPONSABILIDADE", upgrade_btn: "UPGRADE ELITE", net_profit: "Lucro Líquido", start_bal: "Saldo Inicial", win_rate: "Taxa de Vitória", recent_form: "Forma", target_goal: "Objetivo (RON)", realized: "realizado", cashout_reset: "LEVANTAR (RESET)", filter_all: "TODOS", filter_pending: "PENDENTE", filter_win: "GANHO", filter_loss: "PERDIDO", sport_all: "TODOS OS DESPORTOS", sport_foot: "FUTEBOL", sport_ten: "TÉNIS", sport_basket: "BASQUETEBOL", sport_other: "OUTROS", sport_foot_short: "Futebol", sport_ten_short: "Ténis", sport_basket_short: "Basquetebol", sport_other_short: "Outros", place_new: "NOVO BILHETE", match_name: "Nome do Jogo", odds: "Cota", events_on: "EVENTOS NO BILHETE", total_odds: "Cota Total:", conf_meter: "CONFIANÇA", ticket_name: "Nome bilhete", stake: "Aposta (RON)", add_photo: "ADICIONAR FOTO", no_file: "Nenhum arquivo", photo_added: "Foto adicionada!", risk_meter: "NÍVEL DE RISCO", risk_low: "RISCO BAIXO", risk_med: "RISCO MÉDIO", risk_high: "ALTO RISCO!", add_ticket: "ADICIONAR BILHETE", perf_last5: "DESEMPENHO (ÚLTIMAS 5)", active_hist: "BILHETES ATIVOS E HISTÓRICO", no_tickets: "NENHUM BILHETE", miza: "Aposta:", payout: "Ganho:", cashout_txt: "Levantamento:", btn_win: "GANHO", btn_cashout: "LEVANTAR", btn_loss: "PERDIDO", err_odds: "Insira nome e cota > 1!", err_stake: "Aposta válida!", err_event: "Adicione um evento!", prompt_cashout: "Valor levantamento (RON):", alert_bal: "rGdbet: Adicione saldo!", sport_football: "FUTEBOL", sport_tennis: "TÉNIS", sport_basketball: "BASQUETEBOL", sport_other: "OUTROS", income_calc: "CALCULADORA RENDAS", calc_btn: "CALCULAR", calc_result_label: "Lucro do período:", calendar_title: "CALENDÁRIO LUCRO", create_port: "+ Criar Portfólio...", prompt_name: "Novo nome:", prompt_bank: "Banco inicial (RON):", main_bank: "Banco Principal", total_budget: "Orçamento Total", total_tickets: "Total Bilhetes"
+          resp: "JOGUE COM RESPONSABILIDADE", upgrade_btn: "UPGRADE ELITE", net_profit: "Lucro Líquido", start_bal: "Saldo Inicial", win_rate: "Taxa de Vitória", recent_form: "Forma", target_goal: "Objetivo (RON)", realized: "realizado", cashout_reset: "LEVANTAR (RESET)", filter_all: "TODOS", filter_pending: "PENDENTE", filter_win: "GANHO", filter_loss: "PERDIDO", sport_all: "TODOS OS DESPORTOS", sport_foot: "FUTEBOL", sport_ten: "TÉNIS", sport_basket: "BASQUETEBOL", sport_other: "OUTROS", sport_foot_short: "Futebol", sport_ten_short: "Ténis", sport_basket_short: "Basquetebol", sport_other_short: "Outros", place_new: "NOVO BILHETE", match_name: "Nome do Jogo", odds: "Cota", events_on: "EVENTOS NO BILHETE", total_odds: "Cota Total:", conf_meter: "CONFIANÇA", ticket_name: "Nome bilhete", stake: "Aposta (RON)", add_photo: "ADICIONAR FOTO", no_file: "Nenhum arquivo", photo_added: "Foto adicionada!", risk_meter: "NÍVEL DE RISCO", risk_low: "RISCO BAIXO", risk_med: "RISCO MÉDIO", risk_high: "ALTO RISCO!", add_ticket: "ADICIONAR BILHETE", perf_last5: "DESEMPENHO (ÚLTIMAS 5)", active_hist: "BILHETES ATIVOS E HISTÓRICO", no_tickets: "NENHUM BILHETE", miza: "Aposta:", payout: "Ganho:", cashout_txt: "Levantamento:", btn_win: "GANHO", btn_cashout: "LEVANTAR", btn_loss: "PERDIDO", err_odds: "Insira nome e cota > 1!", err_stake: "Aposta válida!", err_event: "Adicione um evento!", prompt_cashout: "Valor levantamento (RON):", alert_bal: "rGdbet: Adicione saldo!", sport_football: "FUTEBOL", sport_tennis: "TÉNIS", sport_basketball: "BASQUETEBOL", income_calc: "CALCULADORA RENDAS", calc_btn: "CALCULAR", calc_result_label: "Lucro do período:", calendar_title: "CALENDÁRIO LUCRO", create_port: "+ Criar Portfólio...", prompt_name: "Novo nome:", prompt_bank: "Banco inicial (RON):", main_bank: "Banco Principal", total_budget: "Orçamento Total", total_tickets: "Total Bilhetes"
         },
         ru: {
-          resp: "ИГРАЙТЕ ОТВЕТСТВЕННО", upgrade_btn: "ПЕРЕЙТИ НА ELITE", net_profit: "Чистая прибыль", start_bal: "Начальный баланс", win_rate: "Победы", recent_form: "Форма", target_goal: "Цель (RON)", realized: "выполнено", cashout_reset: "ВЫВОД (СБРОС)", filter_all: "ВСЕ", filter_pending: "ОЖИДАЕТ", filter_win: "ВЫИГРЫШ", filter_loss: "ПРОИГРЫШ", sport_all: "ВСЕ ВИДЫ", sport_foot: "ФУТБОЛ", sport_ten: "ТЕННИС", sport_basket: "БАСКЕТБОЛ", sport_other: "ДРУГОЕ", sport_foot_short: "Футбол", sport_ten_short: "Теннис", sport_basket_short: "Баскетбол", sport_other_short: "Другое", place_new: "НОВЫЙ БИЛЕТ", match_name: "Название матча", odds: "Коэфф.", events_on: "СОБЫТИЯ В БИЛЕТЕ", total_odds: "Общий коэфф.:", conf_meter: "УВЕРЕННОСТЬ", ticket_name: "Имя билета", stake: "Ставка (RON)", add_photo: "ДОБАВИТЬ ФОТО", no_file: "Файл не выбран", photo_added: "Фото добавлено!", risk_meter: "УРОВЕНЬ РИСКА", risk_low: "НИЗКИЙ РИСК", risk_med: "СРЕДНИЙ РИСК", risk_high: "ВЫСОКИЙ РИСК!", add_ticket: "ДОБАВИТЬ БИЛЕТ", perf_last5: "РЕЗУЛЬТАТ (ПОСЛЕДНИЕ 5)", active_hist: "АКТИВНЫЕ И ИСТОРИЯ", no_tickets: "БИЛЕТЫ НЕ НАЙДЕНЫ", miza: "Ставка:", payout: "Выплата:", cashout_txt: "Вывод:", btn_win: "ВЫИГРЫШ", btn_cashout: "ВЫВОД", btn_loss: "ПРОИГРЫШ", err_odds: "Имя и коэфф. > 1!", err_stake: "Корректная ставка!", err_event: "Хотя бы одно событие!", prompt_cashout: "Сумма вывода (RON):", alert_bal: "rGdbet: Пополните баланс!", sport_football: "ФУТБОЛ", sport_tennis: "ТЕННИС", sport_basketball: "БАСКЕТБОЛ", sport_other: "ДРУГОЕ", income_calc: "КАЛЬКУЛЯТОР ДОХОДА", calc_btn: "РАССЧИТАТЬ", calc_result_label: "Прибыль за период:", calendar_title: "КАЛЕНДАРЬ ПРИБЫЛИ", create_port: "+ Создать Портфель...", prompt_name: "Имя портфеля:", prompt_bank: "Начальный банк (RON):", main_bank: "Главный Банк", total_budget: "Общий бюджет", total_tickets: "Всего билетов"
+          resp: "ИГРАЙТЕ ОТВЕТСТВЕННО", upgrade_btn: "ПЕРЕЙТИ НА ELITE", net_profit: "Чистая прибыль", start_bal: "Начальный баланс", win_rate: "Победы", recent_form: "Форма", target_goal: "Цель (RON)", realized: "выполнено", cashout_reset: "ВЫВОД (СБРОС)", filter_all: "ВСЕ", filter_pending: "ОЖИДАЕТ", filter_win: "ВЫИГРЫШ", filter_loss: "ПРОИГРЫШ", sport_all: "ВСЕ ВИДЫ", sport_foot: "ФУТБОЛ", sport_ten: "ТЕННИС", sport_basket: "БАСКЕТБОЛ", sport_other: "ДРУГОЕ", sport_foot_short: "Футбол", sport_ten_short: "Теннис", sport_basket_short: "Баскетбол", sport_other_short: "Другое", place_new: "НОВЫЙ БИЛЕТ", match_name: "Название матча", odds: "Коэфф.", events_on: "СОБЫТИЯ В БИЛЕТЕ", total_odds: "Общий коэфф.:", conf_meter: "УВЕРЕННОСТЬ", ticket_name: "Имя билета", stake: "Ставка (RON)", add_photo: "ДОБАВИТЬ ФОТО", no_file: "Файл не выбран", photo_added: "Фото добавлено!", risk_meter: "УРОВЕНЬ РИСКА", risk_low: "НИЗКИЙ РИСК", risk_med: "СРЕДНИЙ РИСК", risk_high: "ВЫСОКИЙ РИСК!", add_ticket: "ДОБАВИТЬ БИЛЕТ", perf_last5: "РЕЗУЛЬТАТ (ПОСЛЕДНИЕ 5)", active_hist: "АКТИВНЫЕ И ИСТОРИЯ", no_tickets: "БИЛЕТЫ НЕ НАЙДЕНЫ", miza: "Ставка:", payout: "Выплата:", cashout_txt: "Вывод:", btn_win: "ВЫИГРЫШ", btn_cashout: "ВЫВОД", btn_loss: "ПРОИГРЫШ", err_odds: "Имя и коэфф. > 1!", err_stake: "Корректная ставка!", err_event: "Хотя бы одно событие!", prompt_cashout: "Сумма вывода (RON):", alert_bal: "rGdbet: Пополните баланс!", sport_football: "ФУТБОЛ", sport_tennis: "ТЕННИС", sport_basketball: "БАСКЕТБОЛ", income_calc: "КАЛЬКУЛЯТОР ДОХОДА", calc_btn: "РАССЧИТАТЬ", calc_result_label: "Прибыль за период:", calendar_title: "КАЛЕНДАРЬ ПРИБЫЛИ", create_port: "+ Создать Портфель...", prompt_name: "Имя портфеля:", prompt_bank: "Начальный банк (RON):", main_bank: "Главный Банк", total_budget: "Общий бюджет", total_tickets: "Всего билетов"
         },
         bg: {
-          resp: "ИГРАЙТЕ ОТГОВОРНО", upgrade_btn: "НАДГРАДКА КЪМ ELITE", net_profit: "Нетна печалба", start_bal: "Начален баланс", win_rate: "Победи", recent_form: "Форма", target_goal: "Цел (RON)", realized: "постигнато", cashout_reset: "ИЗТЕГЛЯНЕ (НУЛИРАНЕ)", filter_all: "ВСИЧКИ", filter_pending: "ЧАКАЩИ", filter_win: "ПЕЧЕЛИВШИ", filter_loss: "ЗАГУБЕНИ", sport_all: "ВСИЧКИ", sport_foot: "ФУТБОЛ", sport_ten: "ТЕНИС", sport_basket: "БАСКЕТБОЛ", sport_other: "ДРУГИ", sport_foot_short: "Футбол", sport_ten_short: "Тенис", sport_basket_short: "Баскетбол", sport_other_short: "Други", place_new: "НОВ ФИШ", match_name: "Име на мача", odds: "Коеф.", events_on: "СЪБИТИЯ ВЪВ ФИША", total_odds: "Общ коеф.:", conf_meter: "УВЕРЕНОСТ", ticket_name: "Име на фиша", stake: "Залог (RON)", add_photo: "ДОБАВИ СНИМКА", no_file: "Няма файл", photo_added: "Снимката е добавена!", risk_meter: "НИВО НА РИСК", risk_low: "НИСЪК РИСК", risk_med: "СРЕДЕН РИСК", risk_high: "ВИСОК РИСК!", add_ticket: "ДОБАВИ ФИШ", perf_last5: "ПРЕДСТАВЯНЕ (ПОСЛЕДНИ 5)", active_hist: "АКТИВНИ И ИСТОРИЯ", no_tickets: "НЯМА ФИШОВЕ", miza: "Залог:", payout: "Печалба:", cashout_txt: "Изтегляне:", btn_win: "ПЕЧЕЛИВШ", btn_cashout: "ИЗТЕГЛЯНЕ", btn_loss: "ЗАГУБЕН", err_odds: "Име и коеф. > 1!", err_stake: "Валиден залог!", err_event: "Поне едно събитие!", prompt_cashout: "Сума (RON):", alert_bal: "rGdbet: Добави баланс!", sport_football: "ФУТБОЛ", sport_tennis: "ТЕНИС", sport_basketball: "БАСКЕТБОЛ", sport_other: "ДРУГИ", income_calc: "КАЛКУЛАТОР ДОХОДИ", calc_btn: "ИЗЧИСЛИ", calc_result_label: "Печалба период:", calendar_title: "КАЛЕНДАР ПЕЧАЛБА", create_port: "+ Създай Портфолио...", prompt_name: "Име:", prompt_bank: "Начална банка (RON):", main_bank: "Главна Банка", total_budget: "Общ бюджет", total_tickets: "Общо фишове"
+          resp: "ИГРАЙТЕ ОТГОВОРНО", upgrade_btn: "НАДГРАДКА КЪМ ELITE", net_profit: "Нетна печалба", start_bal: "Начален баланс", win_rate: "Победи", recent_form: "Форма", target_goal: "Цел (RON)", realized: "постигнато", cashout_reset: "ИЗТЕГЛЯНЕ (НУЛИРАНЕ)", filter_all: "ВСИЧКИ", filter_pending: "ЧАКАЩИ", filter_win: "ПЕЧЕЛИВШИ", filter_loss: "ЗАГУБЕНИ", sport_all: "ВСИЧКИ", sport_foot: "ФУТБОЛ", sport_ten: "ТЕНИС", sport_basket: "БАСКЕТБОЛ", sport_other: "ДРУГИ", sport_foot_short: "Футбол", sport_ten_short: "Тенис", sport_basket_short: "Баскетбол", sport_other_short: "Други", place_new: "НОВ ФИШ", match_name: "Име на мача", odds: "Коеф.", events_on: "СЪБИТИЯ ВЪВ ФИША", total_odds: "Общ коеф.:", conf_meter: "УВЕРЕНОСТ", ticket_name: "Име на фиша", stake: "Залог (RON)", add_photo: "ДОБАВИ СНИМКА", no_file: "Няма файл", photo_added: "Снимката е добавена!", risk_meter: "НИВО НА РИСК", risk_low: "НИСЪК РИСК", risk_med: "СРЕДЕН РИСК", risk_high: "ВИСОК РИСК!", add_ticket: "ДОБАВИ ФИШ", perf_last5: "ПРЕДСТАВЯНЕ (ПОСЛЕДНИ 5)", active_hist: "АКТИВНИ И ИСТОРИЯ", no_tickets: "НЯМА ФИШОВЕ", miza: "Залог:", payout: "Печалба:", cashout_txt: "Изтегляне:", btn_win: "ПЕЧЕЛИВШ", btn_cashout: "ИЗТЕГЛЯНЕ", btn_loss: "ЗАГУБЕН", err_odds: "Име и коеф. > 1!", err_stake: "Валиден залог!", err_event: "Поне едно събитие!", prompt_cashout: "Сума (RON):", alert_bal: "rGdbet: Добави баланс!", sport_football: "ФУТБОЛ", sport_tennis: "ТЕНИС", sport_basketball: "БАСКЕТБОЛ", income_calc: "КАЛКУЛАТОР ДОХОДИ", calc_btn: "ИЗЧИСЛИ", calc_result_label: "Печалба период:", calendar_title: "КАЛЕНДАР ПЕЧАЛБА", create_port: "+ Създай Портфолио...", prompt_name: "Име:", prompt_bank: "Начална банка (RON):", main_bank: "Главна Банка", total_budget: "Общ бюджет", total_tickets: "Общо фишове"
         },
         zh: {
-          resp: "理性游戏", upgrade_btn: "升级到 ELITE", net_profit: "净利润", start_bal: "初始余额", win_rate: "胜率", recent_form: "近期表现", target_goal: "目标 (RON)", realized: "已完成", cashout_reset: "提现 (重置)", filter_all: "全部", filter_pending: "待定", filter_win: "赢", filter_loss: "输", sport_all: "所有运动", sport_foot: "足球", sport_ten: "网球", sport_basket: "篮球", sport_other: "其他", sport_foot_short: "足球", sport_ten_short: "网球", sport_basket_short: "篮球", sport_other_short: "其他", place_new: "下新注", match_name: "比赛名称", odds: "赔率", events_on: "投注事件", total_odds: "总赔率:", conf_meter: "信心指数", ticket_name: "票据名称", stake: "投注额 (RON)", add_photo: "添加照片", no_file: "未选择文件", photo_added: "已添加照片!", risk_meter: "风险指数", risk_low: "低风险", risk_med: "中风险", risk_high: "高风险！", add_ticket: "添加票据", perf_last5: "表现 (近5场)", active_hist: "活跃与历史票据", no_tickets: "未找到票据", miza: "投注额:", payout: "派彩:", cashout_txt: "提现:", btn_win: "赢", btn_cashout: "提现", btn_loss: "输", err_odds: "名称和赔率需 > 1!", err_stake: "有效投注额!", err_event: "至少添加一个事件!", prompt_cashout: "提现金额 (RON):", alert_bal: "rGdbet: 请充值!", sport_football: "足球", sport_tennis: "网球", sport_basketball: "篮球", sport_other: "其他", income_calc: "收入计算器", calc_btn: "计算", calc_result_label: "期间利润:", calendar_title: "利润日历", create_port: "+ 创建投资组合...", prompt_name: "新名称:", prompt_bank: "初始银行 (RON):", main_bank: "主要银行", total_budget: "总预算", total_tickets: "总票数"
+          resp: "理性游戏", upgrade_btn: "升级到 ELITE", net_profit: "净利润", start_bal: "初始余额", win_rate: "胜率", recent_form: "近期表现", target_goal: "目标 (RON)", realized: "已完成", cashout_reset: "提现 (重置)", filter_all: "全部", filter_pending: "待定", filter_win: "赢", filter_loss: "输", sport_all: "所有运动", sport_foot: "足球", sport_ten: "网球", sport_basket: "篮球", sport_other: "其他", sport_foot_short: "足球", sport_ten_short: "网球", sport_basket_short: "篮球", sport_other_short: "其他", place_new: "下新注", match_name: "比赛名称", odds: "赔率", events_on: "投注事件", total_odds: "总赔率:", conf_meter: "信心指数", ticket_name: "票据名称", stake: "投注额 (RON)", add_photo: "添加照片", no_file: "未选择文件", photo_added: "已添加照片!", risk_meter: "风险指数", risk_low: "低风险", risk_med: "中风险", risk_high: "高风险！", add_ticket: "添加票据", perf_last5: "表现 (近5场)", active_hist: "活跃与历史票据", no_tickets: "未找到票据", miza: "投注额:", payout: "派彩:", cashout_txt: "提现:", btn_win: "赢", btn_cashout: "提现", btn_loss: "输", err_odds: "名称和赔率需 > 1!", err_stake: "有效投注额!", err_event: "至少添加一个事件!", prompt_cashout: "提现金额 (RON):", alert_bal: "rGdbet: 请充值!", sport_football: "足球", sport_tennis: "网球", sport_basketball: "篮球", income_calc: "收入计算器", calc_btn: "计算", calc_result_label: "期间利润:", calendar_title: "利润日历", create_port: "+ 创建投资组合...", prompt_name: "新名称:", prompt_bank: "初始银行 (RON):", main_bank: "主要银行", total_budget: "总预算", total_tickets: "总票数"
         },
         fr: {
-          resp: "JOUEZ DE MANIÈRE RESPONSABLE", upgrade_btn: "PASSER À ELITE", net_profit: "Bénéfice Net", start_bal: "Solde Initial", win_rate: "Victoires", recent_form: "Forme", target_goal: "Objectif (RON)", realized: "réalisé", cashout_reset: "ENCAISSER (RESET)", filter_all: "TOUT", filter_pending: "EN ATTENTE", filter_win: "GAGNÉ", filter_loss: "PERDU", sport_all: "TOUS LES SPORTS", sport_foot: "FOOTBALL", sport_ten: "TENNIS", sport_basket: "BASKET", sport_other: "AUTRE", sport_foot_short: "Football", sport_ten_short: "Tennis", sport_basket_short: "Basket", sport_other_short: "Autre", place_new: "NOUVEAU PARI", match_name: "Nom du Match", odds: "Cote", events_on: "ÉVÉNEMENTS DU PARI", total_odds: "Cote Totale:", conf_meter: "CONFIANCE", ticket_name: "Nom du pari", stake: "Mise (RON)", add_photo: "AJOUTER PHOTO", no_file: "Aucun fichier", photo_added: "Photo ajoutée!", risk_meter: "NIVEAU DE RISQUE", risk_low: "RISQUE FAIBLE", risk_med: "RISQUE MOYEN", risk_high: "RISQUE ÉLEVÉ!", add_ticket: "AJOUTER PARI", perf_last5: "PERFORMANCES (LES 5 DERNIÈRES)", active_hist: "PARIS ACTIFS & HISTORIQUE", no_tickets: "AUCUN PARI TROUVÉ", miza: "Mise:", payout: "Gain:", cashout_txt: "Encaissement:", btn_win: "GAGNÉ", btn_cashout: "ENCAISSER", btn_loss: "PERDU", err_odds: "Nom et cote > 1 requis!", err_stake: "Mise valide requise!", err_event: "Ajoutez un événement!", prompt_cashout: "Montant à encaisser (RON):", alert_bal: "rGdbet: Ajouter du solde!", sport_football: "FOOTBALL", sport_tennis: "TENNIS", sport_basketball: "BASKET", sport_other: "AUTRE", income_calc: "CALCULATEUR REVENUS", calc_btn: "CALCULER", calc_result_label: "Bénéfice période:", calendar_title: "CALENDRIER PROFITS", create_port: "+ Créer un Portefeuille...", prompt_name: "Nom du portefeuille:", prompt_bank: "Banque initiale (RON):", main_bank: "Banque Principale", total_budget: "Budget Total", total_tickets: "Total Paris"
+          resp: "JOUEZ DE MANIÈRE RESPONSABLE", upgrade_btn: "PASSER À ELITE", net_profit: "Bénéfice Net", start_bal: "Solde Initial", win_rate: "Victoires", recent_form: "Forme", target_goal: "Objectif (RON)", realized: "réalisé", cashout_reset: "ENCAISSER (RESET)", filter_all: "TOUT", filter_pending: "EN ATTENTE", filter_win: "GAGNÉ", filter_loss: "PERDU", sport_all: "TOUS LES SPORTS", sport_foot: "FOOTBALL", sport_ten: "TENNIS", sport_basket: "BASKET", sport_other: "AUTRE", sport_foot_short: "Football", sport_ten_short: "Tennis", sport_basket_short: "Basket", sport_other_short: "Autre", place_new: "NOUVEAU PARI", match_name: "Nom du Match", odds: "Cote", events_on: "ÉVÉNEMENTS DU PARI", total_odds: "Cote Totale:", conf_meter: "CONFIANCE", ticket_name: "Nom du pari", stake: "Mise (RON)", add_photo: "AJOUTER PHOTO", no_file: "Aucun fichier", photo_added: "Photo ajoutée!", risk_meter: "NIVEAU DE RISQUE", risk_low: "RISQUE FAIBLE", risk_med: "RISQUE MOYEN", risk_high: "RISQUE ÉLEVÉ!", add_ticket: "AJOUTER PARI", perf_last5: "PERFORMANCES (LES 5 DERNIÈRES)", active_hist: "PARIS ACTIFS & HISTORIQUE", no_tickets: "AUCUN PARI TROUVÉ", miza: "Mise:", payout: "Gain:", cashout_txt: "Encaissement:", btn_win: "GAGNÉ", btn_cashout: "ENCAISSER", btn_loss: "PERDU", err_odds: "Nom et cote > 1 requis!", err_stake: "Mise valide requise!", err_event: "Ajoutez un événement!", prompt_cashout: "Montant à encaisser (RON):", alert_bal: "rGdbet: Ajouter du solde!", sport_football: "FOOTBALL", sport_tennis: "TENNIS", sport_basketball: "BASKET", income_calc: "CALCULATEUR REVENUS", calc_btn: "CALCULER", calc_result_label: "Bénéfice période:", calendar_title: "CALENDRIER PROFITS", create_port: "+ Créer un Portefeuille...", prompt_name: "Nom du portefeuille:", prompt_bank: "Banque initiale (RON):", main_bank: "Banque Principale", total_budget: "Budget Total", total_tickets: "Total Paris"
         },
         cs: {
-          resp: "HRAJTE ZODPOVĚDNĚ", upgrade_btn: "UPGRADE NA ELITE", net_profit: "Čistý zisk", start_bal: "Zůstatek", win_rate: "Výhry", recent_form: "Forma", target_goal: "Cíl (RON)", realized: "splněno", cashout_reset: "VYBRAT (RESET)", filter_all: "VŠE", filter_pending: "ČEKÁ", filter_win: "VÝHRA", filter_loss: "PROHRA", sport_all: "VŠECHNY SPORTY", sport_foot: "FOTBAL", sport_ten: "TENIS", sport_basket: "BASKETBAL", sport_other: "OSTATNÍ", sport_foot_short: "Fotbal", sport_ten_short: "Tenis", sport_basket_short: "Basketbal", sport_other_short: "Ostatní", place_new: "NOVÝ TIKET", match_name: "Název zápasu", odds: "Kurz", events_on: "UDÁLOSTI NA TIKETU", total_odds: "Celkový kurz:", conf_meter: "DŮVĚRA", ticket_name: "Název tiketu", stake: "Vklad (RON)", add_photo: "PŘIDAT FOTKU", no_file: "Žádný soubor", photo_added: "Fotka přidána!", risk_meter: "MÍRA RIZIKA", risk_low: "NÍZKÉ RIZIKO", risk_med: "STŘEDNÍ RIZIKO", risk_high: "VYSOKÉ RIZIKO!", add_ticket: "PŘIDAT TIKET", perf_last5: "VÝKON (POSLEDNÍCH 5)", active_hist: "AKTIVNÍ & HISTORIE", no_tickets: "ŽÁDNÉ TIKETY", miza: "Vklad:", payout: "Výplata:", cashout_txt: "Výběr:", btn_win: "VÝHRA", btn_cashout: "VYBRAT", btn_loss: "PROHRA", err_odds: "Název a kurz > 1!", err_stake: "Platný vklad!", err_event: "Přidejte událost!", prompt_cashout: "Částka k výběru (RON):", alert_bal: "rGdbet: Doplňte zůstatek!", sport_football: "FOTBAL", sport_tennis: "TENIS", sport_basketball: "BASKETBAL", sport_other: "OSTATNÍ", income_calc: "KALKULAČKA PŘÍJMŮ", calc_btn: "VYPOČÍTAT", calc_result_label: "Zisk za období:", calendar_title: "KALENDÁŘ ZISKŮ", create_port: "+ Vytvořit Portfolio...", prompt_name: "Název portfolia:", prompt_bank: "Počáteční banka (RON):", main_bank: "Hlavní Banka", total_budget: "Celkový rozpočet", total_tickets: "Celkem tiketů"
+          resp: "HRAJTE ZODPOVĚDNĚ", upgrade_btn: "UPGRADE NA ELITE", net_profit: "Čistý zisk", start_bal: "Zůstatek", win_rate: "Výhry", recent_form: "Forma", target_goal: "Cíl (RON)", realized: "splněno", cashout_reset: "VYBRAT (RESET)", filter_all: "VŠE", filter_pending: "ČEKÁ", filter_win: "VÝHRA", filter_loss: "PROHRA", sport_all: "VŠECHNY SPORTY", sport_foot: "FOTBAL", sport_ten: "TENIS", sport_basket: "BASKETBAL", sport_other: "OSTATNÍ", sport_foot_short: "Fotbal", sport_ten_short: "Tenis", sport_basket_short: "Basketbal", sport_other_short: "Ostatní", place_new: "NOVÝ TIKET", match_name: "Název zápasu", odds: "Kurz", events_on: "UDÁLOSTI NA TIKETU", total_odds: "Celkový kurz:", conf_meter: "DŮVĚRA", ticket_name: "Název tiketu", stake: "Vklad (RON)", add_photo: "PŘIDAT FOTKU", no_file: "Žádný soubor", photo_added: "Fotka přidána!", risk_meter: "MÍRA RIZIKA", risk_low: "NÍZKÉ RIZIKO", risk_med: "STŘEDNÍ RIZIKO", risk_high: "VYSOKÉ RIZIKO!", add_ticket: "PŘIDAT TIKET", perf_last5: "VÝKON (POSLEDNÍCH 5)", active_hist: "AKTIVNÍ & HISTORIE", no_tickets: "ŽÁDNÉ TIKETY", miza: "Vklad:", payout: "Výplata:", cashout_txt: "Výběr:", btn_win: "VÝHRA", btn_cashout: "VYBRAT", btn_loss: "PROHRA", err_odds: "Název a kurz > 1!", err_stake: "Platný vklad!", err_event: "Přidejte událost!", prompt_cashout: "Částka k výběru (RON):", alert_bal: "rGdbet: Doplňte zůstatek!", sport_football: "FOTBAL", sport_tennis: "TENIS", sport_basketball: "BASKETBAL", income_calc: "KALKULAČKA PŘÍJMŮ", calc_btn: "VYPOČÍTAT", calc_result_label: "Zisk za období:", calendar_title: "KALENDÁŘ ZISKŮ", create_port: "+ Vytvořit Portfolio...", prompt_name: "Název portfolia:", prompt_bank: "Počáteční banka (RON):", main_bank: "Hlavní Banka", total_budget: "Celkový rozpočet", total_tickets: "Celkem tiketů"
         },
         tr: {
-          resp: "SORUMLU OYNA", upgrade_btn: "ELITE'E YÜKSELT", net_profit: "Net Kâr", start_bal: "Başlangıç Bakiyesi", win_rate: "Kazanma Oranı", recent_form: "Son Form", target_goal: "Hedef (RON)", realized: "gerçekleşti", cashout_reset: "NAKİT ÇIKIŞI (SIFIRLA)", filter_all: "HEPSİ", filter_pending: "BEKLEYEN", filter_win: "KAZANAN", filter_loss: "KAYBEDEN", sport_all: "TÜM SPORLAR", sport_foot: "FUTBOL", sport_ten: "TENİS", sport_basket: "BASKETBOL", sport_other: "DİĞER", sport_foot_short: "Futbol", sport_ten_short: "Tenis", sport_basket_short: "Basketbol", sport_other_short: "Diğer", place_new: "YENİ KUPON OLUŞTUR", match_name: "Maç / Seçim Adı", odds: "Oran", events_on: "KUPONDAKİ MAÇLAR", total_odds: "Toplam Oran:", conf_meter: "GÜVEN SEVİYESİ", ticket_name: "Kupon adı (isteğe bağlı)", stake: "Bahis Miktarı (RON)", add_photo: "FOTOĞRAF EKLE", no_file: "Dosya seçilmedi", photo_added: "Fotoğraf eklendi!", risk_meter: "RİSK SEVİYESİ", risk_low: "DÜŞÜK RİSK", risk_med: "ORTA RİSK", risk_high: "YÜKSEK RİSK! DİKKAT", add_ticket: "KUPONU EKLE", perf_last5: "PERFORMANS (SON 5)", active_hist: "AKTİF VE GEÇMİŞ KUPONLAR", no_tickets: "KUPON BULUNAMADI", miza: "Miktar:", payout: "Kazanç:", cashout_txt: "Nakit Çıkışı:", btn_win: "KAZANDI", btn_cashout: "NAKİT ÇIKIŞI", btn_loss: "KAYBETTİ", err_odds: "Geçerli isim ve oran > 1 gerekli!", err_stake: "Geçerli miktar girin!", err_event: "En az bir maç ekleyin!", prompt_cashout: "Nakit çıkış miktarı (RON):", alert_bal: "rGdbet: Bakiye ekle!", sport_football: "FUTBOL", sport_tennis: "TENİS", sport_basketball: "BASKETBOL", sport_other: "DİĞER", income_calc: "GELİR HESAPLAYICI", calc_btn: "HESAPLA", calc_result_label: "Dönem kârı:", calendar_title: "KÂR TAKVİMİ", create_port: "+ Portföy Oluştur...", prompt_name: "Portföy adı:", prompt_bank: "Başlangıç bankası (RON):", main_bank: "Ana Banka", total_budget: "Toplam Bütçe", total_tickets: "Toplam Kupon"
+          resp: "SORUMLU OYNA", upgrade_btn: "ELITE'E YÜKSELT", net_profit: "Net Kâr", start_bal: "Başlangıç Bakiyesi", win_rate: "Kazanma Oranı", recent_form: "Son Form", target_goal: "Hedef (RON)", realized: "gerçekleşti", cashout_reset: "NAKİT ÇIKIŞI (SIFIRLA)", filter_all: "HEPSİ", filter_pending: "BEKLEYEN", filter_win: "KAZANAN", filter_loss: "KAYBEDEN", sport_all: "TÜM SPORLAR", sport_foot: "FUTBOL", sport_ten: "TENİS", sport_basket: "BASKETBOL", sport_other: "DİĞER", sport_foot_short: "Futbol", sport_ten_short: "Tenis", sport_basket_short: "Basketbol", sport_other_short: "Diğer", place_new: "YENİ KUPON OLUŞTUR", match_name: "Maç / Seçim Adı", odds: "Oran", events_on: "KUPONDAKİ MAÇLAR", total_odds: "Toplam Oran:", conf_meter: "GÜVEN SEVİYESİ", ticket_name: "Kupon adı (isteğe bağlı)", stake: "Bahis Miktarı (RON)", add_photo: "FOTOĞRAF EKLE", no_file: "Dosya seçilmedi", photo_added: "Fotoğraf eklendi!", risk_meter: "RİSK SEVİYESİ", risk_low: "DÜŞÜK RİSK", risk_med: "ORTA RİSK", risk_high: "YÜKSEK RİSK! DİKKAT", add_ticket: "KUPONU EKLE", perf_last5: "PERFORMANS (SON 5)", active_hist: "AKTİF VE GEÇMİŞ KUPONLAR", no_tickets: "KUPON BULUNAMADI", miza: "Miktar:", payout: "Kazanç:", cashout_txt: "Nakit Çıkışı:", btn_win: "KAZANDI", btn_cashout: "NAKİT ÇIKIŞI", btn_loss: "KAYBETTİ", err_odds: "Geçerli isim ve oran > 1 gerekli!", err_stake: "Geçerli miktar girin!", err_event: "En az bir maç ekleyin!", prompt_cashout: "Nakit çıkış miktarı (RON):", alert_bal: "rGdbet: Bakiye ekle!", sport_football: "FUTBOL", sport_tennis: "TENİS", sport_basketball: "BASKETBOL", income_calc: "GELİR HESAPLAYICI", calc_btn: "HESAPLA", calc_result_label: "Dönem kârı:", calendar_title: "KÂR TAKVİMİ", create_port: "+ Portföy Oluştur...", prompt_name: "Portföy adı:", prompt_bank: "Başlangıç bankası (RON):", main_bank: "Ana Banka", total_budget: "Toplam Bütçe", total_tickets: "Toplam Kupon"
         }
       };
 
@@ -365,6 +365,7 @@ function scheduleRender() {
           if(idx < val) s.classList.add('active');
           else s.classList.remove('active');
         });
+        if (typeof updateKellyRecommendation === 'function') updateKellyRecommendation();
       }
 
       function handlePhotoSelect(input) {
@@ -381,37 +382,71 @@ function scheduleRender() {
         }
       }
 
-      function addEventToTicket() {
-        const nameInput = document.getElementById('event-name');
-        const leagueInput = document.getElementById('event-league');
-        const oddsInput = document.getElementById('event-odds');
-        const marketInput = document.getElementById('event-market');
-        const timeInput = document.getElementById('event-time');
+      const MAX_TICKET_EVENTS = 30;
 
-        const name = nameInput.value.trim();
-        const league = leagueInput?.value.trim() || "";
-        const market = marketInput.value.trim();
-        const odds = parseFloat(oddsInput.value);
-        const time = timeInput?.value || "";
+      /* Citește câmpurile de eveniment. Returnează {ev} valid, {empty:true} dacă nu e nimic completat, sau {error} */
+      function readEventInputs() {
+        const name   = (document.getElementById('event-name').value || '').trim();
+        const league = (document.getElementById('event-league')?.value || '').trim();
+        const market = (document.getElementById('event-market').value || '').trim();
+        const oddsRaw = (document.getElementById('event-odds').value || '').trim();
+        const time   = document.getElementById('event-time')?.value || '';
+        if (!name && !oddsRaw && !market) return { empty: true };
+        const odds = parseFloat(oddsRaw.replace(',', '.'));
+        if (!name || !odds || odds <= 1) return { error: true };
+        return { ev: { name, league, market: market || (currentLang === 'ro' ? 'Pronostic' : 'Market'), odds, time } };
+      }
 
-        if(!name || !odds || odds <= 1) {
-          alert(t('err_odds'));
-          return;
+      function pushTicketEvent(ev) {
+        if (ticketEvents.length >= MAX_TICKET_EVENTS) {
+          alert((currentLang === 'ro' ? 'Maxim ' : 'Maximum ') + MAX_TICKET_EVENTS + (currentLang === 'ro' ? ' evenimente pe un bilet.' : ' events per ticket.'));
+          return false;
         }
+        const key = (e) => [e.name, e.market, e.odds].join('|').toLowerCase();
+        if (ticketEvents.some(e => key(e) === key(ev))) {
+          alert(currentLang === 'ro' ? 'Acest eveniment este deja pe bilet.' : 'This event is already on the ticket.');
+          return false;
+        }
+        ticketEvents.push(ev);
+        return true;
+      }
 
-        ticketEvents.push({
-          name: name,
-          league: league,
-          market: market || (currentLang === 'ro' ? 'Pronostic' : 'Market'),
-          odds: odds,
-          time: time
-        });
+      function addEventToTicket() {
+        const r = readEventInputs();
+        if (r.empty || r.error) { alert(t('err_odds')); return; }
+        if (!pushTicketEvent(r.ev)) return;
 
-        // Nu resetam numele meciului pentru a facilita adaugarea mai multor piete (BetBuilder)
-        oddsInput.value = '';
-        marketInput.value = '';
-        if (timeInput) timeInput.value = '';
+        const sameMatch = document.getElementById('same-match-chk')?.checked;
+        document.getElementById('event-odds').value = '';
+        document.getElementById('event-market').value = '';
+        const timeInput = document.getElementById('event-time');
+        if (!sameMatch) {
+          // Meci nou: golim și meciul/liga/ora, ca să poți adăuga imediat următorul eveniment
+          document.getElementById('event-name').value = '';
+          const lg = document.getElementById('event-league'); if (lg) lg.value = '';
+          if (timeInput) timeInput.value = '';
+          document.getElementById('event-name').focus();
+        } else {
+          document.getElementById('event-market').focus();
+        }
         renderEvents();
+      }
+
+      /* Adaugă automat evenimentul rămas completat în câmpuri (dacă utilizatorul a uitat să apese "+") */
+      function flushPendingEvent() {
+        const r = readEventInputs();
+        if (r.empty) return true;
+        if (r.error) { alert(t('err_odds')); return false; }
+        if (!pushTicketEvent(r.ev)) return false;
+        ['event-name','event-league','event-market','event-odds','event-time'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+        renderEvents();
+        return true;
+      }
+
+      function ticketTitle() {
+        if (!ticketEvents.length) return `Ticket #${getCurrentBets().length + 1}`;
+        const matches = [...new Set(ticketEvents.map(e => e.name))];
+        return matches.length > 1 ? `${matches[0]} +${matches.length - 1}` : matches[0];
       }
 
       function renderEvents() {
@@ -431,14 +466,14 @@ function scheduleRender() {
           grouped[ev.name].push({ ...ev, originalIndex: idx });
         });
 
-        Object.keys(grouped).forEach(matchName => {
+        Object.keys(grouped).forEach((matchName, gi) => {
           const events = grouped[matchName];
           const leagueName = events[0].league || "";
           const eventTime = events[0].time || "";
           let groupHtml = `<div class="event-group">
             <div class="event-group-header">
               <div style="display:flex; justify-content:space-between; align-items:center;">
-                <span>${eventTime ? `<span style="color:var(--nb); margin-right:6px;">${eventTime}</span>` : ''}⚽ ${matchName}</span>
+                <span>${eventTime ? `<span style="color:var(--nb); margin-right:6px;">${eventTime}</span>` : ''}<b style="opacity:.6;margin-right:4px;">#${gi + 1}</b>⚽ ${matchName}</span>
                 ${leagueName ? `<span style="font-size:8px; opacity:0.6; text-transform:uppercase;">${leagueName}</span>` : ''}
               </div>
             </div>`;
@@ -458,6 +493,8 @@ function scheduleRender() {
           if(list) list.innerHTML += groupHtml;
         });
 
+        const cnt = document.getElementById('ticketEventsCount');
+        if (cnt) cnt.textContent = ticketEvents.length ? ' (' + ticketEvents.length + ')' : '';
         if(ticketEvents.length > 0) {
           if(bar) bar.style.display = 'flex';
           if(val) val.textContent = totalOdds.toFixed(2);
@@ -497,12 +534,34 @@ function scheduleRender() {
       const INVERSE_STAKE_K   = 7;   // constanta de calibrare a formulei Miza% = K / Cota
       const INVERSE_STAKE_CAP = 10;  // plafon de siguranta: maxim 10% din banca, indiferent de cota
 
+      let kellyManual = false;   // true = utilizatorul a mutat slider-ul (suprascrie probabilitatea automată)
+      const KELLY_FRACTION = 0.5;   // ½ Kelly: mai prudent decât Kelly complet
+      const KELLY_CAP_PCT  = 10;    // plafon de siguranță: max 10% din bancă
+
       function onKellyProbChange(val) {
+        kellyManual = true;
         kellyProbability = (parseFloat(val) || 55) / 100;
         const probValEl = document.getElementById('kellyProbVal');
         if (probValEl) probValEl.textContent = val + '%';
-        // Probabilitatea NU influenteaza formula de miza (sistem bazat strict pe cota),
-        // dar pastram bara vizibila si actualizata pentru referinta utilizatorului.
+        updateKellyRecommendation();
+      }
+
+      function kellyResetAuto() {
+        kellyManual = false;
+        updateKellyRecommendation();
+      }
+
+      /* Criteriul Kelly: f* = (p·C − 1) / (C − 1), unde C = cota totală.
+         AUTO: p = (1/C) · (1 + 3% · nivelÎncredere) — probabilitatea implicită a cotei,
+         plus avantajul estimat prin nivelul de încredere (1–5 stele). */
+      function calcKelly(totalOdds) {
+        const C = totalOdds, b = C - 1;
+        const implied = 1 / C;
+        const autoP = Math.min(0.97, implied * (1 + 0.03 * (currentConfidence || 1)));
+        const p = kellyManual ? kellyProbability : autoP;
+        const full = b > 0 ? ((p * C - 1) / b) * 100 : 0;          // % din bancă (Kelly complet)
+        const reco = Math.min(Math.max(full, 0) * KELLY_FRACTION, KELLY_CAP_PCT);
+        return { p, autoP, implied, full, reco };
       }
 
       function getCurrentBankValue() {
@@ -531,29 +590,43 @@ function scheduleRender() {
         const txtSpan  = document.getElementById('kellyRecoText');
         if (!wrap || !box || !txtSpan) return;
 
-        // Cota Totala se calculeaza STRICT din evenimentele deja confirmate pe bilet
-        // (ticketEvents) — adica suma/produsul tuturor evenimentelor adaugate, nu doar primul.
         let totalOdds = 1;
         ticketEvents.forEach(e => totalOdds *= e.odds);
 
-        // Avem nevoie de minim un eveniment confirmat pe bilet pentru a recomanda o miza
-        if (ticketEvents.length === 0 || totalOdds <= 1) {
-          wrap.style.display = 'none';
-          return;
-        }
-
+        const probEl   = document.getElementById('kellyProbVal');
+        const slider   = document.getElementById('kellyProbSlider');
+        const modeEl   = document.getElementById('kellyMode');
         wrap.style.display = 'block';
         box.classList.remove('kelly-warn');
 
-        const bank = getCurrentBankValue();
-        const recoPct = calculateInverseStakePct(totalOdds);
-        const recoAmount = bank > 0 ? bank * (recoPct / 100) : 0;
-        const recoAmountRounded = Math.round(recoAmount * 100) / 100;
+        if (ticketEvents.length === 0 || totalOdds <= 1) {
+          txtSpan.innerHTML = 'Adaugă un meci pe bilet pentru <strong id="kellyRecoPct">Kelly automat</strong>';
+          return;
+        }
 
-        // IMPORTANT: pastram id="kellyRecoPct" pe noul <strong>, altfel elementul
-        // dispare din DOM la fiecare re-randare si urmatoarele apeluri ies prematur.
-        txtSpan.innerHTML = `rGdbet recomandă o miză de <strong id="kellyRecoPct">${recoPct.toFixed(1)}%</strong> din Banca Curentă <span style="opacity:.7;font-weight:600;">(~${recoAmountRounded.toFixed(0)} RON)</span>`;
-        // NOTA: recomandarea este STRICT informativa — NU completeaza automat campul Miza.
+        const k = calcKelly(totalOdds);
+        const pPct = Math.round(k.p * 100);
+        if (probEl) probEl.textContent = pPct + '%';
+        if (slider && !kellyManual) slider.value = Math.max(1, Math.min(99, pPct));
+        if (modeEl) modeEl.innerHTML = kellyManual ? 'MANUAL · <a href="javascript:void(0)" onclick="kellyResetAuto()">revino la AUTO</a>' : 'AUTO';
+
+        const bank = getCurrentBankValue();
+        if (k.full <= 0) {
+          box.classList.add('kelly-warn');
+          txtSpan.innerHTML = `<strong id="kellyRecoPct">Nu mizați</strong> — la cota ${totalOdds.toFixed(2)} și probabilitatea ${pPct}% nu există avantaj (Kelly ≤ 0).`;
+          return;
+        }
+        const amount = bank > 0 ? Math.round(bank * (k.reco / 100) * 100) / 100 : 0;
+        txtSpan.innerHTML = `Cota totală <b>${totalOdds.toFixed(2)}</b> · Kelly complet <b>${k.full.toFixed(1)}%</b><br>` +
+          `Recomandat (½ Kelly): <strong id="kellyRecoPct">${k.reco.toFixed(1)}%</strong> din bancă <span style="opacity:.75;font-weight:600;">(~${amount.toFixed(0)} RON)</span> ` +
+          `<button type="button" class="kelly-apply" onclick="kellyApplyStake(${amount})">FOLOSEȘTE</button>`;
+      }
+
+      function kellyApplyStake(amount) {
+        const el = document.getElementById('stake');
+        if (!el || !(amount > 0)) return;
+        el.value = amount;
+        if (typeof updateRiskMeter === 'function') updateRiskMeter();
       }
 
       function updateRiskMeter() {
@@ -610,32 +683,15 @@ function scheduleRender() {
           return;
         }
 
-        // Dacă lista de evenimente e goală, dar câmpurile de sus sunt completate, le adăugăm automat ca un singur eveniment
-        if(ticketEvents.length === 0) {
-          const nameInput = document.getElementById('event-name');
-          const oddsInput = document.getElementById('event-odds');
-          const marketInput = document.getElementById('event-market');
-          const name = nameInput.value.trim();
-          const odds = parseFloat(oddsInput.value);
-          const market = marketInput.value.trim();
-
-          if(name && odds && odds > 1) {
-            ticketEvents.push({
-              name: name,
-              market: market || (currentLang === 'ro' ? 'Pronostic' : 'Market'),
-              odds: odds
-            });
-          } else {
-            alert(t('err_event'));
-            return;
-          }
-        }
+        // Evenimentul completat în câmpuri dar neadăugat cu "+" se adaugă automat pe bilet
+        if (!flushPendingEvent()) return;
+        if (ticketEvents.length === 0) { alert(t('err_event')); return; }
 
         let totalOdds = 1;
         ticketEvents.forEach(e => totalOdds *= e.odds);
 
         // Numele biletului va fi numele primului eveniment (sau generic)
-        const ticketName = (ticketEvents.length > 0) ? ticketEvents[0].name : `Ticket #${getCurrentBets().length + 1}`;
+        const ticketName = ticketTitle();
 
         // Populăm sumarul din modalul de confirmare
         document.getElementById('ctsName').textContent = ticketName;
@@ -691,14 +747,11 @@ function scheduleRender() {
           btn.classList.add('btn-flash');
           setTimeout(() => btn.classList.remove('btn-flash'), 400);
         }
-        playSuccessSound();
-        if (window.Android && typeof Android.vibrate === 'function') {
-          Android.vibrate(130); // 50ms vibrație scurtă
-        }
+        if (window.rgbFx) rgbFx.ticketSaved(); else playSuccessSound();
 
         let totalOdds = 1;
         ticketEvents.forEach(e => totalOdds *= e.odds);
-        const ticketName = (ticketEvents.length > 0) ? ticketEvents[0].name : `Ticket #${getCurrentBets().length + 1}`;
+        const ticketName = ticketTitle();
         const dateVal = document.getElementById('ticket-date').value;
         const newBet = {
           id: Date.now(),
@@ -717,10 +770,8 @@ function scheduleRender() {
         bets.push(newBet);
         localStorage.setItem('rgb_bets', JSON.stringify(bets));
 
-        // Recompensă XP (v8.5 Platinum - Logică Anti-Double)
-        const baseXP = typeof calculateTicketXP === 'function' ? calculateTicketXP(newBet) : 50;
-        newBet.rewardedXP = baseXP;
-        if (typeof addXP === 'function') addXP(baseXP);
+        // XP derivat din bilete (recalculat din starea reală a biletelor)
+        if (typeof reconcileXP === 'function') reconcileXP({ notify: true });
 
         // Update Quest Progress
         if (typeof updateQuestProgress === 'function') updateQuestProgress('place_bet');
@@ -744,7 +795,7 @@ function scheduleRender() {
 
         base64Photo = "";
         ticketEvents = [];
-        kellyProbability = 0.55;
+        kellyProbability = 0.55; kellyManual = false;
         const kellySlider = document.getElementById('kellyProbSlider');
         const kellyProbVal = document.getElementById('kellyProbVal');
         if (kellySlider) kellySlider.value = 55;
@@ -758,28 +809,7 @@ function scheduleRender() {
        * Sincronizează XP-ul unui bilet. Calculează cât XP ar trebui să aibă
        * și ajustează balanța utilizatorului cu diferența (Delta).
        */
-      function syncTicketXP(bet, forceStatus = null) {
-        if (typeof addXP !== 'function' || typeof calculateTicketXP !== 'function') return;
-
-        const targetStatus = forceStatus || bet.status;
-        const tempBet = { ...bet, status: targetStatus };
-
-        // Calculăm cât ar trebui să valoreze biletul ACUM
-        const currentValue = calculateTicketXP(tempBet);
-
-        // Cât am oferit deja? (Dacă e bilet vechi fără rewardedXP, îl calculăm pe loc)
-        if (bet.rewardedXP === undefined) bet.rewardedXP = calculateTicketXP(bet);
-        const alreadyAwarded = bet.rewardedXP;
-
-        const delta = currentValue - alreadyAwarded;
-
-        if (delta !== 0) {
-          // Ajustăm XP-ul total al contului
-          addXP(delta, true);
-          // Actualizăm "memoria" biletului
-          bet.rewardedXP = currentValue;
-        }
-      }
+      function syncTicketXP() { /* XP-ul se recalculează din bilete în render() -> reconcileXP() */ }
 
       function changeStatus(id, newStatus) {
         const bet = bets.find(b => b.id === id);
@@ -798,6 +828,7 @@ function scheduleRender() {
 
           if((newStatus === 'win' || (newStatus === 'cashout' && bet.cashoutAmount > 0)) && typeof confetti === 'function') {
             triggerWinConfetti();
+            if (window.rgbFx) rgbFx.win();
           }
           scheduleRender();
           if (window.streakMode) setTimeout(window.streakMode.detect, 150);
@@ -836,7 +867,7 @@ function scheduleRender() {
 
       function cashoutBet(id) {
         const amount = prompt(t('prompt_cashout'));
-        if (amount !== null && !isNaN(amount) && amount > 0) {
+        if (amount !== null && !isNaN(parseFloat(amount)) && parseFloat(amount) > 0) {
           const bet = bets.find(b => b.id === id);
           if (bet) {
             syncTicketXP(bet, 'cashout');
@@ -967,7 +998,7 @@ function scheduleRender() {
 
         const year = calDate.getFullYear();
         const month = calDate.getMonth();
-        const monthName = calDate.toLocaleString(currentLang === 'ro' ? 'ro-RO' : 'en-GB', { month: 'long', year: 'numeric' });
+        const monthName = calDate.toLocaleString((window.I18N?I18N.locale():'en-GB'), { month: 'long', year: 'numeric' });
         monthLabel.textContent = monthName.toUpperCase();
         let dailyProfits = {};
         getCurrentBets().forEach(b => {
@@ -1055,14 +1086,25 @@ function scheduleRender() {
         if (!netProfitEl) return;
         const netProfitStr = netProfitEl.textContent.replace(/[+]/g, '').trim();
         const netProfit = parseFloat(netProfitStr) || 0;
-        const targetSum = parseFloat(document.getElementById('target-input').value) || 1;
+        const rawTarget = parseFloat(document.getElementById('target-input').value);
+        const targetSum = rawTarget > 0 ? rawTarget : 1;
         let p = portfolios.find(x => x.id === currentPortfolioId);
-        if(p) {
+        if(p && rawTarget > 0) {
           p.target = targetSum;
           localStorage.setItem('rgb_portfolios', JSON.stringify(portfolios));
         }
 
         let percentage = (netProfit / targetSum) * 100;
+        if (rawTarget > 0 && window.rgbFx) {
+          const gk = 'rgb_goal_hit_' + currentPortfolioId + '_' + targetSum;
+          if (percentage >= 100) {
+            if (!localStorage.getItem(gk)) {
+              localStorage.setItem(gk, '1');
+              if (window._goalFxReady) rgbFx.goal();   // nu declanșăm la încărcarea aplicației
+            }
+          } else if (percentage < 90) localStorage.removeItem(gk);
+          setTimeout(() => { window._goalFxReady = true; }, 4000);
+        }
         const displayPercent = Math.min(Math.max(percentage, 0), 100);
 
         const targetFill = document.getElementById('targetFill');
@@ -1345,7 +1387,7 @@ function scheduleRender() {
           currentBalance += pnl;
           balanceData.push(currentBalance);
           pnlData.push(pnl);
-          labels.push(b.date ? new Date(b.date).toLocaleDateString('ro-RO', {day:'2-digit', month:'short'}) : `#${idx+1}`);
+          labels.push(b.date ? new Date(b.date).toLocaleDateString((window.I18N?I18N.locale():'ro-RO'), {day:'2-digit', month:'short'}) : `#${idx+1}`);
         });
 
         if (chartInstance) chartInstance.destroy();
@@ -1550,6 +1592,8 @@ function scheduleRender() {
           // Sincronizare cu datele din LocalStorage (Cloud/Native Sync)
           const storedBets = localStorage.getItem('rgb_bets');
           bets = storedBets ? JSON.parse(storedBets) : [];
+          if (typeof reconcileXP === 'function') reconcileXP();
+          if (typeof syncBadges === 'function') syncBadges();
 
           const storedPortfolios = localStorage.getItem('rgb_portfolios');
           portfolios = storedPortfolios ? JSON.parse(storedPortfolios) : [];
@@ -1674,7 +1718,7 @@ function scheduleRender() {
           let dateStr = '-';
           if (b.date) {
             const d = new Date(b.date);
-            dateStr = d.toLocaleDateString(currentLang === 'ro' ? 'ro-RO' : 'en-GB', { day: '2-digit', month: 'short' });
+            dateStr = d.toLocaleDateString((window.I18N?I18N.locale():'en-GB'), { day: '2-digit', month: 'short' });
           }
 
           const statusLabel = b.status === 'win' ? (currentLang === 'ro' ? 'CÂȘTIGĂTOR' : 'WINNER') :
@@ -1717,7 +1761,7 @@ function scheduleRender() {
             <div class="bet-item scroll-animate ${statusClass} bet-status-${b.status}">
               <div class="soc-ticket-realistic" style="margin:0;">
                 <div class="soc-ticket-header">
-                  <span class="soc-ticket-brand" style="font-family:'Rajdhani', sans-serif; font-weight:900; font-size:22px; letter-spacing:2px;">rGdbet</span>
+                  <span class="soc-ticket-brand sb-logo"><i class="fa-solid fa-crown sb-crown"></i><span class="logo-rgd">rGd</span><span class="logo-bet">bet</span></span>
                   <div style="display:flex; align-items:center; gap:10px;">
                     <button class="ticket-share-btn" onclick="if(window.openShareModal) openShareModal('${b.id}'); else alert('Loading...');">
                       <i class="fa-solid fa-share-nodes"></i>
@@ -1726,6 +1770,8 @@ function scheduleRender() {
                   </div>
                 </div>
 
+                ${(() => { const n = Math.max(1, Math.min(5, parseInt(b.confidence) || 0)); return b.confidence ? `<div class="sb-conf"><span class="sb-conf-lbl">${currentLang === 'ro' ? 'NIVEL ÎNCREDERE' : 'CONFIDENCE'}</span><span class="sb-stars">${'★'.repeat(n)}<i>${'★'.repeat(5 - n)}</i></span></div>` : ''; })()}
+                <div class="sb-ticket-type"><b>${(b.events && b.events.length > 1) ? (currentLang === 'ro' ? 'Bilet combinat' : 'Accumulator') : (currentLang === 'ro' ? 'Bilet simplu' : 'Single')}</b><span>${(b.events && b.events.length) ? b.events.length : 1} ${currentLang === 'ro' ? 'selecții' : 'selections'}</span></div>
                 <div class="soc-ticket-body">
                   ${eventsRealisticHtml || `
                     <div class="soc-event-row">

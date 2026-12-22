@@ -43,38 +43,70 @@ window.getUserLevelData = function(xp = 0) {
 };
 
 /**
- * Adaugă sau scade XP utilizatorului curent (Ajustare Delta).
+ * STRATEGIE XP "DERIVAT DIN REALITATE" (v2)
+ * XP total = XP calculat din biletele EXISTENTE (în starea lor curentă)
+ *          + XP bonus (misiuni zilnice, serie de login) — evenimente care nu depind de bilete.
+ * Se recalculează de la zero de fiecare dată, deci schimbarea statusului, ștergerea
+ * sau editarea unui bilet se reflectă automat; nu există contor incremental care să se desincronizeze.
  */
-window.addXP = function(amount, isAdjustment = false) {
+const XP_BONUS_KEY = 'rgb_xp_bonus';
+
+function _xpReadBets() {
+  try { const b = JSON.parse(localStorage.getItem('rgb_bets') || '[]'); return Array.isArray(b) ? b : []; }
+  catch { return []; }
+}
+
+window.getBonusXP = function() { return Math.max(0, parseInt(localStorage.getItem(XP_BONUS_KEY)) || 0); };
+
+window.computeTicketsXP = function() {
+  return _xpReadBets().reduce((sum, b) => sum + (b ? calculateTicketXP(b) : 0), 0);
+};
+
+window.reconcileXP = function(opts) {
+  opts = opts || {};
   const user = getCurrentUser();
   if (!user) return;
 
-  const oldData = getUserLevelData(user.xp || 0);
-  user.xp = (user.xp || 0) + Math.floor(amount);
-  if (user.xp < 0) user.xp = 0; // Prevenim rank negativ
+  // Migrare unică: XP-ul vechi (incremental) peste cel al biletelor devine bonus.
+  if (localStorage.getItem(XP_BONUS_KEY) === null) {
+    const awarded = _xpReadBets().reduce((s, b) => s + (b ? (b.rewardedXP !== undefined ? b.rewardedXP : calculateTicketXP(b)) : 0), 0);
+    localStorage.setItem(XP_BONUS_KEY, String(Math.max(0, Math.floor((user.xp || 0) - awarded))));
+  }
 
-  const newData = getUserLevelData(user.xp);
+  const newXp = computeTicketsXP() + getBonusXP();
+  const oldXp = user.xp || 0;
+  if (newXp === oldXp && localStorage.getItem('rgb_xp') === String(newXp)) return;
+
+  const oldLvl = getUserLevelData(oldXp).level;
+  const newLvl = getUserLevelData(newXp).level;
+  user.xp = newXp;
   saveCurrentUser(user);
-  localStorage.setItem('rgb_xp', user.xp.toString());
+  localStorage.setItem('rgb_xp', String(newXp));
 
-  // Actualizăm baza de date locală
-  const users = getUsers();
-  if (users[user.username.toLowerCase()]) {
-    users[user.username.toLowerCase()].xp = user.xp;
-    saveUsers(users);
+  try {
+    const users = getUsers();
+    const k = String(user.username || '').toLowerCase();
+    if (users[k]) { users[k].xp = newXp; saveUsers(users); }
+  } catch (e) {}
+
+  if (opts.notify && newLvl > oldLvl) {
+    if (typeof showRPGLevelUp === 'function') showRPGLevelUp(newLvl);
+    else showLevelUpToast(newLvl);
   }
-
-  // Notificăm doar la creștere reală de nivel (nu la ajustări silențioase/negative)
-  if (!isAdjustment && newData.level > oldData.level) {
-    if (typeof showRPGLevelUp === 'function') {
-        showRPGLevelUp(newData.level);
-    } else {
-        showLevelUpToast(newData.level);
-    }
-  }
-
   if (typeof cloudPushData === 'function') cloudPushData();
   if (typeof updateXPUI === 'function') updateXPUI();
+};
+
+/**
+ * Compatibilitate: addXP(suma) adaugă XP BONUS (misiuni etc.). Ajustările (isAdjustment)
+ * nu mai modifică nimic manual — doar se recalculează totalul din bilete.
+ */
+window.addXP = function(amount, isAdjustment = false) {
+  if (!getCurrentUser()) return;
+  if (!isAdjustment) {
+    localStorage.setItem(XP_BONUS_KEY, String(Math.max(0, getBonusXP() + Math.floor(amount))));
+  }
+  reconcileXP({ notify: !isAdjustment });
 };
 
 /**

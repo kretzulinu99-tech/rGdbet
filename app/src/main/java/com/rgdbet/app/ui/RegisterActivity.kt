@@ -47,6 +47,7 @@ class RegisterActivity : AppCompatActivity() {
         startAnimations()
 
         binding.btnRegister.setOnClickListener { doRegister() }
+        binding.btnGoogleReg.setOnClickListener { doSocialRegister("google.com") }
         binding.tvGoLogin.setOnClickListener { finish() }
 
         setupValidation()
@@ -224,9 +225,31 @@ class RegisterActivity : AppCompatActivity() {
         val authManager = (application as RgdbetApplication).authManager
 
         lifecycleScope.launch {
-            when (val result = authManager.register(email, password, name)) {
+            when (val result = authManager.register(email, password, name, selfConfirmEmail = binding.cbConfirmEmail.isChecked)) {
                 is AuthResult.Success -> {
-                    startActivity(Intent(this@RegisterActivity, MainActivity::class.java))
+                    startActivity(authManager.homeIntent(this@RegisterActivity))
+                    finish()
+                }
+                is AuthResult.Error -> {
+                    setLoading(false)
+                    showError(result.message)
+                }
+            }
+        }
+    }
+
+    /** Creează cont nou (sau intră în cel existent) prin Google; cere acceptarea termenilor. */
+    private fun doSocialRegister(providerId: String) {
+        if (!binding.cbTerms.isChecked) {
+            showError("PROTOCOL_AGREEMENT_REQUIRED")
+            return
+        }
+        setLoading(true)
+        val authManager = (application as RgdbetApplication).authManager
+        lifecycleScope.launch {
+            when (val result = authManager.signInWithProvider(this@RegisterActivity, providerId)) {
+                is AuthResult.Success -> {
+                    startActivity(authManager.homeIntent(this@RegisterActivity))
                     finish()
                 }
                 is AuthResult.Error -> {
@@ -238,6 +261,7 @@ class RegisterActivity : AppCompatActivity() {
     }
 
     private fun setLoading(on: Boolean) {
+        binding.btnGoogleReg.isEnabled = !on
         binding.btnRegister.isEnabled = !on
         binding.progressBar.visibility = if (on) View.VISIBLE else View.GONE
         binding.tvError.visibility = View.GONE

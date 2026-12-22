@@ -4,11 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>rGdbet — Social Betting Network</title>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
-  <link href="https://fonts.googleapis.com/css2?family=Syncopate:wght@400;700&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet"/>
-  <link href="https://fonts.cdnfonts.com/css/pricedown" rel="stylesheet">
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+  <meta property="og:title" content="rGdbet — Social Betting Network">
+  <meta property="og:description" content="Urmărește și partajează bilete de pariuri cu prietenii tăi.">
+  <meta property="og:image" content="https://kretzulinu99-tech.github.io/rGdbet/rGdbet_bg.png">
+  <meta property="og:type" content="website">
+  <link rel="stylesheet" href="vendor/fa/all.min.css"/>
+  <link rel="stylesheet" href="vendor/fonts.css"/>
+  <script src="vendor/chart.umd.min.js"></script>
+  <script src="vendor/confetti.browser.min.js"></script>
   <link rel="stylesheet" href="style.css?v=16.74"/>
 </head>
 <body class="theme-neon mode-standard splash-active" data-page="home">
@@ -111,7 +114,7 @@
 
       video.onerror = () => {
         const container = document.querySelector('.splash-video-container');
-        if (container) container.innerHTML = `<div style="width:100%; height:100%; background:url('rGdbet_bg.png') center/cover;"></div>`;
+        if (container) container.innerHTML = `<div style="width:100%; height:100%; background:url('rGdbet_bg.webp') center/cover;"></div>`;
       };
     }
 
@@ -149,11 +152,11 @@
   })();
 </script>
 
-<img src="rGdbet_bg.png"
+<img src="rGdbet_bg.webp"
 class="bg-fix bg-home" alt="">
-<img src="simulator_bg.png" class="bg-fix bg-sim" alt="">
-<img src="addbet_bg.png" class="bg-fix bg-addbet" alt="">
-<img src="social_bg.png" class="bg-fix bg-social" alt="">
+<img src="simulator_bg.webp" class="bg-fix bg-sim" alt="">
+<img src="addbet_bg.webp" class="bg-fix bg-addbet" alt="">
+<img src="social_bg.webp" class="bg-fix bg-social" alt="">
 <div class="bg-overlay"></div>
 <div id="theme-fx-layer" class="theme-fx-layer"></div>
 <div id="age-gate" class="age-gate-overlay" role="dialog" aria-modal="true">
@@ -380,15 +383,30 @@ class="bg-fix bg-home" alt="">
     <div class="form-card" id="daily-quests-container"></div>
 
     <div class="rg-banner">
-      <div class="rg-banner-top"><span class="rg-badge">🔞 18+</span><span class="rg-title">PARIAZĂ RESPONSABIL</span><span class="rg-badge">🔞 18+</span></div>
-      <p class="rg-text">Această aplicație este destinată exclusiv persoanelor cu vârsta de peste 18 ani.</p>
+      <div class="rg-glow" aria-hidden="true"></div>
+      <div class="rg-sheen" aria-hidden="true"></div>
+      <div class="rg-head">
+        <div class="rg-medal"><span class="rg-medal-ring" aria-hidden="true"></span><span class="rg-medal-core">18<sup>+</sup></span></div>
+        <div class="rg-head-txt">
+          <div class="rg-title">PARIAZĂ RESPONSABIL</div>
+          <div class="rg-sub">Jocurile de noroc pot crea dependență</div>
+        </div>
+      </div>
+      <ul class="rg-rules">
+        <li><i class="fa-solid fa-triangle-exclamation"></i><span>Joacă doar cu sume pe care <b>îți permiți să le pierzi</b>.</span></li>
+        <li><i class="fa-solid fa-ban"></i><span>Pariurile <b>nu sunt o sursă de venit</b> și nu garantează câștig.</span></li>
+        <li><i class="fa-solid fa-user-lock"></i><span><b>Interzis minorilor</b> sub 18 ani.</span></li>
+      </ul>
+      <p class="rg-text">Rgdbet este o platformă de analiză statistică și comunitate. <b>Nu este operator de jocuri de noroc</b>, nu acceptă mize sau depuneri în bani reali și nu oferă câștiguri în bani.</p>
+      <a class="rg-help" href="https://jocresponsabil.ro" target="_blank" rel="noopener"><i class="fa-solid fa-hand-holding-heart"></i> Ai nevoie de ajutor? jocresponsabil.ro</a>
       <div class="rg-links">
         <button class="rg-link" onclick="showTerms()">📄 Termeni</button><span class="rg-sep">•</span>
         <button class="rg-link" onclick="showPrivacy()">🔒 Confidențialitate</button><span class="rg-sep">•</span>
-        <a class="rg-link" href="https://jocresponsabil.ro" target="_blank">🆘 Ajutor</a>
+        <a class="rg-link" href="https://www.onjn.gov.ro" target="_blank" rel="noopener">🏛️ onjn.gov.ro</a>
       </div>
-      <div class="rg-logos"><div class="rg-logo-pill">ONJN</div><div class="rg-logo-pill">GamCare</div><div class="rg-logo-pill">BeGambleAware</div></div>
-      <div style="text-align:center; font-size:9px; color:var(--text3); margin-top:10px; opacity:0.5;">v17.06 Apex Master (Neural v3.3 Master)</div>
+    </div>
+    <div style="text-align:center; margin:18px 0 24px; font-family:'Rajdhani',sans-serif; font-size:13px; color:rgba(255,255,255,0.5); letter-spacing:1px; font-weight:600;">
+      Copyright © 2026 rGdbet. Toate drepturile rezervate.
     </div>
   </div><!-- /home -->
 
@@ -422,9 +440,14 @@ class="bg-fix bg-home" alt="">
             <label style="font-size:8px; font-family:Syncopate; color:var(--text3); margin-bottom:4px; opacity:0.6;">ORA ÎNCEPERE</label>
             <input type="time" id="event-time" style="margin-bottom:0;"/>
           </div>
-          <button class="icon-btn" onclick="addEventToTicket()" style="height:39px; border-color:var(--nb); color:var(--nb); flex-shrink:0; align-self:flex-end;"><i class="fa-solid fa-plus"></i></button>
         </div>
-      <div class="sec-title" style="margin-top:12px;">EVENIMENTE PE BILET</div>
+        <button type="button" class="main-btn" id="add-match-btn" onclick="addEventToTicket()" style="width:100%;margin:0 0 8px;background:transparent;border:1px solid var(--nb);color:var(--nb);">➕ ADAUGĂ MECI PE BILET</button>
+      <label class="same-match-toggle" for="same-match-chk">
+        <input type="checkbox" id="same-match-chk"/>
+        <span class="smt-switch" aria-hidden="true"><i></i></span>
+        <span class="smt-text"><b>Același meci</b><small>alt pronostic la același meci</small></span>
+      </label>
+      <span id="ticketEventsCount" style="display:none"></span>
       <div class="events-list" id="ticketEventsList"></div>
       <div class="odds-bar" id="totalOddsBar"><span style="color:var(--text2)">Total Cotă:</span><strong id="totalOddsVal">1.00</strong></div>
       <div class="sec-title">NIVEL ÎNCREDERE</div>
@@ -437,13 +460,13 @@ class="bg-fix bg-home" alt="">
       <input type="number" id="stake"  placeholder="Miză (RON)" oninput="updateRiskMeter()"/>
       <div class="kelly-box" id="kellyBox" style="display:none;">
         <div class="kelly-prob-row">
-          <span class="kelly-prob-label"><i class="fa-solid fa-percent"></i> Probabilitate estimată de succes</span>
+          <span class="kelly-prob-label"><i class="fa-solid fa-scale-balanced"></i> Criteriul Kelly · <span id="kellyMode">AUTO</span></span>
           <span class="kelly-prob-val" id="kellyProbVal">55%</span>
         </div>
         <input type="range" id="kellyProbSlider" class="kelly-slider" min="1" max="99" value="55" step="1" oninput="onKellyProbChange(this.value)"/>
         <div class="kelly-reco" id="kellyReco">
           <i class="fa-solid fa-sparkles"></i>
-          <span id="kellyRecoText">rGdbet recomandă o miză de <strong id="kellyRecoPct">0%</strong> din Banca Curentă</span>
+          <span id="kellyRecoText">Adaugă un meci pe bilet pentru <strong id="kellyRecoPct">Kelly automat</strong></span>
         </div>
       </div>
       <div class="photo-upload-zone">
@@ -489,20 +512,14 @@ class="bg-fix bg-home" alt="">
   <!-- SOCIAL -->
   <div id="page-social" class="spa-page"><!-- buildSocialPage() --></div>
 
-  <!-- DNA -->
-  <div id="page-dna" class="spa-page"><!-- buildDnaPage() --></div>
-
   <!-- MESAJE -->
   <div id="page-messages" class="spa-page"><!-- buildMessagesPage() --></div>
 
   <!-- PROFIL -->
   <div id="page-profile" class="spa-page"><!-- buildProfilePage() --></div>
 
-  <!-- CLAUDE AI -->
-  <div id="page-ai" class="spa-page"></div>
-
   <!-- NAV — 6 butoane + central -->
-  <nav class="bottom-nav bottom-nav-6" id="bottomNav">
+  <nav class="bottom-nav" id="bottomNav">
     <button class="nav-btn active" data-page="home" onclick="navigateTo('home',this)">
       <div class="nav-icon-wrap"><i class="fa-solid fa-house"></i><div class="nav-active-dot"></div></div>
       <span class="nav-label-text">ACASĂ</span>
@@ -510,14 +527,6 @@ class="bg-fix bg-home" alt="">
     <button class="nav-btn" data-page="lab" onclick="navigateTo('lab',this)">
       <div class="nav-icon-wrap"><i class="fa-solid fa-flask"></i><div class="nav-active-dot"></div></div>
       <span class="nav-label-text">LAB</span>
-    </button>
-    <button class="nav-btn" data-page="dna" onclick="navigateTo('dna',this)">
-      <div class="nav-icon-wrap"><i class="fa-solid fa-dna"></i><div class="nav-active-dot"></div></div>
-      <span class="nav-label-text">DNA</span>
-    </button>
-    <button class="nav-btn" data-page="ai" onclick="navigateTo('ai',this)">
-      <div class="nav-icon-wrap"><i class="fa-solid fa-robot"></i><div class="nav-active-dot"></div></div>
-      <span class="nav-label-text">AI</span>
     </button>
     <button class="nav-btn-center" onclick="navigateTo('addbet',null)" aria-label="Bilete">
       <div class="nav-center-inner">
@@ -545,28 +554,93 @@ class="bg-fix bg-home" alt="">
 <!-- Terms -->
 <div id="terms-modal" class="modal-overlay" style="display:none;">
   <div class="modal-box" style="max-width:480px; width:95%;">
-    <div class="modal-header"><span class="modal-title">📄 TERMENI, CONDIȚII & CADRU JURIDIC</span><button class="modal-close" onclick="closeModal('terms-modal')"><i class="fa-solid fa-xmark"></i></button></div>
-    <div class="modal-body" style="text-align:justify; font-size:12px; line-height:1.6; max-height:60vh; overflow-y:auto; padding-right:10px;">
-      <p><strong>1. DEFINIȚIA SERVICIULUI (SIMULATOR FICTIV)</strong><br>
-      rGdbet este o platformă de <strong>simulare, monitorizare și analiză statistică</strong> a activității sportive. Toate tranzacțiile, sumele de bani (RON/EURO/etc.), cotele, profiturile sau pierderile afișate în cadrul aplicației sunt <strong>STRICT FICTIVE (VIRTUALE)</strong>. Aplicația NU colectează mize reale, NU intermediază plasarea biletelor către operatori licențiați și NU oferă câștiguri în bani reali sau bunuri cu valoare materială.</p>
-
-      <p><strong>2. CADRU JURIDIC ȘI CONFORMITATE ONJN</strong><br>
-      Conform legislației din România (OUG 77/2009), organizarea jocurilor de noroc necesită licență emisă de <strong>Oficiul Național pentru Jocuri de Noroc (ONJN)</strong>. Deoarece rGdbet NU îndeplinește criteriile unui joc de noroc (lipsa mizei reale și a posibilității de câștig real), aceasta <strong>NU intră sub jurisdicția licențierii ONJN</strong>. rGdbet funcționează ca un instrument educațional și social de tip "Bet Tracker".</p>
-
-      <p><strong>3. RESTRICȚIE DE VÂRSTĂ (18+)</strong><br>
-      Deși aplicația este un simulator, datorită tematicii legate de pariuri sportive, accesul este strict interzis persoanelor sub <strong>18 ani</strong>. Prin utilizarea rGdbet, declarați pe propria răspundere că ați împlinit vârsta legală.</p>
-
-      <p><strong>4. JOC RESPONSABIL</strong><br>
-      Pariurile sportive reale pot crea dependență și pierderi financiare. rGdbet promovează exclusiv analiza matematică și controlul bugetului. Dacă simțiți că pierdeți controlul în viața reală, accesați <a href="https://jocresponsabil.ro" target="_blank" style="color:var(--nb)">jocresponsabil.ro</a>. <em>Joacă pentru distracție, nu pentru venit!</em></p>
-
-      <p><strong>5. CONȚINUT SOCIAL ȘI COMUNITATE</strong><br>
-      Utilizatorii sunt singurii responsabili pentru mesajele și biletele partajate în secțiunea "SOCIAL". Este interzisă publicitatea către agenții ilegale, limbajul licențios sau hărțuirea membrilor. Administratorii își rezervă dreptul de a șterge conținutul neconform.</p>
-
-      <p><strong>6. PRELUCRAREA DATELOR (GDPR)</strong><br>
-      Datele sunt stocate prioritar local. În cazul utilizării funcției de Sincronizare Cloud, datele sunt stocate securizat (Firebase) exclusiv pentru restaurarea profilului pe multiple dispozitive.</p>
-
-      <p><strong>7. LIMITAREA RĂSPUNDERII</strong><br>
-      Rezultatele oferite de motorul "Apex Neural Validator" se bazează pe date publice și pot conține erori tehnice independente de rGdbet. Aplicația nu garantează succesul în pariurile reale plasate la operatori autorizați.</p>
+    <div class="modal-header"><span class="modal-title">📄 TERMENI ȘI CONDIȚII</span><button class="modal-close" onclick="closeModal('terms-modal')"><i class="fa-solid fa-xmark"></i></button></div>
+    <div class="modal-body tc-body" style="text-align:left; font-size:12px; line-height:1.6; max-height:60vh; overflow-y:auto; padding-right:10px;">
+<p><strong>Data intrării în vigoare:</strong> [DE COMPLETAT]</p>
+<p><strong>Ultima actualizare:</strong> 2026-12-22</p>
+<p class="tc-note"><strong>DRAFT.</strong> Acest document este un proiect redactat pentru Rgdbet și trebuie verificat de un avocat înainte de publicare. Câmpurile marcate <code>[DE COMPLETAT]</code> trebuie completate de dezvoltator.</p>
+<h4>0. Date despre dezvoltator</h4>
+<table class="tc-tbl">
+<tr><td>Denumire societate / dezvoltator</td><td>[DE COMPLETAT]</td></tr>
+<tr><td>CUI / CIF / Nr. Reg. Comerțului</td><td>[DE COMPLETAT]</td></tr>
+<tr><td>Sediu</td><td>[DE COMPLETAT]</td></tr>
+<tr><td>Email suport</td><td>[DE COMPLETAT]</td></tr>
+<tr><td>URL Politică de Confidențialitate</td><td>[DE COMPLETAT] (ex.: pagina <code>privacy.html</code> publicată)</td></tr>
+<tr><td>URL Ștergere date</td><td>[DE COMPLETAT] (ex.: pagina <code>data-deletion.html</code> publicată)</td></tr>
+</table>
+<h4>1. Identitatea și rolul aplicației</h4>
+<p>1.1. <strong>Rgdbet</strong> („Aplicația”) este exclusiv o platformă de <strong>analiză statistică sportivă, educare, simulare virtuală, laborator de probabilități și interacțiune socială</strong>.</p>
+<p>1.2. Aplicația <strong>NU</strong> este casă de pariuri sau operator de jocuri de noroc și <strong>NU</strong> deține licență ONJN, deoarece nu organizează jocuri de noroc. Aplicația:</p>
+<ul>
+<li><strong>nu</strong> acceptă pariuri sau mize în bani reali;</li>
+<li><strong>nu</strong> acceptă depuneri, retrageri sau alte plăți legate de jocuri de noroc;</li>
+<li><strong>nu</strong> gestionează fonduri, conturi de joc sau portofele reale;</li>
+<li><strong>nu</strong> intermediază plasarea biletelor la operatori și <strong>nu</strong> oferă câștiguri în bani sau în bunuri materiale ca urmare a simulărilor sau a clasamentelor.</li>
+</ul>
+<p>1.3. Sumele, cotele, profiturile și pierderile afișate în Aplicație sunt <strong>valori introduse de utilizator sau virtuale</strong>, folosite doar pentru evidență, statistică și simulare. Ele nu reprezintă tranzacții efectuate prin Aplicație.</p>
+<h4>2. Eligibilitate și restricție de vârstă (18+)</h4>
+<p>2.1. Accesul și utilizarea Aplicației sunt permise <strong>exclusiv persoanelor care au împlinit 18 ani</strong>.</p>
+<p>2.2. Prin crearea unui cont sau folosirea Aplicației declari pe propria răspundere că ai cel puțin 18 ani.</p>
+<p>2.3. Minorilor le este interzisă folosirea Aplicației. Dezvoltatorul poate <strong>suspenda sau șterge</strong> orice cont despre care are motive rezonabile să creadă că aparține unui minor sau că a fost creat cu date false privind vârsta.</p>
+<h4>3. Laborator, Simulator și calcule statistice (EV / probabilități)</h4>
+<p>3.1. Toate simulările, statisticile, cotele afișate, probabilitățile, calculele de valoare așteptată (EV), recomandările de miză și rezultatele funcțiilor de analiză (inclusiv cele asistate de AI) au caracter <strong>strict informativ și educațional</strong>.</p>
+<p>3.2. Acestea <strong>nu constituie</strong> consultanță financiară, de investiții sau de pariere, <strong>nu garantează</strong> niciun câștig și <strong>nu reprezintă un îndemn</strong> la a paria.</p>
+<p>3.3. Rezultatele pot conține erori, date incomplete sau întârziate, inclusiv din surse terțe. Verifici singur orice informație înainte de a o folosi.</p>
+<p>3.4. Dezvoltatorul <strong>nu răspunde</strong> pentru deciziile financiare luate de utilizatori pe platforme terțe, inclusiv la operatori licențiați.</p>
+<h4>4. Conținut generat de utilizatori (Social — bilete, texte, imagini)</h4>
+<p>4.1. Ești <strong>singurul responsabil</strong> pentru textele, biletele, imaginile, comentariile și orice alt conținut pe care îl publici („Conținutul”). Garantezi că ai dreptul să îl publici.</p>
+<p>4.2. <strong>Date personale și sensibile.</strong> Este interzis să încarci în imagini sau texte: coduri de bare sau QR, ID-uri / numere de bilet care pot fi folosite la identificare sau încasare, solduri și date de cont, date bancare sau ale cardurilor, documente de identitate sau alte date personale ale tale ori ale altor persoane. Acoperă aceste elemente înainte de a încărca o imagine.</p>
+<p>4.3. <strong>Interdicții.</strong> Este interzis Conținutul care:</p>
+<ul>
+<li>promovează sau vinde „meciuri aranjate”, „fixed matches”, informații „sigure” sau ponturi înșelătoare;</li>
+<li>conține fraudă, înșelăciune, phishing sau încearcă să obțină date ori bani de la alți utilizatori;</li>
+<li>este spam, publicitate nesolicitată sau auto-promovare repetitivă;</li>
+<li>promovează, face reclamă sau trimite către operatori de jocuri de noroc <strong>nelicențiați în România</strong> sau către site-uri neautorizate de gambling;</li>
+<li>incită la a paria, la a paria sume pe care utilizatorul nu și le permite sau la a încălca legea;</li>
+<li>este ilegal, defăimător, hărțuitor, discriminatoriu, obscen, violent sau încalcă drepturile altora (inclusiv drepturi de autor).</li>
+</ul>
+<p>4.4. <strong>Moderare.</strong> Dezvoltatorul poate, fără notificare prealabilă, să <strong>ascundă, modifice, restricționeze sau șterge</strong> orice Conținut și să <strong>suspende sau să șteargă</strong> conturi care încalcă acești Termeni.</p>
+<p>4.5. <strong>Raportare și blocare.</strong> Utilizatorii pot raporta conținut sau utilizatori abuzivi folosind funcția de raportare din Aplicație [DE COMPLETAT — vezi nota din checklist: funcția trebuie să existe în Social] sau la adresa de suport [DE COMPLETAT]. Utilizatorii pot <strong>bloca</strong> alți utilizatori. Rapoartele sunt analizate într-un termen rezonabil.</p>
+<p>4.6. Îi acorzi dezvoltatorului o licență neexclusivă, gratuită, limitată la funcționarea Aplicației, de a stoca și afișa Conținutul tău în cadrul serviciului. Păstrezi drepturile asupra Conținutului.</p>
+<h4>5. Mesaje și conduită în comunitate</h4>
+<p>5.1. Respectă ceilalți utilizatori. Sunt interzise hărțuirea, amenințările, insultele, discriminarea, impersonarea și distribuirea de date private ale altora.</p>
+<p>5.2. Este interzisă trimiterea de mesaje de tip phishing, de link-uri malițioase sau de link-uri către site-uri de gambling neautorizate ori către operatori nelicențiați în România.</p>
+<p>5.3. Nu ai voie să folosești Aplicația pentru acces neautorizat, colectare automată de date, perturbarea serviciului sau ocolirea măsurilor de securitate.</p>
+<h4>6. Abonamente și funcții premium</h4>
+<p>6.1. Unele funcții (de exemplu <strong>Laboratorul</strong> sau <strong>Simulatorul</strong>) pot fi, în prezent sau pe viitor, disponibile contra cost. [DE COMPLETAT — în versiunea actuală funcțiile premium sunt deblocate pentru toți utilizatorii; actualizează textul când introduci plata.]</p>
+<p>6.2. Plata se face <strong>exclusiv pentru servicii digitale de analiză și software</strong>, prin <strong>Google Play Billing</strong>, conform politicilor Google Play. Plata nu are legătură cu mize, depuneri sau premii în bani.</p>
+<p>6.3. Abonamentele se reînnoiesc automat până la anulare. Le poți gestiona și anula din contul Google Play. Rambursările se fac conform politicilor Google Play și legislației aplicabile.</p>
+<h4>7. Joc responsabil</h4>
+<p class="tc-note">⚠️ <strong>Jocurile de noroc pot crea dependență și pot duce la pierderi financiare și probleme personale. Joacă doar cu sume pe care îți permiți să le pierzi și nu considera pariurile o sursă de venit.</strong></p>
+<p>7.1. Rgdbet promovează analiza, controlul bugetului și conștientizarea riscului, nu pariatul.</p>
+<p>7.2. Dacă simți că pierzi controlul sau cunoști pe cineva în această situație, cere ajutor:</p>
+<ul>
+<li><strong>jocresponsabil.ro</strong> (resurse și linie de ajutor pentru jocul responsabil din România);</li>
+<li>medicul de familie sau un specialist în sănătate mintală;</li>
+<li>instrumentele de <strong>autoexcludere</strong> și de limitare disponibile în Aplicație (Profil) și la operatorii licențiați.</li>
+</ul>
+<p>7.3. Aplicația nu este adresată minorilor (vezi Secțiunea 2).</p>
+<h4>8. Date personale</h4>
+<p>8.1. Datele personale sunt prelucrate conform <strong>Politicii de Confidențialitate</strong> (GDPR / Regulamentul (UE) 2016/679): [DE COMPLETAT — URL].</p>
+<p>8.2. Poți cere ștergerea contului și a datelor asociate conform instrucțiunilor din pagina „Ștergerea datelor” [DE COMPLETAT — URL].</p>
+<h4>9. Proprietate intelectuală</h4>
+<p>Aplicația, denumirea, logo-ul, designul, codul și conținutul propriu aparțin dezvoltatorului sau licențiatorilor săi. Ți se acordă o licență personală, limitată, revocabilă și neexclusivă de utilizare. Nu ai voie să copiezi, să modifici, să decompilezi sau să redistribui Aplicația, cu excepția cazurilor permise de lege.</p>
+<h4>10. Suspendarea și închiderea contului</h4>
+<p>10.1. Poți șterge contul oricând.</p>
+<p>10.2. Dezvoltatorul poate suspenda sau închide contul în caz de încălcare a Termenilor, de fraudă, de abuz, de suspiciune de minor sau când legea o cere.</p>
+<p>10.3. La închidere, accesul la funcțiile contului încetează. Prevederile care prin natura lor trebuie să rămână în vigoare (răspundere, proprietate intelectuală, litigii) continuă să se aplice.</p>
+<h4>11. Limitarea răspunderii</h4>
+<p>Aplicația este oferită „ca atare”, fără garanții de disponibilitate neîntreruptă sau de lipsă a erorilor. În limitele permise de lege, dezvoltatorul nu răspunde pentru pierderi financiare, pentru decizii luate pe baza informațiilor din Aplicație sau pentru conținutul utilizatorilor. Nimic din acești Termeni nu limitează răspunderea care nu poate fi limitată prin lege.</p>
+<h4>12. Forță majoră</h4>
+<p>Dezvoltatorul nu răspunde pentru neexecutarea obligațiilor cauzată de evenimente aflate în afara controlului său rezonabil (de exemplu defecțiuni ale serviciilor terțe, atacuri informatice, cazuri fortuite).</p>
+<h4>13. Modificarea Termenilor</h4>
+<p>Termenii pot fi modificați. Versiunea actualizată se publică în Aplicație cu data ultimei actualizări. Continuarea utilizării după publicare înseamnă acceptarea noii versiuni. Pentru modificări semnificative, utilizatorii vor fi informați în Aplicație.</p>
+<h4>14. Legea aplicabilă și litigii</h4>
+<p>14.1. Acești Termeni sunt guvernați de <strong>legea română</strong>.</p>
+<p>14.2. Litigiile se rezolvă amiabil, iar în caz contrar de instanțele române competente [DE COMPLETAT — instanța / sediul].</p>
+<p>14.3. Consumatorii pot folosi platforma europeană de soluționare online a litigiilor (SOL) și pot apela la ANPC, conform legii.</p>
+<h4>15. Contact</h4>
+<p>[DE COMPLETAT — denumire, sediu, email suport]</p>
     </div>
     <button class="modal-confirm-btn" onclick="closeModal('terms-modal')">AM LUAT LA CUNOȘTINȚĂ</button>
   </div>
@@ -665,7 +739,7 @@ class="bg-fix bg-home" alt="">
 /* ══ SPA NAVIGATION ══ */
 let currentPage = 'home';
 let _navLock    = false;
-const NAV_ORDER = ['home','lab','dna','ai','addbet','match','social','messages','profile'];
+const NAV_ORDER = ['home','lab','addbet','match','social','messages','profile'];
 
 function navigateTo(pageId, btnEl, fromPopState) {
   if (_navLock) return;
@@ -734,12 +808,10 @@ function navigateTo(pageId, btnEl, fromPopState) {
   window.scrollTo({top:0,behavior:'smooth'});
   if (pageId==='addbet'   && typeof render          ==='function') render();
   if (pageId==='lab'      && typeof buildLabUI      ==='function') buildLabUI();
-  if (pageId==='dna'      && typeof buildDnaPage    ==='function') buildDnaPage();
   if (pageId==='match'    && typeof buildMatchUI    ==='function') buildMatchUI();
   if (pageId==='profile'  && typeof buildProfilePage==='function') buildProfilePage();
   if (pageId==='social'   && typeof buildSocialPage ==='function') buildSocialPage();
   if (pageId==='messages' && typeof buildMessagesPage==='function') buildMessagesPage();
-  if (pageId==='ai'       && typeof buildAiPage      ==='function') buildAiPage();
 }
 
 /* Tasta fizica Inapoi (Android/Chrome) — daca suntem in Profil, navigam la Acasa
@@ -895,6 +967,7 @@ if ('serviceWorker' in navigator) {
 }
 </script>
 <script src="utils.js"></script>
+<script src="feedback.js"></script>
 <script src="age-gate.js"></script>
 <script src="auth.js"></script>
 <script src="firebase-auth.js"></script>
@@ -902,10 +975,9 @@ if ('serviceWorker' in navigator) {
 <script src="gamification.js"></script>
 <script src="quests.js"></script>
 <script src="dna-engine.js"></script>
-<script src="ai-analyst.js"></script>
 <script src="social.js"></script>
+<script src="social-feed.js"></script>
 <script src="streak-effects.js"></script>
-<script src="flashscore-sync.js"></script>
 <script src="script.js?v=17.0"></script>
 <script src="simulator.js"></script>
 <script src="themes.js"></script>
@@ -916,5 +988,7 @@ if ('serviceWorker' in navigator) {
 <script src="badges.js"></script>
 <script src="notifications.js"></script>
 <script src="gambling-test.js"></script>
+<script src="i18n-d1.js"></script><script src="i18n-d2.js"></script><script src="i18n-d3.js"></script><script src="i18n-d4.js"></script><script src="i18n-d5.js"></script><script src="i18n-d6.js"></script>
+<script src="i18n.js"></script>
 </body>
 </html>

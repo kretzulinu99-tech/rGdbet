@@ -1,6 +1,10 @@
-- `[/]` System-Wide Gambling Blocking (v32.0)
-    - `[/]` Implement intent launcher in Kotlin to open Android Private DNS settings directly
-    - `[/]` Add bridge method in `MainActivity.kt` (`openPrivateDnsSettings`)
-    - `[ ]` Update frontend profile UI (`social.js`) to provide device-wide blocking guide and direct button
-- `[x]` Install Claude Code CLI (v29.0)
-- `[x]` Disable Hot Streak animation (v28.0)
+- `[x]` Robust Auth & Email Verification Fix (v42.0)
+    - `[x]` Enhance error handling and token reload in `AuthManager.kt`
+    - `[x]` Optimize password reset flow in `LoginActivity.kt`
+    - `[x]` Optimize email verification confirmation in `VerifyEmailActivity.kt`
+    - `[x]` Run build check via Gradle successfully
+- `[x]` Facebook-Style Collapsible Comments (v41.0)
+- `[x]` Real-Time Social Feed Sync (v40.0)
+- `[x]` Global Rank Cloud Synchronization (v39.0)
+- `[x]` User Search Cloud Synchronization (v38.0)
+- `[x]` Professional Transformation & Play Store Readiness (v37.0)

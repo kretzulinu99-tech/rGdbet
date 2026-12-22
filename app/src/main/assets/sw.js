@@ -1,16 +1,23 @@
-const CACHE_NAME = 'rgdbet-v17.06-cache';
+const CACHE_NAME = 'rgdbet-v17.08-cache';
 const ASSETS = [
   './',
   './index.html',
   './style.css',
   './script.js',
   './social.js',
+  './social-feed.js',
+  './i18n.js',
+  './i18n-d1.js',
+  './i18n-d2.js',
+  './i18n-d3.js',
+  './i18n-d4.js',
+  './i18n-d5.js',
+  './i18n-d6.js',
   './simulator.js',
   './themes.js',
-  './manifest.json',
   './notifications.js',
   './gamification.js',
-  './flashscore-sync.js'
+  './feedback.js'
 ];
 
 self.addEventListener('install', (event) => {
@@ -39,7 +46,7 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   event.respondWith(
     caches.match(event.request).then((response) => {
-      return response || fetch(event.request);
+      return response || fetch(event.request).catch(() => response);
     })
   );
 });

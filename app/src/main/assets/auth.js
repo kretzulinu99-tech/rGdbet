@@ -135,6 +135,17 @@ window.authLogin = function() {
    6. START SESIUNE → ascunde auth screen
 ───────────────────────────────────────────── */
 function authStartSession(user) {
+  // Asigurăm data exactă de creare
+  if (!user.createdAt) {
+    const cKey = 'rgb_user_created_' + user.username.toLowerCase();
+    let stored = localStorage.getItem(cKey);
+    if (!stored) {
+      stored = new Date().toISOString();
+      localStorage.setItem(cKey, stored);
+    }
+    user.createdAt = stored;
+  }
+
   const sess = { username: user.username, email: user.email, loginAt: new Date().toISOString() };
 
   // RESTAURARE AVATAR PERSISTENT INAINTE DE SALVARE
@@ -181,7 +192,7 @@ window.authLogout = async function() {
       // Dacă avem sistem de cloud sync, îl forțăm o ultimă dată pentru a nu pierde progresul
       if (typeof window.cloudPushData === 'function') {
         log('[Auth] Push final de date către cloud...');
-        await window.cloudPushData();
+        await Promise.race([Promise.resolve(window.cloudPushData()), new Promise(r => setTimeout(r, 3000))]);
       }
     } catch(e) {
       console.warn('[Auth] Eroare la salvarea datelor înainte de logout:', e);
@@ -191,7 +202,7 @@ window.authLogout = async function() {
   // 2. Firebase SignOut (Dacă SDK-ul e prezent și utilizatorul e logat în cloud)
   if (typeof fbAuth !== 'undefined' && fbAuth) {
     try {
-      await fbAuth.signOut();
+      await Promise.race([fbAuth.signOut(), new Promise(r => setTimeout(r, 3000))]);
       log('[Auth] Sesiune Cloud (Firebase) închisă cu succes.');
     } catch(e) {
       console.error('[Auth] Eroare la deconectarea Firebase:', e);
@@ -241,8 +252,15 @@ window.authLogout = async function() {
 function authSyncUserData(username) {
   // Incarca biletele utilizatorului (daca exista) in variabilele globale ale app-ului
   const savedBets = localStorage.getItem(authUserKey(username, 'bets'));
-  if (savedBets && typeof window._setBetsFromAuth === 'function') {
-    try { window._setBetsFromAuth(JSON.parse(savedBets)); } catch {}
+  if (savedBets) {
+    // Biletele aplicației sunt în 'rgb_bets'; restaurăm copia userului doar dacă nu există bilete locale
+    try {
+      const cur = JSON.parse(localStorage.getItem('rgb_bets') || '[]');
+      if (!Array.isArray(cur) || cur.length === 0) {
+        localStorage.setItem('rgb_bets', savedBets);
+        if (typeof window.render === 'function') window.render();
+      }
+    } catch {}
   }
   const savedBudget = localStorage.getItem(authUserKey(username, 'budget'));
   if (savedBudget) {
@@ -254,8 +272,7 @@ function authSyncUserData(username) {
 function authPersistUserData(username) {
   // Salveaza biletele curente sub namespace-ul userului
   try {
-    const betsKey = 'bets_' + (typeof getCurrentPortfolioId === 'function' ? getCurrentPortfolioId() : 'default');
-    const bets = localStorage.getItem(betsKey);
+    const bets = localStorage.getItem('rgb_bets');
     if (bets) localStorage.setItem(authUserKey(username, 'bets'), bets);
   } catch {}
   const inp = document.getElementById('budget-input');
@@ -290,7 +307,8 @@ function authComputeStats(username) {
       const key = localStorage.key(i);
       if (!key) continue;
       // Chei de tip: bets_port_X sau bets_default sau rgd_u_username_bets
-      if (key.startsWith('bets_') || key === authUserKey(username, 'bets')) {
+      // 'rgb_bets' = cheia reală a biletelor; 'bets_*' = format vechi (compatibilitate)
+      if (key === 'rgb_bets' || key.startsWith('bets_')) {
         const data = JSON.parse(localStorage.getItem(key) || '[]');
         if (!Array.isArray(data)) continue;
         data.forEach(b => {
@@ -298,7 +316,7 @@ function authComputeStats(username) {
             total++;
             if (b.status === 'win') {
               wins++;
-              profit += parseFloat(b.stake || 0) * (parseFloat(b.totalOdds || 1) - 1);
+              profit += parseFloat(b.stake || 0) * (parseFloat(b.odds || b.totalOdds || 1) - 1);
             } else {
               profit -= parseFloat(b.stake || 0);
             }
@@ -465,7 +483,7 @@ window.authExportData = function() {
   };
   for (let i = 0; i < localStorage.length; i++) {
     const key = localStorage.key(i);
-    if (key && key.startsWith('bets_')) {
+    if (key && (key === 'rgb_bets' || key.startsWith('bets_'))) {
       try {
         const data = JSON.parse(localStorage.getItem(key));
         if (Array.isArray(data)) exportData.bets.push(...data);
@@ -498,7 +516,7 @@ window.authConfirmDeleteAccount = function() {
   const keysToDelete = [];
   for (let i = 0; i < localStorage.length; i++) {
     const key = localStorage.key(i);
-    if (key && (key.startsWith('rgd_u_' + session.username) || key.startsWith('bets_'))) {
+    if (key && (key.startsWith('rgd_u_' + session.username) || key === 'rgb_bets' || key.startsWith('bets_'))) {
       keysToDelete.push(key);
     }
   }

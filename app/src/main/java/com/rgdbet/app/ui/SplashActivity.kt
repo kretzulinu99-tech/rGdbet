@@ -27,7 +27,7 @@ class SplashActivity : AppCompatActivity() {
             Log.d("SplashActivity", "State received: $state")
 
             val next = if (state is AuthState.SignedIn) {
-                Intent(this@SplashActivity, MainActivity::class.java)
+                authManager.homeIntent(this@SplashActivity)
             } else {
                 Intent(this@SplashActivity, LoginActivity::class.java)
             }

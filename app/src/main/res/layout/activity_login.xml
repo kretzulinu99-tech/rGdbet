@@ -180,6 +180,20 @@
                             android:letterSpacing="0.1" />
                     </com.google.android.material.textfield.TextInputLayout>
 
+                    <TextView
+                        android:id="@+id/tvForgot"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="end"
+                        android:layout_marginTop="10dp"
+                        android:padding="6dp"
+                        android:fontFamily="monospace"
+                        android:text="Ai uitat parola?"
+                        android:textColor="#00E5FF"
+                        android:textSize="12sp"
+                        android:clickable="true"
+                        android:focusable="true" />
+
                     <androidx.constraintlayout.widget.ConstraintLayout
                         android:id="@+id/btnLogin"
                         android:layout_width="match_parent"
@@ -257,6 +271,28 @@
                             </androidx.constraintlayout.widget.ConstraintLayout>
                         </LinearLayout>
                     </androidx.constraintlayout.widget.ConstraintLayout>
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="16dp"
+                        android:fontFamily="monospace"
+                        android:gravity="center"
+                        android:text="— SAU —"
+                        android:textColor="#AAB2C0"
+                        android:textSize="10sp" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnGoogle"
+                            android:layout_width="match_parent"
+                            android:layout_height="52dp"
+                            android:layout_marginTop="10dp"
+                            android:backgroundTint="#FFFFFF"
+                            android:text="Continuă cu Gmail / Google"
+                            android:textAllCaps="false"
+                            android:textColor="#1F1F1F"
+                            android:textStyle="bold"
+                            app:cornerRadius="12dp" />
 
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>

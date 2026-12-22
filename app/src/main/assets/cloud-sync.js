@@ -20,6 +20,8 @@ const CLOUD_KEYS = [
   'rgb_social_feed',
   'rgb_gamb_test',
   'rgb_xp',
+  'rgb_xp_bonus',
+  'rgb_badges_celebrated',
   'rgb_currency',
   'rgb_global_persistent_avatar'
 ];

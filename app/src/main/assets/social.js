@@ -42,43 +42,75 @@ window.renderAvatarContent = function(av) {
 /* ── PROFIL ENGINE ── */
 const AVATARS = ['👤','⚽','🏆','👑','🔥','💎','🦁','🐉','🌟','🎯','💥','🏅'];
 
-window.profOpenAvatarPicker = function() { document.getElementById('profAvatarModal')?.classList.add('open'); };
+function _avEnsureModal() {
+  let m = document.getElementById('profAvatarModal');
+  if (m) return m;
+  m = document.createElement('div');
+  m.id = 'profAvatarModal'; m.className = 'prof-avatar-modal';
+  m.addEventListener('click', (e) => { if (e.target === m) profCloseAvatarPicker(); });
+  m.innerHTML = `<div class="prof-avatar-box">
+    <div style="font-family:'Syncopate',sans-serif;font-size:12px;letter-spacing:2px;color:#fff;text-align:center;margin-bottom:16px;">AVATAR</div>
+    <button type="button" class="main-btn" onclick="profUploadPhoto()" style="width:100%;margin-bottom:14px;"><i class="fa-solid fa-image"></i> Încarcă din telefon</button>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px;">
+      ${AVATARS.map(a => `<button type="button" onclick="profSelectAvatar('${a}')" style="font-size:26px;padding:10px 0;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.15);border-radius:14px;cursor:pointer;">${a}</button>`).join('')}
+    </div>
+    <button type="button" onclick="profCloseAvatarPicker()" style="background:none;border:1px solid rgba(255,255,255,0.2);color:#fff;border-radius:12px;padding:10px;cursor:pointer;">Anulează</button>
+  </div>`;
+  document.body.appendChild(m);
+  return m;
+}
+window.profOpenAvatarPicker = function() { _avEnsureModal().classList.add('open'); };
 window.profCloseAvatarPicker = function() { document.getElementById('profAvatarModal')?.classList.remove('open'); };
 
+window._avApply = function(user, av) {
+  user.avatar = av;
+  const k = String(user.username || '').toLowerCase();
+  try {
+    if (av === '👤' || !av) { localStorage.removeItem('rgd_persistent_avatar_' + k); localStorage.removeItem('rgb_global_persistent_avatar'); }
+    else { localStorage.setItem('rgd_persistent_avatar_' + k, av); localStorage.setItem('rgb_global_persistent_avatar', av); }
+    const db = JSON.parse(localStorage.getItem('rgb_users_db') || '{}');
+    if (db[k]) { db[k].avatar = av; localStorage.setItem('rgb_users_db', JSON.stringify(db)); }
+  } catch (e) {}
+  saveCurrentUser(user);
+  buildProfilePage(true);
+  if (typeof authUpdateTopBar === 'function') authUpdateTopBar(user);
+};
+
 window.profUploadPhoto = function() {
-  if (typeof Android !== 'undefined' && Android.selectAvatarFromPhone) Android.selectAvatarFromPhone();
-  else {
-    const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*';
-    inp.onchange = (e) => {
-      const file = e.target.files[0]; if (!file) return;
-      const reader = new FileReader(); reader.onload = (re) => window.onAvatarUploaded(re.target.result); reader.readAsDataURL(file);
-    };
-    inp.click();
-  }
+  if (typeof Android !== 'undefined' && Android.selectAvatarFromPhone) { Android.selectAvatarFromPhone(); return; }
+  const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*';
+  inp.onchange = (e) => {
+    const file = e.target.files[0]; if (!file) return;
+    const reader = new FileReader(); reader.onload = (re) => window.onAvatarUploaded(re.target.result); reader.readAsDataURL(file);
+  };
+  inp.click();
 };
 
 window.onAvatarUploaded = function(dataUrl) {
-  const img = new Image(); img.src = dataUrl;
-  img.onload = () => {
-    const canvas = document.createElement('canvas'); const MAX_SIZE = 400;
-    let width = img.width, height = img.height;
-    if (width > height) { if (width > MAX_SIZE) { height *= MAX_SIZE / width; width = MAX_SIZE; } }
-    else { if (height > MAX_SIZE) { width *= MAX_SIZE / height; height = MAX_SIZE; } }
-    canvas.width = width; canvas.height = height;
-    const ctx = canvas.getContext('2d'); ctx.drawImage(img, 0, 0, width, height);
-    const compressedUrl = canvas.toDataURL('image/jpeg', 0.7);
-    const user = getCurrentUser();
-    if (user) {
-      user.avatar = compressedUrl; saveCurrentUser(user); buildProfilePage(true);
-      if (typeof authUpdateTopBar === 'function') authUpdateTopBar(user);
-    }
-  };
   profCloseAvatarPicker();
+  const img = new Image();
+  img.onerror = () => { if (typeof alert === 'function') alert('Imaginea nu a putut fi încărcată.'); };
+  img.onload = () => {
+    const S = 320, side = Math.min(img.width, img.height) || 1;
+    const canvas = document.createElement('canvas'); canvas.width = S; canvas.height = S;
+    canvas.getContext('2d').drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, S, S);
+    const compressedUrl = canvas.toDataURL('image/jpeg', 0.8);
+    const user = getCurrentUser();
+    if (!user) return;
+    _avApply(user, compressedUrl);
+  };
+  img.src = dataUrl;
+};
+
+/* Reîmprospătează bara XP din profil când se schimbă XP-ul (apelat de gamification/cloud-sync) */
+window.updateXPUI = function() {
+  const page = document.getElementById('page-profile');
+  if (page && document.body.classList.contains('page-profile-active') && typeof buildProfilePage === 'function') buildProfilePage(true);
 };
 
 window.profSelectAvatar = function(av) {
   const user = getCurrentUser();
-  if (user) { user.avatar = av; saveCurrentUser(user); buildProfilePage(true); if (typeof authUpdateTopBar === 'function') authUpdateTopBar(user); }
+  if (user) _avApply(user, av);
   profCloseAvatarPicker();
 };
 
@@ -131,7 +163,20 @@ window.buildProfilePage = function() {
     const savedXp = parseInt(localStorage.getItem('rgb_xp')) || 0;
     const lvl = typeof getUserLevelData === 'function' ? getUserLevelData(savedXp) : { level:1, progressPct:0, progressXP:0, requiredXP:100 };
     const avDisplay = renderAvatarContent(user.avatar);
-    const joinDate = new Date(user.createdAt || Date.now()).toLocaleDateString('ro-RO', { year:'numeric', month:'long', day:'numeric' });
+
+    // Asigurăm că avem data exactă de creare a contului salvată permanent
+    let userCreated = user.createdAt;
+    if (!userCreated && user.username) {
+      const cKey = 'rgb_user_created_' + user.username.toLowerCase();
+      userCreated = localStorage.getItem(cKey);
+      if (!userCreated) {
+        userCreated = new Date().toISOString();
+        localStorage.setItem(cKey, userCreated);
+      }
+      user.createdAt = userCreated;
+    }
+    const joinDate = new Date(userCreated || Date.now()).toLocaleDateString((window.I18N?I18N.locale():'ro-RO'), { year:'numeric', month:'long', day:'numeric' });
+
     const rankData = calcGlobalRank(user.username, savedXp);
     const currentThemeId = localStorage.getItem('rgb_theme') || 'neon';
 
@@ -164,7 +209,7 @@ window.buildProfilePage = function() {
             <div class="xp-bar-inner" style="width:${lvl.progressPct}%"></div>
           </div>
           <div style="display:flex; justify-content:space-between; margin-top:15px; font-family:'Syncopate'; font-size:9px; color:rgba(255,255,255,0.6); letter-spacing:1px; font-weight:700;">
-            <span>PROGRES: ${lvl.progressXP} / ${lvl.requiredXP} XP</span>
+            <span>${lvl.isMax ? 'PROGRES: LEVEL MAXIM' : 'PROGRES: ' + lvl.progressXP + ' / ' + lvl.requiredXP + ' XP'}</span>
             <span style="color:var(--gold); text-shadow: 0 0 10px rgba(255,204,0,0.3);">RANK GLOBAL: #${rankData.rank} / ${rankData.total}</span>
           </div>
         </div>
@@ -179,19 +224,36 @@ window.buildProfilePage = function() {
 
       <!-- VISUAL EXPERIENCE SECTION -->
       <div class="prof-section-card">
-        <div style="font-family:'Syncopate'; font-size:9px; color:rgba(255,255,255,0.3); margin-bottom:15px; letter-spacing:1px;">VISUAL EXPERIENCE</div>
+        <div class="prof-row theme-section-toggle" id="theme-section-toggle" onclick="toggleThemeSection()" style="margin:0;">
+          <div style="display:flex; align-items:center; gap:12px;"><i class="fa-solid fa-palette" style="color:var(--nb);"></i><span>Temă</span><span class="theme-current-name" id="theme-current-name">${(themesToRender.find(t => t.id === currentThemeId) || {}).label || ''}</span></div>
+          <i class="fa-solid fa-chevron-down theme-chev" id="theme-chev"></i>
+        </div>
+        <div class="theme-section-body" id="theme-section-body" style="display:none;">
         <div class="theme-selector-grid">
           ${themesToRender.map(t => `
-            <div class="theme-option-card ${t.id === currentThemeId ? 'active' : ''}" data-theme="${t.id}" onclick="setTheme('${t.id}')">
-              <div class="theme-icon-circle">${t.icon}</div>
-              <div class="theme-label-text">${t.label}</div>
+            <div class="theme-option-card ${t.id === currentThemeId ? 'active' : ''}" data-theme="${t.id}" onclick="setTheme('${t.id}');updateThemeName('${t.id}')" style="--tp-a:${t.vars['--nb']};--tp-b:${t.vars['--ng']};--tp-c:${t.vars['--gold']};--tp-g:${t.vars['--glow']};--tp-bg:${(t.bgGradient || '').replace(/"/g, '')};--tp-t:${t.vars['--text']}">
+              <div class="tx-scene">
+                <div class="tx-art"></div><div class="tx-art2"></div>
+                <svg class="tx-chart" viewBox="0 0 200 60" preserveAspectRatio="none"><defs><linearGradient id="txg-${t.id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${t.vars['--nb']}" stop-opacity=".55"/><stop offset="1" stop-color="${t.vars['--nb']}" stop-opacity="0"/></linearGradient></defs><path d="M0 48 L25 40 L50 44 L80 24 L110 30 L140 12 L170 18 L200 4 L200 60 L0 60Z" fill="url(#txg-${t.id})"/><path d="M0 48 L25 40 L50 44 L80 24 L110 30 L140 12 L170 18 L200 4" fill="none" stroke="${t.vars['--nb']}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="200" cy="4" r="3.2" fill="#fff"/></svg>
+                <div class="tx-gloss"></div>
+                <span class="tx-icon">${t.icon}</span>
+                <span class="tx-badge"><i class="fa-solid fa-check"></i> ACTIV</span>
+              </div>
+              <div class="tx-plate">
+                <div class="tx-name">${t.label}</div>
+                <div class="tx-tag">${({neon:'Futurist · Electric · Digital',obsidian:'Lux · Aur · Exclusivist',emerald:'Prosperitate · Smarald · Calm',inferno:'Putere · Foc · Intensitate',vortex:'Cosmic · Mistic · Infinit'})[t.id] || ''}</div>
+                <div class="tx-sw"><i style="background:${t.vars['--nb']}"></i><i style="background:${t.vars['--ng']}"></i><i style="background:${t.vars['--gold']}"></i><i style="background:${t.vars['--np']}"></i></div>
+              </div>
             </div>
           `).join('')}
+        </div>
         </div>
       </div>
 
       <div class="prof-section-card">
         <div style="font-family:'Syncopate'; font-size:9px; color:rgba(255,255,255,0.3); margin-bottom:15px; letter-spacing:1px;">ACCOUNT SETTINGS</div>
+        <div class="prof-row" onclick="this.querySelector('span').textContent=(rgbFx.toggle('sound')?'Sunete: pornite':'Sunete: oprite');this.querySelector('i').className='fa-solid '+(rgbFx.isSound()?'fa-volume-high':'fa-volume-xmark')"><div style="display:flex; align-items:center; gap:12px;"><i class="fa-solid ${(window.rgbFx && !rgbFx.isSound()) ? 'fa-volume-xmark' : 'fa-volume-high'}" style="color:var(--nb);"></i><span>${(window.rgbFx && !rgbFx.isSound()) ? 'Sunete: oprite' : 'Sunete: pornite'}</span></div><i class="fa-solid fa-chevron-right"></i></div>
+        <div class="prof-row" onclick="this.querySelector('span').textContent=(rgbFx.toggle('haptic')?'Vibrații: pornite':'Vibrații: oprite')"><div style="display:flex; align-items:center; gap:12px;"><i class="fa-solid fa-mobile-screen-button" style="color:var(--nb);"></i><span>${(window.rgbFx && !rgbFx.isHaptic()) ? 'Vibrații: oprite' : 'Vibrații: pornite'}</span></div><i class="fa-solid fa-chevron-right"></i></div>
         <div class="prof-row" onclick="showTerms()"><div style="display:flex; align-items:center; gap:12px;"><i class="fa-solid fa-file-contract" style="color:var(--nb);"></i><span>Termeni și Condiții</span></div><i class="fa-solid fa-chevron-right"></i></div>
         <div class="prof-row" onclick="openGamblingTest()"><div style="display:flex; align-items:center; gap:12px;"><i class="fa-solid fa-brain" style="color:var(--nb);"></i><span>Test Joc Responsabil</span></div><i class="fa-solid fa-chevron-right"></i></div>
         <div class="prof-row" onclick="exportAccountData()"><div style="display:flex; align-items:center; gap:12px;"><i class="fa-solid fa-cloud-download" style="color:var(--ng);"></i><span>Export Date Cont</span></div><i class="fa-solid fa-chevron-right"></i></div>
@@ -219,7 +281,7 @@ window.socConfirmPost = async function() {
   if (checks.length === 0) return;
   const bets = JSON.parse(localStorage.getItem('rgb_bets') || '[]');
   const selected = Array.from(checks).map(cb => bets.find(b => b.id === parseInt(cb.value))).filter(b => b);
-  const newPost = { id: 'post_' + Date.now() + '_' + user.username, author: user.username, postedAt: Date.now(), tickets: selected.map(b => ({ name: b.name, odds: b.odds, status: b.status, events: b.events || [] })), likes: [], dislikes: [], comments: [] };
+  const newPost = { id: 'post_' + Date.now() + '_' + user.username, author: user.username, postedAt: Date.now(), tickets: selected.map(b => ({ name: b.name, odds: b.odds, status: b.status, confidence: b.confidence || 0, events: b.events || [] })), likes: [], dislikes: [], comments: [] };
   if (typeof fbDb !== 'undefined' && fbReady) { try { await fbDb.collection('shared_feed').doc(newPost.id).set(newPost); } catch(e) {} }
   const posts = getPosts(); posts.unshift(newPost); savePosts(posts);
   document.getElementById('socPickModal').classList.remove('open');
@@ -281,16 +343,48 @@ window.socAddComment = async function(id) {
   inp.value = ''; socRenderFeed();
 };
 
+window.socToggleComments = function(id) {
+  const hiddenDiv = document.getElementById(`hidden-comms-${id}`);
+  const btn = document.getElementById(`toggle-btn-${id}`);
+  if (!hiddenDiv) return;
+  const isHidden = hiddenDiv.style.display === 'none';
+  hiddenDiv.style.display = isHidden ? 'block' : 'none';
+  if (btn) {
+    const totalComms = hiddenDiv.children.length;
+    btn.innerHTML = isHidden ? `<i class="fa-solid fa-chevron-up"></i> Ascunde comentariile suplimentare` : `💬 Vezi încă ${totalComms} comentarii...`;
+  }
+};
+
+let _feedUnsub = null;
+
 async function socRenderFeed() {
   const list = document.getElementById('soc-feed-list'); if (!list) return;
-  if (typeof fbDb !== 'undefined' && fbReady && !window._feedSynced) {
+
+  // Dacă avem Firebase activ, atașăm un ascultător în timp real (onSnapshot)
+  if (typeof fbDb !== 'undefined' && fbReady && !_feedUnsub) {
     try {
-      const snap = await fbDb.collection('shared_feed').orderBy('postedAt', 'desc').limit(50).get();
-      const cloudPosts = []; snap.forEach(doc => cloudPosts.push(doc.data()));
-      if (cloudPosts.length > 0) { savePosts(cloudPosts); window._feedSynced = true; }
-    } catch(e) {}
+      _feedUnsub = fbDb.collection('shared_feed').orderBy('postedAt', 'desc').limit(50)
+        .onSnapshot(snapshot => {
+          const cloudPosts = [];
+          snapshot.forEach(doc => cloudPosts.push(doc.data()));
+          if (cloudPosts.length > 0) {
+            savePosts(cloudPosts);
+            _renderFeedDom(cloudPosts);
+          }
+        }, err => {
+          log("Feed snapshot error:", err);
+        });
+    } catch(e) {
+      log("Feed snapshot setup error:", e);
+    }
   }
+
   const posts = getPosts().sort((a,b) => b.postedAt - a.postedAt);
+  _renderFeedDom(posts);
+}
+
+function _renderFeedDom(posts) {
+  const list = document.getElementById('soc-feed-list'); if (!list) return;
   if (!posts.length) { list.innerHTML = `<div class="soc-empty" style="padding:40px; text-align:center; opacity:0.4;">Nu există postări globale.</div>`; return; }
   const allUsers = getUsers(); const user = getCurrentUser();
   const curr = typeof getCurrency === 'function' ? getCurrency() : 'RON';
@@ -338,14 +432,14 @@ async function socRenderFeed() {
         });
       }
 
-      const dateStr = p.postedAt ? new Date(p.postedAt).toLocaleDateString(currentLang === 'ro' ? 'ro-RO' : 'en-GB', { day: '2-digit', month: 'short' }) : '-';
+      const dateStr = p.postedAt ? new Date(p.postedAt).toLocaleDateString((window.I18N?I18N.locale():'en-GB'), { day: '2-digit', month: 'short' }) : '-';
       const payoutVal = t.status === 'cashout' ? (t.cashoutAmount || 0).toFixed(2) : (t.status === 'loss' ? '0.00' : (t.stake * t.odds).toFixed(2));
       const payoutColor = t.status === 'win' || t.status === 'pending' ? '#2e7d32' : t.status === 'loss' ? '#d32f2f' : '#b8860b';
 
       return `
         <div class="soc-ticket-realistic" style="margin-bottom:15px; background:#fff !important; color:#000 !important;">
           <div class="soc-ticket-header">
-            <span class="soc-ticket-brand" style="font-family:'Rajdhani', sans-serif; font-weight:900; font-size:22px; letter-spacing:2px; color:#000;">rGdbet</span>
+            <span class="soc-ticket-brand sb-logo"><i class="fa-solid fa-crown sb-crown"></i><span class="logo-rgd">rGd</span><span class="logo-bet">bet</span></span>
             <div style="display:flex; align-items:center; gap:10px;">
                 <button class="ticket-share-btn" onclick="if(window.openShareModal) openShareModal('${p.id}'); else alert('Loading...');">
                   <i class="fa-solid fa-share-nodes"></i>
@@ -353,6 +447,8 @@ async function socRenderFeed() {
                 <span class="soc-ticket-stamp ${stampClass}">${statusLabel}</span>
             </div>
           </div>
+          ${(() => { const n = Math.max(1, Math.min(5, parseInt(t.confidence) || 0)); return t.confidence ? `<div class="sb-conf"><span class="sb-conf-lbl">${currentLang === 'ro' ? 'NIVEL ÎNCREDERE' : 'CONFIDENCE'}</span><span class="sb-stars">${'★'.repeat(n)}<i>${'★'.repeat(5 - n)}</i></span></div>` : ''; })()}
+          <div class="sb-ticket-type"><b>${(t.events && t.events.length > 1) ? (currentLang === 'ro' ? 'Bilet combinat' : 'Accumulator') : (currentLang === 'ro' ? 'Bilet simplu' : 'Single')}</b><span>${(t.events && t.events.length) ? t.events.length : 1} ${currentLang === 'ro' ? 'selecții' : 'selections'}</span></div>
           <div class="soc-ticket-body">${eventsHtml}</div>
           <div class="soc-ticket-footer" style="border-top: 1px dashed #000; padding-top:15px; margin-top:15px;">
             <div class="soc-total-odds-box">
@@ -402,7 +498,27 @@ async function socRenderFeed() {
         <div class="soc-int-btn"><i class="fa-regular fa-comment"></i> ${p.comments?.length || 0}</div>
       </div>
       <div class="soc-comments-section">
-        <div id="comm-list-${p.id}">${(p.comments || []).map(c => `<div class="soc-comment-item"><span class="soc-comment-author">@${c.author}</span><span class="soc-comment-text">${c.text}</span></div>`).join('')}</div>
+        <div id="comm-list-${p.id}">
+          ${(() => {
+            const comms = p.comments || [];
+            if (comms.length === 0) return '';
+            const first3 = comms.slice(0, 3);
+            const rest = comms.slice(3);
+
+            let html = first3.map(c => `<div class="soc-comment-item"><span class="soc-comment-author">@${c.author}</span><span class="soc-comment-text">${c.text}</span></div>`).join('');
+
+            if (rest.length > 0) {
+              html += `
+                <div id="hidden-comms-${p.id}" style="display:none;">
+                  ${rest.map(c => `<div class="soc-comment-item"><span class="soc-comment-author">@${c.author}</span><span class="soc-comment-text">${c.text}</span></div>`).join('')}
+                </div>
+                <div id="toggle-btn-${p.id}" style="font-size:11px; color:var(--nb); font-weight:700; cursor:pointer; margin-top:6px; margin-bottom:4px;" onclick="socToggleComments('${p.id}')">
+                  💬 Vezi încă ${rest.length} comentarii...
+                </div>`;
+            }
+            return html;
+          })()}
+        </div>
         <div class="soc-comment-input-wrap">
           <input type="text" class="soc-comment-input" id="comm-input-${p.id}" placeholder="Comentează...">
           <button class="soc-comment-send" onclick="socAddComment('${p.id}')"><i class="fa-solid fa-paper-plane"></i></button>
@@ -422,29 +538,130 @@ window.socSwitchTab = function(tab) {
   if (tab === 'search') socRenderSearch();
 };
 
-function socRenderRank() {
+window.socRenderRank = async function() {
   const container = document.getElementById('soc-panel-rank'); if (!container) return;
-  const allUsers = getUsers(); const posts = getPosts(); const currentUser = getCurrentUser();
+  container.innerHTML = `<div style="text-align:center; padding:40px; color:var(--text2); font-family:'Rajdhani';">Se încarcă clasamentul global...</div>`;
+
+  let allUsers = getUsers();
+  let posts = getPosts();
+  const currentUser = getCurrentUser();
+
+  // Sincronizare Cloud (Firebase Firestore) dacă este disponibil
+  if (typeof fbDb !== 'undefined' && fbReady) {
+    try {
+      const userSnap = await fbDb.collection('users').get();
+      userSnap.forEach(doc => {
+        const d = doc.data();
+        if (d && d.username) {
+          allUsers[d.username.toLowerCase()] = {
+            username: d.username,
+            avatar: d.avatar || '👤',
+            xp: d.xp || 0
+          };
+        }
+      });
+
+      const feedSnap = await fbDb.collection('shared_feed').orderBy('postedAt', 'desc').limit(100).get();
+      const cloudPosts = [];
+      feedSnap.forEach(doc => cloudPosts.push(doc.data()));
+      if (cloudPosts.length > 0) {
+        posts = cloudPosts;
+      }
+    } catch (e) {
+      log("Cloud rank sync error:", e);
+    }
+  }
+
   const leaderData = {};
-  Object.values(allUsers).forEach(u => { leaderData[u.username] = { username: u.username, avatar: u.avatar, xp: u.xp || 0, total: 0, wins: 0, wr: 0 }; });
-  posts.forEach(p => { if (!leaderData[p.author]) leaderData[p.author] = { username: p.author, avatar: '👤', xp: 0, total: 0, wins: 0, wr: 0 }; const tickets = p.tickets || []; tickets.forEach(t => { leaderData[p.author].total++; if (t.status === 'win') leaderData[p.author].wins++; }); });
-  const ranking = Object.values(leaderData).map(u => { u.wr = u.total > 0 ? Math.round((u.wins / u.total) * 100) : 0; u.score = (u.total * 10) + (u.wr * 5) + (u.xp * 0.1); return u; });
+  Object.values(allUsers).forEach(u => {
+    if (u && u.username) {
+      leaderData[u.username.toLowerCase()] = { username: u.username, avatar: u.avatar, xp: u.xp || 0, total: 0, wins: 0, wr: 0 };
+    }
+  });
+
+  posts.forEach(p => {
+    const authorKey = (p.author || '').toLowerCase();
+    if (!leaderData[authorKey] && p.author) {
+      leaderData[authorKey] = { username: p.author, avatar: '👤', xp: 0, total: 0, wins: 0, wr: 0 };
+    }
+    if (leaderData[authorKey]) {
+      const tickets = p.tickets || [];
+      tickets.forEach(t => {
+        leaderData[authorKey].total++;
+        if (t.status === 'win' || t.status === 'cashout') leaderData[authorKey].wins++;
+      });
+    }
+  });
+
+  const ranking = Object.values(leaderData).map(u => {
+    u.wr = u.total > 0 ? Math.round((u.wins / u.total) * 100) : 0;
+    u.score = (u.total * 10) + (u.wr * 5) + (u.xp * 0.1);
+    return u;
+  });
+
   ranking.sort((a, b) => b.score - a.score);
   const top10 = ranking.slice(0, 10);
+
+  if (top10.length === 0 || top10.every(u => u.total === 0 && u.xp === 0)) {
+    container.innerHTML = `<div class="soc-empty" style="padding:40px; text-align:center; opacity:0.5;">Niciun date în clasament momentan. Fii primul care postează un bilet în feed!</div>`;
+    return;
+  }
+
   let html = `<div class="rank-list" style="padding:10px 16px 80px;"><div style="margin-bottom:20px; font-size:18px; color:#fff; text-shadow: 0 0 15px var(--nb), 0 0 30px var(--nb); text-align:center; font-family:'Syncopate'; font-weight:800; letter-spacing:2px;">TOP 10 ELITE ANALYSTS</div>`;
-  top10.forEach((u, idx) => { const isMe = currentUser && u.username === currentUser.username; html += `<div class="rank-card" style="display:flex; align-items:center; gap:12px; background:rgba(255,255,255,0.03); border:1px solid ${isMe ? 'var(--nb)' : 'rgba(255,255,255,0.07)'}; border-radius:18px; padding:12px; margin-bottom:10px;"><div style="width:30px;">#${idx+1}</div><div class="rank-avatar">${renderAvatarContent(u.avatar)}</div><div style="flex:1;"><div style="font-weight:700; font-size:14px;">@${u.username}</div><div style="font-size:10px; opacity:0.5;">${u.total} BILETE</div></div><div style="text-align:right;"><div style="font-size:16px; font-weight:800; color:var(--ng);">${u.wr}%</div></div></div>`; });
+
+  top10.forEach((u, idx) => {
+    const isMe = currentUser && u.username.toLowerCase() === currentUser.username.toLowerCase();
+    const medal = idx === 0 ? '👑' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx+1}`;
+    html += `
+      <div class="rank-card" style="display:flex; align-items:center; gap:12px; background:rgba(255,255,255,0.03); border:1px solid ${isMe ? 'var(--nb)' : 'rgba(255,255,255,0.07)'}; border-radius:18px; padding:12px; margin-bottom:10px; cursor:pointer;" onclick="viewUserProfile('${u.username}')">
+        <div style="width:30px; font-weight:800; text-align:center; color:var(--gold);">${medal}</div>
+        <div class="rank-avatar" style="width:40px; height:40px;">${renderAvatarContent(u.avatar)}</div>
+        <div style="flex:1;">
+          <div style="font-weight:700; font-size:14px; color:#fff;">@${u.username} ${getVerificationBadge(u.username)}</div>
+          <div style="font-size:10px; opacity:0.5; font-family:'Syncopate';">${u.total} BILETE · ${u.xp} XP</div>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-size:16px; font-weight:800; color:var(--ng);">${u.wr}%</div>
+          <div style="font-size:8px; opacity:0.4; font-family:'Syncopate';">WIN RATE</div>
+        </div>
+      </div>`;
+  });
+
   container.innerHTML = html + `</div>`;
-}
+};
 
 function socRenderSearch() {
   const container = document.getElementById('soc-panel-search'); if (!container) return;
   container.innerHTML = `<div style="padding:15px 16px;"><div class="auth-input-wrap" style="margin-bottom:20px; background:rgba(255,255,255,0.05); border-radius:12px; border:1px solid rgba(0,200,255,0.2); padding:2px 10px;"><i class="fa-solid fa-magnifying-glass" style="color:var(--nb); margin-right:10px;"></i><input type="text" id="socSearchInput" placeholder="Caută analist..." style="background:none; border:none; color:#fff; padding:12px 0; width:100%; outline:none; font-family:'Rajdhani';" oninput="socPerformSearch(this.value)"></div><div id="socSearchResults"></div></div>`;
 }
 
-window.socPerformSearch = function(query) {
+window.socPerformSearch = async function(query) {
   const resultsContainer = document.getElementById('socSearchResults'); if (!resultsContainer) return;
   const q = query.trim().toLowerCase(); if (!q) { resultsContainer.innerHTML = ''; return; }
-  const allUsers = getUsers(); const matches = Object.values(allUsers).filter(u => u.username && u.username.toLowerCase().includes(q));
+
+  // 1. Căutare locală în rgd_users / rgb_users_db
+  let allUsers = getUsers();
+
+  // 2. Căutare suplimentară în Cloud (Firebase Firestore) dacă este disponibil
+  if (typeof fbDb !== 'undefined' && fbReady) {
+    try {
+      const snap = await fbDb.collection('users').get();
+      snap.forEach(doc => {
+        const data = doc.data();
+        if (data && data.username) {
+          allUsers[data.username.toLowerCase()] = {
+            username: data.username,
+            avatar: data.avatar || '👤',
+            xp: data.xp || 0
+          };
+        }
+      });
+    } catch (e) {
+      log("Cloud search error:", e);
+    }
+  }
+
+  const matches = Object.values(allUsers).filter(u => u.username && u.username.toLowerCase().includes(q));
   if (matches.length === 0) { resultsContainer.innerHTML = `<div style="text-align:center; padding:20px; opacity:0.5; font-size:13px;">Niciun utilizator găsit.</div>`; return; }
   resultsContainer.innerHTML = matches.map(u => { const vBadge = getVerificationBadge(u.username); return `<div class="rank-card" style="display:flex; align-items:center; gap:12px; background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.07); border-radius:18px; padding:12px; margin-bottom:10px; cursor:pointer;" onclick="viewUserProfile('${u.username}')"><div class="rank-avatar" style="width:45px; height:45px;">${renderAvatarContent(u.avatar)}</div><div style="flex:1;"><div style="font-weight:700; font-size:15px; color:#fff;">@${u.username} ${vBadge}</div><div style="font-size:10px; opacity:0.5; font-family:'Syncopate';">VEZI PROFIL COMPLET</div></div><i class="fa-solid fa-chevron-right"></i></div>`; }).join('');
 };
@@ -541,47 +758,17 @@ window.closeShareModal = function() {
   }
 };
 
-window.openSelfExclusionModal = function() {
-  let modal = document.getElementById('self-exclusion-modal');
-  if (!modal) {
-    modal = document.createElement('div');
-    modal.id = 'self-exclusion-modal';
-    modal.className = 'modal-overlay';
-    modal.style.display = 'none';
-    modal.innerHTML = `
-      <div class="modal-box" style="max-width:460px; width:95%;">
-        <div class="modal-header">
-          <span class="modal-title" style="color:var(--danger);"><i class="fa-solid fa-shield-halved"></i> CENTRU BLOCARE & JOC RESPONSABIL</span>
-          <button class="modal-close" onclick="closeModal('self-exclusion-modal')"><i class="fa-solid fa-xmark"></i></button>
-        </div>
-        <div class="modal-body" style="font-size:13px; line-height:1.6; color:var(--text2);">
-          <p style="margin-bottom:12px;">Protejează-te complet activând o metodă de blocare a site-urilor de gambling direct pe dispozitivul tău.</p>
 
-          <div style="background:rgba(0,200,255,0.05); border:1px solid rgba(0,200,255,0.2); border-radius:12px; padding:12px; margin-bottom:15px;">
-            <strong style="color:var(--nb); display:block; margin-bottom:4px;"><i class="fa-solid fa-mobile-screen"></i> Blocare Sistem-Wide (DNS Privat)</strong>
-            <span style="font-size:12px;">Poți bloca accesul la toate cazinourile și site-urile de pariuri din orice browser de pe acest telefon setând un DNS de familie (ex: AdGuard DNS sau Cloudflare Family).</span>
-            <button class="main-btn" style="margin-top:10px; background:var(--nb); color:#000; font-weight:800;" onclick="openSystemDnsSettings()">DESCHIDE SETĂRILE DNS DIN TELEFON</button>
-          </div>
-
-          <p style="margin-bottom:8px; color:#fff;">Sau alege o perioadă de auto-excludere virtuală în rGdbet:</p>
-          <div style="display:flex; flex-direction:column; gap:8px;">
-            <button class="main-btn" style="background:rgba(255,51,102,0.15); border:1px solid var(--danger); color:var(--danger);" onclick="triggerSelfExclusion(86400000, false)">Blocare 24 Ore</button>
-            <button class="main-btn" style="background:rgba(255,51,102,0.15); border:1px solid var(--danger); color:var(--danger);" onclick="triggerSelfExclusion(604800000, false)">Blocare 7 Zile</button>
-            <button class="main-btn" style="background:rgba(255,51,102,0.15); border:1px solid var(--danger); color:var(--danger);" onclick="triggerSelfExclusion(2592000000, false)">Blocare 30 Zile</button>
-            <button class="main-btn" style="background:var(--danger); color:#000; font-weight:800;" onclick="triggerSelfExclusion(0, true)">AUTO-EXCLUDERE DEFINITIVĂ</button>
-          </div>
-        </div>
-      </div>
-    `;
-    document.body.appendChild(modal);
-  }
-  modal.style.display = 'flex';
+window.toggleThemeSection = function () {
+  const body = document.getElementById('theme-section-body');
+  const chev = document.getElementById('theme-chev');
+  if (!body) return;
+  const open = body.style.display === 'none';
+  body.style.display = open ? 'block' : 'none';
+  if (chev) chev.style.transform = open ? 'rotate(180deg)' : '';
 };
-
-window.openSystemDnsSettings = function() {
-  if (window.Android && typeof window.Android.openPrivateDnsSettings === 'function') {
-    window.Android.openPrivateDnsSettings();
-  } else {
-    alert("Această opțiune este disponibilă în aplicația instalată pe telefonul Android.");
-  }
+window.updateThemeName = function (id) {
+  const n = document.getElementById('theme-current-name');
+  const t = (window.THEMES || []).find(x => x.id === id);
+  if (n && t) n.textContent = t.label;
 };

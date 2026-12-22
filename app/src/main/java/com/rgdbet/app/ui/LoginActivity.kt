@@ -50,6 +50,8 @@ class LoginActivity : AppCompatActivity() {
         fetchRealLotCount()
 
         binding.btnLogin.setOnClickListener { doLogin() }
+        binding.tvForgot.setOnClickListener { doForgotPassword() }
+        binding.btnGoogle.setOnClickListener { doSocialLogin("google.com") }
         binding.tvGoRegister.setOnClickListener {
             startActivity(Intent(this, RegisterActivity::class.java))
         }
@@ -260,7 +262,45 @@ class LoginActivity : AppCompatActivity() {
         lifecycleScope.launch {
             when (val result = authManager.login(email, pass)) {
                 is AuthResult.Success -> {
-                    startActivity(Intent(this@LoginActivity, MainActivity::class.java))
+                    startActivity(authManager.homeIntent(this@LoginActivity))
+                    finish()
+                }
+                is AuthResult.Error -> {
+                    setLoading(false)
+                    showError(result.message)
+                }
+            }
+        }
+    }
+
+    private fun doForgotPassword() {
+        val email = binding.etEmail.text.toString().trim()
+        val err = com.rgdbet.app.auth.AuthValidator.email(email)
+        if (err != null) {
+            binding.tilEmail.error = err
+            showError("Introdu emailul contului, apoi apasă „Ai uitat parola?”.")
+            return
+        }
+        setLoading(true)
+        val authManager = (application as RgdbetApplication).authManager
+        lifecycleScope.launch {
+            val result = authManager.sendPasswordReset(email)
+            setLoading(false)
+            when (result) {
+                is AuthResult.Success ->
+                    android.widget.Toast.makeText(this@LoginActivity, "Dacă există un cont pentru $email, ți-am trimis un email de resetare a parolei.", android.widget.Toast.LENGTH_LONG).show()
+                is AuthResult.Error -> showError(result.message)
+            }
+        }
+    }
+
+    private fun doSocialLogin(providerId: String) {
+        setLoading(true)
+        val authManager = (application as RgdbetApplication).authManager
+        lifecycleScope.launch {
+            when (val result = authManager.signInWithProvider(this@LoginActivity, providerId)) {
+                is AuthResult.Success -> {
+                    startActivity(authManager.homeIntent(this@LoginActivity))
                     finish()
                 }
                 is AuthResult.Error -> {
@@ -272,6 +312,7 @@ class LoginActivity : AppCompatActivity() {
     }
 
     private fun setLoading(on: Boolean) {
+        binding.btnGoogle.isEnabled = !on
         binding.btnLogin.isEnabled = !on
         binding.progressBar.visibility = if (on) View.VISIBLE else View.GONE
         binding.tvError.visibility = View.GONE

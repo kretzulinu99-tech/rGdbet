@@ -61,6 +61,9 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if ((application as RgdbetApplication).authManager.needsEmailVerification()) {
+            startActivity(Intent(this, VerifyEmailActivity::class.java)); finish(); return
+        }
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
@@ -86,6 +89,18 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    override fun onDestroy() {
+        recognizer.close()
+        filePathCallback?.onReceiveValue(null)
+        filePathCallback = null
+        binding.webView.apply {
+            stopLoading()
+            removeJavascriptInterface("Android")
+            destroy()
+        }
+        super.onDestroy()
+    }
+
     override fun onResume() {
         super.onResume()
         syncUserToWebView()
@@ -101,7 +116,15 @@ class MainActivity : AppCompatActivity() {
                 allowContentAccess = true
                 mediaPlaybackRequiresUserGesture = false
                 mixedContentMode = android.webkit.WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
+                cacheMode = android.webkit.WebSettings.LOAD_DEFAULT
+                setSupportZoom(false)
+                builtInZoomControls = false
+                textZoom = 100
             }
+            // Randare accelerată hardware + fără efect de overscroll (mai fluid pe telefoane slabe)
+            setLayerType(android.view.View.LAYER_TYPE_HARDWARE, null)
+            overScrollMode = android.view.View.OVER_SCROLL_NEVER
+            isVerticalScrollBarEnabled = false
 
             webViewClient = object : WebViewClient() {
                 override fun onPageFinished(view: WebView?, url: String?) {
@@ -119,6 +142,8 @@ class MainActivity : AppCompatActivity() {
                     filePathCallback: ValueCallback<Array<Uri>>?,
                     fileChooserParams: FileChooserParams?
                 ): Boolean {
+                    // Anulăm callback-ul anterior, altfel selectorul de fișiere rămâne blocat
+                    this@MainActivity.filePathCallback?.onReceiveValue(null)
                     this@MainActivity.filePathCallback = filePathCallback
                     getFileLauncher.launch("image/*")
                     return true
@@ -149,19 +174,23 @@ class MainActivity : AppCompatActivity() {
         if (currentUser is AuthState.SignedIn) {
             val email = currentUser.email ?: ""
             val username = currentUser.displayName ?: email.substringBefore("@")
+            // Valori escape-uite JSON/JS, ca un nume cu ghilimele să nu spargă scriptul (injecție JS)
+            val jsUser = JSONObject.quote(username)
+            val jsEmail = JSONObject.quote(email)
+            val jsUserKey = JSONObject.quote(username.lowercase())
 
             val js = """
                 (function() {
                     const existingUser = JSON.parse(localStorage.getItem('rgb_user') || '{}');
-                    const persistentKey = 'rgd_persistent_avatar_' + "$username".toLowerCase();
+                    const persistentKey = 'rgd_persistent_avatar_' + $jsUser.toLowerCase();
                     const globalKey = 'rgb_global_persistent_avatar';
                     const savedAvatar = localStorage.getItem(persistentKey) || localStorage.getItem(globalKey);
 
                     const user = {
-                        username: "$username",
-                        email: "$email",
+                        username: $jsUser,
+                        email: $jsEmail,
                         passwordHash: "firebase_auth",
-                        createdAt: "${System.currentTimeMillis()}",
+                        createdAt: existingUser.createdAt || "${System.currentTimeMillis()}",
                         avatar: existingUser.avatar && existingUser.avatar !== '👤' ? existingUser.avatar : (savedAvatar || "👤"),
                         theme: "neon",
                         language: "ro"
@@ -169,13 +198,13 @@ class MainActivity : AppCompatActivity() {
                     
                     // Salvăm în toate locațiile posibile folosite de scripturile web
                     const users = JSON.parse(localStorage.getItem('rgb_users_db') || '{}');
-                    users["${username.lowercase()}"] = user;
+                    users[$jsUserKey] = user;
                     localStorage.setItem('rgb_users_db', JSON.stringify(users));
                     localStorage.setItem('rgd_users', JSON.stringify(users));
                     
                     const session = {
-                        username: "$username",
-                        email: "$email",
+                        username: $jsUser,
+                        email: $jsEmail,
                         loginAt: new Date().toISOString()
                     };
                     localStorage.setItem('rgd_session', JSON.stringify(session));
@@ -202,7 +231,7 @@ class MainActivity : AppCompatActivity() {
                     const topBtn = document.getElementById('topUserBtn');
                     if (topBtn) topBtn.style.display = 'flex';
                     const nameEl = document.getElementById('topUsername');
-                    if (nameEl) nameEl.textContent = "$username".toUpperCase().substring(0, 12);
+                    if (nameEl) nameEl.textContent = $jsUser.toUpperCase().substring(0, 12);
 
                     const topAv = document.getElementById('topAvatar');
                     if (topAv) topAv.innerHTML = typeof renderAvatarContent === 'function' ? renderAvatarContent(user.avatar) : "👤";
@@ -231,14 +260,27 @@ class MainActivity : AppCompatActivity() {
                 }
         } catch (e: IOException) {
             e.printStackTrace()
+            Toast.makeText(this, "Nu s-a putut citi imaginea", Toast.LENGTH_SHORT).show()
         }
+    }
+
+    /** Redimensionează imaginea (max `maxSide` px) și o returnează ca JPEG, ca să nu depășească limitele WebView. */
+    private fun downscaleImage(uri: Uri, maxSide: Int): ByteArray? {
+        val bounds = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        contentResolver.openInputStream(uri)?.use { android.graphics.BitmapFactory.decodeStream(it, null, bounds) }
+        var sample = 1
+        while (bounds.outWidth / (sample * 2) >= maxSide || bounds.outHeight / (sample * 2) >= maxSide) sample *= 2
+        val opts = android.graphics.BitmapFactory.Options().apply { inSampleSize = sample }
+        val bmp = contentResolver.openInputStream(uri)?.use { android.graphics.BitmapFactory.decodeStream(it, null, opts) } ?: return null
+        val out = java.io.ByteArrayOutputStream()
+        bmp.compress(android.graphics.Bitmap.CompressFormat.JPEG, 85, out)
+        bmp.recycle()
+        return out.toByteArray()
     }
 
     private fun convertUriToBase64AndSendToWeb(uri: Uri, target: String = "avatar") {
         try {
-            val inputStream = contentResolver.openInputStream(uri)
-            val bytes = inputStream?.readBytes()
-            inputStream?.close()
+            val bytes = downscaleImage(uri, 1280)
 
             if (bytes != null) {
                 val base64 = android.util.Base64.encodeToString(bytes, android.util.Base64.DEFAULT)
@@ -334,6 +376,34 @@ class MainActivity : AppCompatActivity() {
             mContext.startActivity(intent)
         }
 
+        /** Meniul nativ de share (WhatsApp, Facebook, Mesaje etc.) */
+        @JavascriptInterface
+        fun shareText(text: String) {
+            runOnUiThread {
+                val send = Intent(Intent.ACTION_SEND).apply {
+                    type = "text/plain"
+                    putExtra(Intent.EXTRA_TEXT, text.take(2000))
+                }
+                try {
+                    mContext.startActivity(Intent.createChooser(send, "Distribuie").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                } catch (e: Exception) { /* nicio aplicație disponibilă */ }
+            }
+        }
+
+        /** Deschide extern doar linkuri https către WhatsApp / Facebook */
+        @JavascriptInterface
+        fun openExternal(url: String) {
+            val uri = try { Uri.parse(url) } catch (e: Exception) { return }
+            val host = uri.host?.lowercase() ?: return
+            val allowed = listOf("wa.me", "api.whatsapp.com", "www.facebook.com", "m.facebook.com", "facebook.com")
+            if (uri.scheme != "https" || host !in allowed) return
+            runOnUiThread {
+                try {
+                    mContext.startActivity(Intent(Intent.ACTION_VIEW, uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                } catch (e: Exception) { /* nicio aplicație disponibilă */ }
+            }
+        }
+
         @JavascriptInterface
         fun startOCRScan() {
             runOnUiThread {
@@ -389,26 +459,8 @@ class MainActivity : AppCompatActivity() {
 
         @JavascriptInterface
         fun isPremiumUser(): Boolean {
-            val app = mContext.applicationContext as RgdbetApplication
-            // Verificăm atât local (BillingClient) cât și remote (Firestore)
-            return app.billingManager.isPremium.value || app.premiumManager.isPremium.value
-        }
-
-        @JavascriptInterface
-        fun openPrivateDnsSettings() {
-            try {
-                // Deschide setările native de DNS Privat din Android (disponibil din Android 9+)
-                val intent = Intent(android.provider.Settings.ACTION_PRIVACY_SETTINGS)
-                mContext.startActivity(intent)
-            } catch (e: Exception) {
-                try {
-                    // Fallback la setările generale de rețea dacă intentul specific nu este suportat
-                    val fallbackIntent = Intent(android.provider.Settings.ACTION_SETTINGS)
-                    mContext.startActivity(fallbackIntent)
-                } catch (ex: Exception) {
-                    Toast.makeText(mContext, "Nu s-au putut deschide setările sistemului.", Toast.LENGTH_SHORT).show()
-                }
-            }
+            // Deblocat complet la cererea ta
+            return true
         }
     }
 }

@@ -69,33 +69,47 @@ window.openBadgesModal = function() {
 };
 
 function getUnlockedBadges() {
-  try {
-    return JSON.parse(localStorage.getItem(BADGE_STORAGE_KEY) || '[]');
-  } catch { return []; }
+  try { return JSON.parse(localStorage.getItem(BADGE_STORAGE_KEY) || '[]'); } catch { return []; }
 }
 
-function saveUnlockedBadge(id) {
-  const unlocked = getUnlockedBadges();
-  if (!unlocked.includes(id)) {
-    unlocked.push(id);
-    localStorage.setItem(BADGE_STORAGE_KEY, JSON.stringify(unlocked));
-    showBadgeUnlockCelebration(id);
-  }
-}
+const BADGE_CELEBRATED_KEY = 'rgb_badges_celebrated';
+
+/**
+ * STRATEGIE REALIZĂRI "DERIVATE DIN REALITATE":
+ * lista de insigne deblocate se recalculează din biletele curente la fiecare sincronizare.
+ * Dacă un bilet își schimbă statusul (sau e șters) și condiția nu mai e îndeplinită,
+ * insigna se retrage; dacă e îndeplinită din nou, se redeblochează (cu sărbătoare).
+ * Prima rulare după actualizare doar aliniază lista, fără confetti.
+ */
+window.syncBadges = function() {
+  let stats;
+  try { stats = getExtendedStats(); } catch (e) { return []; }
+  const achieved = BADGES_CONFIG.filter(b => (b.check(stats) || 0) >= b.goal).map(b => b.id);
+
+  const firstRun = localStorage.getItem(BADGE_CELEBRATED_KEY) === null;
+  let celebrated = [];
+  try { celebrated = JSON.parse(localStorage.getItem(BADGE_CELEBRATED_KEY) || '[]'); } catch {}
+  if (firstRun) celebrated = getUnlockedBadges().concat(achieved);
+
+  const newly = achieved.filter(id => !celebrated.includes(id));
+  localStorage.setItem(BADGE_STORAGE_KEY, JSON.stringify(achieved));
+  localStorage.setItem(BADGE_CELEBRATED_KEY, JSON.stringify(achieved.filter(id => celebrated.includes(id) || newly.includes(id))));
+
+  if (!firstRun) newly.forEach((id, i) => setTimeout(() => showBadgeUnlockCelebration(id), i * 1500));
+  return achieved;
+};
 
 function renderBadgesGrid() {
   const grid = document.getElementById('badges-grid');
   if (!grid) return;
 
   const stats = getExtendedStats();
-  const unlocked = getUnlockedBadges();
+  syncBadges();
 
   grid.innerHTML = BADGES_CONFIG.map(badge => {
     const currentProgress = badge.check(stats) || 0;
     const isUnlocked = currentProgress >= badge.goal;
     const progressPct = Math.min(100, Math.round((currentProgress / badge.goal) * 100));
-
-    if (isUnlocked && !unlocked.includes(badge.id)) saveUnlockedBadge(badge.id);
 
     return `
       <div class="badge-card ${isUnlocked ? 'unlocked' : 'locked'}" onclick="showBadgeDetail('${badge.id}')">
@@ -110,7 +124,7 @@ function renderBadgesGrid() {
         <div class="badge-progress-container">
           <div class="badge-progress-bar" style="width:${progressPct}%;background:${badge.color};"></div>
         </div>
-        <div class="badge-progress-text">${Math.floor(currentProgress)} / ${badge.goal}</div>
+        <div class="badge-progress-text">${Math.floor(Math.min(currentProgress, badge.goal))} / ${badge.goal}</div>
       </div>
     `;
   }).join('');
@@ -133,6 +147,12 @@ function getExtendedStats() {
   let currentStreak = 0, currentLossStreak = 0;
   const winDates = new Set(), winSports = new Set(), activeDays = new Set();
 
+  // Ordine cronologică reală (după data biletului, apoi după id) — seriile depind de ea
+  bets = bets.filter(Boolean).slice().sort((x, y) => {
+    const dx = String(x.date || ''), dy = String(y.date || '');
+    return dx < dy ? -1 : dx > dy ? 1 : (Number(x.id) || 0) - (Number(y.id) || 0);
+  });
+
   bets.forEach(b => {
     if (!b) return;
     const eCount = (b.events && b.events.length) || 1;
@@ -153,7 +173,8 @@ function getExtendedStats() {
       s.totalWonAmount += won;
       s.netProfit += (won - (parseFloat(b.stake) || 0));
 
-      if (b.odds > s.maxSingleOdds) s.maxSingleOdds = b.odds;
+      const oddsN = parseFloat(b.odds) || 1;
+      if (oddsN > s.maxSingleOdds) s.maxSingleOdds = oddsN;
       if (eCount > s.maxComboSize) s.maxComboSize = eCount;
 
       if (currentLossStreak >= 3) s.comebacks++;
@@ -175,6 +196,9 @@ function getExtendedStats() {
       else if (type.includes('goluri')) s.winGoals++;
       if (type.includes('cornere')) s.winCorners++;
       if (type.includes('cartonase')) s.winCards++;
+    } else if (b.status === 'cashout') {
+      // Cashout: neutru pentru serii (nu câștig, nu pierdere), dar contează în profitul real
+      s.netProfit += ((parseFloat(b.cashoutAmount) || 0) - (parseFloat(b.stake) || 0));
     } else if (b.status === 'loss') {
       currentStreak = 0;
       currentLossStreak++;

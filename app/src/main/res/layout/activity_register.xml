@@ -227,6 +227,16 @@
                         android:textSize="10sp"
                         android:buttonTint="@color/neon_green" />
 
+                    <CheckBox
+                        android:id="@+id/cbConfirmEmail"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="Confirm că adresa de email este a mea (fără link de verificare)"
+                        android:textColor="#80FFFFFF"
+                        android:textSize="10sp"
+                        android:buttonTint="@color/neon_green" />
+
                     <androidx.appcompat.widget.AppCompatButton
                         android:id="@+id/btnRegister"
                         android:layout_width="match_parent"
@@ -242,6 +252,27 @@
                         android:background="@drawable/stadium_button_bg"
                         android:textAllCaps="true"
                         android:elevation="4dp" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="16dp"
+                        android:fontFamily="monospace"
+                        android:gravity="center"
+                        android:text="— SAU —"
+                        android:textColor="#AAB2C0"
+                        android:textSize="10sp" />
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnGoogleReg"
+                            android:layout_width="match_parent"
+                            android:layout_height="52dp"
+                            android:layout_marginTop="10dp"
+                            android:backgroundTint="#FFFFFF"
+                            android:text="Înregistrare cu Gmail / Google"
+                            android:textAllCaps="false"
+                            android:textColor="#1F1F1F"
+                            android:textStyle="bold"
+                            app:cornerRadius="12dp" />
 
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>

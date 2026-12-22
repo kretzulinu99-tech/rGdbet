@@ -75,7 +75,7 @@ function renderProfileViewerOverlay(target) {
             <div class="prof-row-icon blue"><i class="fa-solid fa-calendar-check"></i></div>
             <div class="prof-row-text">
               <span class="prof-row-label">Membru din</span>
-              <span class="prof-row-sub">${new Date(target.joinedAt || Date.now()).toLocaleDateString('ro-RO', {year:'numeric', month:'long'})}</span>
+              <span class="prof-row-sub">${new Date(target.createdAt || target.joinedAt || localStorage.getItem('rgb_user_created_' + (target.username||'').toLowerCase()) || Date.now()).toLocaleDateString((window.I18N?I18N.locale():'ro-RO'), {year:'numeric', month:'long', day:'numeric'})}</span>
             </div>
           </div>
         </div>

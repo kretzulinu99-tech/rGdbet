@@ -1,0 +1,215 @@
+/* ═══ upgrade.css v2 — Rgdbet PRO · obsidian / instrument-grade ═══
+   Reguli de performanță: fără backdrop-filter, fără animații infinite, fără blur/filter animat.
+   Se animă doar opacity/transform, o singură dată, la deschidere. */
+
+/* ── Buton „Fă-ți upgrade” (static, fără animații infinite) ── */
+.btn-upgrade-elite.rg-pro {
+  background: linear-gradient(#071219, #0b1b25) padding-box, linear-gradient(135deg, #36e6f2, #2dffa6 55%, #1a8f9a) border-box !important;
+  border: 1px solid transparent; color: #eafcff; gap: 9px; padding: 11px 14px 11px 18px;
+  box-shadow: 0 0 14px rgba(54, 230, 242, .22), inset 0 1px 0 rgba(255,255,255,.1) !important;
+  animation: none !important; letter-spacing: 1px; touch-action: manipulation;
+  transition: transform .18s ease, box-shadow .18s ease;
+}
+.btn-upgrade-elite.rg-pro::before, .btn-upgrade-elite.rg-pro::after { display: none !important; }
+.btn-upgrade-elite.rg-pro:hover { transform: translateY(-1px) !important; box-shadow: 0 0 20px rgba(54,230,242,.38), inset 0 1px 0 rgba(255,255,255,.14) !important; }
+.btn-upgrade-elite.rg-pro:active { transform: scale(.97) !important; }
+.btn-upgrade-elite.rg-pro .rg-bolt { color: #36e6f2; }
+.btn-upgrade-elite.rg-pro .rg-badge {
+  font-family: 'Rajdhani', sans-serif; font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 20px;
+  color: #02130d; background: linear-gradient(90deg, #2dffa6, #36e6f2); font-variant-numeric: tabular-nums;
+}
+
+/* ── Pagina ── */
+#rg-up { position: fixed; inset: 0; z-index: 100001; background: #04070a; color: #dbe9ef; font-family: 'Rajdhani', sans-serif;
+  opacity: 0; transition: opacity .25s ease; display: flex; justify-content: center; }
+#rg-up.rg-in { opacity: 1; }
+/* fundal static: grilă + lumină ambientală (strat fix, fără repaint la scroll) */
+#rg-up::before { content: ''; position: absolute; inset: 0; pointer-events: none;
+  background:
+    radial-gradient(70% 38% at 50% 0%, rgba(54,230,242,.16), transparent 70%),
+    radial-gradient(60% 30% at 100% 55%, rgba(45,255,166,.07), transparent 70%),
+    linear-gradient(rgba(120,200,220,.045) 1px, transparent 1px) 0 0 / 32px 32px,
+    linear-gradient(90deg, rgba(120,200,220,.045) 1px, transparent 1px) 0 0 / 32px 32px; }
+#rg-up .rg-scroll { position: relative; width: 100%; max-width: 500px; height: 100%; overflow-y: auto; overflow-x: hidden;
+  overscroll-behavior: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding: 0 14px 120px; }
+#rg-up .rg-scroll::-webkit-scrollbar { display: none; }
+#rg-up .rg-top { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 2px 10px; background: linear-gradient(#04070a 70%, rgba(4,7,10,0)); }
+#rg-up .rg-brand { font-family: 'Syncopate', sans-serif; font-size: 10px; letter-spacing: 4px; color: #36e6f2; font-weight: 700; }
+#rg-up .rg-brand i { font-style: normal; color: #2dffa6; }
+#rg-up .rg-close { width: 38px; height: 38px; border-radius: 12px; border: 1px solid rgba(160,220,235,.2); background: #0a1319; color: #dbe9ef; font-size: 15px; cursor: pointer; }
+
+/* intrare, o singură dată */
+#rg-up .rg-s { opacity: 0; transform: translateY(10px); }
+#rg-up.rg-in .rg-s { animation: rgIn .45s ease-out forwards; animation-delay: calc(var(--i, 0) * 60ms); }
+@keyframes rgIn { to { opacity: 1; transform: none; } }
+
+/* carduri: suprafață „mașinată” */
+#rg-up .rg-card { position: relative; margin: 0 0 12px; padding: 14px; border-radius: 16px;
+  background: linear-gradient(180deg, #0d171e, #081015); border: 1px solid rgba(130,205,225,.14);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.06), 0 10px 24px rgba(0,0,0,.45); contain: layout paint; }
+#rg-up .rg-card.defer { content-visibility: auto; contain-intrinsic-size: auto 240px; }
+#rg-up .rg-h { font-family: 'Syncopate', sans-serif; font-size: 8px; letter-spacing: 3px; color: #7fb7c4; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+#rg-up .rg-h b { color: #36e6f2; font-weight: 700; }
+#rg-up .rg-note { font-size: 11px; line-height: 1.4; color: #6c8794; margin-top: 8px; }
+#rg-up .pos { color: #2dffa6; } #rg-up .neg { color: #ff5c7a; } #rg-up .warn { color: #ffc857; }
+
+/* operator */
+#rg-up .rg-op { display: flex; gap: 12px; align-items: center; }
+#rg-up .rg-av { width: 52px; height: 52px; flex: 0 0 52px; border-radius: 14px; display: flex; align-items: center; justify-content: center;
+  font-family: 'Syncopate', sans-serif; font-weight: 700; font-size: 20px; color: #02130d; background: linear-gradient(135deg, #36e6f2, #2dffa6); overflow: hidden; }
+#rg-up .rg-av img { width: 100%; height: 100%; object-fit: cover; }
+#rg-up .rg-who { flex: 1; min-width: 0; }
+#rg-up .rg-name { font-size: 20px; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#rg-up .rg-meta { font-size: 12px; color: #7f9aa7; }
+#rg-up .rg-chip { padding: 4px 9px; border-radius: 8px; font-family: 'Syncopate', sans-serif; font-size: 7px; letter-spacing: 1.5px; border: 1px solid rgba(255,200,87,.5); color: #ffc857; white-space: nowrap; }
+#rg-up .rg-chip.t { border-color: rgba(45,255,166,.5); color: #2dffa6; }
+#rg-up .rg-xp { margin-top: 12px; }
+#rg-up .rg-xpbar { height: 6px; border-radius: 4px; background: rgba(255,255,255,.07); overflow: hidden; }
+#rg-up .rg-xpbar i { display: block; height: 100%; border-radius: 4px; background: linear-gradient(90deg, #1a8f9a, #36e6f2, #2dffa6); }
+#rg-up .rg-xpl { display: flex; justify-content: space-between; font-size: 11px; color: #7f9aa7; margin-top: 5px; font-variant-numeric: tabular-nums; }
+
+/* titlu personalizat + comutator Free/Pro */
+#rg-up .rg-hero { padding: 6px 2px 4px; }
+#rg-up .rg-hero h2 { font-family: 'Rajdhani', sans-serif; font-size: 27px; line-height: 1.08; font-weight: 700; color: #fff; margin: 0 0 6px; }
+#rg-up .rg-hero h2 em { font-style: normal; color: #36e6f2; }
+#rg-up .rg-hero p { font-size: 14px; color: #8fa8b4; line-height: 1.35; }
+#rg-up .rg-demo { margin-top: 8px; padding: 8px 10px; border-radius: 10px; font-size: 12px; color: #ffc857; border: 1px dashed rgba(255,200,87,.45); background: rgba(255,200,87,.05); }
+#rg-up .rg-seg { display: flex; padding: 3px; margin: 12px 0; border-radius: 14px; background: #091016; border: 1px solid rgba(130,205,225,.16); position: sticky; top: 60px; z-index: 15; }
+#rg-up .rg-seg button { flex: 1; padding: 9px 4px; border: 0; border-radius: 11px; background: transparent; color: #7f9aa7; font-family: 'Syncopate', sans-serif; font-size: 8px; letter-spacing: 2px; cursor: pointer; }
+#rg-up .rg-seg button.on { background: linear-gradient(135deg, rgba(54,230,242,.22), rgba(45,255,166,.16)); color: #fff; box-shadow: inset 0 0 0 1px rgba(54,230,242,.45); }
+
+/* KPI */
+#rg-up .rg-kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+#rg-up .rg-k { padding: 10px 11px; border-radius: 12px; background: #0a141a; border: 1px solid rgba(130,205,225,.1); }
+#rg-up .rg-kl { display: block; font-family: 'Syncopate', sans-serif; font-size: 6.5px; letter-spacing: 1.6px; color: #6f8c99; margin-bottom: 4px; }
+#rg-up .rg-kv { font-size: 24px; font-weight: 700; color: #fff; font-variant-numeric: tabular-nums; line-height: 1.05; }
+#rg-up .rg-kv small { font-size: 12px; color: #7f9aa7; margin-left: 3px; font-weight: 600; }
+
+/* grafice SVG */
+#rg-up svg { display: block; width: 100%; height: auto; }
+#rg-up .ax { stroke: rgba(130,205,225,.16); stroke-width: 1; }
+#rg-up .zero { stroke: rgba(130,205,225,.4); stroke-dasharray: 3 4; stroke-width: 1; }
+#rg-up .ln { fill: none; stroke: #36e6f2; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+#rg-up .pl { display: none; }
+#rg-up.pv .pl { display: inline; }
+#rg-up .lg { display: flex; gap: 12px; flex-wrap: wrap; font-size: 11px; color: #7f9aa7; margin-top: 8px; }
+#rg-up .lg i { display: inline-block; width: 14px; height: 3px; border-radius: 2px; margin-right: 5px; vertical-align: middle; }
+
+/* free / pro */
+#rg-up .on-pro { display: none !important; }
+#rg-up.pv .on-pro { display: revert !important; }
+#rg-up.pv .on-free { display: none !important; }
+#rg-up .lk .m { color: #4b6370; letter-spacing: 2px; }
+#rg-up .lk .v { display: none; }
+#rg-up.pv .lk .m { display: none; }
+#rg-up.pv .lk .v { display: inline; }
+#rg-up .lw { position: relative; }
+#rg-up .lw .lc { opacity: .16; }
+#rg-up.pv .lw .lc { opacity: 1; }
+#rg-up .lw .lo { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  font-family: 'Syncopate', sans-serif; font-size: 8px; letter-spacing: 2px; color: #cfe6ee; text-align: center; }
+#rg-up.pv .lw .lo { display: none; }
+
+/* utilizare */
+#rg-up .rg-use { display: flex; gap: 14px; align-items: center; }
+#rg-up .rg-ring { position: relative; width: 104px; flex: 0 0 104px; }
+#rg-up .rg-ring text { fill: #fff; font-family: 'Rajdhani', sans-serif; font-weight: 700; }
+#rg-up .rg-ring .tr { fill: none; stroke: rgba(255,255,255,.08); stroke-width: 9; }
+#rg-up .rg-ring .pg { fill: none; stroke-width: 9; stroke-linecap: round; transform: rotate(-90deg); transform-origin: 50% 50%; transition: stroke-dashoffset .9s ease-out; }
+#rg-up .rg-ul { flex: 1; font-size: 14px; }
+#rg-up .rg-ul div { display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px solid rgba(130,205,225,.08); font-variant-numeric: tabular-nums; }
+#rg-up .rg-ul div span:first-child { color: #7f9aa7; }
+
+/* insight-uri */
+#rg-up .rg-ins { display: flex; gap: 10px; align-items: center; padding: 10px 0; border-top: 1px solid rgba(130,205,225,.08); }
+#rg-up .rg-ins:first-of-type { border-top: 0; }
+#rg-up .rg-ins .ic { width: 30px; height: 30px; flex: 0 0 30px; border-radius: 9px; display: flex; align-items: center; justify-content: center; background: rgba(54,230,242,.1); color: #36e6f2; font-size: 13px; }
+#rg-up .rg-ins .tx { flex: 1; min-width: 0; font-size: 14px; color: #c3d6de; line-height: 1.2; }
+#rg-up .rg-ins .tx small { display: block; font-size: 11px; color: #6c8794; }
+#rg-up .rg-ins .vl { font-weight: 700; color: #fff; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+
+/* tab-uri + tabele */
+#rg-up .rg-tabs { display: flex; gap: 6px; margin-bottom: 10px; }
+#rg-up .rg-tab { flex: 1; padding: 9px 4px; border-radius: 11px; border: 1px solid rgba(130,205,225,.16); background: #091016; color: #7f9aa7; font-family: 'Syncopate', sans-serif; font-size: 8px; letter-spacing: 2px; cursor: pointer; }
+#rg-up .rg-tab.on { color: #fff; border-color: #36e6f2; background: rgba(54,230,242,.12); }
+#rg-up .rg-pane { display: none; } #rg-up .rg-pane.on { display: block; }
+#rg-up table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+#rg-up th { text-align: right; font-family: 'Syncopate', sans-serif; font-size: 6.5px; letter-spacing: 1.5px; color: #6f8c99; padding: 4px 0 6px; font-weight: 400; }
+#rg-up th:first-child, #rg-up td:first-child { text-align: left; }
+#rg-up td { text-align: right; padding: 6px 0; border-top: 1px solid rgba(130,205,225,.08); }
+#rg-up .rg-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+
+/* sporturi */
+#rg-up .rg-sp { display: grid; grid-template-columns: 74px 1fr 64px; gap: 8px; align-items: center; margin: 7px 0; font-size: 13px; font-variant-numeric: tabular-nums; }
+#rg-up .rg-sp .tr { height: 7px; border-radius: 4px; background: rgba(255,255,255,.07); position: relative; overflow: hidden; }
+#rg-up .rg-sp .tr i { position: absolute; top: 0; bottom: 0; border-radius: 4px; }
+#rg-up .rg-sp span:last-child { text-align: right; }
+
+/* ce se schimbă */
+#rg-up .rg-ch { list-style: none; margin: 0; padding: 0; }
+#rg-up .rg-ch li { display: flex; gap: 10px; padding: 9px 0; border-top: 1px solid rgba(130,205,225,.08); font-size: 14px; line-height: 1.25; color: #c3d6de; }
+#rg-up .rg-ch li:first-child { border-top: 0; }
+#rg-up .rg-ch li::before { content: '✓'; color: #2dffa6; font-weight: 700; }
+
+/* preț + comparație */
+#rg-up .rg-price { text-align: center; }
+#rg-up .rg-old { font-size: 20px; color: #6c8794; text-decoration: line-through; text-decoration-color: #ff5c7a; font-variant-numeric: tabular-nums; }
+#rg-up .rg-now { font-size: 60px; font-weight: 700; line-height: 1; color: #2dffa6; font-variant-numeric: tabular-nums; }
+#rg-up .rg-now small { font-size: 16px; color: #aee9d3; margin-left: 4px; }
+#rg-up .rg-pills { display: flex; gap: 8px; justify-content: center; margin-top: 10px; flex-wrap: wrap; }
+#rg-up .rg-pill { padding: 4px 11px; border-radius: 20px; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
+#rg-up .rg-pill.a { background: linear-gradient(90deg, #2dffa6, #36e6f2); color: #02130d; }
+#rg-up .rg-pill.b { border: 1px solid rgba(45,255,166,.55); color: #2dffa6; }
+#rg-up .rg-cmp .r, #rg-up .rg-cmp .h { display: grid; grid-template-columns: 1.5fr .8fr 1fr; padding: 8px 0; font-size: 13px; border-top: 1px solid rgba(130,205,225,.08); }
+#rg-up .rg-cmp .h { border-top: 0; font-family: 'Syncopate', sans-serif; font-size: 7px; letter-spacing: 2px; color: #7fb7c4; }
+#rg-up .rg-cmp .pro { color: #2dffa6; font-weight: 700; } #rg-up .rg-cmp .fr { color: #7f9aa7; }
+#rg-up .rg-terms { font-size: 11px; line-height: 1.5; color: #6c8794; padding: 0 2px; }
+#rg-up .rg-test { margin: 0 0 12px; padding: 9px 11px; border-radius: 10px; font-size: 12px; color: #ffc857; border: 1px dashed rgba(255,200,87,.45); }
+
+/* bară CTA fixă */
+#rg-up .rg-bar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 30; display: flex; justify-content: center; padding: 10px 14px calc(12px + env(safe-area-inset-bottom));
+  background: linear-gradient(rgba(4,7,10,0), #04070a 38%); pointer-events: none; }
+#rg-up .rg-bar > div { pointer-events: auto; width: 100%; max-width: 472px; display: flex; align-items: center; gap: 12px; padding: 10px 10px 10px 14px; border-radius: 16px;
+  background: #0b161d; border: 1px solid rgba(54,230,242,.4); box-shadow: 0 8px 28px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.07); }
+#rg-up .rg-bp { line-height: 1; } #rg-up .rg-bp s { font-size: 12px; color: #6c8794; text-decoration-color: #ff5c7a; }
+#rg-up .rg-bp b { display: block; font-size: 24px; color: #2dffa6; font-variant-numeric: tabular-nums; } #rg-up .rg-bp b small { font-size: 11px; color: #8fb8aa; }
+#rg-up .rg-cta { flex: 1; padding: 14px 8px; border: 0; border-radius: 12px; cursor: pointer; font-family: 'Syncopate', sans-serif; font-size: 9px; font-weight: 700; letter-spacing: 1.6px;
+  color: #02130d; background: linear-gradient(90deg, #2dffa6, #36e6f2); box-shadow: 0 0 18px rgba(45,255,166,.3); touch-action: manipulation; }
+#rg-up .rg-cta:active { transform: scale(.98); }
+
+/* onboarding */
+#rg-ob { position: fixed; left: 12px; right: 12px; bottom: 82px; max-width: 476px; margin: 0 auto; z-index: 100000; padding: 14px; border-radius: 16px;
+  background: linear-gradient(180deg, #0d171e, #081015); border: 1px solid rgba(54,230,242,.4); box-shadow: 0 10px 30px rgba(0,0,0,.6);
+  color: #dbe9ef; font-family: 'Rajdhani', sans-serif; transform: translateY(24px); opacity: 0; transition: transform .35s ease, opacity .35s ease; }
+#rg-ob.rg-in { transform: none; opacity: 1; }
+#rg-ob b { font-family: 'Syncopate', sans-serif; font-size: 9px; letter-spacing: 2px; color: #36e6f2; }
+#rg-ob p { font-size: 14px; margin: 6px 0 10px; color: #a9bfca; }
+#rg-ob .rg-obrow { display: flex; gap: 6px; flex-wrap: wrap; }
+#rg-ob button { flex: 1; min-width: 90px; padding: 9px 6px; border-radius: 11px; border: 1px solid rgba(54,230,242,.4); background: rgba(54,230,242,.1); color: #fff; font-family: 'Syncopate', sans-serif; font-size: 8px; letter-spacing: 1px; cursor: pointer; }
+#rg-ob .rg-skip { flex: 0 0 auto; border-color: rgba(255,255,255,.18); background: transparent; color: #7f9aa7; }
+
+@media (prefers-reduced-motion: reduce) {
+  #rg-up, #rg-up * , #rg-ob { animation: none !important; transition: none !important; }
+  #rg-up .rg-s { opacity: 1; transform: none; }
+}
+
+/* ── Fulgere animate pe butonul „Fă-ți upgrade” (doar transform + opacity) ── */
+.btn-upgrade-elite.rg-pro { position: relative; overflow: hidden; }
+.btn-upgrade-elite.rg-pro > *:not(.rg-zaps) { position: relative; z-index: 1; }
+.rg-zaps { position: absolute; inset: 0; pointer-events: none; z-index: 0; }
+.rg-zaps i { position: absolute; font-style: normal; line-height: 1; opacity: 0; color: #36e6f2;
+  text-shadow: 0 0 6px rgba(54,230,242,.9), 0 0 12px rgba(45,255,166,.6); animation: rgZap 2.4s ease-in-out infinite; will-change: transform, opacity; }
+.rg-zaps .z1 { left: 6%;  top: 18%; font-size: 13px; animation-delay: 0s; }
+.rg-zaps .z2 { left: 26%; top: 56%; font-size: 10px; animation-delay: .7s; color: #2dffa6; }
+.rg-zaps .z3 { left: 52%; top: 8%;  font-size: 11px; animation-delay: 1.3s; }
+.rg-zaps .z4 { left: 74%; top: 52%; font-size: 14px; animation-delay: .35s; color: #2dffa6; }
+.rg-zaps .z5 { left: 90%; top: 14%; font-size: 10px; animation-delay: 1.8s; }
+@keyframes rgZap {
+  0%, 62%, 100% { opacity: 0; transform: translate(0,0) scale(.6) rotate(-12deg); }
+  66% { opacity: 1; transform: translate(2px,-2px) scale(1.15) rotate(6deg); }
+  70% { opacity: .25; transform: translate(-2px,1px) scale(.9) rotate(-8deg); }
+  75% { opacity: 1; transform: translate(3px,-4px) scale(1.2) rotate(10deg); }
+  88% { opacity: .5; transform: translate(6px,-9px) scale(1) rotate(0); }
+}
+@media (prefers-reduced-motion: reduce) { .rg-zaps { display: none; } }

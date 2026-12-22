@@ -320,7 +320,7 @@ window.socDeletePost = async function(id) {
   const p = posts.find(x => x.id === id);
   if (!p || p.author !== user.username) return;
 
-  if (!confirm(currentLang === 'ro' ? 'Ești sigur că vrei să ștergi această postare?' : 'Are you sure you want to delete this post?')) return;
+  if (!(window.rgAskConfirm ? await window.rgAskConfirm(currentLang === 'ro' ? 'Ștergi această postare?' : 'Delete this post?') : false)) return;
 
   const newPosts = posts.filter(x => x.id !== id);
   savePosts(newPosts);
@@ -556,7 +556,8 @@ window.socRenderRank = async function() {
           allUsers[d.username.toLowerCase()] = {
             username: d.username,
             avatar: d.avatar || '👤',
-            xp: d.xp || 0
+            xp: d.xp || 0,
+            bio: d.bio || (allUsers[d.username.toLowerCase()] || {}).bio || ''
           };
         }
       });
@@ -652,7 +653,8 @@ window.socPerformSearch = async function(query) {
           allUsers[data.username.toLowerCase()] = {
             username: data.username,
             avatar: data.avatar || '👤',
-            xp: data.xp || 0
+            xp: data.xp || 0,
+            bio: data.bio || (allUsers[data.username.toLowerCase()] || {}).bio || ''
           };
         }
       });

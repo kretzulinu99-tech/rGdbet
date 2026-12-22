@@ -279,8 +279,9 @@ function _doDetect() {
 
   // WIN STREAK animation disabled per user request (v28.0)
   // if      (wins   >= STREAK_THRESHOLD) _activateMode('win',  wins);
-  if (losses >= STREAK_THRESHOLD) _activateMode('loss', losses);
-  else                                  _clearMode();
+  // înlocuit de streak-theme.js (v43)
+  _clearMode();
+  if (window.streakTheme) window.streakTheme.detect();
 }
 
 /* ══════════════════════════════════════════════════════════

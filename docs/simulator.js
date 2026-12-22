@@ -1085,7 +1085,7 @@ function buildMatchUI() {
   container.innerHTML = `
     <div class="page-top-title">
       <i class="fa-solid fa-futbol" style="color:var(--ng);"></i>
-      <span>SIM — SIMULARE MECI</span>
+      <span data-no-i18n>SIM</span>
     </div>
 
     <!-- ── SETĂRI GLOBALE CARD ── -->

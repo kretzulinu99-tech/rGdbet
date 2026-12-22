@@ -1,10 +1,10 @@
 /* --- TRANSLATION DICTIONARY --- */
       const translations = {
         en: {
-          resp: "PLAY RESPONSIBLY", upgrade_btn: "UPGRADE ELITE", net_profit: "Net Profit", start_bal: "Starting Balance", win_rate: "Win Rate", recent_form: "Recent Form", target_goal: "Target Goal (RON)", realized: "realized", cashout_reset: "CASHOUT (RESET)", filter_all: "ALL", filter_pending: "PENDING", filter_win: "WIN", filter_loss: "LOSS", sport_all: "ALL SPORTS", sport_foot: "FOOTBALL", sport_ten: "TENNIS", sport_basket: "BASKETBALL", sport_other: "OTHER", sport_foot_short: "Football", sport_ten_short: "Tennis", sport_basket_short: "Basketball", sport_other_short: "Other", place_new: "PLACE NEW TICKET", match_name: "Match / Selection", odds: "Odds", events_on: "EVENTS ON TICKET", total_odds: "Total Odds:", conf_meter: "CONFIDENCE METER", ticket_name: "Ticket name (optional)", stake: "Stake (RON)", add_photo: "ADD TICKET PHOTO", no_file: "No file selected", photo_added: "Photo added!", risk_meter: "RISK METER", risk_low: "LOW RISK", risk_med: "MEDIUM RISK", risk_high: "HIGH RISK! CAUTION", add_ticket: "ADD TICKET", perf_last5: "PERFORMANCE (LAST 5)", active_hist: "ACTIVE & HISTORY TICKETS", no_tickets: "NO TICKETS FOUND", miza: "Stake:", payout: "Payout:", cashout_txt: "Cashout:", btn_win: "WIN", btn_cashout: "CASHOUT", btn_loss: "LOSS", err_odds: "Valid name and odds > 1 required!", err_stake: "Enter valid stake!", err_event: "Add at least one event!", prompt_cashout: "Enter cashout amount (RON):", alert_bal: "rGdbet: Add balance!", sport_football: "FOOTBALL", sport_tennis: "TENNIS", sport_basketball: "BASKETBALL", income_calc: "INCOME CALCULATOR", calc_btn: "CALCULATE", calc_result_label: "Period Profit:", calendar_title: "PROFIT CALENDAR", create_port: "+ Create Portfolio...", prompt_name: "New portfolio name:", prompt_bank: "Initial bank (RON):", main_bank: "Main Bank", total_budget: "Total Budget", total_tickets: "Total Tickets", sport_stats_title: "SPORT DISTRIBUTION", win_streak: "Win Streak", bh_title: "BANKROLL HEALTH & ANALYTICS", bh_roi: "ROI (RETURN ON INV.)", bh_yield: "YIELD", bh_staked: "TOTAL STAKED", bh_drawdown: "MAX DRAWDOWN", ticket: "Ticket"
+          resp: "PLAY RESPONSIBLY", upgrade_btn: "UPGRADE ELITE", net_profit: "Net Profit", start_bal: "Starting Balance", win_rate: "Win Rate", recent_form: "Recent Form", target_goal: "Target Goal (RON)", realized: "realized", cashout_reset: "CASHOUT (RESET)", filter_all: "ALL", filter_pending: "PENDING", filter_win: "WIN", filter_loss: "LOSS", sport_all: "ALL SPORTS", sport_foot: "FOOTBALL", sport_ten: "TENNIS", sport_basket: "BASKETBALL", sport_other: "OTHER", sport_foot_short: "Football", sport_ten_short: "Tennis", sport_basket_short: "Basketball", sport_other_short: "Other", place_new: "PLACE NEW TICKET", match_name: "Match / Selection", odds: "Odds", events_on: "EVENTS ON TICKET", total_odds: "Total Odds:", conf_meter: "CONFIDENCE METER", ticket_name: "Ticket name (optional)", stake: "Stake (RON)", add_photo: "ADD TICKET PHOTO", no_file: "No file selected", photo_added: "Photo added!", risk_meter: "RISK METER", risk_low: "LOW RISK", risk_med: "MEDIUM RISK", risk_high: "HIGH RISK! CAUTION", add_ticket: "ADD TICKET", perf_last5: "PERFORMANCE (LAST 5)", active_hist: "ACTIVE & HISTORY TICKETS", no_tickets: "NO TICKETS FOUND", miza: "Stake:", payout: "Payout:", cashout_txt: "Cashout:", btn_win: "WIN", btn_cashout: "CASHOUT", btn_loss: "LOSS", err_odds: "Valid name and odds > 1 required!", err_stake: "Enter valid stake!", err_event: "Add at least one event!", prompt_cashout: "Enter cashout amount (RON):", alert_bal: "rGdbet: Add balance!", sport_football: "FOOTBALL", sport_tennis: "TENNIS", sport_basketball: "BASKETBALL", income_calc: "INCOME CALCULATOR", calc_btn: "CALCULATE", calc_result_label: "Period Profit:", calendar_title: "PROFIT CALENDAR", create_port: "+ Create Portfolio...", prompt_name: "New portfolio name:", prompt_bank: "Initial bank (RON):", main_bank: "Main Bank", total_budget: "Total Budget", total_tickets: "Total Tickets", sport_stats_title: "SPORT DISTRIBUTION", win_streak: "Win Streak", bh_title: "PERFORMANCE & RISK", bh_roi: "ROI (RETURN ON INV.)", bh_yield: "YIELD", bh_staked: "TOTAL STAKED", bh_drawdown: "MAX DRAWDOWN", ticket: "Ticket"
         },
         ro: {
-          resp: "PARIAZĂ RESPONSABIL", upgrade_btn: "FĂ-ȚI UPGRADE!", net_profit: "Profit Net", start_bal: "Balanță Start", win_rate: "Rată Câștig", recent_form: "Formă Recentă", target_goal: "Obiectiv (RON)", realized: "realizat", cashout_reset: "CASHOUT (RESETARE)", filter_all: "TOATE", filter_pending: "ÎN AȘTEPTARE", filter_win: "CÂȘTIG", filter_loss: "PIERDUT", sport_all: "TOATE SPORTURILE", sport_foot: "FOTBAL", sport_ten: "TENIS", sport_basket: "BASCHET", sport_other: "ALTELE", sport_foot_short: "Fotbal", sport_ten_short: "Tenis", sport_basket_short: "Baschet", sport_other_short: "Altele", place_new: "PLASEAZĂ BILET NOU", match_name: "Nume Meci / Selecție", odds: "Cotă", events_on: "Categorie", total_odds: "Cotă Totală:", conf_meter: "NIVEL DE ÎNCREDERE", ticket_name: "Nume bilet (opțional)", stake: "Miză (RON)", add_photo: "ADAUGĂ POZĂ", no_file: "Niciun fișier selectat", photo_added: "Poză adăugată!", risk_meter: "NIVEL DE RISC", risk_low: "RISC SCĂZUT", risk_med: "RISC MEDIU", risk_high: "RISC RIDICAT! ATENȚIE", add_ticket: "ADAUGĂ BILET", perf_last5: "PERFORMANȚĂ (ULTIMELE 5)", active_hist: "BILETE ACTIVE & ISTORIC", no_tickets: "NICIUN BILET GĂSIT", miza: "Miză:", payout: "Câștig:", cashout_txt: "Cashout:", btn_win: "CÂȘTIG", btn_cashout: "CASHOUT", btn_loss: "PIERDUT", err_odds: "Introduceți nume și cotă > 1!", err_stake: "Introduceți o miză validă!", err_event: "Adăugați minim un EVENIMENT!", prompt_cashout: "Suma de cashout (RON):", alert_bal: "rGdbet: Adaugă balanță!", sport_football: "FOTBAL", sport_tennis: "TENIS", sport_basketball: "BASCHET", income_calc: "CALCULATOR VENIT", calc_btn: "CALCULEAZĂ", calc_result_label: "Profit Perioadă:", calendar_title: "CALENDAR PROFIT", create_port: "+ Creare Portofoliu...", prompt_name: "Nume portofoliu nou:", prompt_bank: "Bancă inițială (RON):", main_bank: "Banca Principală", total_budget: "Buget Total", total_tickets: "Total Bilete", sport_stats_title: "DISTRIBUȚIE SPORTURI", win_streak: "Serie Victorie", bh_title: "BANKROLL HEALTH & ANALYTICS", bh_roi: "ROI (RETURN ON INV.)", bh_yield: "YIELD (RANDAMENT)", bh_staked: "TOTAL MIZAT", bh_drawdown: "MAX DRAWDOWN", ticket: "Bilet"
+          resp: "PARIAZĂ RESPONSABIL", upgrade_btn: "FĂ-ȚI UPGRADE!", net_profit: "Profit Net", start_bal: "Balanță Start", win_rate: "Rată Câștig", recent_form: "Formă Recentă", target_goal: "Obiectiv (RON)", realized: "realizat", cashout_reset: "CASHOUT (RESETARE)", filter_all: "TOATE", filter_pending: "ÎN AȘTEPTARE", filter_win: "CÂȘTIG", filter_loss: "PIERDUT", sport_all: "TOATE SPORTURILE", sport_foot: "FOTBAL", sport_ten: "TENIS", sport_basket: "BASCHET", sport_other: "ALTELE", sport_foot_short: "Fotbal", sport_ten_short: "Tenis", sport_basket_short: "Baschet", sport_other_short: "Altele", place_new: "PLASEAZĂ BILET NOU", match_name: "Nume Meci / Selecție", odds: "Cotă", events_on: "Categorie", total_odds: "Cotă Totală:", conf_meter: "NIVEL DE ÎNCREDERE", ticket_name: "Nume bilet (opțional)", stake: "Miză (RON)", add_photo: "ADAUGĂ POZĂ", no_file: "Niciun fișier selectat", photo_added: "Poză adăugată!", risk_meter: "NIVEL DE RISC", risk_low: "RISC SCĂZUT", risk_med: "RISC MEDIU", risk_high: "RISC RIDICAT! ATENȚIE", add_ticket: "ADAUGĂ BILET", perf_last5: "PERFORMANȚĂ (ULTIMELE 5)", active_hist: "BILETE ACTIVE & ISTORIC", no_tickets: "NICIUN BILET GĂSIT", miza: "Miză:", payout: "Câștig:", cashout_txt: "Cashout:", btn_win: "CÂȘTIG", btn_cashout: "CASHOUT", btn_loss: "PIERDUT", err_odds: "Introduceți nume și cotă > 1!", err_stake: "Introduceți o miză validă!", err_event: "Adăugați minim un EVENIMENT!", prompt_cashout: "Suma de cashout (RON):", alert_bal: "rGdbet: Adaugă balanță!", sport_football: "FOTBAL", sport_tennis: "TENIS", sport_basketball: "BASCHET", income_calc: "CALCULATOR VENIT", calc_btn: "CALCULEAZĂ", calc_result_label: "Profit Perioadă:", calendar_title: "CALENDAR PROFIT", create_port: "+ Creare Portofoliu...", prompt_name: "Nume portofoliu nou:", prompt_bank: "Bancă inițială (RON):", main_bank: "Banca Principală", total_budget: "Buget Total", total_tickets: "Total Bilete", sport_stats_title: "DISTRIBUȚIE SPORTURI", win_streak: "Serie Victorie", bh_title: "PERFORMANȚĂ & RISC", bh_roi: "ROI (RETURN ON INV.)", bh_yield: "YIELD (RANDAMENT)", bh_staked: "TOTAL MIZAT", bh_drawdown: "MAX DRAWDOWN", ticket: "Bilet"
         },
         it: {
           resp: "GIOCA RESPONSABILMENTE", upgrade_btn: "PASSA A ELITE", net_profit: "Profitto Netto", start_bal: "Saldo Iniziale", win_rate: "Vittorie", recent_form: "Forma", target_goal: "Obiettivo (RON)", realized: "realizzato", cashout_reset: "INCASSA (RESET)", filter_all: "TUTTI", filter_pending: "IN ATTESA", filter_win: "VINTI", filter_loss: "PERSI", sport_all: "TUTTI GLI SPORT", sport_foot: "CALCIO", sport_ten: "TENNIS", sport_basket: "BASKET", sport_other: "ALTRO", sport_foot_short: "Calcio", sport_ten_short: "Tennis", sport_basket_short: "Basket", sport_other_short: "Altro", place_new: "NUOVO BIGLIETTO", match_name: "Nome Partita", odds: "Quota", events_on: "EVENTI SUL BIGLIETTO", total_odds: "Quota Totale:", conf_meter: "LIVELLO FIDUCIA", ticket_name: "Nome biglietto", stake: "Puntata (RON)", add_photo: "AGGIUNGI FOTO", no_file: "Nessun file", photo_added: "Foto aggiunta!", risk_meter: "LIVELLO RISCHIO", risk_low: "RISCHIO BASSO", risk_med: "RISCHIO MEDIO", risk_high: "RISCHIO ALTO!", add_ticket: "AGGIUNGI BIGLIETTO", perf_last5: "RENDIMENTO (ULTIME 5)", active_hist: "BIGLIETTI ATTIVI E STORICO", no_tickets: "NESSUN BIGLIETTO", miza: "Puntata:", payout: "Vincita:", cashout_txt: "Incasso:", btn_win: "VINTA", btn_cashout: "INCASSA", btn_loss: "PERSA", err_odds: "Inserisci nome e quota > 1!", err_stake: "Puntata valida!", err_event: "Aggiungi un evento!", prompt_cashout: "Importo incasso (RON):", alert_bal: "rGdbet: Aggiungi saldo!", sport_football: "CALCIO", sport_tennis: "TENNIS", sport_basketball: "BASKET", income_calc: "CALCOLATORE ENTRATE", calc_btn: "CALCOLA", calc_result_label: "Profitto periodo:", calendar_title: "CALENDARIO PROFITTO", create_port: "+ Crea Portfolio...", prompt_name: "Nome nuovo portfolio:", prompt_bank: "Banca iniziale (RON):", main_bank: "Banca Principale", total_budget: "Budget Totale", total_tickets: "Totale Biglietti"
@@ -737,7 +737,7 @@ function scheduleRender() {
             } else {
                 alert('Ai atins limita de 20 bilete/lună pentru contul FREE. Fă upgrade pentru nelimitat!');
             }
-            if (typeof openUpgradeAction === 'function') openUpgradeAction();
+            if (typeof openUpgradeAction === 'function') openUpgradeAction('tickets');
             return;
           }
         }
@@ -1368,132 +1368,215 @@ function scheduleRender() {
         }
       }
 
+      let chartRange = localStorage.getItem('rgb_chart_range') || 'all';
+      function setChartRange(r) {
+        chartRange = r;
+        localStorage.setItem('rgb_chart_range', r);
+        updateChart();
+      }
+
       function updateChart() {
         const canvas = document.getElementById('mainChart');
         if (!canvas || typeof Chart === 'undefined') return;
 
-        const ctx = canvas.getContext('2d');
-        let p = portfolios.find(x => x.id === currentPortfolioId) || { budget: 1000 };
-        let settledBets = getCurrentBets().filter(b => b.status === 'win' || b.status === 'loss' || b.status === 'cashout');
-        settledBets.sort((a, b) => a.id - b.id);
+        const locale = (window.I18N && I18N.locale) ? I18N.locale() : 'ro-RO';
+        const cur = getCurrency();
+        const settled = getCurrentBets()
+          .filter(b => b.status === 'win' || b.status === 'loss' || b.status === 'cashout')
+          .sort((a, b) => a.id - b.id);
 
-        let balanceData = [p.budget];
-        let pnlData = [0];
-        let labels = ['START'];
-        let currentBalance = p.budget;
+        const pnlOf = b => b.status === 'win' ? (b.stake * b.odds) - b.stake
+                         : b.status === 'loss' ? -b.stake
+                         : (b.cashoutAmount - b.stake);
 
-        settledBets.forEach((b, idx) => {
-          let pnl = b.status === 'win' ? (b.stake * b.odds) - b.stake : (b.status === 'loss' ? -b.stake : (b.cashoutAmount - b.stake));
-          currentBalance += pnl;
-          balanceData.push(currentBalance);
-          pnlData.push(pnl);
-          labels.push(b.date ? new Date(b.date).toLocaleDateString((window.I18N?I18N.locale():'ro-RO'), {day:'2-digit', month:'short'}) : `#${idx+1}`);
+        // Serie cumulativa de profit (start = 0)
+        let cum = 0;
+        const full = settled.map((b, i) => {
+          const pnl = pnlOf(b);
+          cum += pnl;
+          return { pnl, cum, label: b.date ? new Date(b.date).toLocaleDateString(locale, { day: '2-digit', month: 'short' }) : '#' + (i + 1) };
         });
+        const totalProfit = cum;
 
-        if (chartInstance) chartInstance.destroy();
+        // Interval selectat
+        const n = chartRange === '10' ? 10 : chartRange === '30' ? 30 : full.length;
+        const slice = full.slice(-n);
+        const base = slice.length && full.length > slice.length ? full[full.length - slice.length - 1].cum : 0;
+        const rangeProfit = slice.length ? slice[slice.length - 1].cum - base : 0;
 
-        const lineColor = currentWallpaperMode === 'gold' ? '#ffcc00' : '#00FAFF';
-        const rgb = lineColor === '#ffcc00' ? '255, 204, 0' : '0, 250, 255';
+        const points = [{ pnl: 0, cum: base, label: 'START' }].concat(slice);
+        const data = points.map(p => +p.cum.toFixed(2));
+        const hasData = slice.length > 0;
 
-        // HUD & Tactical Plugin
-        const tacticalHudPlugin = {
-          id: 'tacticalHud',
-          beforeDraw: (chart) => {
-            const {ctx, chartArea: {top, bottom, left, right, width, height}} = chart;
+        // HUD
+        const fmt = v => (v >= 0 ? '+' : '−') + Math.abs(v).toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        const valEl = document.getElementById('pc-value');
+        if (valEl) {
+          valEl.textContent = fmt(rangeProfit) + ' ' + cur;
+          valEl.className = 'pc-value ' + (rangeProfit > 0 ? 'pos' : rangeProfit < 0 ? 'neg' : '');
+        }
+        const subEl = document.getElementById('pc-sub');
+        if (subEl) subEl.textContent = hasData ? slice.length + ' / ' + full.length + ' BETS' : 'NO SETTLED BETS';
+        document.querySelectorAll('.pc-range button').forEach(btn =>
+          btn.classList.toggle('active', btn.dataset.range === chartRange));
+        const wrap = canvas.closest('.chart-wrap');
+        if (wrap) wrap.classList.toggle('pc-empty', !hasData);
+
+        const GREEN = '0, 255, 157', RED = '255, 51, 102';
+        const isGold = document.body.classList.contains('mode-gold');
+        const accent = document.body.classList.contains('st-win') ? '255, 210, 74'
+                     : document.body.classList.contains('st-loss') ? '255, 42, 77'
+                     : (isGold ? '255, 204, 0' : '0, 250, 255');
+        const lineRGB = rangeProfit < 0 ? RED : GREEN;
+        const lineColor = `rgb(${lineRGB})`;
+
+        if (chartInstance) { chartInstance.destroy(); chartInstance = null; }
+
+        // Plugin: grila holografica + linie zero + crosshair + marker final
+        const hudPlugin = {
+          id: 'futuristHud',
+          beforeDatasetsDraw(chart) {
+            const { ctx, chartArea: a, scales: { y } } = chart;
+            if (!a) return;
             ctx.save();
-            // 1. Cyber Dot Grid
-            ctx.fillStyle = `rgba(${rgb}, 0.04)`;
-            for(let x=left; x<=right; x+=20) for(let y=top; y<=bottom; y+=20) { ctx.beginPath(); ctx.arc(x, y, 1, 0, Math.PI*2); ctx.fill(); }
+            ctx.fillStyle = `rgba(${accent}, 0.07)`;
+            for (let x = a.left; x <= a.right; x += 18)
+              for (let yy = a.top; yy <= a.bottom; yy += 18) ctx.fillRect(x, yy, 1.2, 1.2);
+            const zy = y.getPixelForValue(0);
+            if (zy >= a.top && zy <= a.bottom) {
+              ctx.setLineDash([4, 5]);
+              ctx.strokeStyle = `rgba(${accent}, 0.45)`;
+              ctx.lineWidth = 1;
+              ctx.beginPath(); ctx.moveTo(a.left, zy); ctx.lineTo(a.right, zy); ctx.stroke();
+            }
             ctx.restore();
           },
-          afterDraw: (chart) => {
-            if (chart.tooltip?._active?.length) {
-              const {ctx, chartArea: {top, bottom, left, right}} = chart;
-              const activePoint = chart.tooltip._active[0];
-              const {x, y} = activePoint.element;
+          afterDatasetsDraw(chart) {
+            const { ctx, chartArea: a } = chart;
+            const meta = chart.getDatasetMeta(0);
+            if (!meta.data.length) return;
+            // marker final cu halou
+            const last = meta.data[meta.data.length - 1];
+            if (hasData) {
               ctx.save();
-              ctx.setLineDash([5, 5]); ctx.strokeStyle = `rgba(${rgb}, 0.4)`; ctx.lineWidth = 1;
-              // Crosshair vertical
-              ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x, bottom); ctx.stroke();
-              // Crosshair horizontal
-              ctx.beginPath(); ctx.moveTo(left, y); ctx.lineTo(right, y); ctx.stroke();
+              const g = ctx.createRadialGradient(last.x, last.y, 0, last.x, last.y, 16);
+              g.addColorStop(0, `rgba(${lineRGB}, 0.55)`);
+              g.addColorStop(1, `rgba(${lineRGB}, 0)`);
+              ctx.fillStyle = g;
+              ctx.beginPath(); ctx.arc(last.x, last.y, 16, 0, Math.PI * 2); ctx.fill();
+              ctx.fillStyle = '#fff';
+              ctx.shadowColor = lineColor; ctx.shadowBlur = 12;
+              ctx.beginPath(); ctx.arc(last.x, last.y, 4, 0, Math.PI * 2); ctx.fill();
+              ctx.restore();
+            }
+            // crosshair
+            const act = chart.getActiveElements();
+            if (act.length) {
+              const { x, y } = act[0].element;
+              ctx.save();
+              ctx.setLineDash([3, 4]);
+              ctx.strokeStyle = `rgba(${accent}, 0.55)`;
+              ctx.lineWidth = 1;
+              ctx.beginPath(); ctx.moveTo(x, a.top); ctx.lineTo(x, a.bottom); ctx.stroke();
+              ctx.beginPath(); ctx.moveTo(a.left, y); ctx.lineTo(a.right, y); ctx.stroke();
               ctx.restore();
             }
           }
         };
 
-        const gradient = ctx.createLinearGradient(0, 0, 0, 220);
-        gradient.addColorStop(0, `rgba(${rgb}, 0.4)`);
-        gradient.addColorStop(0.6, `rgba(${rgb}, 0.05)`);
-        gradient.addColorStop(1, 'transparent');
+        // Gradient adaptat la dimensiunea reala a graficului
+        const areaGrad = (rgb, fromTop) => (c) => {
+          const { chart } = c;
+          const a = chart.chartArea;
+          if (!a) return 'transparent';
+          const g = chart.ctx.createLinearGradient(0, a.top, 0, a.bottom);
+          if (fromTop) { g.addColorStop(0, `rgba(${rgb}, 0.35)`); g.addColorStop(1, `rgba(${rgb}, 0)`); }
+          else { g.addColorStop(0, `rgba(${rgb}, 0)`); g.addColorStop(1, `rgba(${rgb}, 0.35)`); }
+          return g;
+        };
+        // Culoarea liniei: verde peste 0, rosu sub 0 (segmente)
+        const segColor = (c) => {
+          return (c.p0.parsed.y + c.p1.parsed.y) / 2 < 0 ? `rgb(${RED})` : `rgb(${GREEN})`;
+        };
 
         chartInstance = new Chart(canvas, {
           type: 'line',
-          plugins: [tacticalHudPlugin],
+          plugins: [hudPlugin],
           data: {
-            labels: labels,
-            datasets: [
-              {
-                label: 'NET ASSETS',
-                data: balanceData,
-                borderColor: lineColor,
-                borderWidth: 4,
-                pointRadius: 4,
-                pointBackgroundColor: '#fff',
-                pointBorderColor: lineColor,
-                pointBorderWidth: 2,
-                pointHoverRadius: 8,
-                pointHoverBackgroundColor: lineColor,
-                pointHoverBorderColor: '#fff',
-                tension: 0.4,
-                fill: true,
-                backgroundColor: gradient,
-                yAxisID: 'y'
-              },
-              {
-                label: 'PnL DELTA',
-                data: pnlData,
-                type: 'bar',
-                backgroundColor: pnlData.map(v => v >= 0 ? 'rgba(0, 255, 136, 0.15)' : 'rgba(255, 51, 102, 0.15)'),
-                borderColor: pnlData.map(v => v >= 0 ? 'rgba(0, 255, 136, 0.3)' : 'rgba(255, 51, 102, 0.3)'),
-                borderWidth: 1,
-                borderRadius: 4,
-                barThickness: (ctx) => Math.max(2, 120 / labels.length),
-                yAxisID: 'y1'
+            labels: points.map(p => p.label),
+            datasets: [{
+              label: 'PROFIT',
+              data,
+              borderColor: lineColor,
+              segment: { borderColor: segColor },
+              borderWidth: 3,
+              borderCapStyle: 'round',
+              borderJoinStyle: 'round',
+              pointRadius: points.length > 24 ? 0 : 3,
+              pointBackgroundColor: '#050a14',
+              pointBorderColor: lineColor,
+              pointBorderWidth: 2,
+              pointHoverRadius: 7,
+              pointHoverBackgroundColor: '#fff',
+              pointHoverBorderColor: lineColor,
+              pointHoverBorderWidth: 3,
+              tension: 0.35,
+              cubicInterpolationMode: 'monotone',
+              fill: {
+                target: 'origin',
+                above: areaGrad(GREEN, true),
+                below: areaGrad(RED, false)
               }
-            ]
+            }]
           },
           options: {
-            responsive: true, maintainAspectRatio: false,
-            animation: { duration: 1800, easing: 'easeOutQuart' },
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: { duration: 900, easing: 'easeOutCubic' },
+            layout: { padding: { top: 6, right: 6, bottom: 0, left: 0 } },
+            interaction: { intersect: false, mode: 'index' },
             plugins: {
               legend: { display: false },
               tooltip: {
-                backgroundColor: 'rgba(0, 5, 15, 0.96)',
-                borderColor: lineColor,
+                enabled: true,
+                backgroundColor: 'rgba(2, 8, 20, 0.96)',
+                borderColor: `rgba(${accent}, 0.7)`,
                 borderWidth: 1,
-                titleFont: { family: 'Syncopate', size: 11, weight: '700' },
-                bodyFont: { family: 'Rajdhani', size: 16, weight: '700' },
-                padding: 15,
+                cornerRadius: 10,
+                padding: 12,
                 displayColors: false,
+                titleColor: `rgba(${accent}, 0.9)`,
+                titleFont: { family: 'Syncopate', size: 9, weight: '700' },
+                bodyFont: { family: 'Rajdhani', size: 15, weight: '700' },
                 callbacks: {
-                  label: (ctx) => `VAL: ${ctx.parsed.y.toFixed(2)} ${getCurrency()}`
+                  label: (c) => {
+                    const p = points[c.dataIndex];
+                    const lines = ['PROFIT  ' + fmt(c.parsed.y) + ' ' + cur];
+                    if (c.dataIndex > 0) lines.push('BET     ' + fmt(p.pnl) + ' ' + cur);
+                    return lines;
+                  }
                 }
               }
             },
             scales: {
               x: {
                 grid: { display: false },
-                ticks: { color: `rgba(${rgb}, 0.6)`, font: { family: 'Syncopate', size: 9 }, autoSkip: true, maxTicksLimit: 4, maxRotation: 0 }
+                border: { display: false },
+                ticks: { color: `rgba(${accent}, 0.55)`, font: { family: 'Syncopate', size: 8 }, autoSkip: true, maxTicksLimit: 5, maxRotation: 0 }
               },
               y: {
-                position: 'left',
-                grid: { color: `rgba(${rgb}, 0.05)`, drawBorder: false },
-                ticks: { color: `rgba(${rgb}, 0.8)`, font: { family: 'Rajdhani', size: 12, weight: '700' }, callback: (v) => v.toLocaleString() }
-              },
-              y1: { display: false, position: 'right', min: Math.min(...pnlData) * 4, max: Math.max(...pnlData) * 4 }
-            },
-            interaction: { intersect: false, mode: 'index' }
+                position: 'right',
+                grace: '12%',
+                grid: { color: `rgba(${accent}, 0.06)` },
+                border: { display: false },
+                ticks: {
+                  color: `rgba(${accent}, 0.75)`,
+                  font: { family: 'Rajdhani', size: 11, weight: '700' },
+                  maxTicksLimit: 5,
+                  callback: (v) => Math.abs(v) >= 1000 ? (v / 1000).toFixed(1).replace(/\.0$/, '') + 'k' : v
+                }
+              }
+            }
           }
         });
 
@@ -1856,7 +1939,8 @@ function scheduleRender() {
         document.querySelector('[data-i18n="active_hist"]').scrollIntoView({ behavior: 'smooth' });
       }
 
-      window.openUpgradeAction = function() {
+      window.openUpgradeAction = function(feature) {
+        if (typeof window.openUpgradeModal === 'function') { window.openUpgradeModal(feature || 'general'); return; }
         if (window.Android && typeof window.Android.purchasePremium === 'function') {
           window.Android.purchasePremium();
         } else {

@@ -124,7 +124,8 @@
     let st = textState.get(node);
     const cur = node.nodeValue;
     if (!st || cur !== st.out) st = { src: cur, out: cur }; // text nou sau modificat de aplicație
-    const out = tr(st.src, lang);
+    let out = tr(st.src, lang);
+    if (out === st.src && window.I18N_AUTO) out = I18N_AUTO.get(st.src, lang, el); /* text nou, fără rând în dicționar → traducere automată */
     if (out !== cur) node.nodeValue = out;
     st.out = out; textState.set(node, st);
   }
@@ -137,7 +138,8 @@
       const cur = el.getAttribute(a);
       let st = map[a];
       if (!st || cur !== st.out) st = { src: cur, out: cur };
-      const out = tr(st.src, lang);
+      let out = tr(st.src, lang);
+      if (out === st.src && window.I18N_AUTO) out = I18N_AUTO.get(st.src, lang, el);
       if (out !== cur) el.setAttribute(a, out);
       st.out = out; map[a] = st;
     });
@@ -200,9 +202,10 @@
 
   /* ───── alert / confirm / prompt ───── */
   const _alert = window.alert, _confirm = window.confirm, _prompt = window.prompt;
-  window.alert = (m) => _alert.call(window, tr(m));
-  window.confirm = (m) => _confirm.call(window, tr(m));
-  window.prompt = (m, d) => _prompt.call(window, tr(m), d);
+  const trA = (m) => { const o = tr(m); return (o === String(m) && window.I18N_AUTO) ? I18N_AUTO.get(String(m), curLang()) : o; };
+  window.alert = (m) => _alert.call(window, trA(m));
+  window.confirm = (m) => _confirm.call(window, trA(m));
+  window.prompt = (m, d) => _prompt.call(window, trA(m), d);
 
   /* ───── API publică ───── */
   window.I18N = {

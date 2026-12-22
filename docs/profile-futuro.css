@@ -1,0 +1,235 @@
+/* ═══ profile-futuro.css — Profil „Command Deck” (obsidian · neon · HUD) ═══
+   Performanță: fără backdrop-filter, fără blur animat; o singură animație infinită (opacity pe halou). */
+
+:is(#page-profile, #pv-overlay) {
+  background:
+    radial-gradient(70% 34% at 50% 0%, rgba(0,200,255,0.22), transparent 72%),
+    radial-gradient(55% 28% at 100% 42%, rgba(0,255,136,0.09), transparent 70%),
+    linear-gradient(rgba(140,210,230,.035) 1px, transparent 1px) 0 0 / 30px 30px,
+    linear-gradient(90deg, rgba(140,210,230,.035) 1px, transparent 1px) 0 0 / 30px 30px,
+    var(--bg) !important;
+  background:
+    radial-gradient(70% 34% at 50% 0%, color-mix(in srgb, var(--nb) 22%, transparent), transparent 72%),
+    radial-gradient(55% 28% at 100% 42%, color-mix(in srgb, var(--ng) 9%, transparent), transparent 70%),
+    linear-gradient(rgba(140,210,230,.035) 1px, transparent 1px) 0 0 / 30px 30px,
+    linear-gradient(90deg, rgba(140,210,230,.035) 1px, transparent 1px) 0 0 / 30px 30px,
+    var(--bg) !important;}
+:is(#page-profile, #pv-overlay) .side-panel-close-btn { border-bottom: 1px solid rgba(0,200,255,0.30) !important; border-bottom: 1px solid color-mix(in srgb, var(--nb) 30%, transparent) !important;}
+
+/* ── HERO ── */
+:is(#page-profile, #pv-overlay) .prof-hero-modern { background: none !important; position: relative; padding: 54px 16px 18px !important; }
+:is(#page-profile, #pv-overlay) .prof-avatar-wrap { width: 172px !important; height: 172px !important; margin: 0 auto 14px !important; }
+:is(#page-profile, #pv-overlay) .prof-avatar-modern {
+  width: 124px !important; height: 124px !important; border: 2px solid rgba(255,255,255,.22) !important;
+  box-shadow: 0 0 0 5px #04070a, 0 0 26px rgba(0,200,255,0.45) !important;
+  box-shadow: 0 0 0 5px #04070a, 0 0 26px color-mix(in srgb, var(--nb) 45%, transparent) !important;}
+.pf2-halo { position: absolute; inset: -14px; border-radius: 50%; pointer-events: none; z-index: 1;
+  background: radial-gradient(circle, rgba(0,200,255,0.38) 38%, transparent 70%);
+  background: radial-gradient(circle, color-mix(in srgb, var(--nb) 38%, transparent) 38%, transparent 70%);
+  opacity: .55; animation: pf2Halo 6s ease-in-out infinite;}
+@keyframes pf2Halo { 0%,100% { opacity: .4; } 50% { opacity: .85; } }
+.pf2-ring { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 6; pointer-events: none; }
+.pf2-ring .tick { fill: none; stroke: rgba(0,200,255,0.55); stroke: color-mix(in srgb, var(--nb) 55%, transparent); stroke-width: 3; stroke-dasharray: 1.4 5.2; opacity: .55;}
+.pf2-ring .trk { fill: none; stroke: rgba(255,255,255,.08); stroke-width: 5; }
+.pf2-ring .prg { fill: none; stroke: url(#pf2g); stroke-width: 5; stroke-linecap: round; transform: rotate(-90deg); transform-origin: 50% 50%; transition: stroke-dashoffset 1.2s cubic-bezier(.2,.8,.2,1); filter: drop-shadow(0 0 4px var(--nb)); }
+.pf2-lvl { position: absolute; left: 50%; bottom: -4px; transform: translateX(-50%); z-index: 8; padding: 4px 14px; border-radius: 20px;
+  font-family: 'Syncopate', sans-serif; font-size: 9px; font-weight: 700; letter-spacing: 2px; color: #02130d;
+  background: linear-gradient(90deg, var(--ng), var(--nb)); box-shadow: 0 0 14px rgba(0,200,255,0.55); box-shadow: 0 0 14px color-mix(in srgb, var(--nb) 55%, transparent); white-space: nowrap;}
+.pf2-lvl b { font-family: 'Rajdhani', sans-serif; font-size: 15px; margin-left: 4px; }
+:is(#page-profile, #pv-overlay) .prof-display-name { font-size: 30px !important; letter-spacing: 1.5px; text-shadow: 0 0 18px rgba(0,200,255,0.45); text-shadow: 0 0 18px color-mix(in srgb, var(--nb) 45%, transparent);}
+:is(#page-profile, #pv-overlay) .prof-user-tag { display: inline-block; margin-top: 6px; padding: 4px 12px; border-radius: 20px; border: 1px solid rgba(0,200,255,0.45); border: 1px solid color-mix(in srgb, var(--nb) 45%, transparent);
+  background: rgba(0,200,255,0.08);
+  background: color-mix(in srgb, var(--nb) 8%, transparent); opacity: 1 !important;}
+
+/* ── HUD XP ── */
+:is(#page-profile, #pv-overlay) .xp-container { display: none !important; }
+.pf2-hud { position: relative; margin: 18px auto 0; width: calc(100% - 4px); padding: 14px 14px 12px; border-radius: 16px; text-align: left;
+  background: linear-gradient(180deg, rgba(12,22,30,.92), rgba(6,12,17,.92)); border: 1px solid rgba(0,200,255,0.22); border: 1px solid color-mix(in srgb, var(--nb) 22%, transparent);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.06);}
+.pf2-hud::before, .pf2-hud::after { content: ''; position: absolute; width: 14px; height: 14px; border: 2px solid var(--nb); opacity: .85; }
+.pf2-hud::before { top: -1px; left: -1px; border-right: 0; border-bottom: 0; border-top-left-radius: 16px; }
+.pf2-hud::after { bottom: -1px; right: -1px; border-left: 0; border-top: 0; border-bottom-right-radius: 16px; }
+.pf2-hud-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; }
+.pf2-xp { font: 700 26px Rajdhani, sans-serif; color: #fff; font-variant-numeric: tabular-nums; text-shadow: 0 0 14px rgba(0,200,255,0.50); text-shadow: 0 0 14px color-mix(in srgb, var(--nb) 50%, transparent);}
+.pf2-xp small { font: 700 9px Syncopate, sans-serif; letter-spacing: 2px; color: var(--nb); margin-left: 5px; }
+.pf2-rank { font: 700 11px Syncopate, sans-serif; letter-spacing: 1px; color: var(--gold); white-space: nowrap; }
+.pf2-rank i { margin-right: 5px; }
+.pf2-seg { display: flex; gap: 3px; }
+.pf2-seg span { flex: 1; height: 10px; border-radius: 2px; background: rgba(255,255,255,.07); transform: skewX(-18deg); }
+.pf2-seg span.on { background: linear-gradient(180deg, var(--nb), rgb(0,204,109)); background: linear-gradient(180deg, var(--nb), color-mix(in srgb, var(--ng) 80%, #000)); box-shadow: 0 0 6px rgba(0,200,255,0.60); box-shadow: 0 0 6px color-mix(in srgb, var(--nb) 60%, transparent);}
+.pf2-seg span.head { background: #fff; box-shadow: 0 0 10px var(--nb); }
+.pf2-hud-bot { display: flex; justify-content: space-between; margin-top: 9px; font: 600 12px Rajdhani, sans-serif; color: rgba(255,255,255,.62); font-variant-numeric: tabular-nums; }
+.pf2-hud-bot b { color: #fff; }
+
+/* ── STATISTICI ── */
+:is(#page-profile, #pv-overlay) .prof-stats-grid { gap: 10px !important; padding: 0 16px !important; }
+:is(#page-profile, #pv-overlay) .prof-stat-card { position: relative; padding: 14px 6px 12px !important; border-radius: 16px !important; overflow: hidden;
+  background: linear-gradient(180deg, rgba(14,24,32,.9), rgba(7,13,18,.9)) !important; border: 1px solid rgba(0,200,255,0.20) !important; border: 1px solid color-mix(in srgb, var(--nb) 20%, transparent) !important;}
+:is(#page-profile, #pv-overlay) .prof-stat-card::after { content: ''; position: absolute; left: 18%; right: 18%; bottom: 0; height: 2px; border-radius: 2px;
+  background: linear-gradient(90deg, transparent, var(--nb), transparent); opacity: .8; }
+.pf2-si { display: inline-flex; width: 28px; height: 28px; align-items: center; justify-content: center; border-radius: 9px; margin-bottom: 6px;
+  background: rgba(0,200,255,0.14);
+  background: color-mix(in srgb, var(--nb) 14%, transparent); color: var(--nb); font-size: 13px;}
+:is(#page-profile, #pv-overlay) .prof-stat-val { font-size: 24px !important; line-height: 1.05; font-variant-numeric: tabular-nums; }
+:is(#page-profile, #pv-overlay) .prof-stat-lbl { opacity: .6 !important; margin-top: 3px; letter-spacing: 1.5px; }
+
+/* ── TILE-URI ACȚIUNI ── */
+.pf2-tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; padding: 0 16px; margin: 4px 0 18px; }
+.pf2-tile { display: flex; flex-direction: column; align-items: center; gap: 7px; padding: 12px 4px 10px; border-radius: 16px; cursor: pointer;
+  background: linear-gradient(180deg, rgba(14,24,32,.9), rgba(7,13,18,.9)); border: 1px solid rgba(255,255,255,.09); color: #fff; transition: transform .15s ease, border-color .15s ease; -webkit-tap-highlight-color: transparent; }
+.pf2-tile:active { transform: scale(.95); border-color: var(--nb); }
+.pf2-tile .ic { width: 38px; height: 38px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 16px; color: var(--c, var(--nb));
+  background: rgba(0,200,255,0.14);
+  background: color-mix(in srgb, var(--c, var(--nb)) 14%, transparent); border: 1px solid rgba(0,200,255,0.40); border: 1px solid color-mix(in srgb, var(--c, var(--nb)) 40%, transparent);}
+.pf2-tile span.t { font: 700 7px Syncopate, sans-serif; letter-spacing: 1.2px; opacity: .85; text-align: center; }
+
+/* ── CARDURI ── */
+.pf2-card { position: relative; margin: 0 16px 16px; padding: 16px 14px; border-radius: 18px; content-visibility: auto; contain-intrinsic-size: auto 160px;
+  background: linear-gradient(180deg, rgba(13,22,30,.92), rgba(6,12,17,.92)); border: 1px solid rgba(0,200,255,0.18); border: 1px solid color-mix(in srgb, var(--nb) 18%, transparent);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.05);}
+.pf2-card::before { content: ''; position: absolute; left: 14px; top: -1px; width: 34px; height: 3px; border-radius: 0 0 3px 3px; background: var(--nb); box-shadow: 0 0 10px var(--nb); }
+.pf2-h { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font: 700 8px Syncopate, sans-serif; letter-spacing: 2.5px; color: rgb(38,208,255); color: color-mix(in srgb, var(--nb) 85%, #fff);}
+.pf2-h a { font: 600 12px Rajdhani, sans-serif; letter-spacing: .5px; color: var(--nb); cursor: pointer; }
+.pf2-days { display: flex; align-items: center; gap: 12px; }
+.pf2-flame { width: 54px; height: 54px; flex: 0 0 54px; border-radius: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: rgba(255,204,0,0.12);
+  background: color-mix(in srgb, var(--gold) 12%, transparent); border: 1px solid rgba(255,204,0,0.45); border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent); color: var(--gold);}
+.pf2-flame i { font-size: 15px; } .pf2-flame b { font: 700 22px/1 Rajdhani, sans-serif; color: #fff; }
+.pf2-dtx { flex: 1; min-width: 0; }
+.pf2-dtx .l1 { font: 600 14px Rajdhani, sans-serif; color: #fff; }
+.pf2-dtx .l2 { font: 600 12px Rajdhani, sans-serif; color: rgba(255,255,255,.55); margin-top: 2px; }
+.pf2-pips { display: flex; gap: 5px; margin-top: 8px; }
+.pf2-pips i { flex: 1; height: 6px; border-radius: 3px; background: rgba(255,255,255,.09); }
+.pf2-pips i.on { background: linear-gradient(90deg, var(--gold), var(--ng)); box-shadow: 0 0 6px rgba(255,204,0,0.50); box-shadow: 0 0 6px color-mix(in srgb, var(--gold) 50%, transparent);}
+
+.pf2-showcase { display: grid; grid-template-columns: repeat(4, 1fr); gap: 9px; }
+.pf2-bd { aspect-ratio: 1; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 25px; cursor: pointer; position: relative;
+  background: rgb(28,33,37);
+  background: color-mix(in srgb, var(--c, #888) 16%, #070d12); border: 1px solid rgba(136,136,136,0.55); border: 1px solid color-mix(in srgb, var(--c, #888) 55%, transparent);}
+.pf2-bd.lk { filter: grayscale(1); opacity: .38; background: #0a1016; border-color: rgba(255,255,255,.12); }
+.pf2-bd.lk::after { content: '\f023'; font: 900 9px 'Font Awesome 6 Free'; position: absolute; right: 5px; bottom: 4px; color: rgba(255,255,255,.7); }
+.pf2-next { margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,.08); }
+.pf2-next .nt { display: flex; align-items: center; gap: 10px; }
+.pf2-next .nt .ic { font-size: 24px; } .pf2-next .nt .nm { font: 700 15px Rajdhani, sans-serif; color: #fff; line-height: 1.1; }
+.pf2-next .nt .ds { font: 600 12px Rajdhani, sans-serif; color: rgba(255,255,255,.5); }
+.pf2-next .bar { height: 7px; border-radius: 4px; background: rgba(255,255,255,.08); margin-top: 9px; overflow: hidden; }
+.pf2-next .bar i { display: block; height: 100%; width: 0; border-radius: 4px; background: linear-gradient(90deg, var(--nb), var(--ng)); transition: width 1s cubic-bezier(.2,.8,.2,1); }
+.pf2-next .pc { display: flex; justify-content: space-between; margin-top: 5px; font: 600 11px Rajdhani, sans-serif; color: rgba(255,255,255,.55); font-variant-numeric: tabular-nums; }
+
+/* ── SECȚIUNI EXISTENTE ── */
+:is(#page-profile, #pv-overlay) .prof-section-card { border-radius: 18px !important; border: 1px solid rgba(0,200,255,0.16) !important; border: 1px solid color-mix(in srgb, var(--nb) 16%, transparent) !important;
+  background: linear-gradient(180deg, rgba(13,22,30,.88), rgba(6,12,17,.9)) !important;}
+:is(#page-profile, #pv-overlay) .prof-row { border-radius: 14px !important; border: 1px solid rgba(255,255,255,.07) !important; background: rgba(255,255,255,.025) !important; }
+:is(#page-profile, #pv-overlay) .prof-row > div:first-child > i { width: 32px; height: 32px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; font-size: 14px;
+  background: rgba(255,255,255,0.13);
+  background: color-mix(in srgb, currentColor 13%, transparent);}
+
+/* body.app-hidden / reduced motion */
+body.app-hidden .pf2-halo { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { .pf2-halo { animation: none; } .pf2-ring .prg, .pf2-next .bar i { transition: none; } }
+
+/* ═══ EFECT DE ÎNCĂRCARE CU LUMINI ═══ (transform/opacity, o singură rulare + 2 bucle ușoare) */
+/* inel avatar: cometă care orbitează + cap luminos care urmărește progresul */
+.pf2-ring .orb { transform-origin: 50% 50%; animation: pf2Orb 5.5s linear infinite; }
+.pf2-ring .trail { fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; opacity: .95; }
+.pf2-ring .trail-g { fill: none; stroke: var(--nb); stroke-width: 8; stroke-linecap: round; opacity: .28; }
+@keyframes pf2Orb { to { transform: rotate(360deg); } }
+.pf2-ring .hd { transform-origin: 50% 50%; transform: rotate(0deg); transition: transform 1.4s cubic-bezier(.2,.8,.2,1); }
+.pf2-ring .hd-g { fill: var(--nb); opacity: .38; }
+.pf2-ring .hd-c { fill: #fff; }
+.pf2-lvl.pop { animation: pf2Pop .7s cubic-bezier(.3,1.6,.5,1); }
+@keyframes pf2Pop { 0% { transform: translateX(-50%) scale(1); } 45% { transform: translateX(-50%) scale(1.18); } 100% { transform: translateX(-50%) scale(1); } }
+
+/* bară XP: segmentele se aprind pe rând, apoi o rază de lumină trece peste partea încărcată */
+.pf2-seg { position: relative; }
+.pf2-seg span { position: relative; overflow: hidden; }
+.pf2-seg span.on { background: rgba(255,255,255,.07); box-shadow: none; }
+.pf2-seg span.on::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, var(--nb), var(--ng)); transform: scaleY(0); transform-origin: bottom; opacity: 0; }
+.pf2-hud.go .pf2-seg span.on::after { animation: pf2Seg .32s cubic-bezier(.2,1.2,.4,1) forwards; animation-delay: calc(var(--i) * 62ms + 250ms); }
+.pf2-seg span.head { background: rgba(255,255,255,.07); box-shadow: none; }
+.pf2-seg span.head::after { background: #fff; }
+.pf2-hud.go .pf2-seg span.head::after { animation: pf2Seg .32s cubic-bezier(.2,1.2,.4,1) forwards, pf2Head 1.4s ease-in-out infinite; animation-delay: calc(var(--i) * 62ms + 250ms), calc(var(--i) * 62ms + 900ms); }
+@keyframes pf2Seg { to { transform: scaleY(1); opacity: 1; } }
+@keyframes pf2Head { 0%,100% { opacity: 1; } 50% { opacity: .55; } }
+.pf2-clip { position: absolute; left: 0; top: 0; bottom: 0; overflow: hidden; pointer-events: none; transform: skewX(-18deg); border-radius: 2px; }
+.pf2-clip i { position: absolute; top: 0; bottom: 0; width: 38%; left: 0; opacity: 0; transform: translateX(-120%);
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.65), transparent); }
+.pf2-hud.go .pf2-clip i { animation: pf2Sweep 2.8s ease-in-out infinite; animation-delay: 1.9s; }
+@keyframes pf2Sweep { 0% { opacity: 0; transform: translateX(-120%); } 12% { opacity: 1; } 55%, 100% { opacity: 0; transform: translateX(300%); } }
+body.app-hidden .pf2-ring .orb, body.app-hidden .pf2-clip i, body.app-hidden .pf2-seg span.head::after { animation-play-state: paused !important; }
+@media (prefers-reduced-motion: reduce) {
+  .pf2-ring .orb, .pf2-clip i, .pf2-lvl.pop { animation: none !important; }
+  .pf2-ring .hd { transition: none; }
+  .pf2-seg span.on::after { transform: none; opacity: 1; animation: none !important; }
+}
+
+/* ── Profil public: Activity Insights ── */
+.pf2-ins { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.pf2-in { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 14px; min-width: 0;
+  background: rgba(255,255,255,.03); border: 1px solid rgba(255,255,255,.07); }
+.pf2-in .ic { width: 36px; height: 36px; flex: 0 0 36px; border-radius: 11px; display: flex; align-items: center; justify-content: center; font-size: 15px;
+  color: var(--c, var(--nb)); background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.1);
+  background: color-mix(in srgb, var(--c, var(--nb)) 14%, transparent); border: 1px solid color-mix(in srgb, var(--c, var(--nb)) 40%, transparent); }
+.pf2-in .tx { display: flex; flex-direction: column; min-width: 0; }
+.pf2-in .lb { font: 700 7px Syncopate, sans-serif; letter-spacing: 1.2px; opacity: .55; text-transform: uppercase; }
+.pf2-in .vl { font: 700 15px/1.2 Rajdhani, sans-serif; color: #fff; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; }
+.pf2-in .vl small { font-size: 11px; opacity: .55; font-weight: 600; }
+
+/* ── Profil public: buton Trimite mesaj ── */
+.pf2-msg { position: relative; width: 100%; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 16px; cursor: pointer; text-align: left; color: #fff;
+  background: linear-gradient(180deg, rgba(14,24,32,.9), rgba(7,13,18,.9)); border: 1px solid rgba(0,200,255,.45); border: 1px solid color-mix(in srgb, var(--nb) 45%, transparent);
+  box-shadow: 0 0 18px rgba(0,200,255,.12); box-shadow: 0 0 18px color-mix(in srgb, var(--nb) 14%, transparent);
+  transition: transform .15s ease, border-color .15s ease; -webkit-tap-highlight-color: transparent; }
+.pf2-msg:active { transform: scale(.97); border-color: var(--nb); }
+.pf2-msg .ic { width: 40px; height: 40px; flex: 0 0 40px; border-radius: 13px; display: flex; align-items: center; justify-content: center; font-size: 16px; color: #021018;
+  background: linear-gradient(135deg, var(--ng), var(--nb)); }
+.pf2-msg .tx { flex: 1; display: flex; flex-direction: column; font: 700 10px Syncopate, sans-serif; letter-spacing: 2px; }
+.pf2-msg .tx small { font: 600 13px Rajdhani, sans-serif; letter-spacing: .5px; opacity: .6; margin-top: 3px; }
+.pf2-msg .ar { color: var(--nb); font-size: 13px; }
+
+/* ═══ ACCOUNT SETTINGS — panou de control futurist ═══ (doar transform/opacity în animații) */
+#page-profile .prof-section-card.pf2-set { position: relative; overflow: hidden; padding: 16px 14px 14px !important;
+  background: radial-gradient(120% 60% at 0% 0%, rgba(0,200,255,.10), transparent 60%), linear-gradient(180deg, rgba(14,24,32,.94), rgba(5,10,14,.96)) !important;
+  background: radial-gradient(120% 60% at 0% 0%, color-mix(in srgb, var(--nb) 12%, transparent), transparent 60%), linear-gradient(180deg, rgba(14,24,32,.94), rgba(5,10,14,.96)) !important;
+  border: 1px solid rgba(0,200,255,.30) !important; border: 1px solid color-mix(in srgb, var(--nb) 30%, transparent) !important;
+  box-shadow: 0 0 26px rgba(0,200,255,.10), inset 0 1px 0 rgba(255,255,255,.07); box-shadow: 0 0 26px color-mix(in srgb, var(--nb) 10%, transparent), inset 0 1px 0 rgba(255,255,255,.07); }
+.pf2-set .pf2-scan { position: absolute; left: 0; right: 0; top: 0; height: 2px; pointer-events: none;
+  background: linear-gradient(90deg, transparent, #fff 45%, var(--nb) 55%, transparent); opacity: .0; transform: translateX(-100%); animation: pf2Scan 5s ease-in-out infinite; }
+@keyframes pf2Scan { 0% { transform: translateX(-100%); opacity: 0; } 8% { opacity: .9; } 40% { transform: translateX(100%); opacity: .9; } 48%, 100% { transform: translateX(100%); opacity: 0; } }
+.pf2-set-h { display: flex; align-items: center; gap: 10px; margin: 0 2px 14px; }
+.pf2-set-h .led { width: 8px; height: 8px; border-radius: 50%; background: var(--ng); box-shadow: 0 0 10px var(--ng), 0 0 2px #fff; animation: pf2Led 1.8s ease-in-out infinite; }
+@keyframes pf2Led { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .35; transform: scale(.8); } }
+.pf2-set-h .ttl { font: 700 10px Syncopate, sans-serif; letter-spacing: 3px; color: #fff; text-shadow: 0 0 12px var(--nb); }
+.pf2-set-h .sub { margin-left: auto; font: 600 8px Syncopate, sans-serif; letter-spacing: 1.5px; opacity: .4; }
+
+#page-profile .pf2-srow { position: relative; overflow: hidden; display: flex; align-items: center; justify-content: space-between; margin: 0 0 9px !important; padding: 11px 12px 11px 14px !important;
+  border-radius: 15px !important; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  background: linear-gradient(90deg, rgba(255,255,255,.045), rgba(255,255,255,.015)) !important;
+  border: 1px solid rgba(255,255,255,.08) !important; color: #fff;
+  transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+  animation: pf2RowIn .55s cubic-bezier(.2,.8,.3,1) both; animation-delay: var(--d, 0ms); }
+@keyframes pf2RowIn { from { opacity: 0; transform: translateX(-16px); } to { opacity: 1; transform: none; } }
+#page-profile .pf2-srow::before { content: ''; position: absolute; left: 0; top: 18%; bottom: 18%; width: 3px; border-radius: 0 3px 3px 0;
+  background: var(--c); box-shadow: 0 0 10px var(--c), 0 0 3px var(--c); }
+#page-profile .pf2-srow > div:first-child { gap: 13px !important; position: relative; z-index: 1; }
+#page-profile .pf2-srow > div:first-child > i { width: 38px !important; height: 38px !important; border-radius: 12px !important; font-size: 16px !important; color: var(--c) !important;
+  background: rgba(255,255,255,.06) !important; border: 1px solid rgba(255,255,255,.14);
+  background: radial-gradient(circle at 30% 25%, color-mix(in srgb, var(--c) 38%, transparent), color-mix(in srgb, var(--c) 8%, transparent) 70%) !important;
+  border: 1px solid color-mix(in srgb, var(--c) 50%, transparent);
+  box-shadow: 0 0 14px rgba(255,255,255,.06), inset 0 1px 0 rgba(255,255,255,.18); box-shadow: 0 0 14px color-mix(in srgb, var(--c) 30%, transparent), inset 0 1px 0 rgba(255,255,255,.18);
+  text-shadow: 0 0 8px var(--c); }
+#page-profile .pf2-srow > div:first-child span { font: 700 15px Rajdhani, sans-serif; letter-spacing: .6px; }
+#page-profile .pf2-srow > i { position: relative; z-index: 1; color: var(--c); opacity: .7; font-size: 12px; transition: transform .18s ease; }
+#page-profile .pf2-srow:active { transform: scale(.975); border-color: var(--c) !important;
+  box-shadow: 0 0 20px rgba(255,255,255,.1), inset 0 0 18px rgba(255,255,255,.05); box-shadow: 0 0 20px color-mix(in srgb, var(--c) 35%, transparent), inset 0 0 18px color-mix(in srgb, var(--c) 10%, transparent); }
+#page-profile .pf2-srow:active > i { transform: translateX(4px); }
+#page-profile .pf2-srow.danger { border-color: rgba(255,51,102,.28) !important; margin-top: 16px !important; }
+#page-profile .pf2-srow.danger > div:first-child span { color: #ff6b8c !important; }
+/* reflex de lumină care trece peste rând */
+.pf2-glint { position: absolute; top: 0; bottom: 0; left: 0; width: 38%; pointer-events: none; opacity: 0;
+  background: linear-gradient(100deg, transparent, rgba(255,255,255,.16), transparent); transform: translateX(-120%) skewX(-18deg); }
+.pf2-srow:nth-of-type(odd) .pf2-glint { animation: pf2Glint 6s ease-in-out infinite; animation-delay: calc(var(--d, 0ms) * 3); }
+.pf2-srow:nth-of-type(even) .pf2-glint { animation: pf2Glint 7.5s ease-in-out infinite; animation-delay: calc(var(--d, 0ms) * 2); }
+@keyframes pf2Glint { 0%, 70% { transform: translateX(-120%) skewX(-18deg); opacity: 0; } 76% { opacity: 1; } 92% { transform: translateX(380%) skewX(-18deg); opacity: 0; } 100% { transform: translateX(380%) skewX(-18deg); opacity: 0; } }
+body.app-hidden .pf2-scan, body.app-hidden .pf2-glint, body.app-hidden .pf2-set-h .led { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { .pf2-scan, .pf2-glint, .pf2-set-h .led, .pf2-srow { animation: none !important; } }

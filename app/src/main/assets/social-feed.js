@@ -322,9 +322,30 @@
 
   async function deletePost(id) {
     const u = me(); const p = find(id); if (!u || !p || p.author !== u.username) return;
-    if (!confirm(ro() ? 'Ștergi această postare?' : 'Delete this post?')) return;
+    if (!(await askConfirm(ro() ? 'Ștergi această postare?' : 'Delete this post?', ro() ? 'Șterge' : 'Delete', ro() ? 'Anulează' : 'Cancel'))) return;
     S.posts = S.posts.filter(x => x.id !== id); persist(); render();
     cloud((f) => f.collection(COL.posts).doc(id).delete());
+    toast(ro() ? 'Postare ștearsă.' : 'Post deleted.', 'success');
+  }
+
+  window.rgAskConfirm = function (m) { return askConfirm(m, document.documentElement.lang === 'ro' || /^ro/i.test(navigator.language) ? 'Șterge' : 'Delete', document.documentElement.lang === 'ro' || /^ro/i.test(navigator.language) ? 'Anulează' : 'Cancel'); };
+  /* confirm() nu merge în Android WebView fără onJsConfirm → dialog propriu */
+  function askConfirm(msg, okTxt, noTxt) {
+    return new Promise(function (res) {
+      var old = document.getElementById('sf-confirm'); if (old) old.remove();
+      var d = document.createElement('div'); d.id = 'sf-confirm';
+      d.style.cssText = 'position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.7);padding:24px';
+      d.innerHTML = '<div style="width:100%;max-width:320px;padding:20px;border-radius:18px;background:#0b141b;border:1px solid rgba(255,69,96,.45);text-align:center;color:#fff">' +
+        '<div style="font-size:30px;color:#ff4560;margin-bottom:8px"><i class="fa-solid fa-trash-can"></i></div>' +
+        '<div style="font:600 16px Rajdhani,sans-serif;margin-bottom:16px">' + esc(msg) + '</div>' +
+        '<div style="display:flex;gap:10px"><button data-r="0" style="flex:1;padding:11px;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:transparent;color:#fff;font-weight:700">' + esc(noTxt) + '</button>' +
+        '<button data-r="1" style="flex:1;padding:11px;border-radius:12px;border:0;background:#ff4560;color:#fff;font-weight:700">' + esc(okTxt) + '</button></div></div>';
+      d.addEventListener('click', function (e) {
+        var r = e.target.closest && e.target.closest('[data-r]');
+        if (r) { d.remove(); res(r.getAttribute('data-r') === '1'); } else if (e.target === d) { d.remove(); res(false); }
+      });
+      document.body.appendChild(d);
+    });
   }
 
   /* Comentarii (array în documentul postării, ca în feed-ul vechi) */

@@ -12,7 +12,8 @@ function convId(a, b) {
 }
 
 /* ── PERSISTENCE: SYNC FROM FIRESTORE ── */
-async function syncFriendsFromFirestore() {
+async function syncFriendsFromFirestore(silent) {
+  if (silent !== true) silent = false;
   const me = typeof getCurrentUser === 'function' ? getCurrentUser() : null;
   if (!me || typeof fbDb === 'undefined' || !fbReady) return;
   const myKey = me.username.toLowerCase();
@@ -40,14 +41,23 @@ async function syncFriendsFromFirestore() {
     const msgs = getMessages();
     for (const other of f[myKey]) {
       const cid = convId(myKey, other);
-      const mSnap = await fbDb.collection('chat_messages').where('cid', '==', cid).orderBy('ts', 'desc').limit(30).get();
-      msgs[cid] = mSnap.docs.map(doc => ({ id: doc.id, ...doc.data() })).sort((a,b) => a.ts - b.ts);
+      try {
+        const mSnap = await fbDb.collection('chat_messages').where('cid', '==', cid).orderBy('ts', 'desc').limit(30).get();
+        msgs[cid] = mSnap.docs.map(doc => ({ id: doc.id, ...doc.data() })).sort((a,b) => a.ts - b.ts);
+      } catch (e2) {
+        /* lipsă index compus: reluăm fără orderBy și sortăm local */
+        try {
+          const m2 = await fbDb.collection('chat_messages').where('cid', '==', cid).limit(60).get();
+          msgs[cid] = m2.docs.map(doc => ({ id: doc.id, ...doc.data() })).sort((a,b) => (a.ts||0) - (b.ts||0)).slice(-30);
+        } catch (e3) { console.warn('Sync conv', cid, e3); }
+      }
     }
     saveMessages(msgs);
+    window._msgLastSync = Date.now();
 
-    showMsgToast("Cont sincronizat!", "success");
-    buildMessagesPage();
-  } catch(e) { console.error("Sync error:", e); }
+    if (!silent) showMsgToast("Cont sincronizat!", "success");
+    if (document.body.getAttribute('data-page') === 'messages' && !_activeConv) buildMessagesPage();
+  } catch(e) { console.error("Sync error:", e); if (!silent) showMsgToast('Sincronizare eșuată', 'error'); }
 }
 
 /* ═══ CERERI PRIETENIE ══════════════════════════════════════ */
@@ -60,6 +70,8 @@ window.sendFriendRequest = async function(toUsername) {
 
   if (typeof fbDb !== 'undefined' && fbReady) {
     try {
+      const dup = await fbDb.collection('friend_requests').where('from', '==', from).where('to', '==', to).get();
+      if (!dup.empty) { showMsgToast(dup.docs[0].data().status === 'accepted' ? 'Sunteți deja prieteni' : 'Cerere deja trimisă', 'info'); return; }
       await fbDb.collection('friend_requests').add({
         from, to, status: 'pending', ts: Date.now()
       });
@@ -71,7 +83,7 @@ window.sendFriendRequest = async function(toUsername) {
 
 window.respondFriendRequest = async function(fromUsername, accept) {
   const me = typeof getCurrentUser === 'function' ? getCurrentUser() : null;
-  if (!me || !fbReady) return;
+  if (!me || typeof fbDb === 'undefined' || !fbReady) { showMsgToast('Necesită conexiune la cloud', 'error'); return; }
   const myKey = me.username.toLowerCase();
   const fromKey = fromUsername.toLowerCase();
 
@@ -85,17 +97,24 @@ window.respondFriendRequest = async function(fromUsername, accept) {
       await fbDb.collection('friend_requests').doc(docId).update({ status: 'accepted' });
       sendMessage(fromUsername, `🎊 @${me.username} ți-a acceptat cererea!`, true);
       showMsgToast('Acum sunteți prieteni! 🎉', 'success');
-      syncFriendsFromFirestore();
+      syncFriendsFromFirestore(true);
     } else {
       await fbDb.collection('friend_requests').doc(docId).delete();
+      const rq = getFriendReqs(); rq[myKey] = (rq[myKey] || []).filter(r => r.from !== fromKey); saveFriendReqs(rq);
       buildMessagesPage();
     }
   } catch (e) { console.error("Resp error:", e); }
 };
 
 /* ═══ MESAGERIE "APEX INSTANT" ══════════════════════════════ */
-const snd_send = new Audio('https://assets.mixkit.co/active_storage/sfx/2354/2354-preview.mp3');
-const snd_recv = new Audio('https://assets.mixkit.co/active_storage/sfx/2358/2358-preview.mp3');
+let snd_send = null, snd_recv = null;
+function _snd(kind) {
+  try {
+    if (window.rgbFx && typeof rgbFx.isSound === 'function' && !rgbFx.isSound()) return null;
+    if (kind === 'send') return snd_send || (snd_send = new Audio('https://assets.mixkit.co/active_storage/sfx/2354/2354-preview.mp3'));
+    return snd_recv || (snd_recv = new Audio('https://assets.mixkit.co/active_storage/sfx/2358/2358-preview.mp3'));
+  } catch (e) { return null; }
+}
 
 let _msgUnsub = null;
 let _typingUnsub = null;
@@ -103,10 +122,14 @@ let _partnerPresenceUnsub = null;
 let _isOtherTyping = false;
 let _typingTimeout = null;
 
-function playSendSnd() { snd_send.play().catch(()=>{}); }
-function playRecvSnd() { snd_recv.play().catch(()=>{}); }
+function playSendSnd() { const a = _snd('send'); if (a) a.play().catch(()=>{}); }
+function playRecvSnd() { const a = _snd('recv'); if (a) a.play().catch(()=>{}); }
 
 window.sendMessage = async function(toUsername, text, isSystem = false, extra = null) {
+  const r = await _sendMessage(toUsername, text, isSystem, extra); return r === 'fail' ? false : r;
+};
+async function _sendMessage(toUsername, text, isSystem, extra) {
+  window._msgLastErr = null;
   const me = typeof getCurrentUser === 'function' ? getCurrentUser() : null;
   if (!me || (!text?.trim() && !extra)) return false;
 
@@ -127,6 +150,7 @@ window.sendMessage = async function(toUsername, text, isSystem = false, extra = 
     reactions: {}
   };
 
+  if (msgCloudState() !== 'on') await msgEnsureCloud();
   if (typeof fbDb !== 'undefined' && fbReady) {
     try {
       await fbDb.collection('chat_messages').add(msgData);
@@ -134,19 +158,33 @@ window.sendMessage = async function(toUsername, text, isSystem = false, extra = 
       return true;
     } catch (e) {
       console.error("[Firestore] Eroare trimitere:", e);
-      return false;
+      window._msgLastErr = (e && (e.code || e.message)) || 'unknown';
+      if (!isSystem) showMsgToast('Trimitere eșuată (' + window._msgLastErr + ')', 'error');
+      return 'fail';
     }
   }
-  return false;
-};
+  if (!isSystem) showMsgToast('Salvat doar local — celălalt utilizator nu îl primește (fără cloud)', 'info');
+  /* fără cloud: salvăm local, ca mesajul să nu se piardă și conversația să rămână vizibilă */
+  try {
+    const all = getMessages(); const arr = all[cid] || [];
+    arr.push({ ...msgData, id: 'local_' + msgData.ts + '_' + Math.random().toString(36).slice(2, 7) });
+    all[cid] = arr.slice(-200); saveMessages(all);
+    if (!isSystem) playSendSnd();
+    if (_activeConv && convId(me.username, _activeConv) === cid) updateChatUIWithFirestoreMessages(all[cid], from);
+    return true;
+  } catch (e) { return false; }
+}
 
 /* ── TYPING INDICATOR ── */
 window.msgHandleTyping = function() {
   const me = getCurrentUser();
-  if (!me || !_activeConv || !fbReady) return;
+  if (!me || !_activeConv || typeof fbDb === 'undefined' || !fbReady) return;
   const cid = convId(me.username, _activeConv);
+  const now = Date.now();
+  if (now - (window._msgTypingLast || 0) < 1500) { clearTimeout(_typingTimeout); const r0 = fbDb.collection('typing_status').doc(`${cid}_${me.username.toLowerCase()}`); _typingTimeout = setTimeout(() => { r0.set({ isTyping: false, ts: Date.now() }, { merge: true }).catch(()=>{}); }, 2000); return; }
+  window._msgTypingLast = now;
   const ref = fbDb.collection('typing_status').doc(`${cid}_${me.username.toLowerCase()}`);
-  ref.set({ isTyping: true, ts: Date.now() }, { merge: true });
+  ref.set({ isTyping: true, ts: Date.now() }, { merge: true }).catch(()=>{});
   clearTimeout(_typingTimeout);
   _typingTimeout = setTimeout(() => {
     ref.set({ isTyping: false, ts: Date.now() }, { merge: true });
@@ -163,7 +201,10 @@ window.msgTriggerImageUpload = function() {
 };
 
 window.onChatImageUploaded = async function(base64Data) {
-  if (!_activeConv) return;
+  if (!_activeConv || !base64Data) return;
+  base64Data = String(base64Data);
+  if (!/^data:|^https?:/i.test(base64Data)) base64Data = 'data:image/jpeg;base64,' + base64Data;
+  if (base64Data.length > 900000) { showMsgToast('Imaginea este prea mare (max ~650 KB).', 'error'); return; }
   showMsgToast("Se trimite imaginea...", "info");
 
   // Trimitere ca mesaj special de tip "image"
@@ -186,7 +227,12 @@ function updateChatUIWithFirestoreMessages(conv, myKey) {
   // Curățăm lista și randerizăm mesajele
   // Păstrăm mesajul de "Sunteți prieteni" doar dacă nu sunt mesaje
   if (conv.length > 0) {
-    list.innerHTML = conv.map(m => renderMsgBubble(m, myKey)).join('');
+    let lastDay = '';
+    list.innerHTML = conv.map(m => {
+      const d = m.ts ? new Date(m.ts).toDateString() : ''; let sep = '';
+      if (d && d !== lastDay) { lastDay = d; sep = `<div class="msg-day-sep"><span>${escMsgHtml(formatDayLabel(m.ts))}</span></div>`; }
+      return sep + renderMsgBubble(m, myKey);
+    }).join('');
   } else {
     // Afișăm welcome screen-ul dacă nu există istoric
     const other = _activeConv || "utilizatorul";
@@ -210,8 +256,15 @@ window.buildMessagesPage = function() {
   if (!page) return;
   page.style.display = 'block'; page.classList.add('active');
   if (!me) { page.innerHTML = `<div class="msg-login-prompt">💬<br/><button class="msg-action-btn" onclick="authShowScreen()">INTRĂ ÎN CONT</button></div>`; return; }
-  if (_activeConv) { renderChatView(page, me, _activeConv); return; }
-  renderInboxView(page, me);
+  if (_activeConv) renderChatView(page, me, _activeConv); else renderInboxView(page, me);
+  msgPaintCloud();
+  if (msgCloudState() !== 'on') msgEnsureCloud().then(ok => {
+    if (!ok) return;
+    msgStartInbox();
+    if (document.body.getAttribute('data-page') === 'messages') {
+      if (_activeConv) { if (!_msgUnsub) openConversation(_activeConv); } else { const m2 = getCurrentUser(); if (m2) renderInboxView(page, m2); msgPaintCloud(); }
+    }
+  });
 };
 
 function renderInboxView(page, me) {
@@ -233,9 +286,9 @@ function renderInboxView(page, me) {
   const friendsList = (getFriends()[myKey] || []);
 
   page.innerHTML = `
-    <div class="side-panel-close-btn" style="background:transparent;"><button onclick="closeMessagesPanel()"><i class="fa-solid fa-xmark"></i></button><span>MESAJE</span></div>
+    <div class="side-panel-close-btn" style="background:transparent;"><button onclick="closeMessagesPanel()"><i class="fa-solid fa-xmark"></i></button><span data-no-i18n>MESAJE</span></div>
 
-    <div style="padding:0 16px 10px;"><button class="msg-action-btn" onclick="syncFriendsFromFirestore()" style="width:100%; border-radius:12px; background:linear-gradient(135deg, var(--nb), var(--ng)); color:#000; font-weight:800; font-size:10px;"><i class="fa-solid fa-sync"></i> SINCRONIZEAZĂ CONT</button></div>
+    <div class="msg-sync-row"><div class="msg-cloud"></div><button class="msg-sync-btn" onclick="syncFriendsFromFirestore()"><i class="fa-solid fa-rotate"></i> SINCRONIZEAZĂ CONT</button></div>
 
     ${pending.length > 0 ? `<div class="msg-section"><div class="msg-section-title">CERERI PRIETENIE <span class="msg-badge-pill">${pending.length}</span></div>
       ${pending.map(r => `<div class="msg-friend-req-card">
@@ -263,14 +316,16 @@ function renderInboxView(page, me) {
     ${list.length === 0 ? `<div class="msg-empty">Nicio discuție activă.</div>` : list.map(c => `
       <div class="msg-conv-row ${c.unread > 0 ? 'msg-conv-unread' : ''}" onclick="openConversation('${c.username}')">
         <div class="msg-av">${renderAvatarContent(users[c.username.toLowerCase()]?.avatar)}</div>
-        <div style="flex:1;"><div style="display:flex;justify-content:space-between;"><strong>@${c.username}</strong><small>${c.last ? formatMsgTime(c.last.ts) : ''}</small></div>
-        <div class="msg-preview-text">${c.last?.text || (c.last?.type==='image'?'Imagine':'Mesaj nou')}</div></div>
+        <div style="flex:1;"><div style="display:flex;justify-content:space-between;"><strong>@${escMsgHtml(c.username)}</strong><small>${c.last ? formatMsgTime(c.last.ts) : ''}</small></div>
+        <div class="msg-preview-text">${c.last ? (c.last.type === 'image' ? '📷 Imagine' : c.last.type === 'ticket' ? '🎫 Bilet partajat' : escMsgHtml(c.last.text || '')) : 'Mesaj nou'}</div></div>
         ${c.unread > 0 ? `<span class="msg-unread-dot">${c.unread}</span>` : ''}
       </div>`).join('')}</div>
 
-    <div class="msg-section"><div class="msg-section-title">CAUTĂ PARIORI</div><input class="auth-input" oninput="msgSearchUsers(this.value)" placeholder="Introdu username...">
+    <div class="msg-section"><div class="msg-section-title">CAUTĂ PARIORI</div><input class="auth-input msg-search-in" oninput="msgSearchUsers(this.value)" placeholder="Introdu username..." autocomplete="off">
     <div id="msgSearchResults" style="margin-top:10px;"></div></div>
   `;
+  /* sincronizare silențioasă la deschidere (cel mult o dată pe minut) */
+  if (typeof fbDb !== 'undefined' && fbReady && Date.now() - (window._msgLastSync || 0) > 60000) { window._msgLastSync = Date.now(); syncFriendsFromFirestore(true); }
 }
 
 function renderChatView(page, me, other) {
@@ -287,13 +342,11 @@ function renderChatView(page, me, other) {
         <div class="msg-av" style="width:38px;height:38px;border: 1px solid rgba(0,200,255,0.3);">${renderAvatarContent(u.avatar)}</div>
         <div style="display:flex; flex-direction:column;">
           <div class="msg-username" style="font-size:16px; font-weight:700; color:#fff;">@${other}</div>
-          <div id="chat-user-status" style="font-size:11px; color:var(--ng); margin-top:-1px;">Online acum</div>
+          <div id="chat-user-status" style="font-size:11px; color:rgba(255,255,255,0.4); margin-top:-1px;">…</div>
+          <div class="msg-cloud msg-cloud-sm"></div>
         </div>
       </div>
-      <div style="display:flex; gap:15px; color:var(--nb); font-size:18px;">
-        <i class="fa-solid fa-phone"></i>
-        <i class="fa-solid fa-video"></i>
-      </div>
+      <button class="msg-hd-btn" onclick="if(typeof viewUserProfile==='function') viewUserProfile('${other}')" aria-label="Profil"><i class="fa-solid fa-circle-info"></i></button>
     </div>
 
     <!-- Mesaje (Zona Scroll) -->
@@ -320,18 +373,17 @@ function renderChatView(page, me, other) {
         <span onclick="msgAddEmoji('🤝')" style="font-size:22px; cursor:pointer;">🤝</span>
       </div>
 
-      <div style="display:flex; align-items:center; gap:10px;">
-        <button onclick="msgShowTicketPicker()" style="background:none; border:none; color:var(--nb); font-size:22px; cursor:pointer;"><i class="fa-solid fa-circle-plus"></i></button>
-        <button onclick="msgTriggerImageUpload()" style="background:none; border:none; color:var(--nb); font-size:22px; cursor:pointer;"><i class="fa-solid fa-camera"></i></button>
+      <div class="msg-input-row" style="display:flex; align-items:center; gap:10px;">
+        <button class="msg-tool-btn" onclick="msgShowTicketPicker()" aria-label="Partajează bilet"><i class="fa-solid fa-ticket"></i></button>
+        <button class="msg-tool-btn" onclick="msgTriggerImageUpload()" aria-label="Trimite imagine"><i class="fa-solid fa-camera"></i></button>
         <div style="flex:1; position:relative;">
           <input class="msg-input" id="msgInputField" type="text"
-                 placeholder="Aa"
+                 placeholder="Scrie un mesaj…"
                  oninput="msgHandleTyping()"
                  onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();msgSendCurrent();}"
-                 autocomplete="off" maxlength="500"
-                 style="width:100%; background:rgba(255,255,255,0.08); border:none; border-radius:20px; padding:10px 15px; color:#fff; font-family:Rajdhani; font-size:15px;"/>
+                 autocomplete="off" maxlength="500" enterkeyhint="send"/>
         </div>
-        <button class="msg-send-btn" onclick="msgSendCurrent()" style="background:none; border:none; color:var(--nb); font-size:24px; display:flex; align-items:center; justify-content:center; cursor:pointer;">
+        <button class="msg-send-btn" onclick="msgSendCurrent()" aria-label="Trimite">
           <i class="fa-solid fa-paper-plane"></i>
         </button>
       </div>
@@ -344,21 +396,6 @@ function renderChatView(page, me, other) {
     if (list) list.scrollTop = list.scrollHeight;
     document.getElementById('msgInputField')?.focus();
   }, 100);
-
-  // WhatsApp Style Presence Listener
-  if (_partnerPresenceUnsub) _partnerPresenceUnsub();
-  _partnerPresenceUnsub = fbDb.collection('users').doc(other.toLowerCase()).onSnapshot(doc => {
-    const statusEl = document.getElementById('chat-user-status');
-    if (doc.exists && statusEl) {
-      const data = doc.data();
-      const lastSeen = data.lastSeen;
-      if (lastSeen && (Date.now() - lastSeen < 60000)) { // 1 min threshold for "Active Now"
-        statusEl.textContent = "Activ(ă) acum"; statusEl.style.color = "var(--ng)";
-      } else if (lastSeen) {
-        statusEl.textContent = formatLastSeen(lastSeen); statusEl.style.color = "rgba(255,255,255,0.4)";
-      } else { statusEl.textContent = "Offline"; }
-    }
-  });
 }
 
 /* ── HELPERS ── */
@@ -393,9 +430,14 @@ window.openConversation = function(username) {
   const page = document.getElementById('page-messages');
   if (page) renderChatView(page, me, username);
 
-  if (typeof fbDb === 'undefined' || !fbReady) return;
-
   const cid = convId(me.username, username);
+  msgClearUnread(cid);
+
+  if (typeof fbDb === 'undefined' || !fbReady) {
+    updateChatUIWithFirestoreMessages((getMessages()[cid] || []).slice().sort((a,b) => (a.ts||0)-(b.ts||0)), me.username.toLowerCase());
+    const st = document.getElementById('chat-user-status'); if (st) st.textContent = 'Offline';
+    return;
+  }
 
   // Messages Listener (WhatsApp Style Sync)
   if (_msgUnsub) _msgUnsub();
@@ -413,6 +455,7 @@ window.openConversation = function(username) {
       const msgs = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }))
         .sort((a,b) => (a.ts || 0) - (b.ts || 0));
       updateChatUIWithFirestoreMessages(msgs, me.username.toLowerCase());
+      msgMarkRead(msgs, me.username.toLowerCase(), cid);
     }, err => {
       console.error("[Firestore] Listener error:", err);
     });
@@ -456,18 +499,10 @@ window.openConversation = function(username) {
         statusEl.textContent = formatLastSeen(lastSeen);
         statusEl.style.color = "rgba(255,255,255,0.4)";
       } else {
-        statusEl.textContent = "Offline";
+        statusEl.textContent = "Offline"; statusEl.style.color = "rgba(255,255,255,0.4)";
       }
     }
   });
-};
-
-window.msgAddEmoji = function(emoji) {
-  const inp = document.getElementById('msgInputField');
-  if (inp) {
-    inp.value += emoji;
-    inp.focus();
-  }
 };
 
 function renderMsgBubble(msg, myKey) {
@@ -491,7 +526,7 @@ function renderMsgBubble(msg, myKey) {
       <div class="chat-ticket-mini" onclick="if(typeof viewFullImage==='function') viewFullImage('${escMsgHtml(t.photo || '')}')">
         <div class="t-head"><span>rGdbet Ticket</span> <span>${escMsgHtml(t.status?.toUpperCase() || '')}</span></div>
         <div class="t-event">⚽ ${escMsgHtml(t.name || 'Bilet')}</div>
-        <div class="t-odds"><span>Cotă: @${(t.odds || 1).toFixed(2)}</span> <span>Miză: ${t.stake || 0} RON</span></div>
+        <div class="t-odds"><span>Cotă: @${(Number(t.odds) || 1).toFixed(2)}</span> <span>Miză: ${Number(t.stake) || 0} RON</span></div>
       </div>
     `;
   } else if (msg.type === "image" && msg.data) {
@@ -542,7 +577,7 @@ window.msgSendCurrent = async function() {
   // Trimitem mesajul
   const ok = await sendMessage(_activeConv, text);
   if (!ok) {
-    showMsgToast('Eroare la trimitere mesaj', 'error');
+    if (!window._msgLastErr) showMsgToast('Eroare la trimitere mesaj', 'error');
     if (inp) inp.value = text; // Restore text on error
   }
 
@@ -559,7 +594,7 @@ window.closeConversation = function() {
 window.msgShowTicketPicker = function() {
   const bets = JSON.parse(localStorage.getItem('rgb_bets') || '[]');
   const modal = document.createElement('div'); modal.className = 'prof-edit-modal open'; modal.style.zIndex = "20000";
-  modal.innerHTML = `<div class="prof-edit-box" style="max-width:400px; max-height:80vh; overflow:hidden; display:flex; flex-direction:column;"><div class="prof-edit-title">ALEGE BILETUL</div><div style="flex:1; overflow-y:auto; margin-bottom:15px;">${bets.slice().reverse().map(b => `<div onclick="msgSendTicket('${b.id}')" style="padding:12px; border-bottom:1px solid rgba(255,255,255,0.1); cursor:pointer; background:rgba(255,255,255,0.02); margin-bottom:5px; border-radius:8px;"><div style="font-weight:700; color:var(--nb);">⚽ ${b.name || 'Bilet'}</div><div style="font-size:11px; color:#aaa;">@${(b.odds || 1).toFixed(2)} | ${b.stake} RON</div></div>`).join('')}</div><button class="prof-edit-cancel" onclick="this.closest('.prof-edit-modal').remove()" style="width:100%; padding:12px;">ÎNCHIDE</button></div>`;
+  modal.innerHTML = `<div class="prof-edit-box" style="max-width:400px; max-height:80vh; overflow:hidden; display:flex; flex-direction:column;"><div class="prof-edit-title">ALEGE BILETUL</div><div style="flex:1; overflow-y:auto; margin-bottom:15px;">${bets.slice().reverse().map(b => `<div onclick="msgSendTicket('${b.id}')" style="padding:12px; border-bottom:1px solid rgba(255,255,255,0.1); cursor:pointer; background:rgba(255,255,255,0.02); margin-bottom:5px; border-radius:8px;"><div style="font-weight:700; color:var(--nb);">⚽ ${b.name || 'Bilet'}</div><div style="font-size:11px; color:#aaa;">@${(Number(b.odds) || 1).toFixed(2)} | ${Number(b.stake) || 0} RON</div></div>`).join('')}</div><button class="prof-edit-cancel" onclick="this.closest('.prof-edit-modal').remove()" style="width:100%; padding:12px;">ÎNCHIDE</button></div>`;
   document.body.appendChild(modal);
 };
 
@@ -586,7 +621,13 @@ window.msgSetReaction = async function(id, emoji) {
   document.querySelectorAll('.reaction-menu').forEach(x => x.style.display = 'none');
 };
 
-function formatMsgTime(ts) { if(!ts) return ""; const d = new Date(ts); return d.getHours() + ":" + String(d.getMinutes()).padStart(2,'0'); }
+function formatDayLabel(ts) {
+  const d = new Date(ts), n = new Date(), y = new Date(Date.now() - 864e5);
+  if (d.toDateString() === n.toDateString()) return 'Azi';
+  if (d.toDateString() === y.toDateString()) return 'Ieri';
+  return d.toLocaleDateString((window.I18N ? I18N.locale() : 'ro-RO'), { day: 'numeric', month: 'long', year: d.getFullYear() === n.getFullYear() ? undefined : 'numeric' });
+}
+function formatMsgTime(ts) { if(!ts) return ""; const d = new Date(ts); return String(d.getHours()).padStart(2,'0') + ":" + String(d.getMinutes()).padStart(2,'0'); }
 function escMsgHtml(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
 window.showMsgToast = function(text, type = 'info') {
   let toast = document.getElementById('msg-toast');
@@ -602,16 +643,151 @@ window.msgSearchUsers = function(query) {
   const res = document.getElementById('msgSearchResults'); if (!res || !query || query.trim().length < 1) { if(res) res.innerHTML = ''; return; }
   const me = getCurrentUser(); if(!me) return; const q = query.toLowerCase().trim(); const users = typeof getUsers === 'function' ? getUsers() : {};
   const matches = Object.values(users).filter(u => u.username.toLowerCase() !== me.username.toLowerCase() && u.username.toLowerCase().includes(q));
-  res.innerHTML = matches.map(u => `<div class="msg-conv-row" onclick="openConversation('${u.username}')"><div class="msg-av">${renderAvatarContent(u.avatar)}</div><div style="flex:1;"><strong>@${u.username}</strong><br/><small>Parior rGdbet</small></div><button class="msg-req-accept" style="padding:6px 12px; font-size:11px;">CHAT</button></div>`).join('');
+  res.innerHTML = matches.map(u => `<div class="msg-conv-row" onclick="openConversation('${u.username}')"><div class="msg-av">${renderAvatarContent(u.avatar)}</div><div style="flex:1;"><strong>@${escMsgHtml(u.username)}</strong><br/><small>Parior rGdbet</small></div><button class="msg-req-accept" style="padding:6px 12px; font-size:11px;">CHAT</button></div>`).join('');
 };
 
-(function msgInit() {
-  setInterval(() => {
-    if (typeof fbReady !== 'undefined' && fbReady) {
-      const me = getCurrentUser();
-      if (me) fbDb.collection('users').doc(me.uid || me.username.toLowerCase()).set({ lastSeen: Date.now() }, { merge: true });
+/* ═══ CLOUD: încărcare Firebase + autentificare + indicator ═══════════ */
+let _cloudP = null;
+function msgCloudState() {
+  if (typeof fbDb === 'undefined' || !fbDb || !fbReady) return 'off';
+  return (typeof fbAuth !== 'undefined' && fbAuth && fbAuth.currentUser) ? 'on' : 'wait';
+}
+function msgPaintCloud() {
+  const st = msgCloudState();
+  const txt = st === 'on' ? 'Cloud conectat' : st === 'wait' ? 'Se conectează…' : 'Doar local';
+  document.querySelectorAll('.msg-cloud').forEach(el => {
+    el.className = 'msg-cloud msg-cloud-' + st;
+    el.innerHTML = '<i class="fa-solid ' + (st === 'on' ? 'fa-cloud' : st === 'wait' ? 'fa-cloud-arrow-up' : 'fa-cloud-bolt') + '"></i> ' + txt;
+    el.title = st === 'off' ? 'Mesajele se salvează doar pe acest telefon; celălalt utilizator nu le primește.' : '';
+  });
+}
+window.msgEnsureCloud = function () {
+  if (msgCloudState() === 'on') { msgPaintCloud(); return Promise.resolve(true); }
+  if (_cloudP) return _cloudP;
+  _cloudP = (async () => {
+    try {
+      if ((typeof fbDb === 'undefined' || !fbDb || !fbReady) && typeof fbLoadSDK === 'function') await fbLoadSDK();
+      if (typeof fbDb === 'undefined' || !fbDb || !fbReady) return false;
+      if (typeof fbAuth !== 'undefined' && fbAuth && !fbAuth.currentUser) {
+        await new Promise(res => { const un = fbAuth.onAuthStateChanged(() => { un(); res(); }); setTimeout(res, 4000); });
+        if (!fbAuth.currentUser) await Promise.race([fbAuth.signInAnonymously(), new Promise((_, rej) => setTimeout(() => rej(new Error('auth-timeout')), 10000))]);
+      }
+      return msgCloudState() === 'on';
+    } catch (e) { window._msgLastErr = (e && (e.code || e.message)) || 'unknown'; console.warn('[Mesaje] cloud:', window._msgLastErr); return false; }
+    finally { _cloudP = null; msgPaintCloud(); }
+  })();
+  msgPaintCloud();
+  return _cloudP;
+};
+
+/* ═══ NECITITE · CITIT · ACȚIUNI · INBOX LIVE ═══════════════════════ */
+function msgMyKey() { const me = typeof getCurrentUser === 'function' ? getCurrentUser() : null; return me && me.username ? me.username.toLowerCase() : null; }
+
+window.getTotalUnread = function () {
+  const k = msgMyKey(); if (!k) return 0;
+  const u = (getUnread()[k]) || {};
+  return Object.keys(u).reduce((n, c) => n + (u[c] || 0), 0);
+};
+
+window.updateMsgBadge = function () {
+  const btn = document.getElementById('topNotifBtn'), b = document.getElementById('notifBadge');
+  const logged = !!msgMyKey();
+  if (btn) btn.style.display = logged ? '' : 'none';
+  const n = window.getTotalUnread();
+  if (b) { b.textContent = n > 99 ? '99+' : String(n); b.style.display = n > 0 ? '' : 'none'; }
+};
+
+function msgClearUnread(cid) {
+  const k = msgMyKey(); if (!k) return;
+  const all = getUnread(); if (all[k] && all[k][cid]) { delete all[k][cid]; saveUnread(all); }
+  updateMsgBadge();
+}
+
+function msgMarkRead(msgs, myKey, cid) {
+  if (typeof fbDb === 'undefined' || !fbReady) return;
+  const todo = msgs.filter(m => m.to === myKey && !m.read && m.id && String(m.id).indexOf('local_') !== 0);
+  if (!todo.length) return;
+  try {
+    const batch = fbDb.batch();
+    todo.slice(0, 400).forEach(m => batch.update(fbDb.collection('chat_messages').doc(m.id), { read: true }));
+    batch.commit().catch(() => {});
+  } catch (e) {}
+  msgClearUnread(cid);
+}
+
+/* acțiuni la apăsare lungă / click dreapta */
+window.showMsgActions = function (id, who, other) {
+  document.getElementById('msg-actions')?.remove();
+  const el = document.getElementById('msg_' + id); const txt = el ? (el.querySelector('.msg-bubble')?.firstChild?.textContent || '').trim() : '';
+  const ov = document.createElement('div'); ov.id = 'msg-actions'; ov.className = 'msg-actions-ov';
+  ov.onclick = (e) => { if (e.target === ov) ov.remove(); };
+  ov.innerHTML = `<div class="msg-actions-box">
+    <div class="msg-actions-emojis">${['👍','❤️','😂','🔥','😢','😡'].map(e => `<span onclick="msgSetReaction('${id}','${e}');document.getElementById('msg-actions')?.remove()">${e}</span>`).join('')}</div>
+    <button onclick="msgCopyText('${id}')"><i class="fa-regular fa-copy"></i> Copiază textul</button>
+    ${who === 'me' ? `<button class="danger" onclick="msgDeleteMsg('${id}')"><i class="fa-solid fa-trash"></i> Șterge mesajul</button>` : ''}
+    <button class="cancel" onclick="document.getElementById('msg-actions')?.remove()">ÎNCHIDE</button></div>`;
+  document.body.appendChild(ov);
+};
+window.msgCopyText = function (id) {
+  const el = document.getElementById('msg_' + id); const b = el && el.querySelector('.msg-bubble');
+  const t = b ? Array.from(b.childNodes).filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim() : '';
+  try { navigator.clipboard.writeText(t); showMsgToast('Copiat', 'success'); } catch (e) { showMsgToast('Nu s-a putut copia', 'error'); }
+  document.getElementById('msg-actions')?.remove();
+};
+window.msgDeleteMsg = async function (id) {
+  document.getElementById('msg-actions')?.remove();
+  try {
+    if (String(id).indexOf('local_') === 0) {
+      const all = getMessages(); Object.keys(all).forEach(c => { all[c] = (all[c] || []).filter(m => m.id !== id); }); saveMessages(all);
+      if (_activeConv) { const me = getCurrentUser(); updateChatUIWithFirestoreMessages(getMessages()[convId(me.username, _activeConv)] || [], me.username.toLowerCase()); }
+    } else if (typeof fbDb !== 'undefined' && fbReady) { await fbDb.collection('chat_messages').doc(id).delete(); }
+    showMsgToast('Mesaj șters', 'info');
+  } catch (e) { showMsgToast('Nu s-a putut șterge', 'error'); }
+};
+
+/* inbox live: mesaje necitite primite → contor, notificare, listă actualizată */
+let _inboxUnsub = null, _inboxFor = null, _inboxReady = false;
+function msgStartInbox() {
+  const key = msgMyKey();
+  if (!key || typeof fbDb === 'undefined' || !fbReady) return;
+  if (_inboxUnsub && _inboxFor === key) return;
+  if (_inboxUnsub) { _inboxUnsub(); _inboxUnsub = null; }
+  _inboxFor = key; _inboxReady = false;
+  _inboxUnsub = fbDb.collection('chat_messages').where('to', '==', key).where('read', '==', false).onSnapshot(snap => {
+    const counts = {}, store = getMessages(); let touched = false;
+    snap.docs.forEach(d => {
+      const m = { id: d.id, ...d.data() };
+      counts[m.cid] = (counts[m.cid] || 0) + 1;
+      const arr = store[m.cid] || [];
+      if (!arr.some(x => x.id === m.id)) { arr.push(m); arr.sort((a, b) => (a.ts || 0) - (b.ts || 0)); store[m.cid] = arr.slice(-200); touched = true; }
+    });
+    if (touched) saveMessages(store);
+    /* conversația deschisă se citește singură */
+    if (_activeConv) { const open = convId(key, _activeConv); delete counts[open]; }
+    const all = getUnread(); all[key] = counts; saveUnread(all);
+    if (_inboxReady && !snap.metadata.hasPendingWrites) {
+      const fresh = snap.docChanges().some(ch => ch.type === 'added' && !(ch.doc.data().isSystem) && (!_activeConv || ch.doc.data().cid !== convId(key, _activeConv)));
+      if (fresh) { playRecvSnd(); if (window.rgbFx && rgbFx.message) rgbFx.message(); }
     }
-  }, 120000);
+    _inboxReady = true;
+    updateMsgBadge();
+    const pg = document.getElementById('page-messages');
+    if (pg && pg.classList.contains('active') && !_activeConv && document.body.getAttribute('data-page') === 'messages') { const me = getCurrentUser(); if (me) renderInboxView(pg, me); }
+  }, err => console.warn('[Mesaje] inbox live indisponibil:', err && err.message));
+}
+
+(function msgInit() {
+  let lastBeat = 0;
+  setInterval(() => {
+    updateMsgBadge();
+    const key = msgMyKey();
+    if (!key) { if (_inboxUnsub) { _inboxUnsub(); _inboxUnsub = null; _inboxFor = null; } return; }
+    if (!(typeof fbReady !== 'undefined' && fbReady)) { msgEnsureCloud(); return; }
+    if (typeof fbDb !== 'undefined') {
+      msgStartInbox();
+      if (Date.now() - lastBeat > 30000) { lastBeat = Date.now(); try { fbDb.collection('users').doc(key).set({ lastSeen: Date.now() }, { merge: true }).catch(() => {}); } catch (e) {} }
+    }
+  }, 4000);
 })();
 
-window.msApi = { getMyFriends, getTotalUnread, updateMsgBadge };
+window.msApi = { getMyFriends: window.getMyFriends, getTotalUnread: window.getTotalUnread, updateMsgBadge: window.updateMsgBadge };

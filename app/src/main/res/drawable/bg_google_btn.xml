@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- corp: argintiu-alb lustruit -->
+    <item>
+        <shape android:shape="rectangle">
+            <gradient android:angle="270" android:startColor="#FFFFFF" android:centerColor="#F4F7FC" android:endColor="#CCD6E6"/>
+            <corners android:radius="32dp"/>
+            <stroke android:width="1.5dp" android:color="#99FFFFFF"/>
+        </shape>
+    </item>
+    <!-- reflexie de sticlă în partea de sus -->
+    <item android:top="3dp" android:left="10dp" android:right="10dp" android:height="24dp" android:gravity="top">
+        <shape android:shape="rectangle">
+            <gradient android:angle="270" android:startColor="#B3FFFFFF" android:endColor="#00FFFFFF"/>
+            <corners android:radius="22dp"/>
+        </shape>
+    </item>
+    <!-- linie albastră fină jos -->
+    <item android:height="3dp" android:left="26dp" android:right="26dp" android:gravity="bottom" android:bottom="1dp">
+        <shape android:shape="rectangle">
+            <gradient android:angle="0" android:startColor="#002E8BFF" android:centerColor="#CC2E8BFF" android:endColor="#002E8BFF"/>
+            <corners android:radius="2dp"/>
+        </shape>
+    </item>
+</layer-list>

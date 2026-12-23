@@ -9261,3 +9261,9 @@ body[data-page="social"] .soc-action-bar {
 #add-ticket-card .star-btn.active:nth-child(4){animation-delay:.6s !important}
 #add-ticket-card .star-btn.active:nth-child(5){animation-delay:.8s !important}
 @keyframes star-twinkle{0%,100%{transform:scale(1) rotate(0)}50%{transform:scale(1.18) rotate(8deg)}}
+
+/* ── ecran autentificare: buton arată/ascunde parola ── */
+.auth-pw-toggle { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); width: 36px; height: 36px; border: none; background: none; color: rgba(255,255,255,.5); font-size: 15px; cursor: pointer; border-radius: 10px; }
+.auth-pw-toggle:active { color: var(--nb, #00c8ff); }
+.auth-input-wrap .auth-input { padding-right: 46px; }
+.auth-tc-link { text-decoration: underline; }

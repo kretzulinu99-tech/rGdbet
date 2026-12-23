@@ -85,8 +85,8 @@ window.authRegister = function() {
   const pass2    = (document.getElementById('reg-pass2').value    || '');
 
   if (username.length < 3)         return authShowError('Numele de utilizator trebuie să aibă minim 3 caractere.');
-  if (!/^[a-zA-Z0-9_.-]+$/.test(username)) return authShowError('Numele poate conține doar litere, cifre, _ . -');
-  if (!email.includes('@'))        return authShowError('Adresa de email nu este validă.');
+  if (!/^[a-zA-Z0-9_.-]+$/.test(username)) return authShowError('Numele poate conține doar litere, cifre și caracterele _ . -');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return authShowError('Adresa de email nu este validă.');
   if (pass.length < 6)             return authShowError('Parola trebuie să aibă minim 6 caractere.');
   if (pass !== pass2)              return authShowError('Parolele nu coincid.');
 

@@ -16,6 +16,8 @@
   <link rel="stylesheet" href="profile-futuro.css?v=5"/>
   <link rel="stylesheet" href="messages-futuro.css?v=2"/>
   <link rel="stylesheet" href="home-text.css?v=2"/>
+  <link rel="stylesheet" href="profile-season.css?v=4"/>
+  <link rel="stylesheet" href="nav-neon.css?v=2"/>
 </head>
 <body class="theme-neon mode-standard splash-active" data-page="home">
 
@@ -190,7 +192,7 @@ class="bg-fix bg-home" alt="">
       <button class="auth-tab active" id="tab-login"    onclick="authSwitchTab('login')">INTRĂ</button>
       <button class="auth-tab"        id="tab-register" onclick="authSwitchTab('register')">CONT NOU</button>
     </div>
-    <div class="auth-error" id="auth-error"></div>
+    <div class="auth-error" id="auth-error" role="alert" aria-live="assertive"></div>
     <div class="auth-social-row">
       <button class="auth-oauth-btn google" onclick="authGoogleLogin()">
         <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.745 12.27c0-.79-.07-1.54-.19-2.27h-11.3v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/><path fill="#34A853" d="M12.255 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96h-3.98v3.09C3.515 21.3 7.615 24 12.255 24z"/><path fill="#FBBC05" d="M5.525 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62h-3.98a11.86 11.86 0 0 0 0 10.76l3.98-3.09z"/><path fill="#EA4335" d="M12.255 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C18.205 1.19 15.495 0 12.255 0c-4.64 0-8.74 2.7-10.71 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/></svg>
@@ -204,21 +206,22 @@ class="bg-fix bg-home" alt="">
         <label>UTILIZATOR SAU EMAIL</label>
         <div class="auth-input-wrap">
           <i class="fa-solid fa-user auth-field-icon"></i>
-          <input class="auth-input" id="login-user" type="text" placeholder="username / email" autocomplete="username"/>
+          <input class="auth-input" id="login-user" type="text" placeholder="nume de utilizator sau email" autocomplete="username" autocapitalize="none" spellcheck="false"/>
         </div>
       </div>
       <div class="auth-field">
         <label>PAROLĂ</label>
         <div class="auth-input-wrap">
           <i class="fa-solid fa-lock auth-field-icon"></i>
-          <input class="auth-input" id="login-pass" type="password" placeholder="••••••••" autocomplete="current-password"/>
+          <input class="auth-input" id="login-pass" type="password" placeholder="••••••••" autocomplete="current-password" onkeydown="if(event.key==='Enter')authLogin()"/>
+          <button type="button" class="auth-pw-toggle" onclick="authTogglePw('login-pass',this)" aria-label="Arată parola"><i class="fa-solid fa-eye"></i></button>
         </div>
       </div>
       <div class="auth-tc-row">
         <label class="auth-tc-label">
           <input type="checkbox" id="login-tc" class="auth-tc-check" onchange="authUpdateBtn('login')"/>
           <span class="auth-tc-box"></span>
-          <span class="auth-tc-text">Accept <button class="auth-tc-link" onclick="showTerms()">Termenii</button> și <button class="auth-tc-link" onclick="showPrivacy()">Conf.</button></span>
+          <span class="auth-tc-text">Accept <button type="button" class="auth-tc-link" onclick="showTerms()">Termenii și Condițiile</button> și <button type="button" class="auth-tc-link" onclick="showPrivacy()">Politica de Confidențialitate</button></span>
         </label>
       </div>
       <button class="auth-btn" id="btn-login" onclick="authLogin()" disabled><i class="fa-solid fa-right-to-bracket"></i> INTRĂ ÎN CONT</button>
@@ -227,32 +230,41 @@ class="bg-fix bg-home" alt="">
     <!-- REGISTER -->
     <div class="auth-panel" id="panel-register">
       <div class="auth-field">
-        <label>USERNAME</label>
+        <label>NUME DE UTILIZATOR</label>
         <div class="auth-input-wrap">
           <i class="fa-solid fa-at auth-field-icon"></i>
-          <input class="auth-input" id="reg-username" type="text" placeholder="min. 3 caractere" autocomplete="off"/>
+          <input class="auth-input" id="reg-username" type="text" placeholder="minim 3 caractere" autocomplete="off" autocapitalize="none" spellcheck="false"/>
         </div>
       </div>
       <div class="auth-field">
         <label>EMAIL</label>
         <div class="auth-input-wrap">
           <i class="fa-solid fa-envelope auth-field-icon"></i>
-          <input class="auth-input" id="reg-email" type="email" placeholder="adresa@email.com" autocomplete="email"/>
+          <input class="auth-input" id="reg-email" type="email" placeholder="adresa@email.com" autocomplete="email" autocapitalize="none" spellcheck="false"/>
         </div>
       </div>
       <div class="auth-field">
         <label>PAROLĂ</label>
         <div class="auth-input-wrap">
           <i class="fa-solid fa-lock auth-field-icon"></i>
-          <input class="auth-input" id="reg-pass" type="password" placeholder="min. 6 caractere" oninput="authPwStrength(this.value)" autocomplete="new-password"/>
+          <input class="auth-input" id="reg-pass" type="password" placeholder="minim 6 caractere" oninput="authPwStrength(this.value)" autocomplete="new-password"/>
+          <button type="button" class="auth-pw-toggle" onclick="authTogglePw('reg-pass',this)" aria-label="Arată parola"><i class="fa-solid fa-eye"></i></button>
         </div>
         <div class="pw-strength"><div class="pw-strength-fill" id="pw-strength-fill"></div></div>
+      </div>
+      <div class="auth-field">
+        <label>CONFIRMĂ PAROLA</label>
+        <div class="auth-input-wrap">
+          <i class="fa-solid fa-lock auth-field-icon"></i>
+          <input class="auth-input" id="reg-pass2" type="password" placeholder="repetă parola" autocomplete="new-password" onkeydown="if(event.key==='Enter')authRegister()"/>
+          <button type="button" class="auth-pw-toggle" onclick="authTogglePw('reg-pass2',this)" aria-label="Arată parola"><i class="fa-solid fa-eye"></i></button>
+        </div>
       </div>
       <div class="auth-tc-row">
         <label class="auth-tc-label">
           <input type="checkbox" id="reg-tc" class="auth-tc-check" onchange="authUpdateBtn('register')"/>
           <span class="auth-tc-box"></span>
-          <span class="auth-tc-text">Accept <button class="auth-tc-link" onclick="showTerms()">Termenii</button> și <button class="auth-tc-link" onclick="showPrivacy()">Conf.</button></span>
+          <span class="auth-tc-text">Accept <button type="button" class="auth-tc-link" onclick="showTerms()">Termenii și Condițiile</button> și <button type="button" class="auth-tc-link" onclick="showPrivacy()">Politica de Confidențialitate</button></span>
         </label>
       </div>
       <button class="auth-btn register" id="btn-register" onclick="authRegister()" disabled><i class="fa-solid fa-user-plus"></i> CREEAZĂ CONT</button>
@@ -986,13 +998,15 @@ if ('serviceWorker' in navigator) {
 <script src="feedback.js"></script>
 <script src="age-gate.js"></script>
 <script src="auth.js"></script>
-<script src="user-data.js?v=1"></script>
+<script src="auth-extras.js?v=1"></script>
+<script src="user-data.js?v=2"></script>
 <script src="firebase-auth.js"></script>
 <script src="premium.js"></script>
 <script src="entitlements.js"></script>
 <script src="bh-info.js?v=1"></script>
 <script src="bio.js?v=1"></script>
 <script src="profile-futuro.js?v=5"></script>
+<script src="profile-season.js?v=3"></script>
 <script src="upgrade.js?v=3"></script>
 <script src="gamification.js"></script>
 <script src="quests.js"></script>
@@ -1011,7 +1025,7 @@ if ('serviceWorker' in navigator) {
 <script src="badges.js"></script>
 <script src="notifications.js"></script>
 <script src="gambling-test.js"></script>
-<script src="i18n-d1.js"></script><script src="i18n-d2.js"></script><script src="i18n-d3.js"></script><script src="i18n-d4.js"></script><script src="i18n-d5.js"></script><script src="i18n-d6.js"></script><script src="i18n-d7.js"></script><script src="i18n-d8.js"></script><script src="i18n-d9.js"></script><script src="i18n-d10.js"></script>
+<script src="i18n-d1.js"></script><script src="i18n-d2.js"></script><script src="i18n-d3.js"></script><script src="i18n-d4.js"></script><script src="i18n-d5.js"></script><script src="i18n-d6.js"></script><script src="i18n-d7.js"></script><script src="i18n-d8.js"></script><script src="i18n-d9.js"></script><script src="i18n-d10.js"></script><script src="i18n-d11.js"></script>
 <script src="i18n-auto.js?v=2"></script>
 <script src="i18n.js?v=2"></script>
 </body>

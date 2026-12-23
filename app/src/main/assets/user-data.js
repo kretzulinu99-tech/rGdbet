@@ -13,7 +13,7 @@
     rgb_unlocked_badges: 1, rgb_badges_celebrated: 1, rgb_profit_offset: 1, rgb_initial_budget: 1,
     rgb_target: 1, rgb_slots_credits: 1, rgb_login_streak: 1, rgb_last_quest_reset: 1,
     rgb_daily_quests: 1, rgb_gamb_test: 1, rgb_streak_seen: 1, rgb_manual_currency: 1,
-    rgb_currency: 1, rgb_chart_range: 1
+    rgb_currency: 1, rgb_chart_range: 1, rgb_profile_theme: 1
   };
   var OWNER = 'rgd_data_owner';
   var blocked = false;

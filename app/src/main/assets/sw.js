@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rgdbet-v17.26-cache';
+const CACHE_NAME = 'rgdbet-v17.30-cache';
 const ASSETS = [
   './',
   './index.html',
@@ -18,10 +18,15 @@ const ASSETS = [
   './i18n-d8.js',
   './i18n-d9.js',
   './i18n-d10.js',
+  './i18n-d11.js',
+  './profile-season.css',
+  './nav-neon.css',
+  './profile-season.js',
   './profile-futuro.css',
   './messages-futuro.css',
   './home-text.css',
   './simulator.js',
+  './auth-extras.js',
   './user-data.js',
   './themes.js',
   './notifications.js',

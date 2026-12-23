@@ -38,6 +38,9 @@ class LoginActivity : AppCompatActivity() {
     private val random = Random()
     private val letterViews = mutableListOf<TextView>()
     private var whistleView: android.widget.ImageView? = null
+    private val logoAnimators = mutableListOf<ObjectAnimator>()
+    private val infiniteAnimators = mutableListOf<ObjectAnimator>()
+    private var destroyed = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -50,12 +53,24 @@ class LoginActivity : AppCompatActivity() {
         fetchRealLotCount()
 
         binding.btnLogin.setOnClickListener { doLogin() }
+        binding.tvForgot.paintFlags = binding.tvForgot.paintFlags or android.graphics.Paint.UNDERLINE_TEXT_FLAG
+        binding.logoWrapper.setOnClickListener { playWhistleEffect() }
+        binding.btnGoogle.setOnTouchListener { v, e ->
+            when (e.action) {
+                android.view.MotionEvent.ACTION_DOWN -> v.animate().scaleX(0.97f).scaleY(0.97f).setDuration(90).start()
+                android.view.MotionEvent.ACTION_UP, android.view.MotionEvent.ACTION_CANCEL -> v.animate().scaleX(1f).scaleY(1f).setDuration(140).start()
+            }
+            false
+        }
         binding.tvForgot.setOnClickListener { doForgotPassword() }
         binding.btnGoogle.setOnClickListener { doSocialLogin("google.com") }
         binding.tvGoRegister.setOnClickListener {
             startActivity(Intent(this, RegisterActivity::class.java))
         }
 
+        binding.etPassword.setOnEditorActionListener { _, actionId, _ ->
+            if (actionId == android.view.inputmethod.EditorInfo.IME_ACTION_DONE) { doLogin(); true } else false
+        }
         binding.etEmail.doAfterTextChanged { binding.tilEmail.error = null }
         binding.etPassword.doAfterTextChanged { binding.tilPassword.error = null }
     }
@@ -82,7 +97,7 @@ class LoginActivity : AppCompatActivity() {
     private fun fetchRealLotCount() {
         val authManager = (application as RgdbetApplication).authManager
         authManager.observeUserCount { count ->
-            binding.tvUserCount.text = "LOT: $count"
+            binding.tvUserCount.text = "JUCĂTORI: $count"
         }
     }
 
@@ -91,17 +106,15 @@ class LoginActivity : AppCompatActivity() {
         binding.letterContainer.removeAllViews()
         letterViews.clear()
 
-        val goldColor = Color.parseColor("#FFD700")
+        val goldColor = Color.WHITE
 
-        for (char in text) {
+        for ((idx, char) in text.withIndex()) {
             val tv = TextView(this).apply {
                 this.text = char.toString()
                 this.setTextColor(goldColor)
-                this.textSize = 56f
                 this.typeface = binding.tvTitle.typeface
-                // Add a slight shadow for depth
-                this.setShadowLayer(10f, 0f, 0f, Color.parseColor("#80FFD700"))
             }
+            styleLogoLetter(tv, idx)
             binding.letterContainer.addView(tv)
             letterViews.add(tv)
         }
@@ -139,6 +152,7 @@ class LoginActivity : AppCompatActivity() {
             duration = 3000
             repeatCount = ValueAnimator.INFINITE
             repeatMode = ValueAnimator.REVERSE
+            infiniteAnimators += this
             start()
         }
 
@@ -149,10 +163,11 @@ class LoginActivity : AppCompatActivity() {
             repeatCount = ValueAnimator.INFINITE
             repeatMode = ValueAnimator.REVERSE
             interpolator = AccelerateDecelerateInterpolator()
+            infiniteAnimators += this
             start()
         }
 
-        val views = listOf(binding.logoWrapper, binding.titleUnderline, binding.glassCard, binding.tvGoRegister, binding.btnLogin)
+        val views = listOf(binding.logoWrapper, binding.titleUnderline, binding.glassCard, binding.tvGoRegister, binding.googleDivider, binding.btnGoogle, binding.btnLogin)
         views.forEachIndexed { i, view ->
             view.alpha = 0f
             view.translationY = 80f
@@ -171,11 +186,15 @@ class LoginActivity : AppCompatActivity() {
                 duration = 2000
                 repeatCount = ValueAnimator.INFINITE
                 repeatMode = ValueAnimator.REVERSE
+                infiniteAnimators += this
                 start()
             }
         }
 
-        binding.root.post { startBallPhysicsEngine() }
+        binding.root.post {
+            logoAnimators += startLogoPulse(binding.letterContainer, binding.titleUnderline)
+            startBallPhysicsEngine()
+        }
     }
 
     private fun startBallPhysicsEngine() {
@@ -183,7 +202,7 @@ class LoginActivity : AppCompatActivity() {
         ball.visibility = View.VISIBLE
 
         fun juggleNext() {
-            if (letterViews.isEmpty()) return
+            if (destroyed || letterViews.isEmpty()) return
             val targetIndex = random.nextInt(letterViews.size)
             val targetLetter = letterViews[targetIndex]
 
@@ -237,17 +256,25 @@ class LoginActivity : AppCompatActivity() {
         juggleNext()
     }
 
+    override fun onDestroy() {
+        destroyed = true
+        infiniteAnimators.forEach { it.cancel() }
+        logoAnimators.forEach { it.cancel() }
+        infiniteAnimators.clear()
+        super.onDestroy()
+    }
+
     private fun doLogin() {
         val email = binding.etEmail.text.toString().trim()
         val pass = binding.etPassword.text.toString()
 
         var hasError = false
         if (email.isEmpty()) { 
-            binding.tilEmail.error = "ID REQUIRED"
+            binding.tilEmail.error = "Emailul este obligatoriu."
             hasError = true
         }
         if (pass.isEmpty()) { 
-            binding.tilPassword.error = "KEY REQUIRED"
+            binding.tilPassword.error = "Parola este obligatorie."
             hasError = true
         }
 
@@ -319,7 +346,7 @@ class LoginActivity : AppCompatActivity() {
     }
 
     private fun showError(msg: String) {
-        binding.tvError.text = "> ERROR: $msg"
+        binding.tvError.text = "> EROARE: $msg"
         binding.tvError.visibility = View.VISIBLE
         
         playWhistleEffect()
@@ -424,23 +451,7 @@ class LoginActivity : AppCompatActivity() {
         }
     }
 
-    private fun playRefereeSound() {
-        try {
-            val resId = resources.getIdentifier("referee_whistle", "raw", packageName)
-            if (resId != 0) {
-                MediaPlayer.create(this, resId).apply {
-                    setVolume(1.0f, 1.0f) // Max volume
-                    setOnCompletionListener { it.release() }
-                    start()
-                }
-            } else {
-                // System notification sound fallback
-                android.media.RingtoneManager.getRingtone(this, android.media.RingtoneManager.getDefaultUri(android.media.RingtoneManager.TYPE_NOTIFICATION))?.play()
-            }
-        } catch (e: Exception) {
-            e.printStackTrace()
-        }
-    }
+    private fun playRefereeSound() { playWhistleSound(this) }
 
     private fun triggerVibration() {
         try {

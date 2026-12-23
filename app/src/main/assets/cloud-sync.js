@@ -23,7 +23,8 @@ const CLOUD_KEYS = [
   'rgb_xp_bonus',
   'rgb_badges_celebrated',
   'rgb_currency',
-  'rgb_global_persistent_avatar'
+  'rgb_global_persistent_avatar',
+  'rgb_profile_theme'
 ];
 
 /**

@@ -37,6 +37,7 @@ class RegisterActivity : AppCompatActivity() {
     private val random = Random()
     private val letterViews = mutableListOf<TextView>()
     private var whistleView: android.widget.ImageView? = null
+    private val logoAnimators = mutableListOf<ObjectAnimator>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -48,6 +49,7 @@ class RegisterActivity : AppCompatActivity() {
 
         binding.btnRegister.setOnClickListener { doRegister() }
         binding.btnGoogleReg.setOnClickListener { doSocialRegister("google.com") }
+        binding.logoWrapper.setOnClickListener { playWhistleEffect() }
         binding.tvGoLogin.setOnClickListener { finish() }
 
         setupValidation()
@@ -58,17 +60,15 @@ class RegisterActivity : AppCompatActivity() {
         binding.letterContainer.removeAllViews()
         letterViews.clear()
 
-        val goldColor = Color.parseColor("#FFD700")
+        val goldColor = Color.WHITE
 
-        for (char in text) {
+        for ((idx, char) in text.withIndex()) {
             val tv = TextView(this).apply {
                 this.text = char.toString()
                 this.setTextColor(goldColor)
-                this.textSize = 56f
                 this.typeface = binding.tvTitle.typeface
-                // Add a slight shadow for depth
-                this.setShadowLayer(10f, 0f, 0f, Color.parseColor("#80FFD700"))
             }
+            styleLogoLetter(tv, idx)
             binding.letterContainer.addView(tv)
             letterViews.add(tv)
         }
@@ -101,7 +101,6 @@ class RegisterActivity : AppCompatActivity() {
     }
 
     private fun startAnimations() {
-        binding.matrixView.setAccentColor(Color.parseColor("#39FF14"))
 
         // Spotlight intensity pulse
         ObjectAnimator.ofFloat(binding.floodlightView, "alpha", 0.6f, 1f).apply {
@@ -113,7 +112,13 @@ class RegisterActivity : AppCompatActivity() {
 
         binding.floodlightView.setTargetPosition(195f)
 
-        val views = listOf(binding.logoWrapper, binding.titleUnderline, binding.glassCard, binding.tvGoLogin)
+        val card = binding.glassCard
+        card.cameraDistance = 9000f * resources.displayMetrics.density
+        card.alpha = 0f; card.rotationX = -22f; card.translationY = 50f; card.scaleX = 0.96f; card.scaleY = 0.96f
+        card.animate().alpha(1f).rotationX(0f).translationY(0f).scaleX(1f).scaleY(1f)
+            .setStartDelay(250).setDuration(650).setInterpolator(DecelerateInterpolator())
+            .withLayer().start()
+        val views = listOf(binding.logoWrapper, binding.titleUnderline, binding.tvGoLogin)
         views.forEachIndexed { i, view ->
             view.alpha = 0f
             view.translationX = -100f
@@ -126,7 +131,10 @@ class RegisterActivity : AppCompatActivity() {
                 .start()
         }
 
-        binding.root.post { startBallPhysicsEngine() }
+        binding.root.post {
+            logoAnimators += startLogoPulse(binding.letterContainer, binding.titleUnderline)
+            startBallPhysicsEngine()
+        }
     }
 
     private fun startBallPhysicsEngine() {
@@ -188,6 +196,11 @@ class RegisterActivity : AppCompatActivity() {
         juggleNext()
     }
 
+    override fun onDestroy() {
+        logoAnimators.forEach { it.cancel() }
+        super.onDestroy()
+    }
+
     private fun setupValidation() {
         binding.etName.doAfterTextChanged { binding.tilName.error = null }
         binding.etEmail.doAfterTextChanged { binding.tilEmail.error = null }
@@ -217,7 +230,7 @@ class RegisterActivity : AppCompatActivity() {
         }
 
         if (!binding.cbTerms.isChecked) {
-            showError("PROTOCOL_AGREEMENT_REQUIRED")
+            showError("Trebuie să accepți Termenii și Condițiile ca să continui.")
             return
         }
 
@@ -241,7 +254,7 @@ class RegisterActivity : AppCompatActivity() {
     /** Creează cont nou (sau intră în cel existent) prin Google; cere acceptarea termenilor. */
     private fun doSocialRegister(providerId: String) {
         if (!binding.cbTerms.isChecked) {
-            showError("PROTOCOL_AGREEMENT_REQUIRED")
+            showError("Trebuie să accepți Termenii și Condițiile ca să continui.")
             return
         }
         setLoading(true)
@@ -268,7 +281,7 @@ class RegisterActivity : AppCompatActivity() {
     }
 
     private fun showError(msg: String) {
-        binding.tvError.text = "> SYS_ERR: $msg"
+        binding.tvError.text = "> EROARE: $msg"
         binding.tvError.visibility = View.VISIBLE
         
         playWhistleEffect()
@@ -373,23 +386,7 @@ class RegisterActivity : AppCompatActivity() {
         }
     }
 
-    private fun playRefereeSound() {
-        try {
-            val resId = resources.getIdentifier("referee_whistle", "raw", packageName)
-            if (resId != 0) {
-                MediaPlayer.create(this, resId).apply {
-                    setVolume(1.0f, 1.0f) // Max volume
-                    setOnCompletionListener { it.release() }
-                    start()
-                }
-            } else {
-                // System notification sound fallback
-                android.media.RingtoneManager.getRingtone(this, android.media.RingtoneManager.getDefaultUri(android.media.RingtoneManager.TYPE_NOTIFICATION))?.play()
-            }
-        } catch (e: Exception) {
-            e.printStackTrace()
-        }
-    }
+    private fun playRefereeSound() { playWhistleSound(this) }
 
     private fun triggerVibration() {
         try {

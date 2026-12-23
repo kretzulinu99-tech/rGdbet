@@ -12,21 +12,15 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:scaleType="centerCrop"
-        android:src="@drawable/bg_grass_macro"
-        android:contentDescription="Stadium Background" />
+        android:src="@drawable/bg_register_futuro"
+        android:contentDescription="Fundal stadion" />
 
     <!-- Dark Overlay to improve readability -->
     <View
         android:id="@+id/bgOverlay"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="#A6000000" />
-
-    <!-- Matrix Background Effect -->
-    <com.rgdbet.app.ui.NeuralMatrixView
-        android:id="@+id/matrixView"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent" />
+        android:background="#14000000" />
 
     <com.rgdbet.app.ui.StadiumFloodlightView
         android:id="@+id/floodlightView"
@@ -81,65 +75,90 @@
                     android:visibility="invisible" />
 
                 <!-- Juggling Ball -->
-                <TextView
+                <com.rgdbet.app.ui.RealisticBallView
                     android:id="@+id/jugglingBall"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="⚽"
-                    android:textSize="32sp"
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
                     android:elevation="25dp"
-                    android:gravity="center"
-                    android:padding="8dp"
-                    android:includeFontPadding="false"
                     android:visibility="invisible" />
             </FrameLayout>
 
             <View
                 android:id="@+id/titleUnderline"
-                android:layout_width="120dp"
-                android:layout_height="4dp"
-                android:background="@color/neon_green"
+                android:layout_width="280dp"
+                android:layout_height="3dp"
+                android:background="@drawable/bg_logo_line"
                 app:layout_constraintTop_toBottomOf="@+id/logoWrapper"
                 app:layout_constraintLeft_toLeftOf="parent"
                 app:layout_constraintRight_toRightOf="parent" />
 
-            <com.google.android.material.card.MaterialCardView
+            <com.rgdbet.app.ui.NeonBorderLayout
                 android:id="@+id/glassCard"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="30dp"
-                app:cardBackgroundColor="#0DFFFFFF"
-                app:cardCornerRadius="24dp"
-                app:strokeWidth="1.5dp"
-                app:strokeColor="#3039FF14"
                 app:layout_constraintTop_toBottomOf="@+id/titleUnderline">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:padding="20dp">
+                    android:padding="22dp">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center"
+                        android:fontFamily="monospace"
+                        android:text="CREEAZĂ-ȚI CONTUL"
+                        android:textColor="#FFFFFF"
+                        android:textSize="18sp"
+                        android:textStyle="bold"
+                        android:letterSpacing="0.12"
+                        android:shadowColor="#00D4FF"
+                        android:shadowRadius="14" />
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:gravity="center"
+                        android:fontFamily="monospace"
+                        android:text="Alătură-te echipei în câteva secunde"
+                        android:textColor="#B8D8FF"
+                        android:textSize="11sp" />
 
                     <com.google.android.material.textfield.TextInputLayout
                         android:id="@+id/tilName"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:layout_marginTop="22dp"
                         style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
                         android:hint="JUCĂTOR"
-                        app:hintTextColor="@color/neon_green"
-                        app:boxStrokeColor="@color/neon_green"
-                        app:boxStrokeWidth="2dp"
-                        app:boxBackgroundColor="#2039FF14"
-                        app:boxCornerRadiusTopStart="30dp"
-                        app:boxCornerRadiusTopEnd="30dp"
-                        app:boxCornerRadiusBottomStart="30dp"
-                        app:boxCornerRadiusBottomEnd="30dp">
+                        android:textColorHint="#FFFFFF"
+                        app:hintTextColor="#FFFFFF"
+                        app:boxStrokeColor="#00D4FF"
+                        app:boxStrokeWidth="1.5dp"
+                        app:boxStrokeWidthFocused="2.5dp"
+                        app:boxBackgroundColor="#B3071226"
+                        app:startIconDrawable="@drawable/ic_field_user"
+                        app:startIconTint="#00D4FF"
+                        app:boxCornerRadiusTopStart="18dp"
+                        app:boxCornerRadiusTopEnd="18dp"
+                        app:boxCornerRadiusBottomStart="18dp"
+                        app:boxCornerRadiusBottomEnd="18dp">
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/etName"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:textColor="#FFFFFF"
-                            android:fontFamily="monospace" />
+                            android:textColorHint="#FFFFFF"
+                            android:textSize="16sp"
+                            android:textStyle="bold"
+                            android:fontFamily="monospace"
+                            android:maxLines="1"
+                            android:inputType="textPersonName|textNoSuggestions"
+                            android:imeOptions="actionNext"
+                            android:autofillHints="username" />
                     </com.google.android.material.textfield.TextInputLayout>
 
                     <com.google.android.material.textfield.TextInputLayout
@@ -149,20 +168,31 @@
                         android:layout_marginTop="12dp"
                         style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
                         android:hint="EMAIL"
-                        app:hintTextColor="@color/neon_green"
-                        app:boxStrokeColor="@color/neon_green"
-                        app:boxStrokeWidth="2dp"
-                        app:boxBackgroundColor="#2039FF14"
-                        app:boxCornerRadiusTopStart="30dp"
-                        app:boxCornerRadiusTopEnd="30dp"
-                        app:boxCornerRadiusBottomStart="30dp"
-                        app:boxCornerRadiusBottomEnd="30dp">
+                        android:textColorHint="#FFFFFF"
+                        app:hintTextColor="#FFFFFF"
+                        app:boxStrokeColor="#00D4FF"
+                        app:boxStrokeWidth="1.5dp"
+                        app:boxStrokeWidthFocused="2.5dp"
+                        app:boxBackgroundColor="#B3071226"
+                        app:startIconDrawable="@drawable/ic_field_mail"
+                        app:startIconTint="#00D4FF"
+                        app:boxCornerRadiusTopStart="18dp"
+                        app:boxCornerRadiusTopEnd="18dp"
+                        app:boxCornerRadiusBottomStart="18dp"
+                        app:boxCornerRadiusBottomEnd="18dp">
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/etEmail"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:textColor="#FFFFFF"
-                            android:fontFamily="monospace" />
+                            android:textColorHint="#FFFFFF"
+                            android:textSize="16sp"
+                            android:textStyle="bold"
+                            android:fontFamily="monospace"
+                            android:maxLines="1"
+                            android:inputType="textEmailAddress"
+                            android:imeOptions="actionNext"
+                            android:autofillHints="emailAddress" />
                     </com.google.android.material.textfield.TextInputLayout>
 
                     <com.google.android.material.textfield.TextInputLayout
@@ -172,23 +202,33 @@
                         android:layout_marginTop="12dp"
                         style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
                         android:hint="PAROLĂ"
-                        app:hintTextColor="@color/neon_green"
-                        app:boxStrokeColor="@color/neon_green"
-                        app:boxStrokeWidth="2dp"
-                        app:boxBackgroundColor="#2039FF14"
+                        android:textColorHint="#FFFFFF"
+                        app:hintTextColor="#FFFFFF"
+                        app:boxStrokeColor="#00D4FF"
+                        app:boxStrokeWidth="1.5dp"
+                        app:boxStrokeWidthFocused="2.5dp"
+                        app:boxBackgroundColor="#B3071226"
+                        app:startIconDrawable="@drawable/ic_field_lock"
+                        app:startIconTint="#00D4FF"
                         app:passwordToggleEnabled="true"
-                        app:passwordToggleTint="@color/neon_green"
-                        app:boxCornerRadiusTopStart="30dp"
-                        app:boxCornerRadiusTopEnd="30dp"
-                        app:boxCornerRadiusBottomStart="30dp"
-                        app:boxCornerRadiusBottomEnd="30dp">
+                        app:passwordToggleTint="#FFFFFF"
+                        app:boxCornerRadiusTopStart="18dp"
+                        app:boxCornerRadiusTopEnd="18dp"
+                        app:boxCornerRadiusBottomStart="18dp"
+                        app:boxCornerRadiusBottomEnd="18dp">
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/etPassword"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:textColor="#FFFFFF"
+                            android:textColorHint="#FFFFFF"
+                            android:textSize="16sp"
+                            android:textStyle="bold"
+                            android:fontFamily="monospace"
+                            android:maxLines="1"
                             android:inputType="textPassword"
-                            android:fontFamily="monospace" />
+                            android:imeOptions="actionNext"
+                            android:autofillHints="newPassword" />
                     </com.google.android.material.textfield.TextInputLayout>
 
                     <com.google.android.material.textfield.TextInputLayout
@@ -198,84 +238,98 @@
                         android:layout_marginTop="12dp"
                         style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
                         android:hint="CONFIRMĂ PAROLA"
-                        app:hintTextColor="@color/neon_green"
-                        app:boxStrokeColor="@color/neon_green"
-                        app:boxStrokeWidth="2dp"
-                        app:boxBackgroundColor="#2039FF14"
+                        android:textColorHint="#FFFFFF"
+                        app:hintTextColor="#FFFFFF"
+                        app:boxStrokeColor="#00D4FF"
+                        app:boxStrokeWidth="1.5dp"
+                        app:boxStrokeWidthFocused="2.5dp"
+                        app:boxBackgroundColor="#B3071226"
+                        app:startIconDrawable="@drawable/ic_field_lock"
+                        app:startIconTint="#00D4FF"
                         app:passwordToggleEnabled="true"
-                        app:passwordToggleTint="@color/neon_green"
-                        app:boxCornerRadiusTopStart="30dp"
-                        app:boxCornerRadiusTopEnd="30dp"
-                        app:boxCornerRadiusBottomStart="30dp"
-                        app:boxCornerRadiusBottomEnd="30dp">
+                        app:passwordToggleTint="#FFFFFF"
+                        app:boxCornerRadiusTopStart="18dp"
+                        app:boxCornerRadiusTopEnd="18dp"
+                        app:boxCornerRadiusBottomStart="18dp"
+                        app:boxCornerRadiusBottomEnd="18dp">
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/etConfirmPassword"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:textColor="#FFFFFF"
+                            android:textColorHint="#FFFFFF"
+                            android:textSize="16sp"
+                            android:textStyle="bold"
+                            android:fontFamily="monospace"
+                            android:maxLines="1"
                             android:inputType="textPassword"
-                            android:fontFamily="monospace" />
+                            android:imeOptions="actionDone"
+                            android:autofillHints="newPassword" />
                     </com.google.android.material.textfield.TextInputLayout>
 
                     <CheckBox
                         android:id="@+id/cbTerms"
-                        android:layout_width="wrap_content"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
-                        android:text="Sunt de acord cu protocoalele echipei"
-                        android:textColor="#80FFFFFF"
-                        android:textSize="10sp"
-                        android:buttonTint="@color/neon_green" />
+                        android:layout_marginTop="12dp"
+                        android:text="Sunt de acord cu Termenii și Condițiile și Politica de Confidențialitate"
+                        android:textColor="#E6FFFFFF"
+                        android:textSize="12sp"
+                        android:buttonTint="#00D4FF" />
 
                     <CheckBox
                         android:id="@+id/cbConfirmEmail"
-                        android:layout_width="wrap_content"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:text="Confirm că adresa de email este a mea (fără link de verificare)"
-                        android:textColor="#80FFFFFF"
-                        android:textSize="10sp"
-                        android:buttonTint="@color/neon_green" />
+                        android:layout_marginTop="2dp"
+                        android:text="Confirm că adresa de email este a mea (sar peste emailul de verificare)"
+                        android:textColor="#E6FFFFFF"
+                        android:textSize="12sp"
+                        android:buttonTint="#00D4FF" />
 
-                    <androidx.appcompat.widget.AppCompatButton
+                    <com.rgdbet.app.ui.NeonButton
                         android:id="@+id/btnRegister"
                         android:layout_width="match_parent"
-                        android:layout_height="50dp"
-                        android:layout_marginTop="20dp"
-                        android:layout_marginStart="20dp"
-                        android:layout_marginEnd="20dp"
-                        android:text="INTRA PE TEREN"
+                        android:layout_height="58dp"
+                        android:layout_marginTop="22dp"
+                        android:text="CREEAZĂ CONTUL"
                         android:textColor="#FFFFFF"
                         android:textStyle="bold"
-                        android:textSize="15sp"
-                        android:letterSpacing="0.05"
-                        android:background="@drawable/stadium_button_bg"
-                        android:textAllCaps="true"
-                        android:elevation="4dp" />
+                        android:textSize="16sp"
+                        android:letterSpacing="0.12"
+                        android:textAllCaps="true" />
 
-                    <TextView
+                    <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="16dp"
-                        android:fontFamily="monospace"
+                        android:layout_marginTop="18dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+                        <View android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" android:background="@drawable/bg_neon_line" />
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingHorizontal="14dp" android:fontFamily="monospace" android:text="SAU" android:textColor="#FFFFFF" android:textSize="12sp" android:textStyle="bold" android:letterSpacing="0.2" />
+                        <View android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" android:background="@drawable/bg_neon_line" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/btnGoogleReg"
+                        android:layout_width="match_parent"
+                        android:layout_height="56dp"
+                        android:layout_marginTop="14dp"
+                        android:background="@drawable/bg_google_btn"
+                        android:elevation="12dp"
+                        android:outlineSpotShadowColor="#2E8BFF"
+                        android:outlineAmbientShadowColor="#2E8BFF"
+                        android:foreground="?attr/selectableItemBackground"
+                        android:clickable="true"
+                        android:focusable="true"
                         android:gravity="center"
-                        android:text="— SAU —"
-                        android:textColor="#AAB2C0"
-                        android:textSize="10sp" />
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btnGoogleReg"
-                            android:layout_width="match_parent"
-                            android:layout_height="52dp"
-                            android:layout_marginTop="10dp"
-                            android:backgroundTint="#FFFFFF"
-                            android:text="Înregistrare cu Gmail / Google"
-                            android:textAllCaps="false"
-                            android:textColor="#1F1F1F"
-                            android:textStyle="bold"
-                            app:cornerRadius="12dp" />
+                        android:orientation="horizontal">
+                        <ImageView android:layout_width="26dp" android:layout_height="26dp" android:importantForAccessibility="no" android:src="@drawable/ic_google_g" />
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:fontFamily="sans-serif-medium" android:text="Înregistrare cu Google" android:textColor="#1B2A44" android:textSize="16sp" android:textStyle="bold" />
+                    </LinearLayout>
 
                 </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
+            </com.rgdbet.app.ui.NeonBorderLayout>
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/tvGoLogin"
@@ -286,13 +340,13 @@
                 android:paddingLeft="32dp"
                 android:paddingRight="32dp"
                 android:text="ÎNAPOI LA AUTENTIFICARE"
-                android:textColor="@color/neon_blue"
+                android:textColor="#FFFFFF"
                 android:fontFamily="monospace"
-                android:textSize="16sp"
+                android:textSize="14sp"
                 android:textStyle="bold"
-                app:strokeColor="@color/neon_blue"
+                app:strokeColor="#00D4FF"
                 app:strokeWidth="2dp"
-                app:cornerRadius="4dp"
+                app:cornerRadius="28dp"
                 app:rippleColor="#4000E5FF"
                 app:layout_constraintTop_toBottomOf="@+id/glassCard"
                 app:layout_constraintLeft_toLeftOf="parent"
@@ -304,7 +358,7 @@
                 android:layout_height="32dp"
                 android:layout_marginTop="15dp"
                 android:visibility="gone"
-                android:indeterminateTint="@color/neon_green"
+                android:indeterminateTint="#00D4FF"
                 app:layout_constraintTop_toBottomOf="@+id/tvGoLogin"
                 app:layout_constraintLeft_toLeftOf="parent"
                 app:layout_constraintRight_toRightOf="parent" />

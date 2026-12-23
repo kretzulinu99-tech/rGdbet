@@ -13,7 +13,7 @@
         android:layout_height="match_parent"
         android:scaleType="centerCrop"
         android:src="@drawable/bg_grass_macro"
-        android:contentDescription="Stadium Background" />
+        android:contentDescription="Fundal stadion" />
 
     <!-- Light Overlay to improve clarity while keeping HD look -->
     <View
@@ -91,24 +91,19 @@
                     android:visibility="invisible" />
 
                 <!-- Juggling Ball (Higher elevation to ensure it's complete) -->
-                <TextView
+                <com.rgdbet.app.ui.RealisticBallView
                     android:id="@+id/jugglingBall"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="⚽"
-                    android:textSize="32sp"
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
                     android:elevation="25dp"
-                    android:gravity="center"
-                    android:padding="8dp"
-                    android:includeFontPadding="false"
                     android:visibility="invisible" />
             </FrameLayout>
 
             <View
                 android:id="@+id/titleUnderline"
-                android:layout_width="120dp"
-                android:layout_height="4dp"
-                android:background="@color/neon_green"
+                android:layout_width="280dp"
+                android:layout_height="3dp"
+                android:background="@drawable/bg_logo_line"
                 app:layout_constraintTop_toBottomOf="@+id/logoWrapper"
                 app:layout_constraintLeft_toLeftOf="parent"
                 app:layout_constraintRight_toRightOf="parent" />
@@ -135,11 +130,12 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
-                        android:hint="JUCĂTOR"
-                        app:hintTextColor="@color/neon_blue"
+                        android:hint="EMAIL"
+                        app:hintTextColor="#FFFFFF"
+                        android:textColorHint="#FFFFFF"
                         app:boxStrokeColor="@color/neon_blue"
                         app:boxStrokeWidth="2dp"
-                        app:boxBackgroundColor="#2000E5FF"
+                        app:boxBackgroundColor="#990A1830"
                         app:boxCornerRadiusTopStart="30dp"
                         app:boxCornerRadiusTopEnd="30dp"
                         app:boxCornerRadiusBottomStart="30dp"
@@ -149,8 +145,15 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:textColor="#FFFFFF"
+                            android:textColorHint="#FFFFFF"
+                            android:textSize="17sp"
+                            android:textStyle="bold"
                             android:fontFamily="monospace"
-                            android:letterSpacing="0.1" />
+                            android:letterSpacing="0.05"
+                            android:inputType="textEmailAddress"
+                            android:maxLines="1"
+                            android:imeOptions="actionNext"
+                            android:autofillHints="emailAddress" />
                     </com.google.android.material.textfield.TextInputLayout>
 
                     <com.google.android.material.textfield.TextInputLayout
@@ -160,12 +163,13 @@
                         android:layout_marginTop="15dp"
                         style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
                         android:hint="PAROLĂ"
-                        app:hintTextColor="@color/neon_blue"
+                        app:hintTextColor="#FFFFFF"
+                        android:textColorHint="#FFFFFF"
                         app:boxStrokeColor="@color/neon_blue"
                         app:boxStrokeWidth="2dp"
-                        app:boxBackgroundColor="#2000E5FF"
+                        app:boxBackgroundColor="#990A1830"
                         app:passwordToggleEnabled="true"
-                        app:passwordToggleTint="@color/neon_blue"
+                        app:passwordToggleTint="#FFFFFF"
                         app:boxCornerRadiusTopStart="30dp"
                         app:boxCornerRadiusTopEnd="30dp"
                         app:boxCornerRadiusBottomStart="30dp"
@@ -177,7 +181,10 @@
                             android:textColor="#FFFFFF"
                             android:inputType="textPassword"
                             android:fontFamily="monospace"
-                            android:letterSpacing="0.1" />
+                            android:letterSpacing="0.1"
+                            android:maxLines="1"
+                            android:imeOptions="actionDone"
+                            android:autofillHints="password" />
                     </com.google.android.material.textfield.TextInputLayout>
 
                     <TextView
@@ -189,8 +196,11 @@
                         android:padding="6dp"
                         android:fontFamily="monospace"
                         android:text="Ai uitat parola?"
-                        android:textColor="#00E5FF"
-                        android:textSize="12sp"
+                        android:textColor="#FFFFFF"
+                        android:textSize="15sp"
+                        android:textStyle="bold"
+                        android:shadowColor="#000000"
+                        android:shadowRadius="4"
                         android:clickable="true"
                         android:focusable="true" />
 
@@ -229,7 +239,7 @@
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
                                 android:fontFamily="sans-serif-black"
-                                android:text="INTRA PE TEREN"
+                                android:text="INTRĂ PE TEREN"
                                 android:textColor="#FFFFFF"
                                 android:textSize="18sp"
                                 android:textStyle="bold" />
@@ -271,28 +281,6 @@
                             </androidx.constraintlayout.widget.ConstraintLayout>
                         </LinearLayout>
                     </androidx.constraintlayout.widget.ConstraintLayout>
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="16dp"
-                        android:fontFamily="monospace"
-                        android:gravity="center"
-                        android:text="— SAU —"
-                        android:textColor="#AAB2C0"
-                        android:textSize="10sp" />
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btnGoogle"
-                            android:layout_width="match_parent"
-                            android:layout_height="52dp"
-                            android:layout_marginTop="10dp"
-                            android:backgroundTint="#FFFFFF"
-                            android:text="Continuă cu Gmail / Google"
-                            android:textAllCaps="false"
-                            android:textColor="#1F1F1F"
-                            android:textStyle="bold"
-                            app:cornerRadius="12dp" />
 
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
@@ -337,7 +325,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:fontFamily="sans-serif-black"
-                        android:text="INTRA ÎN ECHIPĂ"
+                        android:text="INTRĂ ÎN ECHIPĂ"
                         android:textColor="#FFFFFF"
                         android:textSize="18sp"
                         android:textStyle="bold" />
@@ -369,7 +357,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:fontFamily="monospace"
-                            android:text="LOT: ..."
+                            android:text="JUCĂTORI: ..."
                             android:textColor="#00E5FF"
                             android:textSize="9sp"
                             android:textStyle="bold"
@@ -379,6 +367,69 @@
                 </LinearLayout>
             </androidx.constraintlayout.widget.ConstraintLayout>
 
+            <LinearLayout
+                android:id="@+id/googleDivider"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="40dp"
+                android:layout_marginEnd="40dp"
+                android:layout_marginTop="26dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                app:layout_constraintTop_toBottomOf="@+id/tvGoRegister"
+                app:layout_constraintLeft_toLeftOf="parent"
+                app:layout_constraintRight_toRightOf="parent">
+                <View android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" android:background="#55FFFFFF" />
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:paddingHorizontal="14dp"
+                    android:fontFamily="monospace"
+                    android:text="SAU"
+                    android:textColor="#FFFFFF"
+                    android:textSize="12sp"
+                    android:textStyle="bold"
+                    android:letterSpacing="0.2" />
+                <View android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" android:background="#55FFFFFF" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/btnGoogle"
+                android:layout_width="match_parent"
+                android:layout_height="62dp"
+                android:layout_marginStart="30dp"
+                android:layout_marginEnd="30dp"
+                android:layout_marginTop="18dp"
+                android:layout_marginBottom="40dp"
+                android:background="@drawable/bg_google_btn"
+                android:elevation="16dp"
+                android:outlineSpotShadowColor="#2E8BFF"
+                android:outlineAmbientShadowColor="#2E8BFF"
+                android:foreground="?attr/selectableItemBackground"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:orientation="horizontal"
+                android:paddingHorizontal="20dp"
+                app:layout_constraintTop_toBottomOf="@+id/googleDivider"
+                app:layout_constraintLeft_toLeftOf="parent"
+                app:layout_constraintRight_toRightOf="parent">
+                <ImageView
+                    android:layout_width="28dp"
+                    android:layout_height="28dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_google_g" />
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="14dp"
+                    android:fontFamily="sans-serif-medium"
+                    android:text="Continuă cu Google"
+                    android:textColor="#1B2A44"
+                    android:textSize="17sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
             <ProgressBar
                 android:id="@+id/progressBar"
                 android:layout_width="40dp"
@@ -386,7 +437,7 @@
                 android:layout_marginTop="20dp"
                 android:visibility="gone"
                 android:indeterminateTint="@color/neon_blue"
-                app:layout_constraintTop_toBottomOf="@+id/tvGoRegister"
+                app:layout_constraintTop_toBottomOf="@+id/btnGoogle"
                 app:layout_constraintLeft_toLeftOf="parent"
                 app:layout_constraintRight_toRightOf="parent" />
 

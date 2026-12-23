@@ -1,0 +1,28 @@
+/* ═══ profile-season.css — straturi pentru temele animate de profil ═══ */
+#pfs-layer { position: fixed; inset: 0; z-index: 0; pointer-events: none; contain: strict; transform: translateZ(0); }
+#pfs-layer canvas { position: absolute; left: 0; top: 0; display: block; }
+
+/* când o temă e activă, pagina de profil devine transparentă peste stratul de fundal (canvasul e în afara containerului de scroll) */
+body[data-pfs="snow"] #page-profile, body[data-pfs="spring"] #page-profile { background: transparent !important; }
+/* paletă pe carduri/borduri/accente — doar în pagina de profil (variabilele nu ies din #page-profile) */
+body[data-pfs="snow"]   #page-profile { --nb: #9fdcff; --ng: #e4f5ff; --gold: #cfe6ff; }
+body[data-pfs="spring"] #page-profile { --nb: #ff8cc4; --ng: #8fe39a; --gold: #ffd6a0; }
+
+/* selector */
+.pfs-card { margin: 0 16px 16px; padding: 14px 12px 12px; border-radius: 18px; position: relative;
+  background: linear-gradient(180deg, rgba(14,24,32,.9), rgba(6,12,17,.93)); border: 1px solid rgba(0,200,255,.18); border: 1px solid color-mix(in srgb, var(--nb) 22%, transparent); }
+.pfs-card::before { content: ''; position: absolute; left: 14px; top: -1px; width: 34px; height: 3px; border-radius: 0 0 3px 3px; background: var(--nb); box-shadow: 0 0 10px var(--nb); }
+.pfs-h { font: 700 8px Syncopate, sans-serif; letter-spacing: 2.5px; color: rgb(38,208,255); color: color-mix(in srgb, var(--nb) 85%, #fff); margin-bottom: 12px; }
+.pfs-chips { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.pfs-chip { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 2px 8px; border-radius: 14px; cursor: pointer; color: #fff; -webkit-tap-highlight-color: transparent;
+  background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.09); transition: transform .15s ease, border-color .15s ease; }
+.pfs-chip { padding: 14px 6px 12px; }
+.pfs-chip .ic { font-size: 30px; line-height: 1; }
+.pfs-chip .t { font-size: 10px; letter-spacing: 1.5px; }
+.pfs-chip .sub { font: 600 12px Rajdhani, sans-serif; opacity: .6; }
+.pfs-chip .t { font: 700 7px Syncopate, sans-serif; letter-spacing: .8px; opacity: .85; text-align: center; }
+.pfs-chip:active { transform: scale(.94); }
+.pfs-chip.on { border-color: var(--nb); background: rgba(0,200,255,.12); background: color-mix(in srgb, var(--nb) 16%, transparent); box-shadow: 0 0 14px rgba(0,200,255,.3); box-shadow: 0 0 14px color-mix(in srgb, var(--nb) 35%, transparent); }
+
+/* pe pagina de profil, fundalul temei înlocuiește imaginea de fundal fixă a aplicației */
+body.page-profile-active[data-pfs="snow"] img.bg-fix, body.page-profile-active[data-pfs="spring"] img.bg-fix { display: none !important; }

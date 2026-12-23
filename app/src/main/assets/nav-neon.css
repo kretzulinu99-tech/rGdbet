@@ -1,0 +1,79 @@
+/* ═══ nav-neon.css — bara de jos: lumini neon + iconițe animate (doar estetic) ═══
+   Culorile urmează tema aplicației (--nb / --ng). Animațiile folosesc doar transform + opacity;
+   se opresc când aplicația e în fundal și la „reduce motion”. */
+
+.bottom-nav {
+  background: linear-gradient(180deg, rgba(5,9,18,.94) 0%, rgba(3,6,12,.985) 100%) !important;
+  border-top: 1px solid rgba(0,200,255,.35) !important; border-top: 1px solid color-mix(in srgb, var(--nb, #00c8ff) 38%, transparent) !important;
+  box-shadow: 0 -8px 26px -10px rgba(0,200,255,.45), 0 -1px 0 rgba(255,255,255,.04) inset !important;
+  box-shadow: 0 -8px 26px -10px color-mix(in srgb, var(--nb, #00c8ff) 50%, transparent), 0 -1px 0 rgba(255,255,255,.04) inset !important;
+}
+/* linia neon de sus + fascicul de lumină care o parcurge */
+.bottom-nav::before { left: 0 !important; right: 0 !important; height: 1px !important; opacity: .85 !important;
+  background: linear-gradient(90deg, transparent, var(--nb, #00c8ff) 25%, var(--ng, #00ff88) 75%, transparent) !important; }
+.bottom-nav::after { content: ''; position: absolute; top: -1px; left: 0; width: 30%; height: 3px; border-radius: 3px; pointer-events: none;
+  background: linear-gradient(90deg, transparent, #fff 45%, var(--nb, #00c8ff) 60%, transparent); opacity: 0; transform: translateX(-100%);
+  animation: navSweep 5s ease-in-out infinite; }
+@keyframes navSweep { 0% { transform: translateX(-100%); opacity: 0; } 10% { opacity: 1; } 55% { transform: translateX(233%); opacity: 1; } 65%, 100% { transform: translateX(233%); opacity: 0; } }
+
+/* ── iconițe ── */
+.bottom-nav .nav-icon-wrap { overflow: visible; }
+.bottom-nav .nav-icon-wrap i { color: rgba(255,255,255,.42) !important; transition: color .22s ease, transform .2s ease, filter .22s ease; will-change: transform; }
+.bottom-nav .nav-btn:active .nav-icon-wrap i { transform: scale(.78) !important; }
+.bottom-nav .nav-btn { transition: transform .15s ease; }
+
+/* activ: chenar neon + inel care pulsează + iconiță luminoasă */
+.bottom-nav .nav-btn.active .nav-icon-wrap {
+  background: radial-gradient(circle at 50% 35%, rgba(0,200,255,.22), rgba(0,200,255,.06) 70%) !important;
+  background: radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--nb, #00c8ff) 24%, transparent), color-mix(in srgb, var(--nb, #00c8ff) 6%, transparent) 70%) !important;
+  border: 1px solid rgba(0,200,255,.55); border: 1px solid color-mix(in srgb, var(--nb, #00c8ff) 55%, transparent);
+  box-shadow: 0 0 14px rgba(0,200,255,.45), inset 0 0 10px rgba(0,200,255,.18) !important;
+  box-shadow: 0 0 14px color-mix(in srgb, var(--nb, #00c8ff) 45%, transparent), inset 0 0 10px color-mix(in srgb, var(--nb, #00c8ff) 18%, transparent) !important;
+}
+.bottom-nav .nav-btn.active .nav-icon-wrap::before { content: ''; position: absolute; inset: -2px; border-radius: 14px; pointer-events: none;
+  border: 1px solid var(--nb, #00c8ff); opacity: 0; animation: navRing 2.2s ease-out infinite; }
+@keyframes navRing { 0% { opacity: .7; transform: scale(1); } 100% { opacity: 0; transform: scale(1.45); } }
+.bottom-nav .nav-btn.active .nav-icon-wrap i { color: #fff !important; transform: none;
+  filter: drop-shadow(0 0 5px var(--nb, #00c8ff)) drop-shadow(0 0 11px var(--nb, #00c8ff)) !important; }
+
+/* animație de intrare (o dată) + animație proprie fiecărei iconițe (continuă) */
+.bottom-nav .nav-btn.active .nav-icon-wrap i { animation: navPop .55s cubic-bezier(.2,1.7,.4,1) both, navBob 2.4s ease-in-out .55s infinite; }
+.bottom-nav .nav-btn[data-page="lab"].active .nav-icon-wrap i    { animation: navPop .55s cubic-bezier(.2,1.7,.4,1) both, navTilt 2.6s ease-in-out .55s infinite; transform-origin: 50% 85%; }
+.bottom-nav .nav-btn[data-page="match"].active .nav-icon-wrap i  { animation: navPop .55s cubic-bezier(.2,1.7,.4,1) both, navSpin 5s linear .55s infinite; }
+.bottom-nav .nav-btn[data-page="social"].active .nav-icon-wrap i { animation: navPop .55s cubic-bezier(.2,1.7,.4,1) both, navBeat 1.7s ease-in-out .55s infinite; }
+@keyframes navPop { 0% { transform: scale(.4) rotate(-25deg); opacity: .3; } 100% { transform: scale(1) rotate(0); opacity: 1; } }
+@keyframes navBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+@keyframes navTilt { 0%, 100% { transform: rotate(-9deg); } 50% { transform: rotate(9deg); } }
+@keyframes navSpin { to { transform: rotate(360deg); } }
+@keyframes navBeat { 0%, 100% { transform: scale(1); } 18% { transform: scale(1.18); } 34% { transform: scale(1); } 50% { transform: scale(1.12); } 66% { transform: scale(1); } }
+
+/* punct/linie activă */
+.bottom-nav .nav-active-dot { height: 3px !important; background: linear-gradient(90deg, var(--nb, #00c8ff), var(--ng, #00ff88)) !important; box-shadow: 0 0 8px var(--nb, #00c8ff), 0 0 2px #fff !important; }
+.bottom-nav .nav-btn.active .nav-active-dot { animation: navDot 1.8s ease-in-out infinite; }
+@keyframes navDot { 0%, 100% { transform: translateX(-50%) scaleX(1); opacity: 1; } 50% { transform: translateX(-50%) scaleX(.6); opacity: .65; } }
+
+/* etichete */
+.bottom-nav .nav-label-text { color: rgba(255,255,255,.4) !important; }
+.bottom-nav .nav-btn.active .nav-label-text { color: #fff !important;
+  text-shadow: 0 0 6px var(--nb, #00c8ff), 0 0 14px var(--nb, #00c8ff) !important; }
+
+/* ── butonul central BILETE: aură neon + iconiță plutitoare ── */
+.bottom-nav .nav-btn-center::before { content: ''; position: absolute; inset: -4px -5px; border-radius: 10px; pointer-events: none; z-index: -1;
+  background: linear-gradient(135deg, var(--nb, #00c8ff), var(--ng, #00ff88)); opacity: .4;
+  box-shadow: 0 0 12px var(--nb, #00c8ff), 0 0 22px rgba(0,200,255,.35); box-shadow: 0 0 12px var(--nb, #00c8ff), 0 0 22px color-mix(in srgb, var(--nb, #00c8ff) 35%, transparent);
+  animation: navAura 2.4s ease-in-out infinite; }
+@keyframes navAura { 0%, 100% { opacity: .25; transform: scale(1); } 50% { opacity: .7; transform: scale(1.05); } }
+.bottom-nav .nav-btn-center { z-index: 1; }
+.bottom-nav .nav-btn-center .nav-center-inner { box-shadow: 0 0 0 1px rgba(255,255,255,.35) !important; animation: navFloat 3.2s ease-in-out infinite; }
+@keyframes navFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+.bottom-nav .nav-btn-center .nav-center-ico { animation: navSwing 3.2s ease-in-out infinite; transform-origin: 50% 20%; }
+@keyframes navSwing { 0%, 100% { transform: rotate(-7deg); } 50% { transform: rotate(7deg); } }
+/* dunga colorată de sus a biletului: strălucire care trece */
+.bottom-nav .nav-center-inner::before { background-size: 200% 100%; animation: navStripe 2.6s linear infinite; }
+@keyframes navStripe { to { background-position: -200% 0; } }
+.bottom-nav .nav-btn-center:active .nav-center-inner { transform: scale(.9) !important; }
+
+body.app-hidden .bottom-nav *, body.app-hidden .bottom-nav::after, body.app-hidden .bottom-nav .nav-btn-center::before { animation-play-state: paused !important; }
+@media (prefers-reduced-motion: reduce) {
+  .bottom-nav *, .bottom-nav::after, .bottom-nav .nav-btn-center::before { animation: none !important; }
+}

@@ -13,6 +13,7 @@ import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
 
 class AuthManager {
@@ -26,7 +27,14 @@ class AuthManager {
 
     init {
         updateState()
-        auth.addAuthStateListener { updateState() }
+        auth.addAuthStateListener {
+            updateState()
+            // după login/înregistrare actualizăm contorul public (o dată pe proces, cu mică întârziere ca să existe documentul noului cont)
+            if (auth.currentUser != null && !countSynced) {
+                countSynced = true
+                scope.launch { kotlinx.coroutines.delay(2500); syncPublicUserCount() }
+            }
+        }
     }
 
     private fun updateState() {
@@ -43,22 +51,52 @@ class AuthManager {
         }
     }
 
-    fun observeUserCount(onUpdate: (Int) -> Unit) {
-        db.collection("users").addSnapshotListener { snapshot, e ->
+    /**
+     * Numărul total de jucători. Ecranul de login nu e autentificat, iar `users` cere autentificare,
+     * deci contorul public stă într-un document `stats/public` (citire permisă oricui).
+     * Emite imediat ultima valoare salvată local, apoi valoarea live din Firestore.
+     */
+    fun observeUserCount(onUpdate: (Int) -> Unit): com.google.firebase.firestore.ListenerRegistration {
+        val cached = userCountPrefs.getInt("userCount", -1)
+        if (cached >= 0) onUpdate(cached)
+        return db.collection("stats").document("public").addSnapshotListener { snap, e ->
             if (e != null) {
-                Log.e(TAG, "Listen failed.", e)
+                Log.w(TAG, "stats/public indisponibil: ${e.message}")
+                if (auth.currentUser != null) scope.launch { getUserCount().takeIf { it > 0 }?.let { cacheAndEmit(it, onUpdate) } }
                 return@addSnapshotListener
             }
-            if (snapshot != null) {
-                onUpdate(snapshot.size())
-            }
+            val n = snap?.getLong("userCount")?.toInt()
+            if (n != null) cacheAndEmit(n, onUpdate)
+            else if (auth.currentUser != null) scope.launch { syncPublicUserCount() }
         }
+    }
+
+    private fun cacheAndEmit(n: Int, onUpdate: (Int) -> Unit) {
+        userCountPrefs.edit().putInt("userCount", n).apply()
+        android.os.Handler(android.os.Looper.getMainLooper()).post { onUpdate(n) }
+    }
+
+    private val userCountPrefs by lazy {
+        com.google.firebase.FirebaseApp.getInstance().applicationContext
+            .getSharedPreferences("auth_prefs", android.content.Context.MODE_PRIVATE)
+    }
+    private val scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.IO)
+    @Volatile private var countSynced = false
+
+    /** Recalculează numărul real de conturi (agregare pe server, 1 citire) și îl publică în stats/public. */
+    suspend fun syncPublicUserCount() {
+        if (auth.currentUser == null) return
+        try {
+            val n = getUserCount()
+            if (n <= 0) return
+            db.collection("stats").document("public")
+                .set(mapOf("userCount" to n, "updatedAt" to System.currentTimeMillis())).await()
+        } catch (e: Exception) { Log.w(TAG, "sync userCount: ${e.message}") }
     }
 
     suspend fun getUserCount(): Int = try {
         // Folosim o metodă mai robustă pentru a obține numărul de documente
-        val snapshot = db.collection("users").get().await()
-        snapshot.size()
+        db.collection("users").count().get(AggregateSource.SERVER).await().count.toInt()
     } catch (e: Exception) {
         Log.e(TAG, "Error getting user count", e)
         // Dacă e prima dată și colecția nu există, sau eroare de permisiuni

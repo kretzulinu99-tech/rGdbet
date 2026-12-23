@@ -58,9 +58,9 @@
 
             <FrameLayout
                 android:id="@+id/logoWrapper"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="120dp"
-                android:layout_marginTop="20dp"
+                android:layout_marginTop="60dp"
                 android:clipChildren="false"
                 android:clipToPadding="false"
                 app:layout_constraintTop_toTopOf="parent"
@@ -72,7 +72,7 @@
                     android:id="@+id/letterContainer"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_gravity="bottom"
+                    android:layout_gravity="bottom|center_horizontal"
                     android:orientation="horizontal"
                     android:clipChildren="false">
                     <!-- Letters will be added or handled in code -->
@@ -88,7 +88,7 @@
                     android:textSize="56sp"
                     android:fontFamily="sans-serif-black"
                     android:letterSpacing="0.05"
-                    android:visibility="invisible" />
+                    android:visibility="gone" />
 
                 <!-- Juggling Ball (Higher elevation to ensure it's complete) -->
                 <com.rgdbet.app.ui.RealisticBallView
@@ -112,7 +112,7 @@
                 android:id="@+id/glassCard"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="50dp"
+                android:layout_marginTop="22dp"
                 app:cardBackgroundColor="#0DFFFFFF"
                 app:cardCornerRadius="24dp"
                 app:strokeWidth="1.5dp"
@@ -192,12 +192,13 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_gravity="end"
-                        android:layout_marginTop="10dp"
+                        android:layout_marginTop="6dp"
+                        android:layout_marginEnd="4dp"
                         android:padding="6dp"
                         android:fontFamily="monospace"
                         android:text="Ai uitat parola?"
                         android:textColor="#FFFFFF"
-                        android:textSize="15sp"
+                        android:textSize="13sp"
                         android:textStyle="bold"
                         android:shadowColor="#000000"
                         android:shadowRadius="4"
@@ -244,24 +245,12 @@
                                 android:textSize="18sp"
                                 android:textStyle="bold" />
 
-                            <LinearLayout
-                                android:id="@+id/progressContainer1"
-                                android:layout_width="match_parent"
-                                android:layout_height="6dp"
-                                android:layout_marginTop="4dp"
-                                android:orientation="horizontal">
-
-                                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_margin="0.5dp" android:layout_weight="1" android:background="@drawable/bg_tech_progress_block" />
-                                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_margin="0.5dp" android:layout_weight="1" android:background="@drawable/bg_tech_progress_block" />
-                                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_margin="0.5dp" android:layout_weight="1" android:background="@drawable/bg_tech_progress_block" />
-                                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_margin="0.5dp" android:layout_weight="1" android:background="@drawable/bg_tech_progress_block" />
-                                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_margin="0.5dp" android:layout_weight="1" android:background="@drawable/bg_tech_progress_block" />
-                                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_margin="0.5dp" android:layout_weight="1" android:background="@drawable/bg_tech_progress_block" />
-                                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_margin="0.5dp" android:layout_weight="1" android:background="#FF8800" />
-                                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_margin="0.5dp" android:layout_weight="1" android:background="#FF8800" />
-                                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_margin="0.5dp" android:layout_weight="1" android:background="@drawable/bg_tech_progress_block_dim" />
-                                <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_margin="0.5dp" android:layout_weight="1" android:background="@drawable/bg_tech_progress_block_dim" />
-                            </LinearLayout>
+                            <com.rgdbet.app.ui.NeonProgressBar
+ android:id="@+id/progressContainer1"
+ android:layout_width="match_parent"
+ android:layout_height="9dp"
+ android:layout_marginTop="6dp"
+ android:tag="charge" />
 
                             <androidx.constraintlayout.widget.ConstraintLayout
                                 android:layout_width="match_parent"
@@ -330,22 +319,12 @@
                         android:textSize="18sp"
                         android:textStyle="bold" />
 
-                    <LinearLayout
-                        android:id="@+id/progressContainer2"
-                        android:layout_width="match_parent"
-                        android:layout_height="6dp"
-                        android:layout_marginTop="4dp"
-                        android:orientation="horizontal">
-
-                        <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_margin="0.5dp" android:layout_weight="1" android:background="@drawable/bg_tech_progress_block" />
-                        <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_margin="0.5dp" android:layout_weight="1" android:background="@drawable/bg_tech_progress_block" />
-                        <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_margin="0.5dp" android:layout_weight="1" android:background="@drawable/bg_tech_progress_block" />
-                        <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_margin="0.5dp" android:layout_weight="1" android:background="@drawable/bg_tech_progress_block" />
-                        <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_margin="0.5dp" android:layout_weight="1" android:background="#FF8800" />
-                        <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_margin="0.5dp" android:layout_weight="1" android:background="#FF8800" />
-                        <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_margin="0.5dp" android:layout_weight="1" android:background="@drawable/bg_tech_progress_block_dim" />
-                        <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_margin="0.5dp" android:layout_weight="1" android:background="@drawable/bg_tech_progress_block_dim" />
-                    </LinearLayout>
+                    <com.rgdbet.app.ui.NeonProgressBar
+ android:id="@+id/progressContainer2"
+ android:layout_width="match_parent"
+ android:layout_height="9dp"
+ android:layout_marginTop="6dp"
+ android:tag="comet" />
 
                     <androidx.constraintlayout.widget.ConstraintLayout
                         android:layout_width="match_parent"

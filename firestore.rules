@@ -6,6 +6,17 @@ service cloud.firestore {
     // păstrează-le regulile existente — adaugă doar blocurile de mai jos
     // în fișierul tău real de reguli din Firebase Console.
 
+    // Contor public de jucători (citit și de ecranul de login, neautentificat)
+    match /stats/public {
+      allow read: if true;
+      allow create, update: if request.auth != null
+        && request.resource.data.keys().hasOnly(['userCount', 'updatedAt'])
+        && request.resource.data.userCount is int
+        && request.resource.data.userCount >= 0
+        && request.resource.data.userCount <= 10000000;
+      allow delete: if false;
+    }
+
     match /users/{userId} {
       allow read: if request.auth != null;
       allow write: if request.auth != null; // userId aici e username-ul lowercase, nu auth.uid — vezi nota din README

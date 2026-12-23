@@ -16,7 +16,7 @@ class RealisticBallView @JvmOverloads constructor(
     private val p = Paint(Paint.ANTI_ALIAS_FLAG)
     private val clip = Path()
     private val patch = Path()
-    private val seam = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; color = Color.parseColor("#55062A7A") }
+    private val seam = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; color = Color.parseColor("#55333333") }
 
     private fun pentagon(path: Path, cx: Float, cy: Float, r: Float, rot: Float) {
         path.reset()
@@ -49,7 +49,7 @@ class RealisticBallView @JvmOverloads constructor(
         c.drawCircle(cx, cy, r, p)
 
         // pentagoane (se rotesc odată cu mingea)
-        p.shader = null; p.style = Paint.Style.FILL; p.color = Color.parseColor("#0B55DB")
+        p.shader = null; p.style = Paint.Style.FILL; p.color = Color.parseColor("#111111")
         seam.strokeWidth = r * 0.03f
         pentagon(patch, cx, cy, r * 0.32f, -90f); c.drawPath(patch, p)
         for (i in 0 until 5) {

@@ -94,10 +94,20 @@ class LoginActivity : AppCompatActivity() {
         binding.bgGrass.colorFilter = ColorMatrixColorFilter(colorMatrix)
     }
 
+    private var countReg: com.google.firebase.firestore.ListenerRegistration? = null
+    private var shownCount = -1
+
     private fun fetchRealLotCount() {
         val authManager = (application as RgdbetApplication).authManager
-        authManager.observeUserCount { count ->
-            binding.tvUserCount.text = "JUCĂTORI: $count"
+        countReg = authManager.observeUserCount { target ->
+            if (destroyed) return@observeUserCount
+            val from = if (shownCount < 0) 0 else shownCount
+            shownCount = target
+            ValueAnimator.ofInt(from, target).apply {
+                duration = if (from == target) 0 else 900
+                addUpdateListener { binding.tvUserCount.text = "JUCĂTORI: " + java.text.NumberFormat.getIntegerInstance(java.util.Locale("ro", "RO")).format(it.animatedValue as Int) }
+                start()
+            }
         }
     }
 
@@ -258,6 +268,7 @@ class LoginActivity : AppCompatActivity() {
 
     override fun onDestroy() {
         destroyed = true
+        countReg?.remove(); countReg = null
         infiniteAnimators.forEach { it.cancel() }
         logoAnimators.forEach { it.cancel() }
         infiniteAnimators.clear()

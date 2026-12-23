@@ -45,7 +45,7 @@
 
             <FrameLayout
                 android:id="@+id/logoWrapper"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="120dp"
                 android:layout_marginTop="20dp"
                 android:clipChildren="false"
@@ -58,7 +58,7 @@
                     android:id="@+id/letterContainer"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_gravity="bottom"
+                    android:layout_gravity="bottom|center_horizontal"
                     android:orientation="horizontal"
                     android:clipChildren="false">
                 </LinearLayout>
@@ -72,7 +72,7 @@
                     android:textColor="#FFFFFF"
                     android:textSize="56sp"
                     android:fontFamily="sans-serif-black"
-                    android:visibility="invisible" />
+                    android:visibility="gone" />
 
                 <!-- Juggling Ball -->
                 <com.rgdbet.app.ui.RealisticBallView

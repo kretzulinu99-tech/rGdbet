@@ -19,7 +19,7 @@
   function cls(v) { return v > 0 ? 'pos' : v < 0 ? 'neg' : ''; }
   function css() {
     if (document.getElementById('rg-up-css')) return;
-    var l = document.createElement('link'); l.id = 'rg-up-css'; l.rel = 'stylesheet'; l.href = 'upgrade.css?v=3';
+    var l = document.createElement('link'); l.id = 'rg-up-css'; l.rel = 'stylesheet'; l.href = 'upgrade.css?v=4';
     document.head.appendChild(l);
   }
 

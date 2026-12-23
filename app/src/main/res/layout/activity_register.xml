@@ -6,13 +6,13 @@
     android:layout_height="match_parent"
     android:background="#05080F">
 
-    <!-- Background Image: Macro Grass -->
+    <!-- Background Image: custom wallpaper (res/drawable/register_wallpaper.jpg) -->
     <ImageView
         android:id="@+id/bgGrass"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:scaleType="centerCrop"
-        android:src="@drawable/bg_register_futuro"
+        android:src="@drawable/register_wallpaper"
         android:contentDescription="Fundal stadion" />
 
     <!-- Dark Overlay to improve readability -->
@@ -139,7 +139,7 @@
                         app:boxStrokeColor="#00D4FF"
                         app:boxStrokeWidth="1.5dp"
                         app:boxStrokeWidthFocused="2.5dp"
-                        app:boxBackgroundColor="#B3071226"
+                        app:boxBackgroundColor="#66071226"
                         app:startIconDrawable="@drawable/ic_field_user"
                         app:startIconTint="#00D4FF"
                         app:boxCornerRadiusTopStart="18dp"
@@ -173,7 +173,7 @@
                         app:boxStrokeColor="#00D4FF"
                         app:boxStrokeWidth="1.5dp"
                         app:boxStrokeWidthFocused="2.5dp"
-                        app:boxBackgroundColor="#B3071226"
+                        app:boxBackgroundColor="#66071226"
                         app:startIconDrawable="@drawable/ic_field_mail"
                         app:startIconTint="#00D4FF"
                         app:boxCornerRadiusTopStart="18dp"
@@ -207,7 +207,7 @@
                         app:boxStrokeColor="#00D4FF"
                         app:boxStrokeWidth="1.5dp"
                         app:boxStrokeWidthFocused="2.5dp"
-                        app:boxBackgroundColor="#B3071226"
+                        app:boxBackgroundColor="#66071226"
                         app:startIconDrawable="@drawable/ic_field_lock"
                         app:startIconTint="#00D4FF"
                         app:passwordToggleEnabled="true"
@@ -243,7 +243,7 @@
                         app:boxStrokeColor="#00D4FF"
                         app:boxStrokeWidth="1.5dp"
                         app:boxStrokeWidthFocused="2.5dp"
-                        app:boxBackgroundColor="#B3071226"
+                        app:boxBackgroundColor="#66071226"
                         app:startIconDrawable="@drawable/ic_field_lock"
                         app:startIconTint="#00D4FF"
                         app:passwordToggleEnabled="true"

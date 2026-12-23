@@ -29,7 +29,7 @@ class NeonBorderLayout @JvmOverloads constructor(
         rect.set(m, m, w - m, h - m)
         round.reset(); round.addRoundRect(rect, radius, radius, Path.Direction.CW)
         fill.shader = LinearGradient(0f, 0f, 0f, h.toFloat(),
-            intArrayOf(Color.parseColor("#E00B1630"), Color.parseColor("#E0050A1A")), null, Shader.TileMode.CLAMP)
+            intArrayOf(Color.parseColor("#4D0B1630"), Color.parseColor("#4D050A1A")), null, Shader.TileMode.CLAMP)
         sweep = SweepGradient(w / 2f, h / 2f,
             intArrayOf(Color.parseColor("#00D4FF"), Color.WHITE, Color.parseColor("#6A5CFF"), Color.parseColor("#0050FF"), Color.parseColor("#00D4FF")),
             floatArrayOf(0f, 0.25f, 0.5f, 0.75f, 1f))

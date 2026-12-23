@@ -41,7 +41,8 @@
     })(t0);
   }
 
-  /* Account settings: panou „control” futurist (rânduri cu iconițe luminoase, bară de scanare, intrare eșalonată) */
+  /* Account settings: „Control Deck” futurist — fundal HUD animat (grilă, aurore, particule, colțuri), rânduri grupate pe secțiuni,
+     comutatoare neon, reflexe de lumină și undă la atingere. Animațiile rulează doar cât cardul e vizibil. */
   function styleSettings(page) {
     var cards = page.querySelectorAll('.prof-section-card'), card = null;
     for (var i = 0; i < cards.length; i++) { var h = cards[i].firstElementChild; if (h && /ACCOUNT SETTINGS/i.test(h.textContent)) { card = cards[i]; break; } }
@@ -50,15 +51,62 @@
     var head = card.firstElementChild;
     head.className = 'pf2-set-h';
     head.removeAttribute('style');
-    head.innerHTML = '<span class="led"></span><span class="ttl">SETĂRI CONT</span><span class="sub">PANOU DE CONTROL</span>';
-    var cols = ['#36e6f2', '#bf5fff', '#ffcc00', '#ff7ad9', '#2dffa6', '#ff3366'];
-    card.insertAdjacentHTML('afterbegin', '<span class="pf2-scan"></span>');
-    card.querySelectorAll('.prof-row').forEach(function (r, k) {
-      r.classList.add('pf2-srow'); r.removeAttribute('style'); r.style.setProperty('--c', cols[k % cols.length]); r.style.setProperty('--d', (k * 70) + 'ms');
-      var ic = r.querySelector('i'); if (ic) ic.style.color = '';
-      var sp = r.querySelector('span'); if (sp && /Deconectare/i.test(sp.textContent)) { sp.style.color = ''; r.classList.add('danger'); }
-      r.insertAdjacentHTML('beforeend', '<span class="pf2-glint"></span>');
+    head.innerHTML = '<span class="hex"><svg viewBox="0 0 40 40" aria-hidden="true"><polygon class="hx1" points="20,2 36,11 36,29 20,38 4,29 4,11"/><polygon class="hx2" points="20,8 31,14.5 31,25.5 20,32 9,25.5 9,14.5"/></svg><i class="fa-solid fa-sliders"></i></span>' +
+      '<span class="tt"><span class="ttl">SETĂRI CONT</span><span class="sub">PANOU DE CONTROL</span></span><span class="chip"><span class="led"></span>ONLINE</span>';
+
+    /* straturi decorative (doar transform/opacity în animații) */
+    var deco = '<span class="pf2-bg" aria-hidden="true"><span class="pf2-grid"></span><span class="pf2-aur a1"></span><span class="pf2-aur a2"></span>';
+    for (var q = 0; q < 7; q++) deco += '<span class="pf2-dot" style="--x:' + (8 + q * 13) + '%;--s:' + (3.6 + (q % 4) * 1.1).toFixed(1) + 's;--dl:' + (-q * 0.9).toFixed(1) + 's"></span>';
+    deco += '</span><span class="pf2-cn tl"></span><span class="pf2-cn tr"></span><span class="pf2-cn bl"></span><span class="pf2-cn br"></span><span class="pf2-scan"></span>';
+    card.insertAdjacentHTML('afterbegin', deco);
+
+    /* rândurile, regrupate pe secțiuni */
+    var rows = Array.prototype.slice.call(card.querySelectorAll('.prof-row'));
+    function pick(re) { for (var j = 0; j < rows.length; j++) { var o = rows[j].getAttribute('onclick') || '', id = rows[j].id || ''; if (re.test(o) || re.test(id)) return rows[j]; } return null; }
+    var groups = [
+      ['CONT', '#2dffa6', [pick(/rg-verify-row|rgVerifyOpen/), pick(/exportAccountData/)]],
+      ['PREFERINȚE', '#36e6f2', [pick(/toggle\('sound'\)/), pick(/toggle\('haptic'\)/)]],
+      ['INFORMAȚII', '#bf5fff', [pick(/showTerms/), pick(/openGamblingTest/)]],
+      ['SESIUNE', '#ff3366', [pick(/authLogout/)]]
+    ];
+    var cols = { 'rg-verify-row': null }, palette = ['#36e6f2', '#bf5fff', '#ffcc00', '#ff7ad9', '#2dffa6', '#ff3366'], k = 0, d = 0;
+    var wrap = document.createElement('div'); wrap.className = 'pf2-body';
+    groups.forEach(function (g) {
+      var list = g[2].filter(Boolean); if (!list.length) return;
+      var sec = document.createElement('div'); sec.className = 'pf2-sec'; sec.style.setProperty('--c', g[1]); sec.style.setProperty('--d', (d * 60) + 'ms');
+      sec.innerHTML = '<span>' + g[0] + '</span><i></i>'; wrap.appendChild(sec); d++;
+      list.forEach(function (r) {
+        var isVerify = r.id === 'rg-verify-row';
+        r.classList.add('pf2-srow'); r.removeAttribute('style');
+        if (!isVerify) r.style.setProperty('--c', palette[k % palette.length]);
+        r.style.setProperty('--d', (d * 60) + 'ms'); k++; d++;
+        var ic = r.querySelector('i'); if (ic) ic.style.color = '';
+        var sp = r.querySelector('span'); if (sp && /Deconectare/i.test(sp.textContent)) { sp.style.color = ''; r.classList.add('danger'); }
+        /* comutatoare neon pentru Sunete / Vibrații */
+        var on = (r.getAttribute('onclick') || '');
+        if (/toggle\('(sound|haptic)'\)/.test(on)) {
+          r.classList.add('pf2-toggle');
+          var chev = r.querySelector(':scope > i'); if (chev) chev.outerHTML = '<span class="pf2-sw"><i></i></span>';
+          var sync = function () { var t = (r.querySelector('span') || {}).textContent || ''; r.classList.toggle('off', /oprit/i.test(t)); };
+          sync(); r.addEventListener('click', function () { setTimeout(sync, 0); });
+        }
+        r.insertAdjacentHTML('beforeend', '<span class="pf2-glint"></span>');
+        r.addEventListener('pointerdown', ripple, { passive: true });
+        wrap.appendChild(r);
+      });
     });
+    card.appendChild(wrap);
+
+    /* animațiile infinite rulează doar când cardul e pe ecran */
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (es) { es.forEach(function (e) { card.classList.toggle('pf2-live', e.isIntersecting); }); }, { threshold: 0.05 });
+      io.observe(card);
+    } else card.classList.add('pf2-live');
+  }
+  function ripple(e) {
+    var r = e.currentTarget, b = r.getBoundingClientRect(), s = document.createElement('span');
+    s.className = 'pf2-rip'; s.style.left = (e.clientX - b.left) + 'px'; s.style.top = (e.clientY - b.top) + 'px';
+    r.appendChild(s); setTimeout(function () { if (s.parentNode) s.parentNode.removeChild(s); }, 700);
   }
 
   function enhance(rootEl, pub) {
@@ -159,6 +207,15 @@
       var nb = page.querySelector('.pf2-next .bar i'); if (nb) nb.style.width = nb.getAttribute('data-w') + '%';
     }); });
   }
+
+  /* pauză a animațiilor decorative cât timp utilizatorul derulează (scroll fluid) */
+  (function () {
+    var t = 0, on = false;
+    document.addEventListener('scroll', function () {
+      if (!on) { on = true; document.body.classList.add('pf2-scrolling'); }
+      clearTimeout(t); t = setTimeout(function () { on = false; document.body.classList.remove('pf2-scrolling'); }, 160);
+    }, { passive: true, capture: true });
+  })();
 
   window.pf2EnhancePublic = function (root, pub) { try { enhance(root, pub); } catch (e) { console.error('profile-futuro', e); } };
 

@@ -208,9 +208,12 @@ class RegisterActivity : AppCompatActivity() {
         binding.etConfirmPassword.doAfterTextChanged { binding.tilConfirmPassword.error = null }
     }
 
+    /** adresa pentru care utilizatorul a confirmat (apăsând a doua oară) că vrea s-o păstreze deși seamănă cu o greșeală */
+    private var acceptedEmail: String? = null
+
     private fun doRegister() {
         val name = binding.etName.text.toString().trim()
-        val email = binding.etEmail.text.toString().trim()
+        val email = com.rgdbet.app.auth.AuthValidator.normalizeEmail(binding.etEmail.text.toString())
         val password = binding.etPassword.text.toString()
         val confirm = binding.etConfirmPassword.text.toString()
 
@@ -225,6 +228,15 @@ class RegisterActivity : AppCompatActivity() {
         binding.tilConfirmPassword.error = confirmErr
 
         if (listOf(nameErr, emailErr, passErr, confirmErr).any { it != null }) {
+            playWhistleEffect()
+            return
+        }
+
+        // Greșeli de scriere frecvente (gmial.com, gmail.con…): fără adresă corectă emailul de confirmare nu ajunge niciodată
+        val suggestion = com.rgdbet.app.auth.AuthValidator.suggestEmail(email)
+        if (suggestion != null && acceptedEmail != email) {
+            acceptedEmail = email
+            binding.tilEmail.error = "Ai vrut $suggestion ? Corectează adresa sau apasă din nou ca s-o păstrezi."
             playWhistleEffect()
             return
         }

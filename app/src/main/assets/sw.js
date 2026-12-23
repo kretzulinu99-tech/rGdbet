@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rgdbet-v17.30-cache';
+const CACHE_NAME = 'rgdbet-v17.43-cache';
 const ASSETS = [
   './',
   './index.html',
@@ -6,6 +6,10 @@ const ASSETS = [
   './script.js',
   './social.js',
   './social-feed.js',
+  './social-sync.js',
+  './identity.js',
+  './account-verify.js',
+  './account-export.js',
   './i18n.js',
   './i18n-auto.js',
   './i18n-d1.js',

@@ -1078,11 +1078,6 @@ function buildMatchUI() {
     orphanModal.remove();
   }
   container.innerHTML = `
-    <div class="page-top-title">
-      <i class="fa-solid fa-futbol" style="color:var(--ng);"></i>
-      <span data-no-i18n>SIM</span>
-    </div>
-
     <!-- ── SETĂRI GLOBALE CARD ── -->
     <div class="lab-card">
       <div class="lab-card-head" onclick="labToggleSection('dssGlobal')">

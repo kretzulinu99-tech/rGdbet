@@ -22,7 +22,7 @@
   const ro = () => (typeof currentLang === 'undefined' ? 'ro' : currentLang) === 'ro';
   const toast = (t, type) => { if (window.showMsgToast) showMsgToast(t, type || 'info'); else alert(t); };
   const db = () => (typeof fbDb !== 'undefined' && fbReady ? fbDb : null);
-  const me = () => (typeof getCurrentUser === 'function' ? getCurrentUser() : null);
+  const me = () => { const u = typeof getCurrentUser === 'function' ? getCurrentUser() : null; if (!u || !u.username || !window.rgSafeUser) return u; const sn = window.rgSafeUser(u.username); return sn && sn !== u.username ? Object.assign({}, u, { username: sn }) : u; };
   const find = (id) => S.posts.find(p => p.id === id);
 
   function timeAgo(ts) {
@@ -69,7 +69,7 @@
     CL.ok = ok; CL.err = err || '';
     const el = document.getElementById('sf-status'); if (!el) return;
     if (ok === false) {
-      el.innerHTML = `<div class="sf-banner sf-banner-warn"><i class="fa-solid fa-cloud-bolt"></i><div><b>${ro() ? 'Doar local' : 'Local only'}</b> — ${ro() ? 'postările tale nu sunt vizibile altor utilizatori' : 'your posts are not visible to others'}${CL.err ? ` <span class="sf-code">(${esc(CL.err)})</span>` : ''}</div><button class="sf-chip" data-sf="resync">${ro() ? 'Reîncearcă' : 'Retry'}</button></div>`;
+      el.innerHTML = `<div class="sf-banner sf-banner-warn"><i class="fa-solid fa-cloud-bolt"></i><div><b>${ro() ? 'Doar local' : 'Local only'}</b> — ${ro() ? 'postările tale nu sunt vizibile altor utilizatori' : 'your posts are not visible to others'}${CL.err ? ` <span class="sf-code">(${esc(CL.err)})</span>` : ''}${/permission/i.test(CL.err) ? `<br><small>${(typeof window.rgIdentityOk === 'function' && me() && !window.rgIdentityOk() && window.rgIdentityMsg) ? esc(window.rgIdentityMsg()) : (ro() ? 'Regulile Firestore refuză accesul.' : 'Firestore rules deny access.')}</small>` : ''}</div><button class="sf-chip" data-sf="resync">${ro() ? 'Reîncearcă' : 'Retry'}</button></div>`;
     } else if (ok === true) {
       el.innerHTML = `<div class="sf-banner sf-banner-ok"><i class="fa-solid fa-cloud-arrow-up"></i> ${ro() ? 'Sincronizat — feed live' : 'Synced — live feed'}</div>`;
     } else el.innerHTML = '';
@@ -94,8 +94,21 @@
   const withUid = (post) => (cloudUid() ? Object.assign({}, post, { uid: cloudUid() }) : post);
   const errCode = (e) => (e && (e.code || e.message)) || 'unknown';
 
+  /* update; dacă documentul nu există încă în cloud (postare doar locală a mea) îl creăm întreg */
+  async function upd(f, id, data, post) {
+    const ref = f.collection(COL.posts).doc(id);
+    try { await ref.update(data); }
+    catch (e) {
+      const u = me();
+      if (errCode(e) === 'not-found' && post && u && post.author === u.username) await ref.set(withUid(toRaw(post)));
+      else throw e;
+    }
+  }
+
   async function cloud(fn) {
     try {
+      /* acțiune de scriere fără cont social activ → cerem parola o singură dată */
+      if (me() && typeof window.rgIdentityOk === 'function' && !window.rgIdentityOk() && window.rgIdentityState && window.rgIdentityState() === 'none' && window.rgIdentityUnlock) await window.rgIdentityUnlock({});
       await ensureAuth();
       await fn(db(), firebase.firestore.FieldValue);
       if (CL.ok !== true) { setStatus(true); startLive(); }
@@ -210,8 +223,7 @@
   }
 
   function headerHtml(author, ts, extra) {
-    const users = typeof getUsers === 'function' ? getUsers() : {};
-    const au = users[String(author || '').toLowerCase()];
+    const au = (window.rgPublicUser && rgPublicUser(author)) || (typeof getUsers === 'function' ? getUsers() : {})[String(author || '').toLowerCase()];
     const badge = typeof getVerificationBadge === 'function' ? getVerificationBadge(author) : '';
     const av = typeof renderAvatarContent === 'function' ? renderAvatarContent(au && au.avatar) : '';
     const a = esc(author);
@@ -259,7 +271,7 @@
 
   function composerHtml() {
     const u = me(); if (!u) return '';
-    const users = getUsers(); const au = users[u.username.toLowerCase()];
+    const au = (window.rgPublicUser && rgPublicUser(u.username)) || getUsers()[u.username.toLowerCase()];
     const av = typeof renderAvatarContent === 'function' ? renderAvatarContent(au && au.avatar) : '';
     return `<div class="sf-composer soc-post-card">
       <div class="sf-comp-row"><div class="soc-post-avatar">${av}</div>
@@ -293,6 +305,10 @@
     list.innerHTML = h;
     open.forEach(o => { const c = document.getElementById(o.id); if (c) { c.style.display = 'block'; c.innerHTML = o.html; } });
     observe();
+    if (window.rgPrefetchUsers) {
+      const names = []; S.posts.forEach(p => { names.push(p.author); if (p.repostOf) names.push(p.repostOf.author); (p.comments || []).forEach(c => names.push(c.author)); });
+      window.rgPrefetchUsers(names, () => { if (!typing()) render(); });
+    }
   }
 
   let io = null;
@@ -314,10 +330,10 @@
     if (next === 'like') p.likes.push(u.username); if (next === 'dislike') p.dislikes.push(u.username);
     if (next) S.myReact[id] = next; else delete S.myReact[id];
     syncFields(p); persist(); render();
-    cloud((f, FV) => f.collection(COL.posts).doc(id).update({
+    cloud((f, FV) => upd(f, id, {
       likes: next === 'like' ? FV.arrayUnion(u.username) : FV.arrayRemove(u.username),
       dislikes: next === 'dislike' ? FV.arrayUnion(u.username) : FV.arrayRemove(u.username)
-    }));
+    }, p));
   }
 
   async function deletePost(id) {
@@ -371,7 +387,7 @@
     const p = find(id); if (!p) return;
     const c = { id: 'c_' + Date.now() + '_' + u.username, author: u.username, text, date: Date.now() };
     p.comments.push(c); syncFields(p); persist(); render(); renderComments(id);
-    cloud((f, FV) => f.collection(COL.posts).doc(id).update({ comments: FV.arrayUnion(c) }));
+    cloud((f, FV) => upd(f, id, { comments: FV.arrayUnion(c) }, p));
   }
 
   async function deleteComment(id, cid) {
@@ -380,6 +396,8 @@
     syncFields(p); persist(); render(); renderComments(id);
     cloud(async (f) => {
       const ref = f.collection(COL.posts).doc(id);
+      const cur = await ref.get();
+      if (!cur.exists) { if (p.author === u.username) await ref.set(withUid(toRaw(p))); return; }
       await f.runTransaction(async (tx) => {
         const d = await tx.get(ref);
         tx.update(ref, { comments: ((d.data() || {}).comments || []).filter(c => !(cKey(c) === cid && c.author === u.username)) });
@@ -535,6 +553,7 @@
   /* ───────── Cont Firebase "umbră" (aceleași email/parolă ca la login-ul local) ─────────
      auth.js rămâne neatins: învelim authLogin/authRegister doar ca să prindem parola o dată. */
   async function shadowSignIn(email, pass) {
+    return;   /* înlocuit de identity.js (cont cloud verificat + revendicare nume) */
     try {
       if (!email || !pass) return;
       if (typeof fbLoadSDK === 'function' && !db()) await fbLoadSDK();
@@ -552,6 +571,7 @@
   }
 
   function wrapAuth(name, readCreds) {
+    return;   /* dezactivat: identity.js */
     const orig = window[name]; if (typeof orig !== 'function' || orig._sfWrapped) return;
     const w = function () {
       let creds = null; try { creds = readCreds(); } catch (e) {}
@@ -565,6 +585,7 @@
     w._sfWrapped = true; window[name] = w;
   }
   const val = (id) => ((document.getElementById(id) || {}).value || '');
+  /* wrapAuth dezactivat: identity.js învelește authLogin/authRegister */
   wrapAuth('authLogin', () => {
     const raw = val('login-user').trim().toLowerCase(); const users = getUsers ? getUsers() : {};
     const f = users[raw] || Object.values(users).find(x => x.email === raw);
@@ -595,7 +616,7 @@
         item = find(id) || (getPosts().find(p => p.id === id));
         if (!item) throw new Error(ro() ? 'Postarea nu a fost găsită.' : 'Post not found.');
         const raw = item.likes ? toRaw(item) : item;
-        await cloud((f) => f.collection(COL.posts).doc(id).set(withUid(raw), { merge: true }));
+        await cloud(async (f) => { const ref = f.collection(COL.posts).doc(id); const cur = await ref.get(); if (!cur.exists && raw.author === u.username) await ref.set(withUid(raw)); });
       } else {
         const bet = JSON.parse(localStorage.getItem('rgb_bets') || '[]').find(b => String(b.id) === id);
         if (!bet) throw new Error(ro() ? 'Biletul nu a fost găsit.' : 'Ticket not found.');
@@ -691,7 +712,7 @@
   /* ───────── Integrare cu pagina Social ───────── */
   window.buildSocialPage = function () {
     const page = document.getElementById('page-social'); if (!page) return;
-    page.innerHTML = `<div class="page-top-title"><i class="fa-solid fa-users" style="color:var(--ng)"></i><span>SOCIAL FEED</span></div>
+    page.innerHTML = `
       <div class="soc-action-bar">
         <button class="soc-tab active" id="soc-tab-feed" onclick="socSwitchTab('feed')"><i class="fa-solid fa-fire"></i> FEED</button>
         <button class="soc-tab" id="soc-tab-rank" onclick="socSwitchTab('rank')"><i class="fa-solid fa-trophy"></i> RANK</button>

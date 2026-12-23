@@ -5,27 +5,45 @@
 'use strict';
 
 window.viewUserProfile = function(username) {
-  if (!username) return;
+  const name = typeof rgSafeUser === 'function' ? rgSafeUser(username) : String(username || '').replace(/[^A-Za-z0-9_.\-]/g, '');
+  if (!name) return;
 
   const me = typeof getCurrentUser === 'function' ? getCurrentUser() : null;
-  const users = typeof getUsers === 'function' ? getUsers() : {};
-  const target = users[username.toLowerCase()];
 
-  if (!target) {
-    alert('Utilizatorul @' + username + ' nu a fost găsit.');
-    return;
-  }
-
-  /* Dacă e propriul profil → navigăm la pagina profil reală */
-  if (me && me.username.toLowerCase() === username.toLowerCase()) {
+  /* Propriul profil → pagina de profil reală */
+  if (me && (window.rgSafeUser ? window.rgSafeUser(me.username) : me.username).toLowerCase() === name.toLowerCase()) {
     navigateTo('profile', document.querySelector('.nav-btn[data-page="profile"]'));
     return;
   }
 
-  renderProfileViewerOverlay(target);
+  const lookup = () => (typeof rgPublicUser === 'function' ? rgPublicUser(name) : (typeof getUsers === 'function' ? getUsers() : {})[name.toLowerCase()]);
+  const note = (t, type) => { if (typeof showMsgToast === 'function') showMsgToast(t, type || 'info'); else alert(t); };
+  const sig = (u) => u ? [u.avatar, u.xp, u.bio].join('|') : '';
+
+  const known = lookup();
+  if (known) {
+    renderProfileViewerOverlay(known);
+    /* reîmprospătăm în fundal din cloud (XP / avatar / bio noi) */
+    if (typeof rgFetchUser === 'function') rgFetchUser(name).then(() => {
+      const fresh = lookup(), ov = document.getElementById('pv-overlay');
+      if (fresh && ov && ov.dataset.user === name.toLowerCase() && sig(fresh) !== sig(known)) renderProfileViewerOverlay(fresh);
+    });
+    return;
+  }
+
+  /* utilizator de pe alt telefon: îl aducem din cloud */
+  if (typeof rgFetchUser !== 'function') { note('Utilizatorul @' + name + ' nu a fost găsit.', 'error'); return; }
+  note('Se încarcă profilul…', 'info');
+  rgFetchUser(name).then(u => {
+    const t = lookup() || u;
+    if (t) renderProfileViewerOverlay(t); else note('Utilizatorul @' + name + ' nu a fost găsit.', 'error');
+  });
 };
 
 function renderProfileViewerOverlay(target) {
+  target = Object.assign({}, target, { username: typeof rgSafeUser === 'function' ? rgSafeUser(target.username) : target.username });
+  if (!target.username) return;
+  const E = (v) => (typeof rgEsc === 'function' ? rgEsc(v) : String(v == null ? '' : v).replace(/[&<>"']/g, ''));
   /* Eliminăm overlay existent */
   const old = document.getElementById('pv-overlay');
   if (old) old.remove();
@@ -41,6 +59,7 @@ function renderProfileViewerOverlay(target) {
   const overlay = document.createElement('div');
   overlay.id = 'pv-overlay';
   overlay.className = 'pv-overlay';
+  overlay.dataset.user = target.username.toLowerCase();
   overlay.innerHTML = `
     <div class="pv-container">
       <div class="side-panel-close-btn" style="background:rgba(2,4,8,0.7); border-bottom:1px solid rgba(255,255,255,0.05);">
@@ -53,7 +72,7 @@ function renderProfileViewerOverlay(target) {
           <div class="prof-avatar-modern">${avDisplay}</div>
         </div>
         <div class="prof-name-container">
-          <div class="prof-display-name">${target.displayName || target.username} ${typeof getVerificationBadge === 'function' ? getVerificationBadge(target.username) : ''}</div>
+          <div class="prof-display-name">${E(target.displayName || target.username)} ${typeof getVerificationBadge === 'function' ? getVerificationBadge(target.username) : ''}</div>
           <div class="prof-user-tag">@${target.username}</div>
           <div style="font-size:11px; color:var(--text2); margin-top:8px; opacity:0.6; font-family:'Rajdhani'; font-weight:600;">Membru din ${joinDate}</div>
         </div>
@@ -88,6 +107,7 @@ function renderProfileViewerOverlay(target) {
       </div>
 
       <div style="padding:0 16px;">
+        <div id="pv-friend" class="pv-frbar" data-user="${target.username}"></div>
         <button class="pf2-msg" onclick="pvOpenChat('${target.username}')">
           <span class="ic"><i class="fa-solid fa-paper-plane"></i></span>
           <span class="tx">TRIMITE MESAJ<small>@${target.username}</small></span>
@@ -98,6 +118,12 @@ function renderProfileViewerOverlay(target) {
   `;
 
   document.body.appendChild(overlay);
+  /* bio public (din profilul din cloud) */
+  if (target.bio && !overlay.querySelector('.rgb-bio-pub')) {
+    const box = overlay.querySelector('.prof-name-container');
+    if (box) { const d = document.createElement('div'); d.className = 'rgb-bio-pub'; d.textContent = String(target.bio).slice(0, 300); box.appendChild(d); }
+  }
+  if (typeof window.rgPvFriend === 'function') window.rgPvFriend(target.username);
   if (typeof window.pf2EnhancePublic === 'function') window.pf2EnhancePublic(overlay, { username: target.username, xp: xp });
   setTimeout(() => overlay.classList.add('pv-visible'), 10);
 }
@@ -113,9 +139,8 @@ window.closeProfileViewer = function() {
 window.pvOpenChat = function(username) {
   closeProfileViewer();
   setTimeout(() => {
-    if (typeof openMessagesPanel === 'function') openMessagesPanel();
-    // Presupunem că openConversation există în messages.js
-    if (typeof openConversation === 'function') openConversation(username.toLowerCase());
+    /* openConversation navighează singur la pagina Mesaje */
+    if (typeof openConversation === 'function') openConversation(typeof rgSafeUser === 'function' ? rgSafeUser(username) : username);
   }, 100);
 };
 

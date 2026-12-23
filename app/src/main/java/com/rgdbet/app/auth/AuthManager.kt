@@ -96,7 +96,8 @@ class AuthManager {
 
     suspend fun getUserCount(): Int = try {
         // Folosim o metodă mai robustă pentru a obține numărul de documente
-        db.collection("users").count().get(AggregateSource.SERVER).await().count.toInt()
+        // doar documentele de cont (au displayName); profilurile publice din cloud au alt format și nu se dublează
+        db.collection("users").whereGreaterThanOrEqualTo("displayName", "").count().get(AggregateSource.SERVER).await().count.toInt()
     } catch (e: Exception) {
         Log.e(TAG, "Error getting user count", e)
         // Dacă e prima dată și colecția nu există, sau eroare de permisiuni
@@ -113,70 +114,122 @@ class AuthManager {
     /** Eroarea (dacă a existat) la trimiterea emailului de confirmare din timpul înregistrării. */
     @Volatile var lastVerificationError: String? = null
 
+    /**
+     * Parola folosită la autentificarea curentă, ținută DOAR în memorie și doar până o preia WebView-ul
+     * (activează contul social fără să mai ceară parola). Nu se salvează pe disc.
+     */
+    @Volatile private var handoffPassword: String? = null
+    @Volatile private var handoffGoogle: Pair<String?, String?>? = null     // (idToken, accessToken)
+    fun takeHandoffPassword(): String? { val p = handoffPassword; handoffPassword = null; return p }
+    fun takeHandoffGoogle(): Pair<String?, String?>? { val g = handoffGoogle; handoffGoogle = null; return g }
+
+    /** Numele (în forma din cloud) e liber? Dacă nu putem verifica (offline), lăsăm serverul să decidă la revendicare. */
+    suspend fun isNameAvailable(cloud: String): Boolean {
+        if (cloud.length < 3) return false
+        val wasSignedIn = auth.currentUser != null
+        return try {
+            if (!wasSignedIn) auth.signInAnonymously().await()
+            !db.collection("usernames").document(cloud).get().await().exists()
+        } catch (e: Exception) {
+            Log.w(TAG, "name availability not checked: ${e.message}"); true
+        } finally {
+            if (!wasSignedIn) try { auth.signOut() } catch (_: Exception) {}
+        }
+    }
+
+    /** Revendică numele în cloud (usernames + uids) pentru contul curent. false = ocupat de altcineva. */
+    private suspend fun claimName(uid: String, display: String): Boolean {
+        val cloud = AuthValidator.cloudName(display)
+        if (cloud.length < 3) return true            // nume imposibil de revendicat: JS va încerca la activare
+        return try {
+            val now = System.currentTimeMillis()
+            val batch = db.batch()
+            batch.set(db.collection("usernames").document(cloud), hashMapOf("uid" to uid, "username" to cloud, "createdAt" to now))
+            batch.set(db.collection("uids").document(uid), hashMapOf("name" to cloud, "display" to cloud, "createdAt" to now))
+            batch.commit().await()
+            true
+        } catch (e: Exception) {
+            val code = (e as? com.google.firebase.firestore.FirebaseFirestoreException)?.code
+            Log.w(TAG, "claimName: ${e.message}")
+            code != com.google.firebase.firestore.FirebaseFirestoreException.Code.PERMISSION_DENIED   // refuz = nume ocupat
+        }
+    }
+
     suspend fun register(
         email: String,
         password: String,
         displayName: String,
         selfConfirmEmail: Boolean = false
-    ): AuthResult = try {
-        Log.d(TAG, "Attempting to register: $email")
-        val result = auth.createUserWithEmailAndPassword(email.trim(), password).await()
-        val user = result.user
-        Log.d(TAG, "User created successfully: ${user?.uid}")
-        
-        if (displayName.isNotBlank()) {
-            val req = UserProfileChangeRequest.Builder()
-                .setDisplayName(displayName.trim())
-                .build()
-            user?.updateProfile(req)?.await()
-            Log.d(TAG, "Profile updated with displayName: $displayName")
-        }
+    ): AuthResult {
+        val cleanEmail = AuthValidator.normalizeEmail(email)
+        val cleanName = displayName.trim()
+        return try {
+            Log.d(TAG, "Attempting to register: $cleanEmail")
+            if (!isNameAvailable(AuthValidator.cloudName(cleanName)))
+                return AuthResult.Error("Numele „$cleanName” este deja folosit. Alege alt nume de utilizator.")
 
-        // Salvează utilizatorul în Firestore pentru numărătoare reală
-        user?.let {
-            val userData = hashMapOf(
-                "uid" to it.uid,
-                "email" to it.email,
-                "displayName" to displayName,
-                "createdAt" to System.currentTimeMillis()
-            )
-            try { db.collection("users").document(it.uid).set(userData).await() }
-            catch (e: Exception) { Log.w(TAG, "Firestore user doc not written: ${e.message}") }
+            val result = auth.createUserWithEmailAndPassword(cleanEmail, password).await()
+            val user = result.user ?: return AuthResult.Error("Contul nu a putut fi creat. Încearcă din nou.")
+            Log.d(TAG, "User created successfully: ${user.uid}")
+
+            if (cleanName.isNotBlank()) {
+                val req = UserProfileChangeRequest.Builder().setDisplayName(cleanName).build()
+                try { user.updateProfile(req).await() } catch (e: Exception) { Log.w(TAG, "displayName not set: ${e.message}") }
+            }
+
+            // Numele devine al acestui cont, imediat (nimeni altcineva nu îl mai poate lua)
+            if (!claimName(user.uid, cleanName)) {
+                try { user.delete().await() } catch (e: Exception) { auth.signOut() }
+                updateState()
+                return AuthResult.Error("Numele „$cleanName” tocmai a fost luat de altcineva. Alege alt nume.")
+            }
+
+            // Document public pentru contorul de jucători — FĂRĂ email (date personale)
+            try {
+                db.collection("users").document(user.uid).set(hashMapOf(
+                    "uid" to user.uid, "displayName" to cleanName, "createdAt" to System.currentTimeMillis()
+                )).await()
+            } catch (e: Exception) { Log.w(TAG, "Firestore user doc not written: ${e.message}") }
+
+            lastVerificationError = null
+            if (selfConfirmEmail) {
+                setSelfConfirmed(user.uid)
+            } else try {
+                user.sendEmailVerification().await()
+                markVerificationSent()
+                Log.d(TAG, "Verification email request accepted by Firebase")
+            } catch (e: Exception) {
+                Log.e(TAG, "Verification email not sent: ${e.javaClass.simpleName}: ${e.message}", e)
+                lastVerificationError = "Emailul de confirmare NU a putut fi trimis: ${verificationError(e)}"
+            }
+
+            handoffPassword = password
+            updateState()
+            AuthResult.Success
+        } catch (e: Exception) {
+            Log.e(TAG, "Registration error: ${e.message}", e)
+            AuthResult.Error(friendlyError(e))
         }
-        lastVerificationError = null
-        if (selfConfirmEmail && user != null) {
-            setSelfConfirmed(user.uid)
-            try { db.collection("users").document(user.uid).set(hashMapOf("emailSelfConfirmed" to true), com.google.firebase.firestore.SetOptions.merge()).await() }
-            catch (e: Exception) { Log.w(TAG, "emailSelfConfirmed not written: ${e.message}") }
-        } else try { user?.sendEmailVerification()?.await(); Log.d(TAG, "Verification email request accepted by Firebase for ${user?.email}") }
-        catch (e: Exception) {
-            Log.e(TAG, "Verification email not sent: ${e.javaClass.simpleName}: ${e.message}", e)
-            lastVerificationError = "Emailul de confirmare NU a putut fi trimis: ${e.localizedMessage ?: e.javaClass.simpleName}"
-        }
-        
-        updateState()
-        AuthResult.Success
-    } catch (e: Exception) {
-        Log.e(TAG, "Registration error: ${e.message}", e)
-        AuthResult.Error(friendlyError(e))
     }
 
     suspend fun login(email: String, password: String): AuthResult = try {
-        val result = auth.signInWithEmailAndPassword(email.trim(), password).await()
+        val result = auth.signInWithEmailAndPassword(AuthValidator.normalizeEmail(email), password).await()
         val user = result.user
-        
-        // Sincronizează utilizatorul existent cu Firestore dacă lipsește (pentru numărătoare reală)
+
+        // Contorul de jucători: document fără email (date personale)
         user?.let {
-            val userData = hashMapOf(
+            val userData = hashMapOf<String, Any>(
                 "uid" to it.uid,
-                "email" to it.email,
                 "displayName" to (it.displayName ?: ""),
-                "lastLogin" to System.currentTimeMillis()
+                "lastLogin" to System.currentTimeMillis(),
+                // documentele create de versiunile vechi conțineau emailul: îl ștergem la fiecare autentificare
+                "email" to com.google.firebase.firestore.FieldValue.delete()
             )
             try { db.collection("users").document(it.uid).set(userData, com.google.firebase.firestore.SetOptions.merge()).await() }
             catch (e: Exception) { Log.w(TAG, "Firestore user doc not updated: ${e.message}") }
         }
 
+        handoffPassword = password
         updateState()
         AuthResult.Success
     } catch (e: Exception) {
@@ -195,13 +248,14 @@ class AuthManager {
         val pending = auth.pendingAuthResult
         val result = (pending ?: auth.startActivityForSignInWithProvider(activity, builder.build())).await()
         val user = result.user
+        (result.credential as? com.google.firebase.auth.OAuthCredential)?.let { handoffGoogle = it.idToken to it.accessToken }
         user?.let {
-            val userData = hashMapOf(
+            val userData = hashMapOf<String, Any>(
                 "uid" to it.uid,
-                "email" to it.email,
                 "displayName" to (it.displayName ?: ""),
                 "provider" to providerId,
-                "lastLogin" to System.currentTimeMillis()
+                "lastLogin" to System.currentTimeMillis(),
+                "email" to com.google.firebase.firestore.FieldValue.delete()
             )
             try { db.collection("users").document(it.uid).set(userData, com.google.firebase.firestore.SetOptions.merge()).await() }
             catch (e: Exception) { Log.w(TAG, "Firestore user doc not written: ${e.message}") }
@@ -227,7 +281,7 @@ class AuthManager {
     }
 
     suspend fun sendPasswordReset(email: String): AuthResult = try {
-        auth.sendPasswordResetEmail(email.trim()).await()
+        auth.sendPasswordResetEmail(AuthValidator.normalizeEmail(email)).await()
         AuthResult.Success
     } catch (e: Exception) {
         AuthResult.Error(friendlyError(e))
@@ -236,6 +290,12 @@ class AuthManager {
     fun logout() {
         auth.signOut()
         updateState()
+    }
+
+    /** Cont creat exclusiv prin Google (nu are parolă): pentru el contul social se activează prin tokenul Google. */
+    fun isGoogleOnlyUser(): Boolean {
+        val p = auth.currentUser?.providerData?.map { it.providerId }.orEmpty()
+        return "google.com" in p && "password" !in p
     }
 
     fun currentUserId(): String? = auth.currentUser?.uid
@@ -249,28 +309,102 @@ class AuthManager {
         return !u.isEmailVerified && u.providerData.any { it.providerId == "password" }
     }
 
+    /**
+     * Starea verificării contului, pentru ecranul de profil:
+     * "verified" (email confirmat prin link sau cont Google), "self" (adresă doar declarată de utilizator),
+     * "unverified" (neconfirmată), "none" (nu există utilizator).
+     */
+    fun verificationState(): String {
+        val u = auth.currentUser ?: return "none"
+        val viaPassword = u.providerData.any { it.providerId == "password" }
+        if (u.isEmailVerified || !viaPassword) return "verified"
+        return if (isSelfConfirmed(u.uid)) "self" else "unverified"
+    }
+
     /** Ecranul următor după autentificare: aplicația, sau confirmarea emailului dacă lipsește. */
     fun homeIntent(ctx: android.content.Context): android.content.Intent =
         android.content.Intent(ctx, if (needsEmailVerification())
             com.rgdbet.app.ui.VerifyEmailActivity::class.java else com.rgdbet.app.ui.MainActivity::class.java)
 
-    suspend fun resendVerificationEmail(): AuthResult = try {
-        Log.d(TAG, "Resending verification email for: ${auth.currentUser?.email}")
-        auth.currentUser?.sendEmailVerification()?.await()
-        Log.d(TAG, "Resend verification email request successful.")
-        AuthResult.Success
-    } catch (e: Exception) {
-        Log.e(TAG, "Resend verification error: ${e.message}", e)
-        // Verificăm dacă eroarea este legată de template sau configurare
-        val msg = when {
-            e.message?.contains("DYNAMIC_LINK_NOT_ACTIVATED", ignoreCase = true) == true ->
-                "Eroare Firebase: Dynamic Links nu sunt activate în consolă."
-            e.message?.contains("auth/invalid-email-template", ignoreCase = true) == true ->
-                "Eroare Firebase: Șablonul de email este invalid sau șters."
+    /**
+     * Utilizatorul declară că adresa îi aparține și continuă fără linkul din email (același mecanism ca
+     * bifa „confirm eu adresa” de la înregistrare). Util când emailul de confirmare nu ajunge.
+     */
+    suspend fun confirmEmailManually(): AuthResult {
+        val u = auth.currentUser ?: return AuthResult.Error("Nu ești autentificat.")
+        setSelfConfirmed(u.uid)
+        try { db.collection("users").document(u.uid).set(hashMapOf("emailSelfConfirmed" to true), com.google.firebase.firestore.SetOptions.merge()).await() }
+        catch (e: Exception) { Log.w(TAG, "emailSelfConfirmed not written: ${e.message}") }
+        updateState()
+        return AuthResult.Success
+    }
+
+    private fun markVerificationSent() { auth.currentUser?.let { prefs.edit().putLong("verifSentAt_${it.uid}", System.currentTimeMillis()).apply() } }
+    /** Milisecunde rămase până la următoarea retrimitere permisă (Firebase refuză trimiteri repetate rapid). */
+    fun verificationCooldownMs(): Long {
+        val u = auth.currentUser ?: return 0
+        val left = 60_000L - (System.currentTimeMillis() - prefs.getLong("verifSentAt_${u.uid}", 0L))
+        return if (left > 0) left else 0
+    }
+    /** Cât timp a trecut de când a fost trimis ultimul email (pentru a oferi „nu primesc emailul” abia după un timp rezonabil). */
+    fun msSinceVerificationSent(): Long {
+        val u = auth.currentUser ?: return Long.MAX_VALUE
+        val at = prefs.getLong("verifSentAt_${u.uid}", 0L)
+        return if (at == 0L) Long.MAX_VALUE else System.currentTimeMillis() - at
+    }
+
+    private fun verificationError(e: Exception): String {
+        val m = e.message.orEmpty()
+        return when {
+            e is com.google.firebase.FirebaseTooManyRequestsException || m.contains("TOO_MANY_ATTEMPTS", true) || m.contains("too many", true) ->
+                "Ai cerut prea multe emailuri. Așteaptă 1–2 minute și încearcă din nou."
+            m.contains("INVALID_EMAIL", true) || m.contains("invalid-email", true) -> "Adresa de email pare invalidă. Folosește „Am greșit adresa”."
+            m.contains("DYNAMIC_LINK_NOT_ACTIVATED", true) -> "Configurarea Firebase pentru linkuri nu este activă."
+            m.contains("invalid-email-template", true) -> "Șablonul de email din Firebase este invalid."
+            e is com.google.firebase.FirebaseNetworkException -> "Fără conexiune la internet."
             else -> friendlyError(e)
         }
-        AuthResult.Error(msg)
     }
+
+    suspend fun resendVerificationEmail(): AuthResult {
+        val left = verificationCooldownMs()
+        if (left > 0) return AuthResult.Error("Mai așteaptă ${(left + 999) / 1000} secunde înainte de a cere din nou emailul.")
+        return try {
+            Log.d(TAG, "Resending verification email")
+            auth.currentUser?.sendEmailVerification()?.await()
+            markVerificationSent()
+            AuthResult.Success
+        } catch (e: Exception) {
+            Log.e(TAG, "Resend verification error: ${e.message}", e)
+            if (e is com.google.firebase.FirebaseTooManyRequestsException || e.message.orEmpty().contains("TOO_MANY", true))
+                prefs.edit().putLong("verifSentAt_${auth.currentUser?.uid}", System.currentTimeMillis()).apply()   // blocăm butonul încă 60 s
+            AuthResult.Error(verificationError(e))
+        }
+    }
+
+    /**
+     * Adresa introdusă la înregistrare a fost greșită: o schimbăm. Firebase cere reconfirmarea parolei și trimite
+     * emailul de confirmare la ADRESA NOUĂ; adresa contului se schimbă după ce apeși linkul.
+     */
+    suspend fun changeUnverifiedEmail(newEmailRaw: String, password: String): AuthResult {
+        val user = auth.currentUser ?: return AuthResult.Error("Nu ești autentificat.")
+        val newEmail = AuthValidator.normalizeEmail(newEmailRaw)
+        AuthValidator.email(newEmail)?.let { return AuthResult.Error(it) }
+        val oldEmail = user.email ?: return AuthResult.Error("Contul nu are adresă de email.")
+        if (newEmail == oldEmail) return AuthResult.Error("Aceasta este deja adresa contului.")
+        if (password.isBlank()) return AuthResult.Error("Introdu parola contului pentru a schimba adresa.")
+        return try {
+            user.reauthenticate(com.google.firebase.auth.EmailAuthProvider.getCredential(oldEmail, password)).await()
+            user.verifyBeforeUpdateEmail(newEmail).await()
+            markVerificationSent()
+            prefs.edit().putString("pendingEmail_${user.uid}", newEmail).apply()
+            AuthResult.Success
+        } catch (e: Exception) {
+            Log.e(TAG, "changeUnverifiedEmail: ${e.message}", e)
+            AuthResult.Error(verificationError(e))
+        }
+    }
+    fun pendingEmail(): String? = auth.currentUser?.let { prefs.getString("pendingEmail_${it.uid}", null) }
 
     suspend fun reloadUser(): AuthResult = try {
         auth.currentUser?.reload()?.await()
@@ -280,20 +414,26 @@ class AuthManager {
         AuthResult.Error(friendlyError(e))
     }
 
-    private fun friendlyError(e: Exception): String = when (e) {
-        is FirebaseAuthWeakPasswordException ->
-            "Parola este prea slabă. Folosește cel puțin 6 caractere."
-        is FirebaseAuthInvalidCredentialsException ->
-            "Email sau parolă incorectă."
-        is FirebaseAuthUserCollisionException ->
-            "Există deja un cont cu această adresă de email."
-        is com.google.firebase.FirebaseNetworkException ->
-            "Fără conexiune la internet. Verifică rețeaua și încearcă din nou."
-        is com.google.firebase.FirebaseTooManyRequestsException ->
-            "Prea multe încercări. Așteaptă câteva minute și încearcă din nou."
-        is FirebaseAuthInvalidUserException ->
-            "Nu există niciun cont asociat acestei adrese."
-        else ->
-            e.localizedMessage ?: "A apărut o eroare. Încearcă din nou."
+    private fun friendlyError(e: Exception): String {
+        val code = (e as? com.google.firebase.auth.FirebaseAuthException)?.errorCode.orEmpty()
+        val m = e.message.orEmpty()
+        return when {
+            code == "ERROR_INVALID_EMAIL" || m.contains("INVALID_EMAIL", true) -> "Adresa de email nu este validă. Verifică-o (ex: nume@gmail.com)."
+            code == "ERROR_USER_DISABLED" || m.contains("USER_DISABLED", true) -> "Acest cont a fost dezactivat. Contactează suportul."
+            code == "ERROR_EMAIL_ALREADY_IN_USE" || e is FirebaseAuthUserCollisionException ->
+                "Există deja un cont cu această adresă. Intră în cont sau folosește „Ai uitat parola?”."
+            code == "ERROR_WEAK_PASSWORD" || e is FirebaseAuthWeakPasswordException -> "Parola este prea slabă. Folosește cel puțin 6 caractere."
+            code == "ERROR_REQUIRES_RECENT_LOGIN" || e is com.google.firebase.auth.FirebaseAuthRecentLoginRequiredException ->
+                "Pentru siguranță, confirmă parola și încearcă din nou."
+            code == "ERROR_WRONG_PASSWORD" || code == "ERROR_INVALID_CREDENTIAL" || e is FirebaseAuthInvalidCredentialsException ||
+                m.contains("INVALID_LOGIN_CREDENTIALS", true) || m.contains("INVALID_PASSWORD", true) -> "Email sau parolă incorectă."
+            code == "ERROR_USER_NOT_FOUND" || e is FirebaseAuthInvalidUserException -> "Email sau parolă incorectă."
+            e is com.google.firebase.FirebaseNetworkException || code == "ERROR_NETWORK_REQUEST_FAILED" ->
+                "Fără conexiune la internet. Verifică rețeaua și încearcă din nou."
+            e is com.google.firebase.FirebaseTooManyRequestsException || m.contains("TOO_MANY_ATTEMPTS", true) ->
+                "Prea multe încercări. Așteaptă câteva minute și încearcă din nou."
+            code == "ERROR_OPERATION_NOT_ALLOWED" -> "Metoda de autentificare nu este activată în Firebase."
+            else -> e.localizedMessage ?: "A apărut o eroare. Încearcă din nou."
+        }
     }
 }

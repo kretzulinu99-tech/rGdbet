@@ -157,6 +157,7 @@
                             android:fontFamily="monospace"
                             android:maxLines="1"
                             android:inputType="textPersonName|textNoSuggestions"
+                            android:maxLength="24"
                             android:imeOptions="actionNext"
                             android:autofillHints="username" />
                     </com.google.android.material.textfield.TextInputLayout>

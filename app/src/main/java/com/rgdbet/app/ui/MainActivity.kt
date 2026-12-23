@@ -28,6 +28,7 @@ import com.rgdbet.app.auth.AuthState
 import com.rgdbet.app.databinding.ActivityMainBinding
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.IOException
@@ -53,6 +54,36 @@ class MainActivity : AppCompatActivity() {
 
     private val pickAvatarLauncher = registerForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
         uri?.let { convertUriToBase64AndSendToWeb(it, "avatar") }
+    }
+
+    /** Conținutul exportului de date, ținut în memorie până când utilizatorul alege locația de salvare. */
+    @Volatile internal var pendingExport: String? = null
+
+    internal val exportLauncher = registerForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri: Uri? ->
+        val content = pendingExport
+        pendingExport = null
+        if (uri == null || content == null) {
+            reportExport(JSONObject().put("ok", false).put("cancelled", true))
+        } else {
+            lifecycleScope.launch {
+                val r = withContext(kotlinx.coroutines.Dispatchers.IO) {
+                    try {
+                        contentResolver.openOutputStream(uri, "wt")?.use { it.write(content.toByteArray(Charsets.UTF_8)) }
+                            ?: throw java.io.IOException("Nu pot scrie fișierul.")
+                        val name = contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)
+                            ?.use { c -> if (c.moveToFirst()) c.getString(0) else null }
+                        JSONObject().put("ok", true).put("where", name ?: uri.lastPathSegment ?: "locația aleasă")
+                    } catch (e: Exception) {
+                        JSONObject().put("ok", false).put("error", e.message ?: "Eroare la salvare")
+                    }
+                }
+                reportExport(r)
+            }
+        }
+    }
+
+    internal fun reportExport(r: JSONObject) {
+        binding.webView.evaluateJavascript("window.rgExportResult && window.rgExportResult(${JSONObject.quote(r.toString())})", null)
     }
 
     private val pickChatImageLauncher = registerForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
@@ -129,7 +160,7 @@ class MainActivity : AppCompatActivity() {
             webViewClient = object : WebViewClient() {
                 override fun onPageFinished(view: WebView?, url: String?) {
                     super.onPageFinished(view, url)
-                    syncUserToWebView()
+                    syncUserToWebView(pageLoaded = true)
                 }
             }
             
@@ -167,7 +198,7 @@ class MainActivity : AppCompatActivity() {
         })
     }
 
-    private fun syncUserToWebView() {
+    private fun syncUserToWebView(pageLoaded: Boolean = binding.webView.progress >= 100) {
         val authManager = (application as RgdbetApplication).authManager
         val currentUser = authManager.authState.value
         
@@ -190,6 +221,7 @@ class MainActivity : AppCompatActivity() {
                         username: $jsUser,
                         email: $jsEmail,
                         passwordHash: "firebase_auth",
+                        provider: ${JSONObject.quote(if (authManager.isGoogleOnlyUser()) "google.com" else "password")},
                         createdAt: existingUser.createdAt || "${System.currentTimeMillis()}",
                         avatar: existingUser.avatar && existingUser.avatar !== '👤' ? existingUser.avatar : (savedAvatar || "👤"),
                         theme: "neon",
@@ -244,6 +276,23 @@ class MainActivity : AppCompatActivity() {
             """.trimIndent()
             
             binding.webView.evaluateJavascript(js, null)
+
+            // Activăm contul social fără să mai cerem parola: parola/tokenul de la autentificarea nativă
+            // (doar în memorie) se predă o singură dată paginii; identity.js face autentificarea în cloud.
+            // doar când pagina e încărcată (altfel scriptul s-ar pierde la navigare și parola ar fi consumată degeaba)
+            val pw = if (pageLoaded) authManager.takeHandoffPassword() else null
+            val g = if (pageLoaded) authManager.takeHandoffGoogle() else null
+            val call = when {
+                g != null && (g.first != null || g.second != null) ->
+                    "window.rgIdentityLoginGoogle($jsUser, ${JSONObject.quote(g.first ?: "")}, ${JSONObject.quote(g.second ?: "")})"
+                pw != null -> "window.rgIdentityLogin($jsUser, ${JSONObject.quote(pw)})"
+                else -> null
+            }
+            if (call != null) {
+                val fn = if (g != null) "rgIdentityLoginGoogle" else "rgIdentityLogin"
+                binding.webView.evaluateJavascript(
+                    "(function(){var n=0,t=setInterval(function(){ if(window.$fn){clearInterval(t);try{ $call }catch(e){}} else if(++n>80){clearInterval(t);} },500);})();", null)
+            }
         }
     }
 
@@ -351,6 +400,71 @@ class MainActivity : AppCompatActivity() {
 
     /** Interfață pentru a fi apelată din JavaScript (WebView) */
     inner class WebAppInterface(private val mContext: Context) {
+
+        private fun accountJson(note: String = "", ok: Boolean = true): String {
+            val am = (mContext.applicationContext as RgdbetApplication).authManager
+            val email = am.currentEmail().orEmpty()
+            return JSONObject()
+                .put("state", am.verificationState())
+                .put("email", email)
+                .put("cooldown", (am.verificationCooldownMs() + 999) / 1000)
+                .put("note", note).put("ok", ok).toString()
+        }
+
+        private fun pushAccount(note: String, ok: Boolean) {
+            val act = mContext as? MainActivity ?: return
+            act.runOnUiThread {
+                act.binding.webView.evaluateJavascript("window.rgAccountUpdate && window.rgAccountUpdate(${JSONObject.quote(accountJson(note, ok))})", null)
+            }
+        }
+
+        /**
+         * Exportul de date: utilizatorul alege unde se salvează (selectorul de fișiere al sistemului).
+         * Răspunsul ajunge asincron în pagină prin window.rgExportResult({ok, where | error | cancelled}).
+         * Întoarce imediat {"pending":true} sau {"ok":false,"error":…}.
+         */
+        @JavascriptInterface
+        fun saveExportFile(fileName: String, content: String): String {
+            val act = mContext as? MainActivity ?: return JSONObject().put("ok", false).put("error", "Indisponibil").toString()
+            if (content.length > 20_000_000) return JSONObject().put("ok", false).put("error", "Datele sunt prea mari.").toString()
+            val safe = fileName.replace(Regex("[^A-Za-z0-9._-]"), "_").take(80).ifBlank { "rGdbet_export.json" }
+            act.runOnUiThread {
+                act.pendingExport = content
+                try { act.exportLauncher.launch(safe) }
+                catch (e: Exception) { act.pendingExport = null; act.reportExport(JSONObject().put("ok", false).put("error", "Nu pot deschide selectorul de fișiere.")) }
+            }
+            return JSONObject().put("pending", true).toString()
+        }
+
+        /** Starea verificării contului (sincron, din sesiunea Firebase curentă). */
+        @JavascriptInterface
+        fun getAccountStatus(): String = accountJson()
+
+        /** Reîncarcă utilizatorul de la Firebase (după ce a apăsat linkul din email). */
+        @JavascriptInterface
+        fun refreshAccountStatus() {
+            val act = mContext as? MainActivity ?: return
+            val am = (mContext.applicationContext as RgdbetApplication).authManager
+            act.lifecycleScope.launch {
+                val r = am.reloadUser()
+                if (r is com.rgdbet.app.auth.AuthResult.Error) pushAccount(r.message, false)
+                else pushAccount(if (am.verificationState() == "verified") "Contul tău este verificat ✓" else "Adresa încă nu este confirmată. Apasă linkul din email.", am.verificationState() == "verified")
+            }
+        }
+
+        /** Trimite emailul de verificare (respectă pauza impusă de Firebase). */
+        @JavascriptInterface
+        fun sendAccountVerification() {
+            val act = mContext as? MainActivity ?: return
+            val am = (mContext.applicationContext as RgdbetApplication).authManager
+            act.lifecycleScope.launch {
+                when (val r = am.resendVerificationEmail()) {
+                    is com.rgdbet.app.auth.AuthResult.Success -> pushAccount("Email trimis la ${am.currentEmail().orEmpty()}. Verifică și Spam / Promoții.", true)
+                    is com.rgdbet.app.auth.AuthResult.Error -> pushAccount(r.message, false)
+                }
+            }
+        }
+
         
         @JavascriptInterface
         fun logout() {

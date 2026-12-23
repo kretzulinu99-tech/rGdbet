@@ -17,38 +17,55 @@ const FIREBASE_CONFIG = {
 
 let fbApp = null, fbAuth = null, fbDb = null, fbUser = null, fbReady = false;
 
+/* Încărcare SDK: o singură încercare activă, scripturi în ordine (app → auth+firestore),
+   eroare/timeout clare (promisiunea nu mai rămâne agățată) și reîncercare după 15 s. */
+let _sdkP = null, _sdkNextTry = 0;
 window.fbLoadSDK = function() {
-  return new Promise((resolve, reject) => {
-    if (fbReady) { resolve(); return; }
-    if (FIREBASE_CONFIG.apiKey.includes('API_KEY')) {
-      console.warn('[Firebase] Config demo activat.');
-      resolve(); return;
-    }
-    const scripts = [
-      'https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js',
-      'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js',
-      'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js',
-    ];
-    let loaded = 0;
-    scripts.forEach(src => {
+  if (fbReady) return Promise.resolve();
+  if (_sdkP) return _sdkP;
+  if (Date.now() < _sdkNextTry) return Promise.reject(new Error('sdk-backoff'));
+  _sdkP = new Promise((resolve, reject) => {
+    if (FIREBASE_CONFIG.apiKey.includes('API_KEY')) { console.warn('[Firebase] Config demo activat.'); resolve(); return; }
+    const BASE = 'https://www.gstatic.com/firebasejs/10.12.0/';
+    const added = [];
+    let settled = false, timer = null;
+    const fail = (why) => {
+      if (settled) return; settled = true; clearTimeout(timer);
+      added.forEach(n => { try { n.remove(); } catch (e) {} });
+      _sdkP = null; _sdkNextTry = Date.now() + 15000;
+      reject(new Error(why));
+    };
+    const finish = () => {
+      if (settled) return;
+      try {
+        fbApp = (firebase.apps && firebase.apps.length) ? firebase.app() : firebase.initializeApp(FIREBASE_CONFIG);
+        fbAuth = firebase.auth();
+        fbDb = firebase.firestore();
+        fbReady = true;
+        fbAuth.onAuthStateChanged(user => { fbUser = user; });
+        settled = true; clearTimeout(timer); _sdkP = null;
+        resolve();
+      } catch (e) { fail((e && e.message) || 'sdk-init'); }
+    };
+    const load = (file) => new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = src;
-      sc.onload = () => {
-        loaded++;
-        if (loaded === scripts.length) {
-          try {
-            fbApp = firebase.initializeApp(FIREBASE_CONFIG);
-            fbAuth = firebase.auth();
-            fbDb = firebase.firestore();
-            fbReady = true;
-            fbAuth.onAuthStateChanged(user => { fbUser = user; });
-            resolve();
-          } catch(e) { reject(e); }
-        }
-      };
-      document.head.appendChild(sc);
+      sc.src = BASE + file; sc.async = true;
+      sc.onload = () => res();
+      sc.onerror = () => rej(new Error('sdk-load:' + file));
+      added.push(sc); document.head.appendChild(sc);
     });
+    timer = setTimeout(() => fail('sdk-timeout'), 20000);
+    const have = () => window.firebase && firebase.auth && firebase.firestore;
+    if (have()) { finish(); return; }
+    (window.firebase && firebase.initializeApp ? Promise.resolve() : load('firebase-app-compat.js'))
+      .then(() => Promise.all([
+        (window.firebase && firebase.auth) ? Promise.resolve() : load('firebase-auth-compat.js'),
+        (window.firebase && firebase.firestore) ? Promise.resolve() : load('firebase-firestore-compat.js')
+      ]))
+      .then(finish)
+      .catch(e => fail((e && e.message) || 'sdk-load'));
   });
+  return _sdkP;
 };
 
 // NOTE: Functiile de Sharing au fost mutate in social.js (v11.0 Unification)

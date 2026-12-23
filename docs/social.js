@@ -30,13 +30,10 @@ window.getVerificationBadge = function(username) {
 };
 
 window.renderAvatarContent = function(av) {
-  if (!av || av === 'default' || av === '👤') {
-    return `<div class="avatar-placeholder">👤</div>`;
-  }
-  if (av.startsWith('data:') || av.startsWith('http')) {
-    return `<img src="${av}" class="avatar-img" />`;
-  }
-  return `<div class="avatar-emoji">${av}</div>`;
+  const kind = typeof rgAvatarKind === 'function' ? rgAvatarKind(av) : null;
+  if (kind === 'img') return `<img src="${rgEsc(av)}" class="avatar-img" alt="" />`;
+  if (kind === 'emoji') return `<div class="avatar-emoji">${rgEsc(av)}</div>`;
+  return `<div class="avatar-placeholder">👤</div>`;
 };
 
 /* ── PROFIL ENGINE ── */
@@ -144,7 +141,7 @@ window.updateProfileStatsUI = function() {
 
 function calcGlobalRank(currentUsername, currentXP) {
   try {
-    const users = getUsers();
+    const users = typeof rgPublicUsers === 'function' ? rgPublicUsers() : getUsers();
     const leaderboard = Object.values(users).map(u => ({ username: u.username, xp: u.xp || 0 }));
     leaderboard.sort((a, b) => b.xp - a.xp);
     const rankIndex = leaderboard.findIndex(u => u.username && u.username.toLowerCase() === currentUsername.toLowerCase());
@@ -252,6 +249,7 @@ window.buildProfilePage = function() {
 
       <div class="prof-section-card">
         <div style="font-family:'Syncopate'; font-size:9px; color:rgba(255,255,255,0.3); margin-bottom:15px; letter-spacing:1px;">ACCOUNT SETTINGS</div>
+        ${typeof rgVerifyRowHtml === 'function' ? rgVerifyRowHtml() : ''}
         <div class="prof-row" onclick="this.querySelector('span').textContent=(rgbFx.toggle('sound')?'Sunete: pornite':'Sunete: oprite');this.querySelector('i').className='fa-solid '+(rgbFx.isSound()?'fa-volume-high':'fa-volume-xmark')"><div style="display:flex; align-items:center; gap:12px;"><i class="fa-solid ${(window.rgbFx && !rgbFx.isSound()) ? 'fa-volume-xmark' : 'fa-volume-high'}" style="color:var(--nb);"></i><span>${(window.rgbFx && !rgbFx.isSound()) ? 'Sunete: oprite' : 'Sunete: pornite'}</span></div><i class="fa-solid fa-chevron-right"></i></div>
         <div class="prof-row" onclick="this.querySelector('span').textContent=(rgbFx.toggle('haptic')?'Vibrații: pornite':'Vibrații: oprite')"><div style="display:flex; align-items:center; gap:12px;"><i class="fa-solid fa-mobile-screen-button" style="color:var(--nb);"></i><span>${(window.rgbFx && !rgbFx.isHaptic()) ? 'Vibrații: oprite' : 'Vibrații: pornite'}</span></div><i class="fa-solid fa-chevron-right"></i></div>
         <div class="prof-row" onclick="showTerms()"><div style="display:flex; align-items:center; gap:12px;"><i class="fa-solid fa-file-contract" style="color:var(--nb);"></i><span>Termeni și Condiții</span></div><i class="fa-solid fa-chevron-right"></i></div>
@@ -341,6 +339,18 @@ window.socAddComment = async function(id) {
   savePosts(posts);
   if (typeof fbDb !== 'undefined' && fbReady) await fbDb.collection('shared_feed').doc(id).update({ comments: p.comments });
   inp.value = ''; socRenderFeed();
+};
+
+window.socReact = async function(postId, emoji) {
+  const user = getCurrentUser(); if (!user) return;
+  let posts = getPosts(); const p = posts.find(x => x.id === postId); if (!p) return;
+  if (!p.reactions) p.reactions = {};
+  p.reactions[emoji] = (p.reactions[emoji] || 0) + 1;
+  savePosts(posts);
+  if (typeof fbDb !== 'undefined' && fbReady) {
+    try { await fbDb.collection('shared_feed').doc(postId).update({ reactions: p.reactions }); } catch(e) {}
+  }
+  socRenderFeed();
 };
 
 window.socToggleComments = function(id) {
@@ -492,10 +502,15 @@ function _renderFeedDom(posts) {
         </div>
       </div>
       <div class="soc-post-content">${ticketsHtml}</div>
-      <div class="soc-interactions">
+      <div class="soc-interactions" style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
         <button class="soc-int-btn like ${liked ? 'active' : ''}" onclick="socLikePost('${p.id}')"><i class="fa-${liked ? 'solid' : 'regular'} fa-thumbs-up"></i> ${p.likes?.length || 0}</button>
         <button class="soc-int-btn dislike ${disliked ? 'active' : ''}" onclick="socDislikePost('${p.id}')"><i class="fa-${disliked ? 'solid' : 'regular'} fa-thumbs-down"></i> ${p.dislikes?.length || 0}</button>
         <div class="soc-int-btn"><i class="fa-regular fa-comment"></i> ${p.comments?.length || 0}</div>
+        <div style="margin-left:auto; display:flex; gap:6px; background:rgba(255,255,255,0.03); padding:4px 8px; border-radius:12px; border:1px solid rgba(255,255,255,0.06);">
+           <span onclick="socReact('${p.id}', '🔥')" style="cursor:pointer; font-size:13px;" title="Fire">🔥 ${p.reactions?.['🔥'] || 0}</span>
+           <span onclick="socReact('${p.id}', '🚀')" style="cursor:pointer; font-size:13px;" title="Rocket">🚀 ${p.reactions?.['🚀'] || 0}</span>
+           <span onclick="socReact('${p.id}', '💰')" style="cursor:pointer; font-size:13px;" title="Money">💰 ${p.reactions?.['💰'] || 0}</span>
+        </div>
       </div>
       <div class="soc-comments-section">
         <div id="comm-list-${p.id}">
@@ -542,68 +557,53 @@ window.socRenderRank = async function() {
   const container = document.getElementById('soc-panel-rank'); if (!container) return;
   container.innerHTML = `<div style="text-align:center; padding:40px; color:var(--text2); font-family:'Rajdhani';">Se încarcă clasamentul global...</div>`;
 
-  let allUsers = getUsers();
-  let posts = getPosts();
   const currentUser = getCurrentUser();
+  let posts = getPosts();
 
-  // Sincronizare Cloud (Firebase Firestore) dacă este disponibil
+  /* Cloud: top după XP (profiluri publice) + ultimele postări din feed */
+  let cloudUsers = [];
   if (typeof fbDb !== 'undefined' && fbReady) {
     try {
-      const userSnap = await fbDb.collection('users').get();
-      userSnap.forEach(doc => {
-        const d = doc.data();
-        if (d && d.username) {
-          allUsers[d.username.toLowerCase()] = {
-            username: d.username,
-            avatar: d.avatar || '👤',
-            xp: d.xp || 0,
-            bio: d.bio || (allUsers[d.username.toLowerCase()] || {}).bio || ''
-          };
-        }
-      });
-
+      cloudUsers = typeof rgTopUsers === 'function' ? await rgTopUsers(40) : [];
       const feedSnap = await fbDb.collection('shared_feed').orderBy('postedAt', 'desc').limit(100).get();
       const cloudPosts = [];
       feedSnap.forEach(doc => cloudPosts.push(doc.data()));
-      if (cloudPosts.length > 0) {
-        posts = cloudPosts;
-      }
+      if (cloudPosts.length > 0) posts = cloudPosts;
     } catch (e) {
       log("Cloud rank sync error:", e);
     }
   }
 
+  const pub = typeof rgPublicUsers === 'function' ? rgPublicUsers() : {};
   const leaderData = {};
-  Object.values(allUsers).forEach(u => {
-    if (u && u.username) {
-      leaderData[u.username.toLowerCase()] = { username: u.username, avatar: u.avatar, xp: u.xp || 0, total: 0, wins: 0, wr: 0 };
-    }
-  });
+  const touch = (name) => {
+    const clean = rgSafeUser(name); if (!clean) return null;
+    const k = clean.toLowerCase();
+    if (!leaderData[k]) { const u = pub[k] || {}; leaderData[k] = { username: clean, avatar: u.avatar || '👤', xp: u.xp || 0, total: 0, wins: 0, wr: 0 }; }
+    return leaderData[k];
+  };
+  Object.keys(pub).forEach(k => touch(pub[k].username));
+  cloudUsers.forEach(u => { const d = touch(u.username); if (d) { d.xp = Math.max(d.xp, u.xp || 0); if (u.avatar && u.avatar !== '👤') d.avatar = u.avatar; } });
 
   posts.forEach(p => {
-    const authorKey = (p.author || '').toLowerCase();
-    if (!leaderData[authorKey] && p.author) {
-      leaderData[authorKey] = { username: p.author, avatar: '👤', xp: 0, total: 0, wins: 0, wr: 0 };
-    }
-    if (leaderData[authorKey]) {
-      const tickets = p.tickets || [];
-      tickets.forEach(t => {
-        leaderData[authorKey].total++;
-        if (t.status === 'win' || t.status === 'cashout') leaderData[authorKey].wins++;
-      });
-    }
+    const d = touch(p.author); if (!d) return;
+    (p.tickets || []).forEach(t => {
+      d.total++;
+      if (t.status === 'win' || t.status === 'cashout') d.wins++;
+    });
   });
 
   const ranking = Object.values(leaderData).map(u => {
     u.wr = u.total > 0 ? Math.round((u.wins / u.total) * 100) : 0;
-    u.score = (u.total * 10) + (u.wr * 5) + (u.xp * 0.1);
+    /* câștigurile contează cel mai mult; volumul și XP-ul doar ca departajare (anti-spam de bilete) */
+    u.score = (u.wins * 12) + (Math.min(u.total, 50) * 2) + (u.wr * 2) + (u.xp * 0.05);
     return u;
-  });
+  }).filter(u => u.total > 0 || u.xp > 0);
 
   ranking.sort((a, b) => b.score - a.score);
   const top10 = ranking.slice(0, 10);
 
-  if (top10.length === 0 || top10.every(u => u.total === 0 && u.xp === 0)) {
+  if (top10.length === 0) {
     container.innerHTML = `<div class="soc-empty" style="padding:40px; text-align:center; opacity:0.5;">Niciun date în clasament momentan. Fii primul care postează un bilet în feed!</div>`;
     return;
   }
@@ -611,14 +611,14 @@ window.socRenderRank = async function() {
   let html = `<div class="rank-list" style="padding:10px 16px 80px;"><div style="margin-bottom:20px; font-size:18px; color:#fff; text-shadow: 0 0 15px var(--nb), 0 0 30px var(--nb); text-align:center; font-family:'Syncopate'; font-weight:800; letter-spacing:2px;">TOP 10 ELITE ANALYSTS</div>`;
 
   top10.forEach((u, idx) => {
-    const isMe = currentUser && u.username.toLowerCase() === currentUser.username.toLowerCase();
+    const isMe = currentUser && rgSafeUser(u.username).toLowerCase() === rgSafeUser(currentUser.username).toLowerCase();
     const medal = idx === 0 ? '👑' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx+1}`;
     html += `
       <div class="rank-card" style="display:flex; align-items:center; gap:12px; background:rgba(255,255,255,0.03); border:1px solid ${isMe ? 'var(--nb)' : 'rgba(255,255,255,0.07)'}; border-radius:18px; padding:12px; margin-bottom:10px; cursor:pointer;" onclick="viewUserProfile('${u.username}')">
         <div style="width:30px; font-weight:800; text-align:center; color:var(--gold);">${medal}</div>
         <div class="rank-avatar" style="width:40px; height:40px;">${renderAvatarContent(u.avatar)}</div>
         <div style="flex:1;">
-          <div style="font-weight:700; font-size:14px; color:#fff;">@${u.username} ${getVerificationBadge(u.username)}</div>
+          <div style="font-weight:700; font-size:14px; color:#fff;">@${rgEsc(u.username)} ${getVerificationBadge(u.username)}</div>
           <div style="font-size:10px; opacity:0.5; font-family:'Syncopate';">${u.total} BILETE · ${u.xp} XP</div>
         </div>
         <div style="text-align:right;">
@@ -636,42 +636,32 @@ function socRenderSearch() {
   container.innerHTML = `<div style="padding:15px 16px;"><div class="auth-input-wrap" style="margin-bottom:20px; background:rgba(255,255,255,0.05); border-radius:12px; border:1px solid rgba(0,200,255,0.2); padding:2px 10px;"><i class="fa-solid fa-magnifying-glass" style="color:var(--nb); margin-right:10px;"></i><input type="text" id="socSearchInput" placeholder="Caută analist..." style="background:none; border:none; color:#fff; padding:12px 0; width:100%; outline:none; font-family:'Rajdhani';" oninput="socPerformSearch(this.value)"></div><div id="socSearchResults"></div></div>`;
 }
 
-window.socPerformSearch = async function(query) {
+let _socSearchT = null, _socSearchSeq = 0;
+window.socPerformSearch = function(query) {
+  clearTimeout(_socSearchT);
   const resultsContainer = document.getElementById('socSearchResults'); if (!resultsContainer) return;
-  const q = query.trim().toLowerCase(); if (!q) { resultsContainer.innerHTML = ''; return; }
-
-  // 1. Căutare locală în rgd_users / rgb_users_db
-  let allUsers = getUsers();
-
-  // 2. Căutare suplimentară în Cloud (Firebase Firestore) dacă este disponibil
-  if (typeof fbDb !== 'undefined' && fbReady) {
-    try {
-      const snap = await fbDb.collection('users').get();
-      snap.forEach(doc => {
-        const data = doc.data();
-        if (data && data.username) {
-          allUsers[data.username.toLowerCase()] = {
-            username: data.username,
-            avatar: data.avatar || '👤',
-            xp: data.xp || 0,
-            bio: data.bio || (allUsers[data.username.toLowerCase()] || {}).bio || ''
-          };
-        }
-      });
-    } catch (e) {
-      log("Cloud search error:", e);
-    }
-  }
-
-  const matches = Object.values(allUsers).filter(u => u.username && u.username.toLowerCase().includes(q));
-  if (matches.length === 0) { resultsContainer.innerHTML = `<div style="text-align:center; padding:20px; opacity:0.5; font-size:13px;">Niciun utilizator găsit.</div>`; return; }
-  resultsContainer.innerHTML = matches.map(u => { const vBadge = getVerificationBadge(u.username); return `<div class="rank-card" style="display:flex; align-items:center; gap:12px; background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.07); border-radius:18px; padding:12px; margin-bottom:10px; cursor:pointer;" onclick="viewUserProfile('${u.username}')"><div class="rank-avatar" style="width:45px; height:45px;">${renderAvatarContent(u.avatar)}</div><div style="flex:1;"><div style="font-weight:700; font-size:15px; color:#fff;">@${u.username} ${vBadge}</div><div style="font-size:10px; opacity:0.5; font-family:'Syncopate';">VEZI PROFIL COMPLET</div></div><i class="fa-solid fa-chevron-right"></i></div>`; }).join('');
+  const q = String(query || '').trim();
+  if (!q) { resultsContainer.innerHTML = ''; return; }
+  _socSearchT = setTimeout(async () => {
+    const box = document.getElementById('socSearchResults'); if (!box) return;
+    const seq = ++_socSearchSeq;
+    box.innerHTML = `<div style="text-align:center; padding:20px; opacity:0.5; font-size:13px;">Se caută…</div>`;
+    const found = typeof rgSearchUsers === 'function' ? await rgSearchUsers(q) : [];
+    if (seq !== _socSearchSeq) return;
+    const me = getCurrentUser(), mk = me ? rgSafeUser(me.username).toLowerCase() : '';
+    const matches = found.filter(u => u && u.username && u.username.toLowerCase() !== mk);
+    if (matches.length === 0) { box.innerHTML = `<div style="text-align:center; padding:20px; opacity:0.5; font-size:13px;">Niciun utilizator găsit.</div>`; return; }
+    box.innerHTML = matches.map(u => {
+      const n = rgSafeUser(u.username);
+      return `<div class="rank-card" style="display:flex; align-items:center; gap:12px; background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.07); border-radius:18px; padding:12px; margin-bottom:10px; cursor:pointer;" onclick="viewUserProfile('${n}')"><div class="rank-avatar" style="width:45px; height:45px;">${renderAvatarContent(u.avatar)}</div><div style="flex:1;"><div style="font-weight:700; font-size:15px; color:#fff;">@${rgEsc(n)} ${getVerificationBadge(n)}</div><div style="font-size:10px; opacity:0.5; font-family:'Syncopate';">${u.xp || 0} XP · VEZI PROFIL</div></div><i class="fa-solid fa-chevron-right"></i></div>`;
+    }).join('');
+  }, 280);
 };
 
 window.buildSocialPage = function() {
   const page = document.getElementById('page-social'); if (!page) return;
   const user = getCurrentUser();
-  page.innerHTML = `<div class="page-top-title"><i class="fa-solid fa-users" style="color:var(--ng)"></i><span>SOCIAL FEED</span></div><div class="soc-action-bar"><button class="soc-tab active" id="soc-tab-feed" onclick="socSwitchTab('feed')"><i class="fa-solid fa-fire"></i> FEED</button><button class="soc-tab" id="soc-tab-rank" onclick="socSwitchTab('rank')"><i class="fa-solid fa-trophy"></i> RANK</button><button class="soc-tab" id="soc-tab-search" onclick="socSwitchTab('search')"><i class="fa-solid fa-magnifying-glass"></i> CAUTĂ</button></div><div id="soc-panel-feed" class="soc-panel active">${user ? `<div style="padding:12px 16px 5px;"><button class="soc-post-btn" onclick="socOpenPostPicker()" style="width:100%; height:46px; background:linear-gradient(90deg, var(--nb), #fff); color:#000; border-radius:14px; font-weight:800; font-family:'Syncopate'; font-size:10px; letter-spacing:1px; border:none; box-shadow: 0 4px 15px rgba(0, 200, 255, 0.3);"><i class="fa-solid fa-plus-circle"></i> CREAZĂ O POSTARE</button></div>` : ''}<div id="soc-feed-list"></div></div><div id="soc-panel-rank" class="soc-panel"></div><div id="soc-panel-search" class="soc-panel"></div><div class="prof-avatar-modal" id="socPickModal"><div class="prof-avatar-box"><div class="prof-edit-title">ALEGE BILETELE</div><div id="socPickList"></div><div class="prof-edit-actions"><button onclick="document.getElementById('socPickModal').classList.remove('open')">ANULEAZĂ</button><button onclick="socConfirmPost()">POSTEAZĂ</button></div></div></div>`;
+  page.innerHTML = `<div class="soc-action-bar"><button class="soc-tab active" id="soc-tab-feed" onclick="socSwitchTab('feed')"><i class="fa-solid fa-fire"></i> FEED</button><button class="soc-tab" id="soc-tab-rank" onclick="socSwitchTab('rank')"><i class="fa-solid fa-trophy"></i> RANK</button><button class="soc-tab" id="soc-tab-search" onclick="socSwitchTab('search')"><i class="fa-solid fa-magnifying-glass"></i> CAUTĂ</button></div><div id="soc-panel-feed" class="soc-panel active">${user ? `<div style="padding:12px 16px 5px;"><button class="soc-post-btn" onclick="socOpenPostPicker()" style="width:100%; height:46px; background:linear-gradient(90deg, var(--nb), #fff); color:#000; border-radius:14px; font-weight:800; font-family:'Syncopate'; font-size:10px; letter-spacing:1px; border:none; box-shadow: 0 4px 15px rgba(0, 200, 255, 0.3);"><i class="fa-solid fa-plus-circle"></i> CREAZĂ O POSTARE</button></div>` : ''}<div id="soc-feed-list"></div></div><div id="soc-panel-rank" class="soc-panel"></div><div id="soc-panel-search" class="soc-panel"></div><div class="prof-avatar-modal" id="socPickModal"><div class="prof-avatar-box"><div class="prof-edit-title">ALEGE BILETELE</div><div id="socPickList"></div><div class="prof-edit-actions"><button onclick="document.getElementById('socPickModal').classList.remove('open')">ANULEAZĂ</button><button onclick="socConfirmPost()">POSTEAZĂ</button></div></div></div>`;
   socRenderFeed();
 };
 

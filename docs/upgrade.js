@@ -19,7 +19,7 @@
   function cls(v) { return v > 0 ? 'pos' : v < 0 ? 'neg' : ''; }
   function css() {
     if (document.getElementById('rg-up-css')) return;
-    var l = document.createElement('link'); l.id = 'rg-up-css'; l.rel = 'stylesheet'; l.href = 'upgrade.css?v=4';
+    var l = document.createElement('link'); l.id = 'rg-up-css'; l.rel = 'stylesheet'; l.href = 'upgrade.css?v=7';
     document.head.appendChild(l);
   }
 
@@ -197,13 +197,84 @@
       (sign ? sgn(val, d) : fmt(val, d)) + (unit ? '<small>' + esc(unit) + '</small>' : '') + '</b></div>';
   }
 
+  /* ───────── secțiuni premium noi ───────── */
+  function heatmap(src, cur) {
+    /* 12 săptămâni calendaristice (Lu–Du), cercuri colorate după profitul zilei */
+    var WEEKS = 12, map = {}, i, w, r;
+    src.forEach(function (b) { if (!isSettled(b) || !b.date) return; map[b.date] = (map[b.date] || 0) + pnlOf(b); });
+    var today = new Date(); today.setHours(12, 0, 0, 0);
+    var tKey = today.toISOString().slice(0, 10);
+    var dow = (today.getDay() + 6) % 7;                       /* 0 = luni */
+    var start = new Date(today.getTime() - (dow + (WEEKS - 1) * 7) * 864e5);
+    var max = 1, active = 0, total = 0, best = null, run = 0, bestRun = 0, vals = [];
+    for (i = 0; i < WEEKS * 7; i++) {
+      var d = new Date(start.getTime() + i * 864e5), k = d.toISOString().slice(0, 10), fut = d.getTime() > today.getTime() + 36e5;
+      var v = fut ? null : map[k];
+      if (v != null) { active++; total += v; if (Math.abs(v) > max) max = Math.abs(v); if (!best || v > best.v) best = { v: v, k: k }; }
+      if (v != null && v > 0) { run++; if (run > bestRun) bestRun = run; } else if (!fut) run = 0;
+      vals.push({ k: k, v: v, fut: fut, d: d });
+    }
+    var cells = vals.map(function (c) {
+      if (c.fut) return '<i class="f"></i>';
+      var tdy = c.k === tKey ? ' t' : '';
+      if (c.v == null) return '<i class="e' + tdy + '"></i>';
+      var a = (0.35 + Math.min(1, Math.abs(c.v) / max) * 0.65).toFixed(2);
+      return '<i class="' + (c.v >= 0 ? 'p' : 'l') + tdy + '" style="--a:' + a + '" title="' + c.k + ': ' + sgn(c.v, 0) + '"></i>';
+    }).join('');
+    var months = '', prev = -1;
+    for (w = 0; w < WEEKS; w++) {
+      var md = vals[w * 7].d, m = md.getMonth();
+      months += '<span>' + (m !== prev ? md.toLocaleDateString(loc(), { month: 'short' }).replace('.', '') : '') + '</span>'; prev = m;
+    }
+    var dn = en() ? ['M', 'T', 'W', 'T', 'F', 'S', 'S'] : ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
+    var days = dn.map(function (x) { return '<span>' + x + '</span>'; }).join('');
+    var html = '<div class="rg-hm"><div class="hm-m">' + months + '</div><div class="hm-d">' + days + '</div><div class="hm-g">' + cells + '</div></div>' +
+      '<div class="rg-hs">' +
+        '<div><span>' + t('NET PERIOADĂ', 'PERIOD NET') + '</span><b class="' + cls(total) + '">' + sgn(total, 0) + '<small>' + esc(cur) + '</small></b></div>' +
+        '<div><span>' + t('CEA MAI BUNĂ ZI', 'BEST DAY') + '</span><b class="' + (best ? cls(best.v) : '') + '">' + (best ? sgn(best.v, 0) : '—') + '</b></div>' +
+        '<div><span>' + t('SERIE ZILE +', 'PROFIT-DAY STREAK') + '</span><b>' + bestRun + '</b></div>' +
+      '</div>' +
+      '<div class="lg"><span><i class="lg-o p"></i>' + t('profit', 'profit') + '</span><span><i class="lg-o l"></i>' + t('pierdere', 'loss') + '</span><span><i class="lg-o e"></i>' + t('fără bilete', 'no tickets') + '</span><span>' + active + ' ' + t('zile active', 'active days') + '</span></div>';
+    return { html: html, active: active };
+  }
+
+  function featureTiles() {
+    var F = [
+      ['fa-infinity', t('Bilete nelimitate', 'Unlimited tickets'), t('fără plafonul de ' + FREE_LIMIT + '/lună', 'no ' + FREE_LIMIT + '/month cap')],
+      ['fa-chart-line', t('Curbă avansată', 'Advanced curve'), t('vârf, drawdown, medie mobilă', 'peak, drawdown, moving average')],
+      ['fa-flask', t('Laborator complet', 'Full Lab'), t('EV, Kelly, randament pe cote', 'EV, Kelly, return by odds')],
+      ['fa-dice-d20', t('Simulator Monte Carlo', 'Monte Carlo simulator'), t('scenarii din rata ta de câștig', 'scenarios from your win rate')],
+      ['fa-crosshairs', t('Insight-uri personale', 'Personal insights'), t('sport, cote, disciplină, serii', 'sport, odds, discipline, streaks')],
+      ['fa-calendar-week', t('Rezumat săptămânal', 'Weekly summary'), t('ultimele 7 zile, pe scurt', 'the last 7 days at a glance')],
+      ['fa-medal', t('Badge Pro în Social', 'Pro badge in Social'), t('te deosebești în clasament', 'stand out in the ranking')],
+      ['fa-file-export', t('Export curat', 'Clean export'), t('bilete gata de partajat', 'tickets ready to share')]
+    ];
+    return '<div class="rg-feat">' + F.map(function (f) {
+      return '<div class="ft"><div class="fi"><i class="fa-solid ' + f[0] + '"></i></div><b>' + f[1] + '</b><small>' + f[2] + '</small></div>';
+    }).join('') + '</div>';
+  }
+
+  function faqHtml() {
+    var Q = [
+      [t('Pot anula oricând?', 'Can I cancel anytime?'), t('Da. Din Google Play → Abonamente. Accesul Pro rămâne activ până la sfârșitul perioadei deja plătite.', 'Yes. From Google Play → Subscriptions. Pro access stays active until the end of the period already paid.')],
+      [t('Ce se întâmplă cu datele mele dacă anulez?', 'What happens to my data if I cancel?'), t('Nimic nu se pierde: biletele rămân pe dispozitiv. Revii doar la limita Free de ' + FREE_LIMIT + ' bilete/lună și la analiza de bază.', 'Nothing is lost: your tickets stay on the device. You simply return to the Free limit of ' + FREE_LIMIT + ' tickets/month and the basic analysis.')],
+      [t('Cifrele sunt o garanție de câștig?', 'Are the figures a guarantee of winnings?'), t('Nu. Toate calculele (EV, Kelly, Monte Carlo) pornesc din istoricul tău și sunt orientative, nu previziuni.', 'No. All calculations (EV, Kelly, Monte Carlo) come from your history and are indicative, not forecasts.')],
+      [t('Cum se face plata?', 'How is payment handled?'), t('Prin Google Play Billing. Aplicația nu vede și nu stochează datele cardului tău.', 'Through Google Play Billing. The app never sees or stores your card details.')]
+    ];
+    return Q.map(function (q) { return '<details class="rg-q"><summary>' + esc(q[0]) + '</summary><p>' + esc(q[1]) + '</p></details>'; }).join('');
+  }
+
+  function trustRow() {
+    return '<div class="rg-trust"><span><i class="fa-brands fa-google-play"></i>Google Play</span><span><i class="fa-solid fa-rotate-left"></i>' + t('Anulezi oricând', 'Cancel anytime') + '</span><span><i class="fa-solid fa-lock"></i>' + t('Date locale', 'Local data') + '</span></div>';
+  }
+
   function build(D, S, M, feature) {
     var cur = (typeof getCurrency === 'function' ? getCurrency() : 'RON');
     var name = (D.sess && D.sess.username) || t('Operator', 'Operator');
     var since = D.user && D.user.createdAt ? new Date(D.user.createdAt).toLocaleDateString(loc(), { month: 'short', year: 'numeric' }) : '—';
     var test = window.rgEntitlements && window.rgEntitlements.isTestUnlock();
     var av = D.user && D.user.avatar && /^(data:image|https?:)/.test(D.user.avatar) ? '<img src="' + esc(D.user.avatar) + '" alt="">' : esc(name.charAt(0).toUpperCase());
-    var wk = weekly(D.src), i = 0, left = Math.max(0, FREE_LIMIT - D.monthN);
+    var HM = heatmap(D.src, cur), wk = weekly(D.src), i = 0, left = Math.max(0, FREE_LIMIT - D.monthN);
     function s(extra) { return 'class="rg-s' + (extra ? ' ' + extra : '') + '" style="--i:' + Math.min(i++, 9) + '"'; }
 
     /* analiză lab */
@@ -265,12 +336,15 @@
         '<div class="rg-xp"><div class="rg-xpbar"><i style="width:' + (D.lvl.progressPct || 0) + '%"></i></div>' +
         '<div class="rg-xpl"><span>' + t('NIVEL ', 'LEVEL ') + D.lvl.level + '</span><span>' + (D.lvl.isMax ? 'MAX' : (D.lvl.progressXP + ' / ' + D.lvl.requiredXP + ' XP')) + '</span></div></div></div>' +
 
-      '<div ' + s('rg-hero') + '><h2>' + (D.demo ? t('Vezi cum ar arăta <em>analiza</em> contului tău', 'See what your account <em>analysis</em> could look like')
+      '<div ' + s('rg-hero') + '><div class="rg-crest"><div class="rg-crown"><i class="fa-solid fa-crown"></i></div><div class="rg-crest-t">RGDBET <b>PRO</b></div><div class="rg-crest-s">' + t('SUITĂ ANALITICĂ ELITE', 'ELITE ANALYTICS SUITE') + '</div></div><h2>' + (D.demo ? t('Vezi cum ar arăta <em>analiza</em> contului tău', 'See what your account <em>analysis</em> could look like')
           : t('Ai ' + S.n + ' bilete decise și <em>' + sgn(S.profit, 0) + ' ' + cur + '</em> profit net', 'You have ' + S.n + ' settled tickets and <em>' + sgn(S.profit, 0) + ' ' + cur + '</em> net profit')) + '</h2>' +
         '<p>' + t('Pro transformă istoricul tău în indicatori, scenarii și alerte — calculate din biletele tale, nu din promisiuni.', 'Pro turns your history into metrics, scenarios and alerts — computed from your tickets, not promises.') + '</p>' +
         (D.demo ? '<div class="rg-demo">' + t('Ai sub ' + MIN_BETS + ' bilete decise. Cifrele de mai jos sunt demonstrative; adaugă bilete pentru analiză personalizată.', 'You have fewer than ' + MIN_BETS + ' settled tickets. Figures below are demonstrative; add tickets for a personalised analysis.') + '</div>' : '') + '</div>' +
 
       '<div ' + s('rg-seg') + ' ><button class="on" data-v="free">' + t('CONTUL TĂU · FREE', 'YOUR ACCOUNT · FREE') + '</button><button data-v="pro">' + t('CU PRO', 'WITH PRO') + '</button></div>' +
+
+      trustRow() +
+      '<div ' + s('rg-card rg-gold') + '><div class="rg-h"><span>' + t('CE DEBLOCHEZI CU PRO', 'WHAT PRO UNLOCKS') + '</span><b>8 ' + t('FUNCȚII', 'FEATURES') + '</b></div>' + featureTiles() + '</div>' +
 
       '<div ' + s('rg-card') + '><div class="rg-h"><span>' + t('INDICATORI CONT', 'ACCOUNT METRICS') + '</span><b>' + (D.demo ? 'DEMO' : 'LIVE') + '</b></div><div class="rg-kpis">' +
         kpi(t('PROFIT NET', 'NET PROFIT'), S.profit, 0, true, cur) + kpi('ROI', S.roi, 1, true, '%') + kpi('YIELD', S.yld, 1, true, '%') +
@@ -281,6 +355,9 @@
         '<div class="lg"><span><i style="background:#36e6f2"></i>' + t('Profit cumulat', 'Cumulative profit') + '</span>' +
         '<span class="on-pro"><i style="background:#2dffa6"></i>' + t('Medie mobilă', 'Moving average') + '</span><span class="on-pro"><i style="background:#ffc857"></i>' + t('Vârf', 'Peak') + '</span><span class="on-pro"><i style="background:#ff5c7a"></i>Drawdown</span></div>' +
         '<div class="rg-note on-free">' + t('Cu Pro apar linia de vârf, zonele de drawdown și media mobilă.', 'Pro adds the peak line, drawdown zones and moving average.') + '</div></div>' +
+
+      '<div ' + s('rg-card defer') + '><div class="rg-h"><span>' + t('HARTĂ DE ACTIVITATE', 'ACTIVITY MAP') + '</span><b>' + t('12 SĂPTĂMÂNI', '12 WEEKS') + '</b></div>' +
+        HM.html + '</div>' +
 
       '<div id="rg-s-use" ' + s('rg-card') + '><div class="rg-h"><span>' + t('UTILIZARE LUNARĂ', 'MONTHLY USAGE') + '</span><b class="' + (D.monthN >= FREE_LIMIT ? 'neg' : D.monthN >= 15 ? 'warn' : '') + '">' +
         (D.monthN >= FREE_LIMIT ? t('LIMITĂ ATINSĂ', 'LIMIT REACHED') : D.monthN >= 15 ? t('APROAPE DE LIMITĂ', 'NEAR LIMIT') : 'OK') + '</b></div>' +
@@ -315,9 +392,12 @@
 
       '<div ' + s('rg-card rg-price defer') + '><div class="rg-h"><span>' + t('OFERTA', 'THE OFFER') + '</span><b>RGDBET PRO</b></div>' +
         '<div class="rg-old">' + PRICE_OLD + ' €/' + t('lună', 'mo') + '</div><div class="rg-now"><span id="rg-cnt">' + (reduce ? PRICE_NOW : PRICE_OLD) + '</span> €<small>/' + t('lună', 'month') + '</small></div>' +
-        '<div class="rg-pills"><span class="rg-pill a">-80%</span><span class="rg-pill b">' + t('Economisești', 'You save') + ' ' + (PRICE_OLD - PRICE_NOW) + ' €/' + t('lună', 'mo') + '</span></div></div>' +
+        '<div class="rg-pills"><span class="rg-pill a">-80%</span><span class="rg-pill b">' + t('Economisești', 'You save') + ' ' + (PRICE_OLD - PRICE_NOW) + ' €/' + t('lună', 'mo') + '</span></div>' +
+        '<div class="rg-perday">' + t('doar ≈ ', 'just ≈ ') + fmt(PRICE_NOW / 30, 2) + ' €/' + t('zi · mai puțin decât o cafea', 'day · less than a coffee') + '</div></div>' +
 
       '<div ' + s('rg-card rg-cmp defer') + '><div class="rg-h"><span>FREE VS PRO</span></div><div class="h"><span>' + t('FUNCȚIE', 'FEATURE') + '</span><span>FREE</span><span>PRO</span></div>' + cmp + '</div>' +
+
+      '<div ' + s('rg-card defer') + '><div class="rg-h"><span>' + t('ÎNTREBĂRI FRECVENTE', 'FAQ') + '</span></div>' + faqHtml() + '</div>' +
 
       (test ? '<div class="rg-test">' + t('Mod test: funcțiile PRO sunt deja deblocate pe acest dispozitiv.', 'Test mode: PRO features are already unlocked on this device.') + '</div>' : '') +
       '<div class="rg-terms">' +
@@ -332,23 +412,25 @@
   /* ───────── animații ușoare, o singură dată ───────── */
   function animate() {
     var pg = document.getElementById('rg-pg'); if (pg) pg.style.strokeDashoffset = pg.getAttribute('data-off');
-    if (reduce) return;
+    if (reduce) { setTimeout(function () { if (el) el.classList.add('rg-done'); }, 50); return; }
     var kv = el.querySelectorAll('.rg-kv[data-c]'), c = document.getElementById('rg-cnt'), t0 = performance.now(), D = 800;
     (function f(now) {
       if (!el) return;
       var k = Math.min(1, (now - t0) / D), e = 1 - Math.pow(1 - k, 3);
       kv.forEach(function (n) {
-        var v = parseFloat(n.getAttribute('data-c')) * e, d = +n.getAttribute('data-d'), u = n.getAttribute('data-u');
-        n.innerHTML = (n.getAttribute('data-s') === '1' ? sgn(v, d) : fmt(v, d)) + (u ? '<small>' + esc(u) + '</small>' : '');
+        var v = parseFloat(n.getAttribute('data-c')) * e, d = +n.getAttribute('data-d'), tn = n.firstChild;
+        if (tn && tn.nodeType === 3) tn.nodeValue = (n.getAttribute('data-s') === '1' ? sgn(v, d) : fmt(v, d));
       });
       if (c) c.textContent = Math.round(PRICE_OLD + (PRICE_NOW - PRICE_OLD) * e);
       if (k < 1) requestAnimationFrame(f);
     })(t0);
+    setTimeout(function () { if (el) el.classList.add('rg-done'); }, 1700);
   }
 
   function closeModal() {
     if (!el) return;
     var m = el; el = null;
+    document.body.classList.remove('rg-up-open');
     m.classList.remove('rg-in');
     document.removeEventListener('keydown', onKey);
     setTimeout(function () { m.remove(); }, 280);
@@ -364,6 +446,7 @@
     el = document.createElement('div'); el.id = 'rg-up';
     el.innerHTML = build(D, S, M, feature);
     document.body.appendChild(el);
+    document.body.classList.add('rg-up-open');
 
     el.addEventListener('click', function (e) {
       var g = e.target;

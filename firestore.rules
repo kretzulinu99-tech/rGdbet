@@ -2,62 +2,208 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // ⚠️ Restul colecțiilor tale (posts, bets, users profile fields etc.)
-    // păstrează-le regulile existente — adaugă doar blocurile de mai jos
-    // în fișierul tău real de reguli din Firebase Console.
+    /* ═════════════ IDENTITATE ═════════════
+       usernames/{nume}  = { uid, username }   → cine deține numele (primul venit)
+       uids/{uid}        = { name, display }   → numele deținut de un cont (un cont = un nume)
+       Un cont „password" (nu anonim) poate revendica un nume liber, o singură dată.      */
+    function authed() { return request.auth != null; }
+    /* cont real (email+parolă sau Google) — exclude conturile anonime */
+    function isPasswordAuth() { return authed() && request.auth.token.firebase.sign_in_provider in ['password', 'google.com']; }
+    function myName() { return get(/databases/$(database)/documents/uids/$(request.auth.uid)).data.name; }
+    function myDisplay() { return get(/databases/$(database)/documents/uids/$(request.auth.uid)).data.display; }
+    /* n = nume cu litere mici */
+    function isUser(n) { return isPasswordAuth() && n is string && myName() == n; }
+    function isAuthor(n) { return isPasswordAuth() && n is string && myName() == n.lower(); }
+    function validName(n) { return n is string && n.matches('^[A-Za-z0-9_.-]{1,32}$'); }
+    function lowerName(n) { return n is string && n.matches('^[a-z0-9_.-]{1,32}$'); }
+    function changedOnly(keys) { return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys); }
+    function sizeOk(v, max) { return v == null || (v is string && v.size() <= max); }
 
-    // Contor public de jucători (citit și de ecranul de login, neautentificat)
+    match /usernames/{n} {
+      allow read: if authed();
+      allow create: if isPasswordAuth() && lowerName(n)
+        && request.resource.data.keys().hasOnly(['uid', 'username', 'createdAt'])
+        && request.resource.data.uid == request.auth.uid
+        && validName(request.resource.data.username) && request.resource.data.username.lower() == n
+        && getAfter(/databases/$(database)/documents/uids/$(request.auth.uid)).data.name == n;
+      allow update: if false;
+      allow delete: if isPasswordAuth() && resource.data.uid == request.auth.uid;
+    }
+    match /uids/{uid} {
+      allow read: if authed();
+      allow create: if isPasswordAuth() && uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['name', 'display', 'createdAt'])
+        && lowerName(request.resource.data.name) && validName(request.resource.data.display)
+        && request.resource.data.display.lower() == request.resource.data.name
+        && getAfter(/databases/$(database)/documents/usernames/$(request.resource.data.name)).data.uid == uid;
+      allow update: if false;
+      allow delete: if isPasswordAuth() && uid == request.auth.uid;
+    }
+
+    /* Contor public de jucători (afișat pe ecranul de login). Poate doar să crească, cu pași mici. */
     match /stats/public {
       allow read: if true;
-      allow create, update: if request.auth != null
-        && request.resource.data.keys().hasOnly(['userCount', 'updatedAt'])
+      allow create: if authed() && request.resource.data.keys().hasOnly(['userCount', 'updatedAt'])
+        && request.resource.data.userCount is int && request.resource.data.userCount >= 0 && request.resource.data.userCount <= 100000;
+      allow update: if authed() && request.resource.data.keys().hasOnly(['userCount', 'updatedAt'])
         && request.resource.data.userCount is int
-        && request.resource.data.userCount >= 0
-        && request.resource.data.userCount <= 10000000;
+        && request.resource.data.userCount >= resource.data.userCount
+        && request.resource.data.userCount <= resource.data.userCount + 100;
       allow delete: if false;
     }
 
+    /* ═════════════ PROFILURI PUBLICE ═════════════ */
     match /users/{userId} {
-      allow read: if request.auth != null;
-      allow write: if request.auth != null; // userId aici e username-ul lowercase, nu auth.uid — vezi nota din README
+      function profileOk(d) {
+        return d.keys().hasOnly(['username', 'usernameLower', 'avatar', 'xp', 'bio', 'createdAt', 'uid', 'updatedAt', 'lastSeen', 'profileTheme'])
+          && (!('username' in d) || (validName(d.username) && d.username.lower() == userId))
+          && (!('usernameLower' in d) || d.usernameLower == userId)
+          && (!('uid' in d) || d.uid == request.auth.uid)
+          && (!('xp' in d) || (d.xp is number && d.xp >= 0 && d.xp < 100000000))
+          && (!('avatar' in d) || sizeOk(d.avatar, 120000))
+          && (!('bio' in d) || sizeOk(d.bio, 300));
+      }
+      /* document de cont (id = uid Firebase): doar contor de jucători, FĂRĂ email sau alte date personale */
+      function accountDocOk(d) {
+        return d.keys().hasOnly(['uid', 'displayName', 'createdAt', 'lastLogin', 'provider', 'emailSelfConfirmed'])
+          && d.uid == request.auth.uid
+          && (!('displayName' in d) || (d.displayName is string && d.displayName.size() <= 80));
+      }
+      allow read: if authed();
+      allow create: if (isUser(userId) && lowerName(userId) && profileOk(request.resource.data))
+        || (authed() && userId == request.auth.uid && accountDocOk(request.resource.data));
+      allow update: if (isUser(userId) && profileOk(request.resource.data))
+        || (authed() && userId == request.auth.uid && accountDocOk(request.resource.data));
+      allow delete: if false;
     }
 
+    /* ═════════════ MESAGERIE 1-la-1 (privată: doar cei doi participanți) ═════════════
+       participantUids = [uid expeditor, uid destinatar] → interogări sigure (array-contains pe propriul uid). */
     match /chat_messages/{messageId} {
-      // Poate citi doar cine e parte din conversație (expeditor sau destinatar)
-      allow read: if request.auth != null &&
-        (request.auth.token.email != null); // vezi nota despre uid vs username mai jos
-      allow create: if request.auth != null &&
-        request.resource.data.keys().hasAll(['cid','from','to','text','ts','read']);
-      // Update permis doar pentru: marcare citit, sau adăugare reacție
-      allow update: if request.auth != null &&
-        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read','reactions']);
-      allow delete: if request.auth != null; // client trimite doar cereri pt propriile mesaje (vezi nota despre uid vs username)
+      function msgOk(d) {
+        return d.keys().hasOnly(['cid', 'from', 'to', 'text', 'ts', 'read', 'isSystem', 'type', 'data', 'reactions', 'uid', 'participantUids', 'pending'])
+          && isUser(d.from) && lowerName(d.to) && d.from != d.to
+          && d.cid is string && d.cid.matches('^[a-z0-9_.-]{1,32}::[a-z0-9_.-]{1,32}$')
+          && d.cid.split('::').hasAll([d.from, d.to])
+          && d.uid == request.auth.uid
+          && d.participantUids is list && d.participantUids[0] == request.auth.uid
+          && (
+               (d.participantUids.size() == 2 && !('pending' in d)
+                 && d.participantUids[1] == get(/databases/$(database)/documents/usernames/$(d.to)).data.uid)
+            /* destinatarul nu și-a activat încă contul: mesajul așteaptă și îl „adoptă" el la activare */
+            || (d.participantUids.size() == 1 && d.pending == true
+                 && !exists(/databases/$(database)/documents/usernames/$(d.to)))
+             )
+          && d.text is string && d.text.size() <= 2000
+          && d.ts is number
+          && d.read == false
+          && d.type in ['text', 'image', 'ticket']
+          && (d.data == null || d.data is map || (d.data is string && d.data.size() <= 950000))
+          && (!('reactions' in d) || d.reactions is map);
+      }
+      allow read: if authed() && (request.auth.uid in resource.data.participantUids
+        || (resource.data.get('pending', false) == true && isUser(resource.data.to)));
+      allow create: if isPasswordAuth() && msgOk(request.resource.data);
+      /* „citit": doar destinatarul; reacții: oricare dintre cei doi */
+      allow update: if authed() && request.auth.uid in resource.data.participantUids && resource.data.get('pending', false) == false
+        && ((changedOnly(['read']) && request.auth.uid == resource.data.participantUids[1]) || changedOnly(['reactions']));
+      /* adoptare: destinatarul (după activare) se adaugă ca participant */
+      allow update: if resource.data.get('pending', false) == true && isUser(resource.data.to)
+        && changedOnly(['participantUids', 'pending'])
+        && request.resource.data.pending == false
+        && request.resource.data.participantUids.size() == 2
+        && request.resource.data.participantUids[0] == resource.data.participantUids[0]
+        && request.resource.data.participantUids[1] == request.auth.uid;
+      allow delete: if authed() && resource.data.uid == request.auth.uid;
     }
 
+    /* ═════════════ CERERI DE PRIETENIE ═════════════ */
     match /friend_requests/{reqId} {
-      allow read: if request.auth != null;
-      allow create: if request.auth != null;
-      allow update: if request.auth != null &&
-        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']);
-      allow delete: if request.auth != null;
+      allow read: if authed() && (resource.data.fromUid == request.auth.uid || resource.data.toUid == request.auth.uid);
+      allow create: if isPasswordAuth()
+        && request.resource.data.keys().hasOnly(['from', 'to', 'status', 'ts', 'fromName', 'fromUid', 'toUid'])
+        && isUser(request.resource.data.from) && lowerName(request.resource.data.to)
+        && request.resource.data.from != request.resource.data.to
+        && request.resource.data.fromUid == request.auth.uid
+        && request.resource.data.toUid == get(/databases/$(database)/documents/usernames/$(request.resource.data.to)).data.uid
+        && request.resource.data.status == 'pending';
+      /* acceptă doar destinatarul */
+      allow update: if authed() && resource.data.toUid == request.auth.uid && changedOnly(['status'])
+        && resource.data.status == 'pending' && request.resource.data.status == 'accepted';
+      allow delete: if authed() && (resource.data.fromUid == request.auth.uid || resource.data.toUid == request.auth.uid);
     }
 
+    /* „scrie…" — doc id = {cid}_{nume}; scrie doar proprietarul numelui */
     match /typing_status/{docId} {
-      allow read, write: if request.auth != null;
+      allow read: if authed();
+      allow write: if isPasswordAuth()
+        && docId.size() > myName().size() + 1
+        && docId[docId.size() - myName().size() - 1 : docId.size()] == '_' + myName()
+        && request.resource.data.keys().hasOnly(['isTyping', 'ts'])
+        && request.resource.data.isTyping is bool;
     }
 
-    // ── Social feed (social-feed.js) — autentificare anonima Firebase ──
+    /* ═════════════ FEED SOCIAL ═════════════ */
     match /shared_feed/{postId} {
-      allow read: if request.auth != null;
-      allow create: if request.auth != null && request.resource.data.uid == request.auth.uid;
-      // autorul poate edita orice; ceilalti doar like/dislike/comentarii/share
-      allow update: if request.auth != null && (
-        resource.data.get('uid', '') == request.auth.uid ||
-        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likes','dislikes','comments','shareCount']));
-      allow delete: if request.auth != null && resource.data.get('uid', '') == request.auth.uid;
+      function postOk(d) {
+        return d.keys().hasOnly(['id', 'author', 'postedAt', 'text', 'image', 'tickets', 'repostOf', 'likes', 'dislikes', 'comments', 'shareCount', 'reactions', 'uid'])
+          && validName(d.author) && d.postedAt is number
+          && (!('text' in d) || sizeOk(d.text, 3000))
+          && (!('image' in d) || sizeOk(d.image, 700000))
+          && (!('tickets' in d) || (d.tickets is list && d.tickets.size() <= 20))
+          && (!('likes' in d) || (d.likes is list && d.likes.size() <= 5000))
+          && (!('dislikes' in d) || (d.dislikes is list && d.dislikes.size() <= 5000))
+          && (!('comments' in d) || (d.comments is list && d.comments.size() <= 500));
+      }
+      /* like/dislike: poți adăuga/scoate doar propriul nume */
+      function listOnlyMe(field) {
+        return request.resource.data.get(field, []).toSet().difference(resource.data.get(field, []).toSet()).hasOnly([myName(), myDisplay()])
+          && resource.data.get(field, []).toSet().difference(request.resource.data.get(field, []).toSet()).hasOnly([myName(), myDisplay()]);
+      }
+      function commentsOk() {
+        let o = resource.data.get('comments', []);
+        let n = request.resource.data.get('comments', []);
+        /* adăugare: exact un comentariu nou, la sfârșit, al meu; ștergere: un comentariu mai puțin */
+        return (n.size() == o.size() + 1 && o.toSet().difference(n.toSet()).size() == 0 && n[n.size() - 1].author.lower() == myName() && n[n.size() - 1].text is string && n[n.size() - 1].text.size() <= 500)
+          || (n.size() == o.size() - 1 && n.toSet().difference(o.toSet()).size() == 0);
+      }
+      function touched(k) { return request.resource.data.diff(resource.data).affectedKeys().hasAny([k]); }
+      function interactionOk() {
+        return isPasswordAuth()
+          && changedOnly(['likes', 'dislikes', 'comments', 'shareCount', 'reactions'])
+          && (!touched('likes') || listOnlyMe('likes'))
+          && (!touched('dislikes') || listOnlyMe('dislikes'))
+          && (!touched('comments') || commentsOk())
+          && (!touched('shareCount') || request.resource.data.shareCount == resource.data.get('shareCount', 0) + 1)
+          && (!touched('reactions') || request.resource.data.reactions.diff(resource.data.get('reactions', {})).affectedKeys().hasOnly([myName(), myDisplay()]));
+      }
+      allow read: if authed();
+      allow create: if isAuthor(request.resource.data.author) && postOk(request.resource.data) && request.resource.data.get('uid', null) == request.auth.uid;
+      allow update: if postOk(request.resource.data)
+        && (interactionOk() || (isAuthor(resource.data.author) && request.resource.data.author == resource.data.author));
+      allow delete: if isAuthor(resource.data.author);
     }
+
     match /social_shares/{id} {
-      allow read, create: if request.auth != null;
+      allow read: if authed();
+      allow create: if isAuthor(request.resource.data.user) && request.resource.data.keys().hasOnly(['postId', 'user', 'newPostId', 'at']);
+    }
+
+    /* Bilete partajate prin link public */
+    match /shared_tickets/{id} {
+      function tkOk(d) {
+        return d.keys().hasOnly(['id', 'author', 'postedAt', 'tickets', 'uid'])
+          && validName(d.author) && d.tickets is list && d.tickets.size() <= 20;
+      }
+      allow read: if authed();
+      allow create: if isAuthor(request.resource.data.author) && tkOk(request.resource.data);
+      allow update: if isAuthor(resource.data.author) && tkOk(request.resource.data) && request.resource.data.author == resource.data.author;
+      allow delete: if isAuthor(resource.data.author);
+    }
+
+    /* Copia de siguranță a contului: doar proprietarul (după uid) */
+    match /user_data/{uid} {
+      allow read, write: if authed() && request.auth.uid == uid;
     }
   }
 }

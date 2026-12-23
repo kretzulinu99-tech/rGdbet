@@ -276,12 +276,13 @@ class LoginActivity : AppCompatActivity() {
     }
 
     private fun doLogin() {
-        val email = binding.etEmail.text.toString().trim()
+        val email = com.rgdbet.app.auth.AuthValidator.normalizeEmail(binding.etEmail.text.toString())
         val pass = binding.etPassword.text.toString()
 
         var hasError = false
-        if (email.isEmpty()) { 
-            binding.tilEmail.error = "Emailul este obligatoriu."
+        val emailErr = com.rgdbet.app.auth.AuthValidator.email(email)
+        if (emailErr != null) {
+            binding.tilEmail.error = emailErr
             hasError = true
         }
         if (pass.isEmpty()) { 
@@ -305,14 +306,16 @@ class LoginActivity : AppCompatActivity() {
                 }
                 is AuthResult.Error -> {
                     setLoading(false)
-                    showError(result.message)
+                    // email scris greșit (gmial.com…) e cauza frecventă a „Email sau parolă incorectă”
+                    val sug = com.rgdbet.app.auth.AuthValidator.suggestEmail(email)
+                    showError(if (sug != null) result.message + "\nAi scris corect emailul? Poate ai vrut $sug" else result.message)
                 }
             }
         }
     }
 
     private fun doForgotPassword() {
-        val email = binding.etEmail.text.toString().trim()
+        val email = com.rgdbet.app.auth.AuthValidator.normalizeEmail(binding.etEmail.text.toString())
         val err = com.rgdbet.app.auth.AuthValidator.email(email)
         if (err != null) {
             binding.tilEmail.error = err
@@ -325,8 +328,24 @@ class LoginActivity : AppCompatActivity() {
             val result = authManager.sendPasswordReset(email)
             setLoading(false)
             when (result) {
-                is AuthResult.Success ->
-                    android.widget.Toast.makeText(this@LoginActivity, "Dacă există un cont pentru $email, ți-am trimis un email de resetare a parolei.", android.widget.Toast.LENGTH_LONG).show()
+                is AuthResult.Success -> {
+                    // Din motive de securitate Firebase răspunde „trimis” chiar dacă nu există cont cu adresa respectivă,
+                    // așa că explicăm clar ce trebuie verificat dacă emailul nu ajunge.
+                    val sug = com.rgdbet.app.auth.AuthValidator.suggestEmail(email)
+                    val msg = StringBuilder("Am cerut trimiterea emailului de resetare către:\n\n$email\n\n")
+                    if (sug != null) msg.append("⚠ Adresa pare scrisă greșit. Ai vrut $sug ?\n\n")
+                    msg.append("Dacă nu ajunge în 2–3 minute, verifică:\n")
+                        .append("• folderele Spam / Promoții;\n")
+                        .append("• că este EXACT adresa cu care ai creat contul (nu numele de utilizator);\n")
+                        .append("• dacă te-ai înregistrat cu Google, contul nu are parolă: apasă „Continuă cu Google”.\n\n")
+                        .append("Dacă adresa nu aparține niciunui cont, nu se trimite nimic.")
+                    androidx.appcompat.app.AlertDialog.Builder(this@LoginActivity)
+                        .setTitle("Email de resetare")
+                        .setMessage(msg.toString())
+                        .setPositiveButton("Am înțeles", null)
+                        .apply { if (sug != null) setNeutralButton("Folosește $sug") { _, _ -> binding.etEmail.setText(sug) } }
+                        .show()
+                }
                 is AuthResult.Error -> showError(result.message)
             }
         }

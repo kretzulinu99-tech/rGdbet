@@ -396,11 +396,6 @@ function buildLabUI() {
   const container = document.getElementById('page-lab');
   if (!container) return;
   container.innerHTML = `
-    <div class="page-top-title">
-      <i class="fa-solid fa-chart-line" style="color:var(--nb);"></i>
-      <span>LAB — LABORATOR STATISTIC</span>
-    </div>
-
     <!-- ── MATCHUP CARD (echipe, una lângă alta, stil dashboard) ── -->
     <div class="lab-card lab-matchup-card">
       <div class="lab-vs-row">

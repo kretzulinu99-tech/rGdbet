@@ -1,0 +1,259 @@
+/* ═══════════════════════════════════════════════════════════════
+   lab-futuro.css — Laborator Statistic: aspect futurist (doar estetic)
+   • Limitat la #page-lab: pagina Simulator (#page-match) rămâne neschimbată.
+   • Nu atinge JS-ul / structura: aceleași clase, același comportament.
+   • Fără lag: animațiile folosesc DOAR transform + opacity (compozitor GPU), pe puține elemente;
+     fără blur / backdrop-filter / animații de box-shadow sau filter; pornesc doar cât pagina e vizibilă.
+═══════════════════════════════════════════════════════════════ */
+
+#page-lab {
+  --lab-cyan: rgb(var(--t1-rgb, 0, 212, 255));
+  --lab-cyan-soft: rgba(var(--t1-rgb, 0, 212, 255), .16);
+  --lab-violet: rgb(var(--t2-rgb, 155, 92, 255));
+  --lab-line: rgba(var(--t1-rgb, 0, 212, 255), .22);
+  --lab-panel: linear-gradient(165deg, rgba(var(--t1-rgb, 0, 212, 255), .10) 0%, rgba(10, 15, 26, .58) 40%, rgba(7, 10, 18, .70) 100%);
+}
+
+/* ── Fundal ambiental: grilă fină + lumină sus (static) și o pulsație foarte lentă (opacity) ── */
+#page-lab::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(120% 38% at 50% 0%, rgba(var(--t1-rgb, 0, 212, 255), .16), transparent 70%),
+    radial-gradient(60% 30% at 100% 55%, rgba(var(--t2-rgb, 155, 92, 255), .10), transparent 70%),
+    linear-gradient(rgba(var(--t1-rgb, 0, 212, 255), .045) 1px, transparent 1px) 0 0 / 100% 34px,
+    linear-gradient(90deg, rgba(var(--t1-rgb, 0, 212, 255), .045) 1px, transparent 1px) 0 0 / 34px 100%;
+}
+#page-lab::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; top: 0;
+  height: 260px;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(70% 100% at 50% 0%, rgba(var(--t1-rgb, 0, 212, 255), .22), transparent 72%);
+  opacity: .55;
+  will-change: opacity;
+  animation: labBreath 6s ease-in-out infinite;
+}
+
+/* ── Carduri: panou „sticlă” întunecată, bordură cyan, accente HUD în colțuri ── */
+#page-lab .lab-card {
+  position: relative;
+  /* !important: regulile globale .lab-card din style.css sunt și ele !important */
+  background: var(--lab-panel) !important;
+  border: 1px solid var(--lab-line) !important;
+  border-radius: var(--tr, 16px) !important;
+  animation: labIn .5s cubic-bezier(.2, .8, .3, 1) both;
+}
+#page-lab .lab-card::before,
+#page-lab .lab-card::after {
+  content: "";
+  position: absolute;
+  width: 14px; height: 14px;
+  pointer-events: none;
+  opacity: .9;
+}
+#page-lab .lab-card::before { top: -1px; left: -1px; border-top: 2px solid var(--lab-cyan); border-left: 2px solid var(--lab-cyan); border-top-left-radius: var(--trb, 16px); }
+#page-lab .lab-card::after  { bottom: -1px; right: -1px; border-bottom: 2px solid var(--lab-violet); border-right: 2px solid var(--lab-violet); border-bottom-right-radius: var(--trb, 16px); }
+
+/* intrare eșalonată (o singură dată, nu în buclă) */
+#page-lab > .lab-card:nth-child(1) { animation-delay: .00s; }
+#page-lab > .lab-card:nth-child(2) { animation-delay: .06s; }
+#page-lab > .lab-card:nth-child(3) { animation-delay: .12s; }
+#page-lab > .lab-card:nth-child(4) { animation-delay: .18s; }
+#page-lab > .lab-card:nth-child(5) { animation-delay: .24s; }
+#page-lab > .lab-card:nth-child(6) { animation-delay: .30s; }
+#page-lab > .sim-run-btn { animation: labIn .5s cubic-bezier(.2, .8, .3, 1) .36s both; }
+
+/* ── Antet card ── */
+#page-lab .lab-card-head { padding: 14px 16px; transition: background-color .2s ease; }
+#page-lab .lab-card-head:active { background: rgba(var(--t1-rgb, 0, 212, 255), .06); }
+#page-lab .lab-card-head-left {
+  font-size: 10.5px;
+  letter-spacing: 1.6px;
+  color: #eaf6ff;
+}
+#page-lab .lab-head-ico {
+  width: 32px; height: 32px;
+  border-radius: 10px;
+  font-size: 14px;
+  border: 1px solid transparent;
+}
+#page-lab .lab-head-ico.gold   { background: linear-gradient(135deg, rgba(255, 204, 0, .22), rgba(255, 204, 0, .05)); border-color: rgba(255, 204, 0, .38); }
+#page-lab .lab-head-ico.blue   { background: linear-gradient(135deg, rgba(var(--t1-rgb, 0, 212, 255), .22), rgba(var(--t1-rgb, 0, 212, 255), .05)); border-color: rgba(var(--t1-rgb, 0, 212, 255), .38); }
+#page-lab .lab-head-ico.green  { background: linear-gradient(135deg, rgba(0, 255, 136, .22), rgba(0, 255, 136, .05)); border-color: rgba(0, 255, 136, .38); }
+#page-lab .lab-head-ico.purple { background: linear-gradient(135deg, rgba(var(--t2-rgb, 155, 92, 255), .26), rgba(var(--t2-rgb, 155, 92, 255), .06)); border-color: rgba(var(--t2-rgb, 155, 92, 255), .42); }
+#page-lab .lab-chevron { color: var(--lab-cyan); opacity: .8; }
+
+/* ── Matchup: arena cu linie de scanare ── */
+#page-lab .lab-matchup-card { padding: 18px 14px; overflow: hidden; }
+#page-lab .lab-team-ico {
+  width: 54px; height: 54px;
+  font-size: 21px;
+  position: relative;
+}
+#page-lab .lab-team-ico.home { background: radial-gradient(circle at 35% 30%, rgba(var(--t1-rgb, 0, 212, 255), .30), rgba(var(--t1-rgb, 0, 212, 255), .06)); border: 1px solid rgba(var(--t1-rgb, 0, 212, 255), .55); box-shadow: 0 0 14px rgba(var(--t1-rgb, 0, 212, 255), .28); }
+#page-lab .lab-team-ico.away { background: radial-gradient(circle at 35% 30%, rgba(255, 51, 102, .30), rgba(255, 51, 102, .06)); border: 1px solid rgba(255, 51, 102, .55); box-shadow: 0 0 14px rgba(255, 51, 102, .28); }
+#page-lab .lab-team-input {
+  background: rgba(0, 0, 0, .38);
+  border: 1px solid rgba(255, 255, 255, .10);
+  border-radius: 12px;
+  font-size: 14px;
+  padding: 9px 8px;
+  transition: border-color .2s ease, background-color .2s ease;
+}
+#page-lab .lab-team-input:focus { border-color: var(--lab-cyan); background: rgba(var(--t1-rgb, 0, 212, 255), .06); }
+
+#page-lab .lab-vs-badge {
+  position: relative;
+  width: 46px; height: 46px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px;
+  color: #fff;
+  letter-spacing: 1.5px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 35%, rgba(var(--t2-rgb, 155, 92, 255), .55), rgba(10, 15, 26, .95) 72%);
+  border: 1px solid rgba(var(--t2-rgb, 155, 92, 255), .65);
+  padding: 0;
+}
+/* inel care pulsează (transform + opacity, un singur element) */
+#page-lab .lab-vs-badge::before {
+  content: "";
+  position: absolute;
+  inset: -7px;
+  border-radius: 50%;
+  border: 1px solid rgba(var(--t1-rgb, 0, 212, 255), .55);
+  will-change: transform, opacity;
+  animation: labPing 2.8s ease-out infinite;
+  pointer-events: none;
+}
+
+/* ── Celule de statistici ── */
+#page-lab .lab-stat-grid { gap: 9px; }
+#page-lab .lab-stat-cell {
+  background: linear-gradient(180deg, rgba(0, 0, 0, .34), rgba(0, 0, 0, .22));
+  border: 1px solid rgba(255, 255, 255, .08);
+  border-radius: 12px;
+  padding: 10px 11px 9px;
+  transition: border-color .2s ease, background-color .2s ease;
+}
+#page-lab .lab-stat-cell:focus-within {
+  border-color: rgba(var(--t1-rgb, 0, 212, 255), .65);
+  background: linear-gradient(180deg, rgba(var(--t1-rgb, 0, 212, 255), .10), rgba(0, 0, 0, .25));
+}
+#page-lab .lab-stat-label {
+  font-size: 8.5px;
+  letter-spacing: .8px;
+  color: #9fb4c8;
+  opacity: 1;
+}
+#page-lab .lab-stat-input {
+  font-size: 19px;
+  font-variant-numeric: tabular-nums;
+  color: #f2fbff;
+  letter-spacing: .3px;
+}
+#page-lab .lab-stat-grid-4 .lab-stat-input { font-size: 17px; }
+#page-lab .lab-stat-input::placeholder { color: rgba(255, 255, 255, .28); }
+
+/* ── Forma (W/D/L) ── */
+#page-lab .lab-form-row + .lab-form-row { border-top: 1px solid rgba(var(--t1-rgb, 0, 212, 255), .12); }
+#page-lab .lab-form-team-label { color: #bcd2e6; font-size: 9.5px; }
+
+/* ── Tab-uri de model (segmented control) ── */
+#page-lab .sim-model-tabs {
+  display: flex; gap: 6px;
+  padding: 4px;
+  background: rgba(0, 0, 0, .35);
+  border: 1px solid rgba(var(--t1-rgb, 0, 212, 255), .16);
+  border-radius: 14px;
+}
+#page-lab .sim-tab {
+  flex: 1;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  transition: background-color .2s ease, color .2s ease, border-color .2s ease;
+}
+#page-lab .sim-tab.active {
+  background: linear-gradient(135deg, rgba(var(--t1-rgb, 0, 212, 255), .30), rgba(var(--t2-rgb, 155, 92, 255), .22));
+  border-color: rgba(var(--t1-rgb, 0, 212, 255), .55);
+  color: #fff;
+}
+#page-lab .sim-label { color: #9fb4c8; }
+
+/* ── Butonul principal: gradient + reflex care trece (transform), glow static ── */
+#page-lab .sim-run-btn {
+  position: relative;
+  overflow: hidden;
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  width: calc(100% - 24px);
+  margin: 6px 12px 14px;
+  min-height: 56px;
+  border-radius: 16px;
+  border: 1px solid rgba(var(--t1-rgb, 0, 212, 255), .65);
+  background: linear-gradient(120deg, rgba(var(--t1-rgb, 0, 212, 255), .62) 0%, rgb(var(--t1-rgb, 0, 212, 255)) 55%, rgb(var(--t2-rgb, 155, 92, 255)) 100%), #0a1020;
+  color: var(--t-fg, #fff);
+  font-size: 11.5px;
+  letter-spacing: 1.6px;
+  box-shadow: 0 6px 22px rgba(0, 150, 255, .30) !important;   /* static: nu se animează */
+  transition: transform .15s ease, opacity .2s ease;
+}
+#page-lab .sim-run-btn::after {
+  content: "";
+  position: absolute;
+  top: 0; bottom: 0; left: -40%;
+  width: 40%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .38), transparent);
+  transform: translateX(0) skewX(-18deg);
+  will-change: transform;
+  animation: labSheen 3.6s ease-in-out 1s infinite;
+  pointer-events: none;
+}
+#page-lab .sim-run-btn:disabled::after { animation: none; opacity: 0; }
+#page-lab .sim-run-btn:active { transform: scale(.985); }
+
+/* ── Rezultate ── */
+#page-lab .lab-results-head {
+  color: var(--lab-cyan);
+  opacity: 1;
+  letter-spacing: 1.6px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(var(--t1-rgb, 0, 212, 255), .14);
+}
+#page-lab .xg-card {
+  background: linear-gradient(180deg, rgba(0, 0, 0, .38), rgba(0, 0, 0, .22));
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, .08);
+}
+#page-lab .xg-val { font-variant-numeric: tabular-nums; }
+#page-lab .mkt-bar-track { height: 9px; background: rgba(255, 255, 255, .07); border-radius: 6px; }
+#page-lab .mkt-bar-fill { border-radius: 6px; }
+#page-lab .ev-card {
+  background: linear-gradient(180deg, rgba(0, 0, 0, .34), rgba(0, 0, 0, .2));
+  border-color: rgba(255, 255, 255, .08);
+  border-radius: 14px;
+}
+#page-lab .ev-stat-k { color: #8fa6bb; font-size: 8px; }
+#page-lab .ev-stat-v { font-size: 14px; font-variant-numeric: tabular-nums; }
+#page-lab .sim-table th { color: var(--lab-cyan); }
+#page-lab .sim-disclaimer { margin: 6px 12px 20px; }
+
+/* ── Animații (doar transform / opacity) ── */
+@keyframes labIn    { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes labBreath{ 0%, 100% { opacity: .35; } 50% { opacity: .7; } }
+@keyframes labPing  { 0% { transform: scale(.82); opacity: .75; } 70%, 100% { transform: scale(1.22); opacity: 0; } }
+@keyframes labSheen { 0%, 55% { transform: translateX(0) skewX(-18deg); } 100% { transform: translateX(420%) skewX(-18deg); } }
+
+/* ── Accesibilitate / baterie ── */
+@media (prefers-reduced-motion: reduce) {
+  #page-lab::after, #page-lab .lab-vs-badge::before, #page-lab .sim-run-btn::after { animation: none; }
+  #page-lab .lab-card, #page-lab > .sim-run-btn { animation: none; }
+}
+/* telefoane foarte mici: fără colțurile HUD, mai puțin de randat */
+@media (max-width: 340px) {
+  #page-lab .lab-card::before, #page-lab .lab-card::after { display: none; }
+}

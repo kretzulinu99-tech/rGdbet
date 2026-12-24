@@ -99,7 +99,7 @@ function msgStartFriendLive() {
     snap.docs.forEach(d => { const x = d.data(), f = _safeName(x.from).toLowerCase(); if (f) next[f] = { id: d.id, status: x.status || 'pending', ts: x.ts || 0 }; });
     const fresh = FR.recvReady ? Object.keys(next).filter(f => next[f].status === 'pending' && !(FR.recv[f] && FR.recv[f].status === 'pending')) : [];
     FR.recv = next; FR.recvReady = true;
-    if (fresh.length) { playRecvSnd(); showMsgToast('🤝 @' + fresh[0] + ' ți-a trimis o cerere de prietenie', 'info'); }
+    if (fresh.length) { playRecvSnd(); showMsgToast('🤝 @' + fresh[0] + ' ți-a trimis o cerere de prietenie', 'info'); if (document.hidden && typeof window.notifyFriendRequest === 'function') window.notifyFriendRequest(fresh[0]); }
     frChanged();
   }, onErr));
   FR.unsubs.push(fbDb.collection('friend_requests').where('fromUid', '==', uid).onSnapshot(snap => {
@@ -985,7 +985,13 @@ function msgStartInbox() {
     const all = getUnread(); all[key] = counts; saveUnread(all);
     if (_inboxReady && !snap.metadata.hasPendingWrites) {
       const fresh = snap.docChanges().some(ch => ch.type === 'added' && !(ch.doc.data().isSystem) && ch.doc.data().cid !== visibleCid);
-      if (fresh) { playRecvSnd(); if (window.rgbFx && rgbFx.message) rgbFx.message(); }
+      if (fresh) {
+        playRecvSnd(); if (window.rgbFx && rgbFx.message) rgbFx.message();
+        if (document.hidden && typeof window.notifyNewMessage === 'function') {
+          const ch = snap.docChanges().find(c => c.type === 'added' && !c.doc.data().isSystem);
+          if (ch) { const m = ch.doc.data(); window.notifyNewMessage(m.from || 'cineva', m.type === 'image' ? '📷 Imagine' : (m.type === 'ticket' ? '🎫 Bilet' : (m.text || ''))); }
+        }
+      }
     }
     _inboxReady = true;
     updateMsgBadge();

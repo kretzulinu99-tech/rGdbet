@@ -65,8 +65,10 @@ service cloud.firestore {
       }
       /* document de cont (id = uid Firebase): doar contor de jucători, FĂRĂ email sau alte date personale */
       function accountDocOk(d) {
-        return d.keys().hasOnly(['uid', 'displayName', 'createdAt', 'lastLogin', 'provider', 'emailSelfConfirmed'])
+        return d.keys().hasOnly(['uid', 'displayName', 'createdAt', 'lastLogin', 'provider', 'emailSelfConfirmed', 'isPremium', 'premiumUpdatedAt'])
           && d.uid == request.auth.uid
+          && (!('isPremium' in d) || d.isPremium is bool)
+          && (!('premiumUpdatedAt' in d) || d.premiumUpdatedAt is number)
           && (!('displayName' in d) || (d.displayName is string && d.displayName.size() <= 80));
       }
       allow read: if authed();
@@ -199,6 +201,15 @@ service cloud.firestore {
       allow create: if isAuthor(request.resource.data.author) && tkOk(request.resource.data);
       allow update: if isAuthor(resource.data.author) && tkOk(request.resource.data) && request.resource.data.author == resource.data.author;
       allow delete: if isAuthor(resource.data.author);
+    }
+
+    /* Tokenuri FCM pentru notificări push: doar proprietarul le scrie; Cloud Functions (Admin SDK) le citește */
+    match /push_tokens/{uid} {
+      allow read, write: if authed() && request.auth.uid == uid
+        && (request.method == 'delete' || (
+          request.resource.data.keys().hasOnly(['tokens', 'updatedAt'])
+          && request.resource.data.tokens is list && request.resource.data.tokens.size() <= 10
+          && request.resource.data.updatedAt is number));
     }
 
     /* Copia de siguranță a contului: doar proprietarul (după uid) */

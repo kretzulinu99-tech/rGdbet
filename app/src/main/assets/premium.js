@@ -7,7 +7,20 @@
 
 /* ─── Helpers pentru tier ─── */
 function premiumGetTier() {
-  return 'premium'; // Deblocat complet la cererea ta
+  // Aplicația Android: sursa de adevăr e Google Play Billing / contul (podul nativ). Build-urile de debug rămân deblocate.
+  if (window.Android && typeof window.Android.isPremiumUser === 'function') {
+    try { return window.Android.isPremiumUser() ? 'premium' : 'free'; } catch (e) { return 'free'; }
+  }
+  // Versiunea web: nivelul salvat pe cont (setat de premiumSetTier)
+  try {
+    const session = typeof authGetSession === 'function' ? authGetSession() : null;
+    if (session) {
+      const users = typeof authGetUsers === 'function' ? authGetUsers() : {};
+      const u = users[(session.username || '').toLowerCase()];
+      if (u && u.tier === 'premium') return 'premium';
+    }
+  } catch (e) {}
+  return 'free';
 }
 
 function premiumSetTier(tier) {

@@ -10,7 +10,7 @@ service firebase.storage {
                    && request.resource.contentType.matches('image/.*');
     }
 
-    // ⚠️ Restul path-urilor tale existente (avatare etc.) — adaugă regulile
-    // lor aici, nu le suprascrie doar pe cele de mai sus.
+    // Orice alt path este refuzat implicit. Aplicația nu folosește Storage pentru avatare:
+    // imaginile (avatar, chat) se trimit comprimate direct în Firestore (vezi firestore.rules).
   }
 }

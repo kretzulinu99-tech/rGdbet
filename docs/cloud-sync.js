@@ -52,15 +52,7 @@ window.cloudPushData = function() {
     payload.lastSync = Date.now();
     payload.v = "11.5";
 
-    // 1. Motor NATIV (Android Bridge)
-    if (typeof Android !== 'undefined' && Android.saveToCloud) {
-      log('[CloudSync] Trimitere date profil către Android...');
-      Android.saveToCloud(JSON.stringify(payload));
-      setTimeout(() => resolve(true), 800); // Barrieră de 800ms pentru siguranță
-      return;
-    }
-
-    // 2. Motor WEB (Firebase JS)
+    // Motor WEB (Firebase JS) — folosit și în aplicația Android (WebView)
     if (typeof fbDb !== 'undefined' && typeof fbUser !== 'undefined' && fbUser) {
       fbDb.collection('user_data').doc(fbUser.uid).set(payload, { merge: true })
         .then(() => resolve(true))

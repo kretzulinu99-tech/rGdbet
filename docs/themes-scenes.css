@@ -1,0 +1,183 @@
+/* ═══════════════════════════════════════════════════════════════
+   themes-scenes.css — Theme Engine v2: scene de fundal, tranziții, atingere, tipografie, cadre
+   Se aplică DOAR temelor obsidian / emerald / inferno / vortex. Cyber Neon nu are nicio regulă aici.
+   Animații: exclusiv transform + opacity. „.heavy” = elemente scoase la nivelul „Efecte reduse”.
+═══════════════════════════════════════════════════════════════ */
+
+/* scena înlocuiește particulele vechi și pseudo-elementele din themes-futuro.css */
+.theme-fx-layer[class*="sc-"]::before, .theme-fx-layer[class*="sc-"]::after { content: none !important; animation: none !important; display: none !important; }
+body.fx-low .heavy { display: none !important; }
+body.fx-off .theme-fx-layer > * { display: none !important; }
+.theme-fx-layer > * { position: absolute; pointer-events: none; }
+.theme-fx-layer i { font-style: normal; }
+.sc-emblem { right: -14vmin; bottom: 6vh; font-size: 64vmin; opacity: .045; will-change: transform; animation: emblemFloat 24s ease-in-out infinite; }
+
+/* ───────────── OBSIDIAN: seif de lux ───────────── */
+.sc-marble { inset: 0; width: 100%; height: 100%; opacity: .5; }
+.sc-obsidian .sc-emblem { color: #d4af37; }
+.sc-corner { width: 92px; height: 92px; opacity: .9; }
+.sc-corner.tl { top: 54px; left: 8px; }
+.sc-corner.tr { top: 54px; right: 8px; transform: scaleX(-1); }
+.sc-corner.bl { bottom: 92px; left: 8px; transform: scaleY(-1); }
+.sc-corner.br { bottom: 92px; right: 8px; transform: scale(-1, -1); }
+.sc-beam { top: -10%; bottom: -10%; left: -40%; width: 30%; background: linear-gradient(100deg, transparent, rgba(255, 224, 140, .10), transparent); transform: skewX(-18deg); will-change: transform; animation: obsBeam 11s ease-in-out infinite; }
+.sc-beam.b2 { width: 14%; animation-duration: 15s; animation-delay: -6s; opacity: .8; }
+.sc-gem { left: 50%; top: 30%; width: 46vmin; margin-left: -23vmin; opacity: .16; animation: gemTurn 14s ease-in-out infinite; }
+.sc-gem .gf { animation: gemFacet 5s ease-in-out infinite; }
+.sc-gem .gf.f2 { animation-delay: -1.7s; } .sc-gem .gf.f3 { animation-delay: -3.3s; }
+@keyframes gemTurn { 0%, 100% { transform: translateY(0) scaleX(1); } 25% { transform: translateY(-2vh) scaleX(.82); } 50% { transform: translateY(0) scaleX(1); } 75% { transform: translateY(-2vh) scaleX(.82); } }
+@keyframes gemFacet { 0%, 100% { opacity: 0; } 50% { opacity: .32; } }
+.sc-dust { top: 0; width: var(--s); height: var(--s); border-radius: 50%; background: radial-gradient(circle, #fbe9a6, rgba(212, 175, 55, 0) 70%); opacity: 0; will-change: transform, opacity; animation: dustFall linear infinite; }
+@keyframes dustFall { 0% { transform: translate3d(0, -6vh, 0); opacity: 0; } 15% { opacity: .85; } 85% { opacity: .5; } 100% { transform: translate3d(var(--dx), 106vh, 0); opacity: 0; } }
+.sc-spark { width: 14px; height: 14px; will-change: transform, opacity; opacity: 0; animation: sparkle 4.5s ease-in-out infinite;
+  background: linear-gradient(#fff3c4, #fff3c4) center / 100% 1.5px no-repeat, linear-gradient(#fff3c4, #fff3c4) center / 1.5px 100% no-repeat; }
+@keyframes sparkle { 0%, 70%, 100% { opacity: 0; transform: scale(.2) rotate(0); } 82% { opacity: 1; transform: scale(1.2) rotate(45deg); } }
+
+/* ───────────── EMERALD: crâng cu licurici ───────────── */
+.sc-mist { left: -20%; right: -20%; bottom: -8vh; height: 46vh; background: radial-gradient(60% 100% at 50% 100%, rgba(0, 255, 162, .17), transparent 72%); will-change: opacity; animation: emeBreath 7s ease-in-out infinite; }
+.sc-emerald .sc-emblem { color: #10b981; }
+.sc-vine { width: 54vw; max-width: 240px; opacity: .85; }
+.sc-vine.tl { top: 40px; left: -6px; }
+.sc-vine.br { bottom: 70px; right: -6px; transform: rotate(180deg); }
+.sc-vine .lf { will-change: transform; animation: leafSway 5s ease-in-out infinite; }
+@keyframes leafSway { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(7deg); } }
+.sc-ff { width: 5px; height: 5px; border-radius: 50%; background: #d9ff8a; opacity: 0; will-change: transform, opacity; animation: firefly ease-in-out infinite; }
+.sc-ff::after { content: ""; position: absolute; inset: -5px; border-radius: 50%; background: radial-gradient(circle, rgba(217, 255, 138, .55), transparent 70%); }
+@keyframes firefly { 0%, 100% { transform: translate3d(0, 0, 0); opacity: 0; } 15% { opacity: 1; } 40% { transform: translate3d(var(--x1), var(--y1), 0); opacity: .35; } 55% { opacity: 1; } 80% { transform: translate3d(var(--x2), var(--y2), 0); opacity: .2; } }
+.sc-rise { top: auto; bottom: -4vh; font-size: var(--s); color: rgba(110, 231, 183, .55); opacity: 0; will-change: transform, opacity; animation: riseSway linear infinite; }
+.sc-rise.coin { color: rgba(252, 211, 77, .6); }
+@keyframes riseSway { 0% { transform: translate3d(0, 0, 0) rotate(0); opacity: 0; } 12% { opacity: .8; } 35% { transform: translate3d(var(--dx), -38vh, 0) rotate(40deg); } 65% { transform: translate3d(calc(var(--dx) * -1), -72vh, 0) rotate(-30deg); } 90% { opacity: .5; } 100% { transform: translate3d(var(--dx), -110vh, 0) rotate(50deg); opacity: 0; } }
+
+/* ───────────── INFERNO: fierărie ───────────── */
+.sc-heat { left: -5%; right: -5%; bottom: -2vh; height: 42vh; background: linear-gradient(0deg, rgba(255, 60, 0, .36), rgba(255, 140, 0, .10) 55%, transparent); transform-origin: 50% 100%; will-change: transform, opacity; animation: infFlicker 2.6s ease-in-out infinite; }
+.sc-flames { left: 0; right: 0; bottom: 56px; width: 100%; height: 20vh; opacity: .6; }
+.sc-flames .fl { transform-box: fill-box; transform-origin: 50% 100%; will-change: transform; animation: flameDance 1.6s ease-in-out infinite; }
+@keyframes flameDance { 0%, 100% { transform: scale(1, 1) skewX(0); } 30% { transform: scale(.9, 1.22) skewX(5deg); } 60% { transform: scale(1.08, .9) skewX(-4deg); } }
+.sc-lava { left: 0; right: 0; bottom: 52px; width: 100%; height: 5vh; opacity: .85; }
+.sc-lava .crack { animation: lavaPulse 3.2s ease-in-out infinite; }
+.sc-lava .c2 { animation-delay: -1.4s; }
+@keyframes lavaPulse { 0%, 100% { opacity: .35; } 50% { opacity: 1; } }
+.sc-inferno .sc-emblem { color: #ff5a14; right: -8vmin; }
+.sc-ember { top: auto; bottom: 0; width: var(--s); height: var(--s); border-radius: 50%; background: radial-gradient(circle, #ffe08a, #ff5a14 62%, transparent 74%); opacity: 0; will-change: transform, opacity; animation: emberUp linear infinite; }
+@keyframes emberUp { 0% { transform: translate3d(0, 4vh, 0) scale(1); opacity: 0; } 10% { opacity: 1; } 60% { transform: translate3d(calc(var(--dx) * -.6), -58vh, 0) scale(.7); } 100% { transform: translate3d(var(--dx), -108vh, 0) scale(.2); opacity: 0; } }
+.sc-smoke { top: auto; bottom: 0; width: 60vw; height: 36vh; margin-left: -10vw; border-radius: 50%; background: radial-gradient(circle, rgba(60, 40, 36, .38), transparent 70%); opacity: 0; will-change: transform, opacity; animation: smokeUp linear infinite; }
+@keyframes smokeUp { 0% { transform: translate3d(0, 10vh, 0) scale(.7); opacity: 0; } 25% { opacity: .9; } 100% { transform: translate3d(8vw, -85vh, 0) scale(1.6); opacity: 0; } }
+
+/* ───────────── VORTEX: nebuloasă ───────────── */
+.sc-neb { border-radius: 50%; will-change: transform; }
+.sc-neb.n1 { width: 120vmax; height: 120vmax; left: -60vmax; top: -50vmax; background: radial-gradient(circle, rgba(139, 92, 246, .22), transparent 62%); animation: nebDrift 40s ease-in-out infinite; }
+.sc-neb.n2 { width: 110vmax; height: 110vmax; right: -60vmax; bottom: -50vmax; background: radial-gradient(circle, rgba(236, 72, 153, .17), transparent 62%); animation: nebDrift 52s ease-in-out infinite reverse; }
+.sc-neb.n3 { width: 70vmax; height: 70vmax; left: 20vmax; top: 30vmax; background: radial-gradient(circle, rgba(56, 189, 248, .08), transparent 60%); animation: nebDrift 64s ease-in-out infinite; }
+@keyframes nebDrift { 0%, 100% { transform: translate3d(0, 0, 0) scale(1); } 50% { transform: translate3d(5vw, 4vh, 0) scale(1.1); } }
+.sc-stars { left: 0; top: 0; width: 2px; height: 2px; border-radius: 50%; will-change: transform; }
+.sc-stars.s1 { animation: starDrift 120s linear infinite; opacity: .8; }
+.sc-stars.s2 { width: 3px; height: 3px; animation: starDrift 80s linear infinite, starTw 4s ease-in-out infinite; }
+.sc-stars.s3 { width: 4px; height: 4px; animation: starDrift 55s linear infinite, starTw 2.6s ease-in-out infinite; }
+@keyframes starDrift { to { transform: translate3d(0, -100vh, 0); } }
+@keyframes starTw { 0%, 100% { opacity: .35; } 50% { opacity: 1; } }
+.sc-planet { right: -18vmin; top: 16vh; width: 52vmin; height: 52vmin; border-radius: 50%; opacity: .55;
+  background: radial-gradient(circle at 32% 30%, #f0abfc, #7c3aed 45%, #1e0a4a 78%); will-change: transform; animation: planetBob 22s ease-in-out infinite; }
+.sc-planet::before { content: ""; position: absolute; left: -32%; right: -32%; top: 42%; height: 16%; border-radius: 50%; border: 3px solid rgba(251, 207, 232, .55); transform: rotate(-16deg); }
+@keyframes planetBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3vh); } }
+.sc-vortex .sc-emblem { color: #8b5cf6; animation: emblemSpin 140s linear infinite; right: -20vmin; }
+.sc-const { left: 6vw; bottom: 22vh; width: 46vw; max-width: 220px; }
+.sc-const .cs { animation: starTw 3s ease-in-out infinite; }
+.sc-comet { left: 0; width: 110px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, transparent, rgba(236, 200, 255, .95)); opacity: 0; will-change: transform, opacity; animation: vorComet 11s ease-in infinite; }
+
+/* ═══════════ TRANZIȚIE CINEMATICĂ ═══════════ */
+.tt { position: fixed; inset: 0; z-index: 2147483000; pointer-events: all; overflow: hidden; contain: strict; }
+.tt-core { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) scale(.6); display: flex; flex-direction: column; align-items: center; gap: 10px; opacity: 0; transition: transform .45s cubic-bezier(.2, 1.4, .4, 1), opacity .3s; z-index: 5; text-align: center; }
+.tt-core i { font-size: 54px; }
+.tt-core b { font-size: 17px; letter-spacing: 5px; font-weight: 800; }
+.tt-core u { display: block; width: 90px; height: 2px; background: currentColor; opacity: .6; text-decoration: none; transform: scaleX(0); transition: transform .6s .2s; }
+.tt.in .tt-core { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+.tt.in .tt-core u { transform: scaleX(1); }
+.tt.out { opacity: 0; transition: opacity .75s ease; }
+/* obsidian: uși de seif */
+.tt-obsidian .tt-core { color: #fbe9a6; font-family: 'Cinzel', serif; }
+.tt-pl, .tt-pr { position: absolute; top: 0; bottom: 0; width: 50.5%; background: linear-gradient(180deg, #14110a, #050403); transition: transform .5s cubic-bezier(.7, 0, .3, 1); will-change: transform; }
+.tt-pl { left: 0; transform: translateX(-100%); border-right: 2px solid #d4af37; box-shadow: inset -20px 0 40px -20px rgba(212, 175, 55, .5); }
+.tt-pr { right: 0; transform: translateX(100%); border-left: 2px solid #d4af37; box-shadow: inset 20px 0 40px -20px rgba(212, 175, 55, .5); }
+.tt.in .tt-pl, .tt.in .tt-pr { transform: translateX(0); }
+.tt-obsidian.out .tt-pl { transform: translateX(-100%); transition: transform .7s cubic-bezier(.7, 0, .3, 1); }
+.tt-obsidian.out .tt-pr { transform: translateX(100%); transition: transform .7s cubic-bezier(.7, 0, .3, 1); }
+.tt-obsidian.out { opacity: 0; transition: opacity .05s .72s; }
+/* emerald: iris + frunze */
+.tt-emerald .tt-core { color: #d1fae5; font-family: 'Quicksand', sans-serif; }
+.tt-iris { position: absolute; left: 50%; top: 50%; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%; background: radial-gradient(circle, #064e3b 0%, #022c1d 70%); transform: scale(0); transition: transform .52s cubic-bezier(.5, 0, .3, 1); will-change: transform; }
+.tt.in .tt-iris { transform: scale(90); }
+.tt-lf { position: absolute; left: 50%; top: 50%; font-size: 30px; color: #34d399; opacity: 0; transform: rotate(var(--a)) translateY(0); transition: transform .8s cubic-bezier(.2, .8, .3, 1), opacity .5s; }
+.tt.in .tt-lf { opacity: .9; transform: rotate(var(--a)) translateY(-34vmin); }
+/* inferno: zid de foc */
+.tt-inferno .tt-core { color: #ffd9a0; font-family: 'Oswald', sans-serif; }
+.tt-wall { position: absolute; left: 0; right: 0; bottom: 0; height: 130%; background: linear-gradient(0deg, #ffd166, #ff6a00 28%, #b81d00 62%, #1a0300); transform: translateY(100%); transition: transform .5s cubic-bezier(.6, 0, .3, 1); will-change: transform; }
+.tt-wall.w2 { background: linear-gradient(0deg, transparent, rgba(255, 220, 140, .65) 8%, transparent 30%); transition-duration: .42s; }
+.tt.in .tt-wall { transform: translateY(0); }
+.tt-inferno.out .tt-wall { transform: translateY(-110%); transition: transform .7s cubic-bezier(.6, 0, .3, 1); }
+.tt-inferno.out { opacity: 0; transition: opacity .05s .72s; }
+/* vortex: spirală cosmică */
+.tt-vortex .tt-core { color: #f5d0fe; font-family: 'Audiowide', sans-serif; }
+.tt-swirl { position: absolute; left: 50%; top: 50%; width: 220vmax; height: 220vmax; margin: -110vmax 0 0 -110vmax; border-radius: 50%; will-change: transform;
+  background: conic-gradient(from 0deg, #0a0220, #5b21b6, #0a0220, #be185d, #0a0220, #5b21b6, #0a0220);
+  transform: rotate(-200deg) scale(0); transition: transform .62s cubic-bezier(.4, 0, .2, 1); }
+.tt-swirl.s2 { opacity: .6; mix-blend-mode: normal; transition-duration: .8s; transform: rotate(240deg) scale(0); }
+.tt.in .tt-swirl { transform: rotate(0) scale(1); }
+.tt.in .tt-swirl.s2 { transform: rotate(0) scale(1); }
+
+/* ═══════════ EXPLOZIE LA ATINGERE ═══════════ */
+.tb { position: fixed; z-index: 2147482000; width: 0; height: 0; pointer-events: none; }
+.tb-ring { position: absolute; left: -14px; top: -14px; width: 28px; height: 28px; border-radius: 50%; border: 2px solid currentColor; opacity: .8; will-change: transform, opacity; animation: tbRing .6s ease-out forwards; }
+.tb-p { position: absolute; left: 0; top: 0; font-size: 12px; will-change: transform, opacity; animation: tbOut .65s cubic-bezier(.2, .8, .3, 1) forwards; }
+@keyframes tbRing { to { transform: scale(2.6); opacity: 0; } }
+@keyframes tbOut { 0% { transform: rotate(var(--a)) translateX(0) scale(1); opacity: 1; } 100% { transform: rotate(var(--a)) translateX(var(--r)) scale(.2); opacity: 0; } }
+.tb-obs { color: #fbe9a6; } .tb-obs .tb-p { width: 6px; height: 6px; background: #fbe9a6; transform: rotate(45deg); }
+.tb-eme { color: #34d399; }
+.tb-inf { color: #ff7a00; } .tb-inf .tb-p { width: 5px; height: 5px; border-radius: 50%; background: radial-gradient(circle, #ffe08a, #ff5a14); }
+.tb-vor { color: #c4b5fd; } .tb-vor .tb-p { color: #f9a8d4; font-size: 10px; }
+
+/* ═══════════ TIPOGRAFIE PROPRIE ═══════════ */
+body.theme-obsidian :is(.sec-title, .stat-val, .page-top-title, .modal-title, .nav-label-text, .prof-name, .level-up-name) { font-family: 'Cinzel', serif !important; letter-spacing: .06em; }
+body.theme-emerald  :is(.sec-title, .stat-val, .page-top-title, .modal-title, .nav-label-text, .prof-name, .level-up-name) { font-family: 'Quicksand', sans-serif !important; font-weight: 700; }
+body.theme-inferno  :is(.sec-title, .stat-val, .page-top-title, .modal-title, .nav-label-text, .prof-name, .level-up-name) { font-family: 'Oswald', sans-serif !important; letter-spacing: .05em; text-transform: uppercase; }
+body.theme-vortex   :is(.sec-title, .stat-val, .page-top-title, .modal-title, .nav-label-text, .prof-name, .level-up-name) { font-family: 'Audiowide', sans-serif !important; }
+
+/* ═══════════ AVATAR, MODALE, BUTOANE, INPUTURI ═══════════ */
+body.theme-obsidian .prof-avatar-modern { border-radius: 6px !important; border-color: #d4af37 !important; box-shadow: 0 0 0 5px #070605, 0 0 0 6px rgba(212, 175, 55, .7), 0 0 22px rgba(212, 175, 55, .35) !important; }
+body.theme-obsidian .pf2-halo { border-radius: 10px; background: radial-gradient(circle, rgba(212, 175, 55, .3) 38%, transparent 70%); }
+body.theme-emerald .prof-avatar-modern { border-color: #34d399 !important; box-shadow: 0 0 0 5px #03140d, 0 0 0 7px rgba(52, 211, 153, .5), 0 0 26px rgba(0, 255, 162, .4) !important; }
+body.theme-emerald .pf2-halo { background: radial-gradient(circle, rgba(0, 255, 162, .34) 38%, transparent 70%); }
+body.theme-inferno .prof-avatar-modern { border-radius: 22px 6px 22px 6px !important; border-color: #ff7a00 !important; box-shadow: 0 0 0 5px #120301, 0 0 28px rgba(255, 90, 20, .55) !important; }
+body.theme-inferno .pf2-halo { border-radius: 30px 10px 30px 10px; background: radial-gradient(circle, rgba(255, 90, 20, .42) 38%, transparent 70%); animation-duration: 2.2s; }
+body.theme-vortex .prof-avatar-modern { border-color: #c4b5fd !important; box-shadow: 0 0 0 5px #0a0220, 0 0 0 7px rgba(167, 139, 250, .45), 0 0 30px rgba(139, 92, 246, .55) !important; }
+body.theme-vortex .pf2-halo { background: radial-gradient(circle, rgba(167, 139, 250, .4) 38%, transparent 70%); }
+
+body.theme-obsidian .modal-box { border-radius: 2px 2px 0 0; border: 1px solid rgba(212, 175, 55, .5); background: linear-gradient(180deg, #0f0c06, #060504); }
+body.theme-emerald  .modal-box { border-radius: 32px 32px 0 0; border: 1px solid rgba(0, 255, 162, .35); background: linear-gradient(180deg, #06231a, #03120c); }
+body.theme-inferno  .modal-box { border-radius: 24px 4px 0 0; border: 1px solid rgba(255, 90, 20, .5); background: linear-gradient(180deg, #230803, #0d0302); }
+body.theme-vortex   .modal-box { border-radius: 34px 34px 0 0; border: 1px solid rgba(167, 139, 250, .45); background: linear-gradient(180deg, #14072f, #07031a); }
+
+body.theme-obsidian :is(.main-btn, .btn-plasma-blast) { background: linear-gradient(180deg, #e8c75a, #b88a1c) !important; color: #120d00 !important; border-radius: 2px !important; letter-spacing: .12em; }
+body.theme-emerald  :is(.main-btn, .btn-plasma-blast) { background: linear-gradient(135deg, #10b981, #34d399) !important; color: #021a10 !important; border-radius: 40px !important; }
+body.theme-inferno  :is(.main-btn, .btn-plasma-blast) { background: linear-gradient(135deg, #ff3d00, #ff9100) !important; color: #fff !important; border-radius: 18px 4px 18px 4px !important; text-transform: uppercase; }
+body.theme-vortex   :is(.main-btn, .btn-plasma-blast) { background: linear-gradient(120deg, #7c3aed, #ec4899) !important; color: #fff !important; border-radius: 40px !important; }
+
+body.theme-obsidian :is(input, select, textarea):not([type=range]):not([type=checkbox]):not([type=radio]) { border-radius: 2px !important; border-color: rgba(212, 175, 55, .35) !important; }
+body.theme-emerald  :is(input, select, textarea):not([type=range]):not([type=checkbox]):not([type=radio]) { border-radius: 16px !important; border-color: rgba(0, 255, 162, .3) !important; }
+body.theme-inferno  :is(input, select, textarea):not([type=range]):not([type=checkbox]):not([type=radio]) { border-radius: 12px 3px 12px 3px !important; border-color: rgba(255, 90, 20, .4) !important; }
+body.theme-vortex   :is(input, select, textarea):not([type=range]):not([type=checkbox]):not([type=radio]) { border-radius: 18px !important; border-color: rgba(167, 139, 250, .4) !important; }
+
+/* bara de sus: pastila utilizatorului */
+body.theme-obsidian .top-user-btn { border-radius: 4px !important; border-color: rgba(212, 175, 55, .45) !important; }
+body.theme-emerald  .top-user-btn { border-color: rgba(0, 255, 162, .4) !important; }
+body.theme-inferno  .top-user-btn { border-radius: 16px 4px 16px 4px !important; border-color: rgba(255, 90, 20, .55) !important; }
+body.theme-vortex   .top-user-btn { border-color: rgba(167, 139, 250, .5) !important; }
+body.theme-obsidian .top-avatar { border-color: #d4af37; border-radius: 6px; }
+body.theme-inferno  .top-avatar { border-color: #ff7a00; border-radius: 12px 3px 12px 3px; }
+
+/* cardul de temă din profil: previzualizare mai vie */
+.theme-option-card { transition: transform .2s; }
+.theme-option-card:active { transform: scale(.96); }
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-fx-layer > *, .theme-fx-layer svg *, .tt *, .tb * { animation: none !important; transition: none !important; }
+}

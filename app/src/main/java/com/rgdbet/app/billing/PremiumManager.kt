@@ -3,6 +3,7 @@ package com.rgdbet.app.billing
 import android.util.Log
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.SetOptions
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.tasks.await
@@ -41,10 +42,12 @@ class PremiumManager {
         val user = auth.currentUser ?: return
         try {
             val data = mapOf(
+                "uid" to user.uid,   // cerut de regulile Firestore pentru documentul de cont
                 "isPremium" to isPremium,
                 "premiumUpdatedAt" to System.currentTimeMillis()
             )
-            db.collection("users").document(user.uid).update(data).await()
+            // set(merge) și nu update(): documentul de cont poate să nu existe încă (eroare NOT_FOUND la update)
+            db.collection("users").document(user.uid).set(data, SetOptions.merge()).await()
             _isPremium.value = isPremium
             Log.d(TAG, "Premium status updated in Firestore to: $isPremium")
         } catch (e: Exception) {

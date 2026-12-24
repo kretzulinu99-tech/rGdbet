@@ -108,9 +108,12 @@ class VerifyEmailActivity : AppCompatActivity() {
         btnChange.setOnClickListener { askNewEmail() }
         btnSkip.setOnClickListener { confirmSelf() }
         btnSwitch.setOnClickListener {
-            authManager.logout()
-            startActivity(Intent(this, LoginActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
-            finish()
+            lifecycleScope.launch {
+                kotlinx.coroutines.withTimeoutOrNull(3000) { com.rgdbet.app.push.PushTokens.unregisterCurrent() }
+                authManager.logout()
+                startActivity(Intent(this@VerifyEmailActivity, LoginActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
+                finish()
+            }
         }
 
         // Verificare automată la fiecare 5 secunde cât timp ecranul e vizibil

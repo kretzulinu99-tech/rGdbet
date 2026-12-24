@@ -4,6 +4,12 @@ import android.app.Application
 import com.rgdbet.app.auth.AuthManager
 import com.rgdbet.app.billing.BillingManager
 import com.rgdbet.app.billing.PremiumManager
+import com.google.firebase.auth.FirebaseAuth
+import com.rgdbet.app.notify.AppNotifier
+import com.rgdbet.app.push.PushTokens
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 
 class RgdbetApplication : Application() {
     lateinit var authManager: AuthManager
@@ -18,5 +24,10 @@ class RgdbetApplication : Application() {
         authManager = AuthManager()
         billingManager = BillingManager(this)
         premiumManager = PremiumManager()
+        AppNotifier.createChannel(this)
+        // la fiecare autentificare, tokenul FCM al telefonului se leagă de contul curent
+        FirebaseAuth.getInstance().addAuthStateListener { a ->
+            if (a.currentUser != null) CoroutineScope(Dispatchers.IO).launch { PushTokens.registerCurrent() }
+        }
     }
 }

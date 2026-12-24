@@ -9,10 +9,22 @@ const NOTIF_CONFIG = {
   badge: 'https://cdn-icons-png.flaticon.com/512/5971/5971593.png'
 };
 
+/* În aplicația Android pagina rulează din file:///android_asset: acolo nu există Notification API
+   și nici Service Worker, deci notificările trec prin podul nativ (Android.showNotification). */
+const NOTIF_NATIVE = () => !!(window.Android && typeof window.Android.showNotification === 'function');
+
 /**
  * Solicită permisiunea de a trimite notificări.
  */
 window.requestNotificationPermission = async function() {
+  if (NOTIF_NATIVE()) {
+    if (window.Android.notificationsEnabled()) return true;
+    return new Promise(resolve => {
+      window.onNotificationPermission = granted => resolve(!!granted);
+      window.Android.requestNotificationPermission();
+      setTimeout(() => resolve(window.Android.notificationsEnabled()), 60000);
+    });
+  }
   if (!('Notification' in window)) {
     console.warn('Acest browser nu suportă notificări.');
     return false;
@@ -26,13 +38,17 @@ window.requestNotificationPermission = async function() {
 
 /**
  * Trimite o notificare locală (Push Simulation).
- * Funcționează excelent pe mobil (PWA) și Desktop.
+ * Android: notificare nativă. Browser: Service Worker dacă există, altfel Notification API.
  */
 window.sendPushNotification = function(title, body, data = {}) {
-  if (Notification.permission !== 'granted') return;
+  if (NOTIF_NATIVE()) {
+    try { window.Android.showNotification(String(title), String(body)); } catch (e) {}
+    return;
+  }
+  if (!('Notification' in window) || Notification.permission !== 'granted') return;
 
-  // Dacă avem Service Worker, folosim înregistrarea lui pentru o integrare PWA mai bună
-  if ('serviceWorker' in navigator) {
+  // Service Worker doar dacă chiar controlează pagina (nu se înregistrează pe file://)
+  if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
     navigator.serviceWorker.ready.then(registration => {
       registration.showNotification(title, {
         body: body,
@@ -44,11 +60,7 @@ window.sendPushNotification = function(title, body, data = {}) {
       });
     });
   } else {
-    // Fallback standard
-    new Notification(title, {
-      body: body,
-      icon: NOTIF_CONFIG.icon
-    });
+    try { new Notification(title, { body: body, icon: NOTIF_CONFIG.icon }); } catch (e) {}
   }
 };
 
@@ -64,8 +76,15 @@ window.notifyFollow = function(followerName) {
 
 window.notifyNewMessage = function(senderName, text) {
   window.sendPushNotification(
-    `💬 Mesaj nou de la @${senderName}`,
-    text.substring(0, 50) + (text.length > 50 ? '...' : '')
+    `💬 @${senderName}`,
+    String(text || '').substring(0, 120)
+  );
+};
+
+window.notifyFriendRequest = function(fromName) {
+  window.sendPushNotification(
+    '🤝 Cerere de prietenie',
+    `@${fromName} ți-a trimis o cerere de prietenie`
   );
 };
 
@@ -79,7 +98,10 @@ window.notifySpectacularPost = function(authorName, odds) {
 // Auto-request la prima interacțiune dacă e logat
 document.addEventListener('click', () => {
   const user = typeof getCurrentUser === 'function' ? getCurrentUser() : null;
-  if (user && Notification.permission === 'default') {
+  if (!user) return;
+  if (NOTIF_NATIVE()) {
+    if (!window.Android.notificationsEnabled()) window.requestNotificationPermission();
+  } else if ('Notification' in window && Notification.permission === 'default') {
     window.requestNotificationPermission();
   }
 }, { once: true });

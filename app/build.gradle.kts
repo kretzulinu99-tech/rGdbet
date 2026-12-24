@@ -2,7 +2,6 @@ import java.util.Properties
 
 plugins {
     alias(libs.plugins.android.application)
-    alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.google.services)
 }
 
@@ -23,8 +22,8 @@ android {
         applicationId = "com.rgdbet.app"
         minSdk = 24
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 48
+        versionName = "48.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -48,7 +47,8 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
+            // Fără keystore.properties release-ul rămâne nesemnat (vezi verificarea de mai jos), nu se mai semnează cu cheia de debug
+            signingConfig = signingConfigs.findByName("release")
         }
     }
     compileOptions {
@@ -56,7 +56,6 @@ android {
         targetCompatibility = JavaVersion.VERSION_11
     }
     buildFeatures {
-        compose = true
         viewBinding = true
     }
 
@@ -68,31 +67,28 @@ android {
 }
 
 dependencies {
-    implementation(platform(libs.androidx.compose.bom))
     implementation(platform(libs.firebase.bom))
-    implementation(libs.firebase.ai)
     implementation(libs.firebase.analytics)
-    implementation(libs.arsceneview)
     implementation(libs.firebase.auth)
     implementation(libs.firebase.firestore)
-    implementation(libs.androidx.activity.compose)
+    implementation(libs.firebase.messaging)
     implementation(libs.androidx.appcompat)
-    implementation(libs.androidx.compose.material3)
-    implementation(libs.androidx.compose.material3.adaptive.navigation.suite)
-    implementation(libs.androidx.compose.ui)
-    implementation(libs.androidx.compose.ui.graphics)
-    implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.billing.ktx)
-    implementation(libs.firebase.storage)
     implementation(libs.google.material)
     implementation(libs.google.mlkit.text.recognition)
     testImplementation(libs.junit)
-    androidTestImplementation(platform(libs.androidx.compose.bom))
-    androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(libs.androidx.junit)
-    debugImplementation(libs.androidx.compose.ui.test.manifest)
-    debugImplementation(libs.androidx.compose.ui.tooling)
+}
+
+// Un release nu se mai poate construi accidental semnat cu cheia de debug: cere keystore.properties.
+gradle.taskGraph.whenReady {
+    val wantsRelease = allTasks.any {
+        it.project == project && (it.name.startsWith("assembleRelease") || it.name.startsWith("bundleRelease") || it.name.startsWith("packageRelease"))
+    }
+    if (wantsRelease && !keystoreProps.containsKey("storeFile")) {
+        throw GradleException("Lipsește keystore.properties (storeFile/storePassword/keyAlias/keyPassword): build-ul release nu poate fi semnat.")
+    }
 }

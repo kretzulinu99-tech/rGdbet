@@ -1,6 +1,9 @@
 package com.rgdbet.app.ui
 
+import android.Manifest
 import android.content.Context
+import android.content.pm.ApplicationInfo
+import android.content.pm.PackageManager
 import android.content.Intent
 import android.graphics.Bitmap
 import android.net.Uri
@@ -26,6 +29,8 @@ import com.google.mlkit.vision.text.latin.TextRecognizerOptions
 import com.rgdbet.app.RgdbetApplication
 import com.rgdbet.app.auth.AuthState
 import com.rgdbet.app.databinding.ActivityMainBinding
+import com.rgdbet.app.notify.AppNotifier
+import com.rgdbet.app.ocr.TicketParser
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -35,8 +40,23 @@ import java.io.IOException
 
 class MainActivity : AppCompatActivity() {
 
+    companion object {
+        /** Extra din notificare: "message" sau "friend" → deschide pagina Mesaje. */
+        const val EXTRA_OPEN = "open"
+    }
+
+    private var pendingOpen: String? = null
+
     private lateinit var binding: ActivityMainBinding
     private var filePathCallback: ValueCallback<Array<Uri>>? = null
+
+    /** Starea reală de Premium (Google Play Billing sau flag Firestore). Citită din JS prin isPremiumUser(). */
+    @Volatile private var premiumNow = false
+    private val isDebuggableBuild get() = (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
+
+    private val notifPermissionLauncher = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        binding.webView.evaluateJavascript("window.onNotificationPermission && window.onNotificationPermission($granted)", null)
+    }
 
     private val recognizer = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
 
@@ -49,7 +69,34 @@ class MainActivity : AppCompatActivity() {
     }
 
     private val scanTicketLauncher = registerForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
-        uri?.let { processImageForOCR(it) }
+        if (uri != null) processImageForOCR(uri) else ocrCancelled()
+    }
+
+    /** Poza făcută cu camera pentru scanarea biletului: fișier temporar în cache, expus prin FileProvider. */
+    private var cameraPhotoUri: Uri? = null
+    private val takeTicketPhotoLauncher = registerForActivityResult(ActivityResultContracts.TakePicture()) { ok: Boolean ->
+        val uri = cameraPhotoUri
+        cameraPhotoUri = null
+        if (ok && uri != null) processImageForOCR(uri) else ocrCancelled()
+    }
+
+    private fun ocrCancelled() {
+        binding.webView.evaluateJavascript("if(window.onOCRCancel) window.onOCRCancel();", null)
+    }
+
+    private fun launchTicketCamera() {
+        try {
+            val dir = java.io.File(cacheDir, "ocr").apply { mkdirs() }
+            dir.listFiles()?.forEach { it.delete() }            // nu păstrăm pozele vechi ale biletelor
+            val file = java.io.File.createTempFile("ticket_", ".jpg", dir)
+            val uri = androidx.core.content.FileProvider.getUriForFile(this, "$packageName.fileprovider", file)
+            cameraPhotoUri = uri
+            takeTicketPhotoLauncher.launch(uri)
+        } catch (e: Exception) {
+            cameraPhotoUri = null
+            Toast.makeText(this, "Camera nu poate fi pornită: ${e.message}", Toast.LENGTH_LONG).show()
+            ocrCancelled()
+        }
     }
 
     private val pickAvatarLauncher = registerForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
@@ -97,10 +144,38 @@ class MainActivity : AppCompatActivity() {
         }
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        pendingOpen = intent?.getStringExtra(EXTRA_OPEN)
 
         setupWebView()
         setupBackNavigation()
         observePremiumStatus()
+        observeBillingMessages()
+    }
+
+    /** Mesaje de la Google Play Billing (produs indisponibil, plată în așteptare etc.) arătate utilizatorului. */
+    private fun observeBillingMessages() {
+        val app = application as RgdbetApplication
+        lifecycleScope.launch {
+            app.billingManager.messages.collect { msg -> Toast.makeText(this@MainActivity, msg, Toast.LENGTH_LONG).show() }
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        pendingOpen = intent.getStringExtra(EXTRA_OPEN)
+        openPendingTarget()
+    }
+
+    /** Deschide pagina Mesaje după atingerea unei notificări (când pagina web e deja încărcată). */
+    private fun openPendingTarget() {
+        val t = pendingOpen ?: return
+        if (binding.webView.progress < 100) return
+        pendingOpen = null
+        if (t == "message" || t == "friend") {
+            binding.webView.evaluateJavascript(
+                "(function(){var n=0,i=setInterval(function(){if(typeof navigateTo==='function'){clearInterval(i);navigateTo('messages',document.querySelector('.nav-btn[data-page=\"messages\"]'));}else if(++n>40)clearInterval(i);},250);})();", null)
+        }
     }
 
     private fun observePremiumStatus() {
@@ -112,6 +187,7 @@ class MainActivity : AppCompatActivity() {
             ) { billing, firestore ->
                 billing || firestore
             }.collect { isPremium ->
+                premiumNow = isPremium
                 binding.webView.evaluateJavascript(
                     "if(typeof window.onPremiumStatusChanged === 'function') window.onPremiumStatusChanged($isPremium);",
                     null
@@ -143,10 +219,12 @@ class MainActivity : AppCompatActivity() {
             settings.apply {
                 javaScriptEnabled = true
                 domStorageEnabled = true
-                allowFileAccess = true
-                allowContentAccess = true
+                // Asset-urile (file:///android_asset) se încarcă fără acces la fișierele telefonului;
+                // imaginile din galerie trec prin selectorul nativ, deci nu e nevoie de acces la file:// / content://
+                allowFileAccess = false
+                allowContentAccess = false
                 mediaPlaybackRequiresUserGesture = false
-                mixedContentMode = android.webkit.WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
+                mixedContentMode = android.webkit.WebSettings.MIXED_CONTENT_NEVER_ALLOW
                 cacheMode = android.webkit.WebSettings.LOAD_DEFAULT
                 setSupportZoom(false)
                 builtInZoomControls = false
@@ -158,9 +236,20 @@ class MainActivity : AppCompatActivity() {
             isVerticalScrollBarEnabled = false
 
             webViewClient = object : WebViewClient() {
+                /** Linkurile externe (target=_blank etc.) se deschid în browserul telefonului, nu înlocuiesc aplicația. */
+                override fun shouldOverrideUrlLoading(view: WebView?, request: android.webkit.WebResourceRequest?): Boolean {
+                    val uri = request?.url ?: return false
+                    if (uri.scheme == "file") return false
+                    if (uri.scheme == "https" || uri.scheme == "http") {
+                        try { startActivity(Intent(Intent.ACTION_VIEW, uri)) } catch (_: Exception) { /* niciun browser */ }
+                    }
+                    return true   // blocăm orice altă schemă (intent:, javascript: din linkuri, content: etc.)
+                }
+
                 override fun onPageFinished(view: WebView?, url: String?) {
                     super.onPageFinished(view, url)
                     syncUserToWebView(pageLoaded = true)
+                    openPendingTarget()
                 }
             }
             
@@ -224,8 +313,8 @@ class MainActivity : AppCompatActivity() {
                         provider: ${JSONObject.quote(if (authManager.isGoogleOnlyUser()) "google.com" else "password")},
                         createdAt: existingUser.createdAt || "${System.currentTimeMillis()}",
                         avatar: existingUser.avatar && existingUser.avatar !== '👤' ? existingUser.avatar : (savedAvatar || "👤"),
-                        theme: "neon",
-                        language: "ro"
+                        theme: existingUser.theme || "neon",
+                        language: existingUser.language || "ro"
                     };
                     
                     // Salvăm în toate locațiile posibile folosite de scripturile web
@@ -306,10 +395,12 @@ class MainActivity : AppCompatActivity() {
                 }
                 .addOnFailureListener { e ->
                     Toast.makeText(this, "Eroare scanare: ${e.message}", Toast.LENGTH_SHORT).show()
+                    binding.webView.evaluateJavascript("if(window.onOCRResult) window.onOCRResult(null);", null)
                 }
         } catch (e: IOException) {
             e.printStackTrace()
             Toast.makeText(this, "Nu s-a putut citi imaginea", Toast.LENGTH_SHORT).show()
+            binding.webView.evaluateJavascript("if(window.onOCRResult) window.onOCRResult(null);", null)
         }
     }
 
@@ -351,51 +442,11 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun parseTicketText(text: String): JSONObject {
-        val json = JSONObject()
-        val lines = text.split("\n")
-
-        var totalOdds = 1.0
-        var stake = 0.0
-        var win = 0.0
+        val t = TicketParser.parse(text)
         val events = JSONArray()
-
-        // Regex simple pentru detecție (Superbet, Casa, etc.)
-        val oddsRegex = Regex("""\b(\d+[\.,]\d{2})\b""")
-        val moneyRegex = Regex("""(\d+[\.,]\d{2})\s*(RON|LEI|Lei)""", RegexOption.IGNORE_CASE)
-
-        lines.forEach { line ->
-            // Detecție meciuri (Linii care conțin " - " sau " v ")
-            if (line.contains(" - ") || line.contains(" v ")) {
-                val event = JSONObject()
-                event.put("name", line.trim())
-                event.put("odds", 1.85) // Default if not found on same line
-                events.put(event)
-            }
-
-            // Căutăm miza
-            if (line.contains("Miza", true) || line.contains("Suma", true)) {
-                moneyRegex.find(line)?.let {
-                    stake = it.groupValues[1].replace(",", ".").toDoubleOrNull() ?: 0.0
-                }
-            }
-
-            // Căutăm câștig potențial
-            if (line.contains("Castig", true) || line.contains("Potential", true)) {
-                moneyRegex.find(line)?.let {
-                    win = it.groupValues[1].replace(",", ".").toDoubleOrNull() ?: 0.0
-                }
-            }
-        }
-
-        // Dacă nu am găsit miza prin cuvinte cheie, căutăm ultima sumă mare
-        if (stake == 0.0) stake = 10.0 // Default fallback
-
-        json.put("events", events)
-        json.put("stake", stake)
-        json.put("totalWon", win)
-        json.put("rawText", text) // Pentru debug sau rafinare in JS
-
-        return json
+        t.events.forEach { events.put(JSONObject().put("name", it.name).put("odds", it.odds ?: JSONObject.NULL)) }
+        return JSONObject().put("events", events).put("stake", t.stake).put("totalWon", t.totalWon)
+            .put("totalOdds", t.totalOdds).put("rawText", text)
     }
 
     /** Interfață pentru a fi apelată din JavaScript (WebView) */
@@ -469,6 +520,10 @@ class MainActivity : AppCompatActivity() {
         @JavascriptInterface
         fun logout() {
             val app = mContext.applicationContext as RgdbetApplication
+            // scoatem tokenul FCM cât timp mai suntem autentificați (max 3 s), apoi ieșim din cont
+            kotlinx.coroutines.runBlocking {
+                kotlinx.coroutines.withTimeoutOrNull(3000) { com.rgdbet.app.push.PushTokens.unregisterCurrent() }
+            }
             app.authManager.logout()
             
             if (mContext is MainActivity) {
@@ -478,6 +533,7 @@ class MainActivity : AppCompatActivity() {
                                 "localStorage.removeItem('rgd_session'); " +
                                 "localStorage.removeItem('rgb_session'); " +
                                 "localStorage.removeItem('rgb_user'); " +
+                                "localStorage.removeItem('rgd_user'); " +
                                 "})();",
                         null
                     )
@@ -525,6 +581,12 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
+        /** Scanare cu camera: face poza biletului, apoi o citește cu ML Kit. */
+        @JavascriptInterface
+        fun startOCRCamera() {
+            runOnUiThread { launchTicketCamera() }
+        }
+
         @JavascriptInterface
         fun selectAvatarFromPhone() {
             runOnUiThread {
@@ -565,16 +627,33 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
+        /** Starea reală de Premium: Google Play Billing / Firestore. Build-urile de debug (dezvoltare) rămân deblocate. */
         @JavascriptInterface
-        fun getAiKey(): String {
-            // Returnăm cheia validă din proiect
-            return "AIzaSyCxhvk4QcFsdP9yZdJzjvQ6uAUo1Qv7rXc"
+        fun isPremiumUser(): Boolean {
+            val act = mContext as? MainActivity ?: return false
+            return act.premiumNow || act.isDebuggableBuild
+        }
+
+        /** Notificările sistemului: pe Android 13+ cer permisiunea POST_NOTIFICATIONS. */
+        @JavascriptInterface
+        fun notificationsEnabled(): Boolean = AppNotifier.canNotify(mContext)
+
+        @JavascriptInterface
+        fun requestNotificationPermission() {
+            val act = mContext as? MainActivity ?: return
+            act.runOnUiThread {
+                if (Build.VERSION.SDK_INT >= 33 &&
+                    act.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                    act.notifPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                } else {
+                    act.binding.webView.evaluateJavascript("window.onNotificationPermission && window.onNotificationPermission(true)", null)
+                }
+            }
         }
 
         @JavascriptInterface
-        fun isPremiumUser(): Boolean {
-            // Deblocat complet la cererea ta
-            return true
+        fun showNotification(title: String, body: String) {
+            AppNotifier.show(mContext, title.take(80), body.take(200))
         }
     }
 }

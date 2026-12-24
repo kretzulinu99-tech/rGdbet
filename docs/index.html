@@ -18,6 +18,11 @@
   <link rel="stylesheet" href="home-text.css?v=2"/>
   <link rel="stylesheet" href="profile-season.css?v=4"/>
   <link rel="stylesheet" href="nav-neon.css?v=2"/>
+  <link rel="stylesheet" href="lab-futuro.css?v=1"/>
+  <link rel="stylesheet" href="sim-futuro.css?v=1"/>
+  <link rel="stylesheet" href="vendor/fonts-themes.css"/>
+  <link rel="stylesheet" href="themes-futuro.css?v=1"/>
+  <link rel="stylesheet" href="themes-scenes.css?v=1"/>
 </head>
 <body class="theme-neon mode-standard splash-active" data-page="home">
 
@@ -984,7 +989,8 @@ function closeMessagesPanel() {
 }
 </script>
 <script>
-if ('serviceWorker' in navigator) {
+/* Service Worker doar pe http(s): în aplicația Android pagina rulează din file:///android_asset, unde nu e permis. */
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('./sw.js').then(reg => {
       console.log('[PWA] Service Worker registered with scope:', reg.scope);
@@ -1018,8 +1024,10 @@ if ('serviceWorker' in navigator) {
 <script src="social-feed.js?v=4"></script>
 <script src="streak-effects.js"></script>
 <script src="script.js?v=17.0"></script>
+<script src="ticket-ocr.js?v=1"></script>
 <script src="simulator.js?v=2"></script>
 <script src="themes.js"></script>
+<script src="theme-engine.js?v=1"></script>
 <script src="streak-mode.js"></script>
 <script src="streak-theme.js?v=1"></script>
 <script src="cloud-sync.js"></script>

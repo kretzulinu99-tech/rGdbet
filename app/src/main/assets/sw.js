@@ -1,18 +1,44 @@
-const CACHE_NAME = 'rgdbet-v17.43-cache';
+const CACHE_NAME = 'rgdbet-v48.4-cache';
+/* Lista e generată din fișierele din assets (fără video/fonturi mari). Activ doar pe http(s) — nu pe file:///android_asset. */
 const ASSETS = [
   './',
   './index.html',
-  './style.css',
-  './script.js',
-  './social.js',
-  './social-feed.js',
-  './social-sync.js',
-  './identity.js',
-  './account-verify.js',
   './account-export.js',
-  './i18n.js',
+  './account-verify.js',
+  './addbet_bg.webp',
+  './age-gate.js',
+  './auth-extras.js',
+  './auth.js',
+  './badges.js',
+  './bh-info.js',
+  './bio.js',
+  './cloud-sync.js',
+  './dna-engine.js',
+  './entitlements.js',
+  './feedback.js',
+  './firebase-auth.js',
+  './gambling-test.js',
+  './gamification.js',
+  './home-text.css',
+  './lab-futuro.css',
+  './sim-futuro.css',
+  './themes-futuro.css',
+  './themes-scenes.css',
+  './theme-engine.js',
+  './vendor/fonts-themes.css',
+  './vendor/fonts/audiowide-latin-ext.woff2',
+  './vendor/fonts/audiowide-latin.woff2',
+  './vendor/fonts/cinzel-latin-ext.woff2',
+  './vendor/fonts/cinzel-latin.woff2',
+  './vendor/fonts/oswald-latin-ext.woff2',
+  './vendor/fonts/oswald-latin.woff2',
+  './vendor/fonts/quicksand-latin-ext.woff2',
+  './vendor/fonts/quicksand-latin.woff2',
+
   './i18n-auto.js',
   './i18n-d1.js',
+  './i18n-d10.js',
+  './i18n-d11.js',
   './i18n-d2.js',
   './i18n-d3.js',
   './i18n-d4.js',
@@ -21,28 +47,53 @@ const ASSETS = [
   './i18n-d7.js',
   './i18n-d8.js',
   './i18n-d9.js',
-  './i18n-d10.js',
-  './i18n-d11.js',
-  './profile-season.css',
-  './nav-neon.css',
-  './profile-season.js',
-  './profile-futuro.css',
+  './i18n.js',
+  './identity.js',
   './messages-futuro.css',
-  './home-text.css',
-  './simulator.js',
-  './auth-extras.js',
-  './user-data.js',
-  './themes.js',
+  './messages.js',
+  './nav-neon.css',
   './notifications.js',
-  './gamification.js',
-  './feedback.js'
+  './premium.js',
+  './profile-futuro.css',
+  './profile-futuro.js',
+  './profile-season.css',
+  './profile-season.js',
+  './profile-viewer.js',
+  './quests.js',
+  './rGdbet_bg.webp',
+  './script.js',
+  './simulator.js',
+  './simulator_bg.webp',
+  './slots.js',
+  './social-feed.js',
+  './social-sync.js',
+  './social.js',
+  './social_bg.webp',
+  './streak-effects.js',
+  './streak-mode.js',
+  './streak-theme.js',
+  './style.css',
+  './themes.js',
+  './ticket-ocr.js',
+  './upgrade.css',
+  './upgrade.js',
+  './user-data.js',
+  './utils.js',
+  './vendor/chart.umd.min.js',
+  './vendor/confetti.browser.min.js',
+  './vendor/fa/all.min.css',
+  './vendor/firebase/firebase-app-compat.js',
+  './vendor/firebase/firebase-auth-compat.js',
+  './vendor/firebase/firebase-firestore-compat.js',
+  './vendor/fonts.css'
 ];
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
-      return cache.addAll(ASSETS);
+      // un fișier lipsă nu mai blochează instalarea întregului cache
+      return Promise.all(ASSETS.map((u) => cache.add(u).catch(() => null)));
     })
   );
 });
@@ -63,8 +114,8 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   event.respondWith(
-    caches.match(event.request).then((response) => {
-      return response || fetch(event.request).catch(() => response);
+    caches.match(event.request, { ignoreSearch: true }).then((response) => {
+      return response || fetch(event.request);
     })
   );
 });

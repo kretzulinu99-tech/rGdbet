@@ -37,6 +37,8 @@
 
   function tone(c, { f, f2, t0 = 0, dur = 0.3, type = 'sine', vol = 0.12, attack = 0.005, vib }) {
     const o = c.createOscillator(), g = c.createGain(), now = c.currentTime + t0;
+    const P = window.RG_SFX;                          // profil de sunet al temei (theme-engine.js); null = Cyber Neon, neschimbat
+    if (P) { f *= P.mult || 1; if (f2) f2 *= P.mult || 1; vol *= P.vol || 1; if (P.type && type === 'triangle') type = P.type; }
     o.type = type; o.frequency.setValueAtTime(f, now);
     if (f2) o.frequency.exponentialRampToValueAtTime(f2, now + dur);
     if (vib) { const l = c.createOscillator(), lg = c.createGain(); l.frequency.value = vib.rate; lg.gain.value = vib.depth; l.connect(lg); lg.connect(o.frequency); l.start(now); l.stop(now + dur + 0.05); }
@@ -74,6 +76,12 @@
       tone(c, { f: 990, t0: 0.09, dur: 0.2, vol: 0.09, type: 'sine' });
     },
     /* obiectiv atins: arpegiu triumfal + casierie */
+    /* schimbare de temă: swoosh scurt + acord, diferit per temă */
+    theme(c, id) {
+      const seq = { obsidian: [392, 523, 659], emerald: [440, 554, 659, 880], inferno: [110, 165, 220], vortex: [523, 784, 1175, 1568] }[id] || [440, 660];
+      seq.forEach((f, i) => tone(c, { f, f2: f * 1.5, t0: i * 0.09, dur: 0.4, vol: 0.08, type: id === 'inferno' ? 'sawtooth' : 'sine' }));
+      noise(c, { dur: 0.35, vol: 0.05, hp: id === 'inferno' ? 700 : 3000 });
+    },
     goal(c) {
       [523, 659, 784, 1047].forEach((f, i) => tone(c, { f, t0: i * 0.11, dur: 0.35, vol: 0.1, type: 'triangle' }));
       setTimeout(() => { if (soundOn()) sfx.cash(c); }, 450);
@@ -86,6 +94,7 @@
     win()         { play('cash');    vibrate([90, 60, 90, 60, 220]); },
     message()     { play('pop');     vibrate(45); },
     goal()        { play('goal');    vibrate([120, 70, 120, 70, 120, 70, 320]); },
+    theme(id)     { if (!soundOn()) return; const c = ac(); if (c) try { sfx.theme(c, id); } catch (e) {} vibrate(id === 'inferno' ? [40, 30, 90] : 35); },
     isSound: soundOn, isHaptic: hapticOn,
     toggle(kind) {
       const k = kind === 'sound' ? 'rgb_fx_sound' : 'rgb_fx_haptic';

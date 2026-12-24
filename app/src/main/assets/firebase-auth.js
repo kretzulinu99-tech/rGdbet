@@ -26,7 +26,9 @@ window.fbLoadSDK = function() {
   if (Date.now() < _sdkNextTry) return Promise.reject(new Error('sdk-backoff'));
   _sdkP = new Promise((resolve, reject) => {
     if (FIREBASE_CONFIG.apiKey.includes('API_KEY')) { console.warn('[Firebase] Config demo activat.'); resolve(); return; }
-    const BASE = 'https://www.gstatic.com/firebasejs/10.12.0/';
+    // SDK-ul e inclus în aplicație (vendor/firebase) ca să funcționeze și când CDN-ul e inaccesibil; CDN-ul rămâne rezervă.
+    const LOCAL = 'vendor/firebase/';
+    const CDN = 'https://www.gstatic.com/firebasejs/10.12.0/';
     const added = [];
     let settled = false, timer = null;
     const fail = (why) => {
@@ -47,13 +49,14 @@ window.fbLoadSDK = function() {
         resolve();
       } catch (e) { fail((e && e.message) || 'sdk-init'); }
     };
-    const load = (file) => new Promise((res, rej) => {
+    const loadFrom = (base, file) => new Promise((res, rej) => {
       const sc = document.createElement('script');
-      sc.src = BASE + file; sc.async = true;
+      sc.src = base + file; sc.async = true;
       sc.onload = () => res();
-      sc.onerror = () => rej(new Error('sdk-load:' + file));
+      sc.onerror = () => { try { sc.remove(); } catch (e) {} rej(new Error('sdk-load:' + file)); };
       added.push(sc); document.head.appendChild(sc);
     });
+    const load = (file) => loadFrom(LOCAL, file).catch(() => loadFrom(CDN, file));
     timer = setTimeout(() => fail('sdk-timeout'), 20000);
     const have = () => window.firebase && firebase.auth && firebase.firestore;
     if (have()) { finish(); return; }

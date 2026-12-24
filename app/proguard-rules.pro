@@ -1,24 +1,20 @@
 # --- rGdbet Proguard Rules ---
+# Bibliotecile Firebase / Play Services / ML Kit / Billing își aduc propriile reguli (consumer rules),
+# deci nu le mai păstrăm integral: R8 poate reduce din nou APK-ul.
 
-# Păstrăm interfața JavaScript pentru WebView (CRITIC!)
+# Podul JavaScript al WebView-ului: metodele @JavascriptInterface trebuie să-și păstreze numele
 -keepattributes JavascriptInterface
 -keepclassmembers class * {
     @android.webkit.JavascriptInterface <methods>;
 }
+-keep class com.rgdbet.app.ui.MainActivity$WebAppInterface { *; }
 
-# Păstrăm clasele de model folosite de JSON (pentru a preveni redenumirea câmpurilor)
--keepclassmembers class ** {
-    @com.google.gson.annotations.SerializedName <fields>;
+# Activitățile sunt păstrate de AAPT din manifest; view-urile custom folosite din XML:
+-keep class com.rgdbet.app.ui.Neon* { *; }
+-keep class com.rgdbet.app.ui.*View { <init>(...); }
+
+# Modele serializate prin Firestore (fără acces prin reflecție dacă folosim Map-uri; păstrăm ca precauție)
+-keepclassmembers class com.rgdbet.app.** {
+    @com.google.firebase.firestore.PropertyName <fields>;
+    @com.google.firebase.firestore.PropertyName <methods>;
 }
-
-# Firebase & Google Play Services
--keep class com.google.firebase.** { *; }
--keep class com.google.android.gms.** { *; }
-
-# ML Kit Text Recognition
--keep class com.google.mlkit.vision.** { *; }
-
-# Prevent shrinking of the app name and resources used by the native side
--keep class com.rgdbet.app.ui.** { *; }
--keep class com.rgdbet.app.auth.** { *; }
--keep class com.rgdbet.app.billing.** { *; }

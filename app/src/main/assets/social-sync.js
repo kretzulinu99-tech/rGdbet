@@ -47,6 +47,15 @@
   function meKey() { try { var m = getCurrentUser(); return m && m.username ? window.rgSafeUser(m.username).toLowerCase() : ''; } catch (e) { return ''; } }
 
   /* profil public = cont local (fără parole) îmbinat cu cache-ul din cloud */
+  /* Bifa de abonat: o scrie DOAR serverul (Cloud Function verifyPremium, după verificarea la Google Play) în users/{nume}.pro.
+     Pentru contul meu folosesc verdictul serverului primit prin pod; până răspunde (sau offline) rămâne ultima valoare cunoscută,
+     deci bifa nu clipește la pornire. Fără aplicația Android (web) nu există abonament → fără bifă. */
+  function myPro(k) {
+    var key = 'rgb_pro_' + k, v = '';
+    try { if (window.Android && typeof window.Android.getProVerified === 'function') v = window.Android.getProVerified(); } catch (e) {}
+    if (v === '1' || v === '0') { try { localStorage.setItem(key, v); } catch (e) {} return v === '1'; }
+    try { return localStorage.getItem(key) === '1'; } catch (e) { return false; }
+  }
   window.rgPublicUser = function (name) {
     var k = lowerKey(name); if (!k) return null;
     var loc = localUsers()[k], c = readC()[k];
@@ -63,7 +72,7 @@
       createdAt: (loc && loc.createdAt) || (c && c.createdAt) || null,
       lastSeen: (c && c.lastSeen) || 0,
       /* bifa: contul meu — starea reală din Google Play; ceilalți — steagul publicat de ei */
-      pro: mine ? !!(typeof window.isPremium === 'function' && window.isPremium()) : !!(c && c.pro === true)
+      pro: mine ? myPro(k) : !!(c && c.pro === true)
     };
   };
   window.rgPublicUsers = function () {
@@ -154,8 +163,7 @@
       xp: parseInt(localStorage.getItem('rgb_xp'), 10) || 0,
       bio: String(me.bio || '').slice(0, 300),
       createdAt: created ? String(created).slice(0, 40) : null,
-      uid: fbAuth.currentUser.uid,
-      pro: !!(typeof window.isPremium === 'function' && window.isPremium())
+      uid: fbAuth.currentUser.uid
     };
     var h = JSON.stringify(payload);
     if (force !== true && h === lastHash && Date.now() - lastAt < 30 * 60 * 1000) return;

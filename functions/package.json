@@ -1,12 +1,13 @@
 {
   "name": "rgdbet-functions",
-  "description": "Notificări push (FCM) pentru mesaje și cereri de prietenie",
+  "description": "Notificări push (FCM) și verificarea abonamentului Premium pe server",
   "private": true,
   "main": "index.js",
   "engines": { "node": "20" },
   "scripts": { "deploy": "firebase deploy --only functions" },
   "dependencies": {
     "firebase-admin": "^12.7.0",
-    "firebase-functions": "^6.1.0"
+    "firebase-functions": "^6.1.0",
+    "googleapis": "^144.0.0"
   }
 }

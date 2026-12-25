@@ -75,7 +75,7 @@ service cloud.firestore {
           && (!('username' in d) || (validName(d.username) && d.username.lower() == userId))
           && (!('usernameLower' in d) || d.usernameLower == userId)
           && (!('uid' in d) || d.uid == request.auth.uid)
-          && (!('pro' in d) || d.pro is bool)   /* bifa de abonat Premium (publicată din aplicație, după Google Play Billing) */
+          && (!('pro' in d) || d.pro is bool)   /* bifa de abonat Premium (scrisă doar de server) */
           && (!('xp' in d) || (d.xp is number && d.xp >= 0 && d.xp < 100000000))
           && (!('avatar' in d) || sizeOk(d.avatar, 120000))
           && (!('bio' in d) || sizeOk(d.bio, 300));
@@ -97,9 +97,11 @@ service cloud.firestore {
           && d.get('premiumUpdatedAt', null) == resource.data.get('premiumUpdatedAt', null);
       }
       allow read: if authed();
-      allow create: if (isUser(userId) && lowerName(userId) && profileOk(request.resource.data))
+      /* `pro` (bifa de abonat) o scrie DOAR serverul (funcția verifyPremium, Admin SDK): clientul nu o poate crea, schimba sau șterge */
+      allow create: if (isUser(userId) && lowerName(userId) && profileOk(request.resource.data) && !('pro' in request.resource.data))
         || (authed() && userId == request.auth.uid && accountCreateOk(request.resource.data));
-      allow update: if (isUser(userId) && profileOk(request.resource.data))
+      allow update: if (isUser(userId) && profileOk(request.resource.data)
+            && request.resource.data.get('pro', null) == resource.data.get('pro', null))
         || (authed() && userId == request.auth.uid && accountUpdateOk(request.resource.data));
       /* ștergerea contului (cerință Google Play): proprietarul își poate șterge profilul public și documentul de cont */
       allow delete: if isUser(userId) || (authed() && userId == request.auth.uid);
@@ -261,6 +263,10 @@ service cloud.firestore {
         && request.resource.data.postId is string && request.resource.data.postId.size() <= 80
         && request.resource.data.ts is number;
     }
+
+    /* Starea abonamentului și tokenurile de achiziție: doar Cloud Functions (Admin SDK); clienții nu au acces */
+    match /premium_status/{uid} { allow read, write: if false; }
+    match /premium_tokens/{uid} { allow read, write: if false; }
 
     /* Copia de siguranță a contului: doar proprietarul (după uid) */
     match /user_data/{uid} {

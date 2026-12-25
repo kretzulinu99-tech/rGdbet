@@ -15,6 +15,8 @@ import com.android.billingclient.api.PurchasesUpdatedListener
 import com.android.billingclient.api.QueryProductDetailsParams
 import com.android.billingclient.api.QueryPurchasesParams
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.functions.FirebaseFunctions
+import kotlinx.coroutines.tasks.await
 import java.security.MessageDigest
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -42,6 +44,13 @@ class BillingManager(private val context: Context) : PurchasesUpdatedListener {
     private val _isPremium = MutableStateFlow(false)
     val isPremium = _isPremium.asStateFlow()
 
+    /** Verdictul SERVERULUI (Cloud Function verifyPremium → Google Play Developer API) despre abonamentul contului curent; null = încă necunoscut.
+     *  Doar acesta decide bifa publică (nu starea locală din Billing și nu build-urile de debug). */
+    private val _proVerified = MutableStateFlow<Boolean?>(null)
+    val proVerified = _proVerified.asStateFlow()
+    private var lastSyncKey = ""
+    private var lastSyncAt = 0L
+
     private val scope = CoroutineScope(Dispatchers.IO)
 
     /** Mesaje pentru utilizator (produs indisponibil, plată în așteptare...). Afișate de MainActivity. */
@@ -67,6 +76,8 @@ class BillingManager(private val context: Context) : PurchasesUpdatedListener {
         // schimbare de cont: starea Premium a contului anterior nu se păstrează; se recalculează pentru contul nou
         FirebaseAuth.getInstance().addAuthStateListener {
             _isPremium.value = false
+            _proVerified.value = null
+            lastSyncKey = ""
             if (billingClient.isReady) checkCurrentPurchases()
         }
     }
@@ -201,6 +212,29 @@ class BillingManager(private val context: Context) : PurchasesUpdatedListener {
         }
     }
 
+    /**
+     * Trimite tokenul de achiziție la server, care îl verifică la Google Play și scrie bifa publică (`pro`).
+     * Fără token (nu există abonament) cere ștergerea bifei. Se repetă doar la schimbare sau la 6 ore; la eșec de rețea se reîncearcă la următoarea verificare.
+     */
+    private fun syncServerPremium(token: String?) {
+        val uid = FirebaseAuth.getInstance().currentUser?.uid ?: return
+        val key = uid + ":" + (token ?: "-")
+        val now = System.currentTimeMillis()
+        if (key == lastSyncKey && now - lastSyncAt < 6 * 3600_000L) return
+        lastSyncKey = key; lastSyncAt = now
+        scope.launch {
+            try {
+                val r = FirebaseFunctions.getInstance("europe-west1").getHttpsCallable("verifyPremium")
+                    .call(hashMapOf<String, Any?>("token" to token)).await()
+                val active = (r.data as? Map<*, *>)?.get("active") as? Boolean ?: false
+                if (FirebaseAuth.getInstance().currentUser?.uid == uid) _proVerified.value = active
+            } catch (e: Exception) {
+                Log.w(TAG, "verifyPremium: ${e.message}")
+                lastSyncKey = ""     // se reîncearcă la următoarea verificare
+            }
+        }
+    }
+
     /** Sursa unică de adevăr pentru Premium: abonamentele active din Google Play, legate de contul Rgdbet curent. */
     fun checkCurrentPurchases() {
         val params = QueryPurchasesParams.newBuilder().setProductType(BillingClient.ProductType.SUBS).build()
@@ -211,6 +245,7 @@ class BillingManager(private val context: Context) : PurchasesUpdatedListener {
             mine.filter { it.purchaseState == Purchase.PurchaseState.PURCHASED && !it.isAcknowledged }.forEach { handlePurchase(it) }
             val hasPremium = mine.any { it.purchaseState == Purchase.PurchaseState.PURCHASED }
             _isPremium.value = hasPremium   // fals și la expirare / altă achiziție / alt cont
+            syncServerPremium(mine.firstOrNull { it.purchaseState == Purchase.PurchaseState.PURCHASED }?.purchaseToken)
             Log.d(TAG, "Premium status check: $hasPremium")
         }
     }

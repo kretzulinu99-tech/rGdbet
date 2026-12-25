@@ -190,6 +190,13 @@ class MainActivity : AppCompatActivity() {
                 )
             }
         }
+        // verdictul serverului pentru bifa publică: actualizează interfața imediat ce sosește
+        lifecycleScope.launch {
+            app.billingManager.proVerified.collect { v ->
+                if (v != null) binding.webView.evaluateJavascript(
+                    "(function(){try{if(typeof rgPublicUser==='function'&&typeof buildProfilePage==='function')buildProfilePage();}catch(e){}})();", null)
+            }
+        }
     }
 
     override fun onDestroy() {
@@ -649,6 +656,13 @@ class MainActivity : AppCompatActivity() {
             runOnUiThread {
                 app.billingManager.launchBillingFlow(this@MainActivity)
             }
+        }
+
+        /** Verdictul serverului despre abonament (pentru bifa publică): "1" activ, "0" inactiv, "" încă necunoscut. */
+        @JavascriptInterface
+        fun getProVerified(): String {
+            val app = mContext.applicationContext as RgdbetApplication
+            return when (app.billingManager.proVerified.value) { true -> "1"; false -> "0"; null -> "" }
         }
 
         /** Prețul real al abonamentului, cum îl afișează Google Play (moneda utilizatorului, taxe incluse); gol dacă încă nu s-a încărcat. */

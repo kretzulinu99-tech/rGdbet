@@ -33,3 +33,8 @@
 - Verificat: disclaimer 18+ si „nu este operator de jocuri de noroc / nu detine licenta ONJN" (index.html, termeni.html), sectiune Joc responsabil (7.x) cu jocresponsabil.ro, linkuri jocresponsabil.ro + onjn.gov.ro in app, test de joc responsabil, interzicere reclame la operatori nelicentiati in termeni. Zero nume/linkuri de case de pariuri in cod. PLAY_STORE_TEXTE.md: categorie Sport/Unelte, 18+, raspuns „fara jocuri de noroc cu bani reali".
 - Adaugat pe ecranul de consimtamant (inainte de cont) mesajul de joc responsabil + link jocresponsabil.ro (autoLink).
 - Nota pentru Play Console: la chestionarul de rating raspunde ca aplicatia nu permite pariuri cu bani reali; daca intreaba de pariuri simulate/evidenta, raspunsul din PLAY_STORE_TEXTE.md (linia 111) e cel pregatit.
+
+## Iteratia 7 (Q1)
+- Verificat in cod: animatia de sezon din profil (profile-season.js: 30 fps, pauza la document.hidden si cand pagina nu e activa, auto-degradare a particulelor daca un cadru costa >5 ms, reduced-motion); stratul de teme (fx-paused la visibilitychange); graficul 3D (oprit cand nu e vizibil); streak-effects (rAF oprit la deactivate); confetti cu particleCount moderat; onDestroy cu destroy() WebView.
+- Reparat: MainActivity nu apela webView.onPause()/onResume() -> animatiile/randarea continuau in fundal; adaugat. WebView scos din parinte inainte de destroy() (scurgere de memorie). onResume nu mai poate crapa daca activitatea s-a inchis devreme din onCreate (binding neinitializat).
+- NU modificat (preferinta utilizatorului: fara schimbari de aspect pentru performanta): CSS cu ~74 animatii infinite si ~57 backdrop-filter/blur in style.css. Risc de lag pe telefoane slabe; de testat pe un dispozitiv real si, daca e nevoie, de decis impreuna.

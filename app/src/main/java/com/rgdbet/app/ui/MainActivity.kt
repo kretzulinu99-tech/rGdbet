@@ -200,13 +200,22 @@ class MainActivity : AppCompatActivity() {
         binding.webView.apply {
             stopLoading()
             removeJavascriptInterface("Android")
+            (parent as? android.view.ViewGroup)?.removeView(this)   // fără referință la WebView din ierarhia de view-uri (scurgere de memorie)
             destroy()
         }
         super.onDestroy()
     }
 
+    /** Aplicația în fundal: WebView-ul își oprește randarea și animațiile (baterie, GPU); la revenire reia. */
+    override fun onPause() {
+        if (::binding.isInitialized) binding.webView.onPause()
+        super.onPause()
+    }
+
     override fun onResume() {
         super.onResume()
+        if (!::binding.isInitialized) return
+        binding.webView.onResume()
         syncUserToWebView()
         (application as RgdbetApplication).billingManager.checkCurrentPurchases()
     }

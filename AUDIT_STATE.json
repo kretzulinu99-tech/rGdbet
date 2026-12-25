@@ -50,7 +50,8 @@
       "id": "Q1",
       "domain": "qa",
       "title": "Animații (bilet câștigător, teme anotimpuri) fără lag; leak-uri; race conditions",
-      "status": "pending"
+      "status": "done",
+      "note": "Verificat prin cod; fara profilare pe dispozitiv."
     },
     {
       "id": "Q2",

@@ -4,7 +4,7 @@
 .target-card.goal3d {
   --g: var(--target-glow, #00faff);
   position: relative; text-align: left; padding: 14px 16px 16px;
-  background: linear-gradient(160deg, rgba(4, 16, 34, .92), rgba(2, 8, 20, .96)) !important;
+  background: linear-gradient(160deg, rgba(4, 16, 34, .45), rgba(2, 8, 20, .55)) !important;
   border: 1px solid rgba(0, 250, 255, .28) !important;
   transform: perspective(800px) rotateX(var(--g3x, 0deg)) rotateY(var(--g3y, 0deg));
   transform-style: preserve-3d;
@@ -100,9 +100,11 @@
 .goal3d .target-text-overlay { z-index: 5; font-size: 10px; letter-spacing: 1.4px; text-shadow: 0 1px 4px rgba(0, 0, 0, .95); }
 
 /* stări */
-.goal3d.g3-done { --g: #ffd24a; border-color: rgba(255, 210, 74, .65) !important; }
-.goal3d.g3-done .g3-edge { border-color: rgba(255, 210, 74, .8); box-shadow: 0 0 26px rgba(255, 210, 74, .45), inset 0 0 24px rgba(255, 210, 74, .14); }
 .goal3d.g3-neg { --g: #ff3366; }
+/* peste 80%: bara și inelul trec pe nuanță de verde */
+.target-card.goal3d.g3-high { --g: #19e68c; border-color: rgba(25, 230, 140, .55) !important; }
+.target-card.goal3d.g3-high .progress-fill { background: linear-gradient(180deg, rgba(255, 255, 255, .5) 0%, rgba(255, 255, 255, .06) 46%, rgba(0, 0, 0, .28) 100%), linear-gradient(90deg, #0fbf73, #3dffa6) !important; }
+.target-card.goal3d.g3-high .g3-edge { border-color: rgba(25, 230, 140, .7); box-shadow: 0 0 18px rgba(25, 230, 140, .35), inset 0 0 20px rgba(25, 230, 140, .1); }
 
 
 .goal3d.g3-off *, .goal3d.g3-off *::before, .goal3d.g3-off *::after { animation-play-state: paused !important; }

@@ -46,6 +46,7 @@
       card.style.setProperty('--p', (shownPct / 100).toFixed(4));
       if (glow) card.style.setProperty('--target-glow', glow);
       card.classList.toggle('g3-done', rawPct >= 100);
+      card.classList.toggle('g3-high', rawPct > 80);
       card.classList.toggle('g3-neg', rawPct < 0);
       setPct(Math.max(0, shownPct), 700);
     }

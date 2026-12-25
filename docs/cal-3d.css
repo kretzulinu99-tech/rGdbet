@@ -2,7 +2,7 @@
    Doar transform/opacity în animațiile continue (GPU) → fără lag. Accent: cyan (urmează tema prin --t1-rgb). */
 #profit-calendar-section.form-card {
   --c: var(--t1-rgb, 0, 212, 255);
-  background: radial-gradient(120% 90% at 50% 0%, rgba(var(--c), .12), transparent 60%), linear-gradient(180deg, rgba(3, 12, 26, .96), rgba(2, 6, 16, .98)) !important;
+  background: radial-gradient(120% 90% at 50% 0%, rgba(var(--c), .1), transparent 60%), linear-gradient(180deg, rgba(3, 12, 26, .42), rgba(2, 6, 16, .5)) !important;
   border: 1px solid rgba(var(--c), .3) !important;
   display: block !important; padding: 16px 14px 18px !important; perspective: 900px !important; overflow: hidden !important;
 }
@@ -28,7 +28,7 @@
 #profit-calendar-section .cal-grid {
   position: relative; gap: 6px; padding: 10px 8px 12px; border-radius: 14px; transform-style: preserve-3d;
   transform: rotateX(17deg); transform-origin: 50% 8%;
-  background: linear-gradient(180deg, rgba(var(--c), .1), rgba(var(--c), .02)); border: 1px solid rgba(var(--c), .25);
+  background: linear-gradient(180deg, rgba(var(--c), .06), rgba(var(--c), .01)); border: 1px solid rgba(var(--c), .22);
   box-shadow: 0 22px 26px -14px rgba(0, 0, 0, .9), 0 0 24px rgba(var(--c), .12);
   background-image: linear-gradient(rgba(var(--c), .06) 1px, transparent 1px), linear-gradient(90deg, rgba(var(--c), .06) 1px, transparent 1px);
   background-size: 18px 18px;
@@ -40,7 +40,7 @@
 }
 #profit-calendar-section .cal-cell {
   position: relative; border-radius: 9px; border: 1px solid rgba(255, 255, 255, .07); color: rgba(255, 255, 255, .78); font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 13px;
-  background: linear-gradient(160deg, rgba(255, 255, 255, .07), rgba(0, 0, 0, .35)); transform: translateZ(0); 
+  background: linear-gradient(160deg, rgba(255, 255, 255, .06), rgba(0, 0, 0, .2)); transform: translateZ(0); 
 }
 #profit-calendar-section .cal-cell.empty { background: none; border: 0; box-shadow: none;  }
 #profit-calendar-section .cal-profit {

@@ -8,12 +8,13 @@
 (function () {
   'use strict';
   var GREEN = '0,255,157', RED = '255,51,102';
-  var reduce = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  /* mod economic: fără buclă continuă, particule, cometă sau scanare; se redesenează doar la intrare de date / tragere (anti-lag) */
+  var reduce = true;
   var CAM = 3.0, F = 3.0, FL = -0.5, WALL = 0.75, ZF = -0.12, ZB = 0.12, ZC = 0.38;
   var st = {
     host: null, cv: null, c: null, w: 0, h: 0, dpr: 1, d: null, sig: '', geo: null,
     yaw: -0.5, yawBase: -0.5, yawVel: 0, drag: false, lastX: 0, moved: false, lastInter: -10, lastTap: 0,
-    ptr: null, ptrT: 0, born: 0, grow: 0, run: false, raf: 0, vis: true, last: 0, ft: 16, q: 1, slow: 0,
+    ptr: null, ptrT: 0, born: 0, grow: 0, run: false, raf: 0, vis: true, last: 0, ft: 16, q: 0.4, slow: 0,
     parts: [], acc: '0,250,255', frameNo: 0, hint: 1, scan: null
   };
   var tr = { cy: 1, sy: 0, cp: 1, sp: 0, cx: 0, cy0: 0, U: 1 };
@@ -363,7 +364,7 @@
   function resize() {
     if (!st.host) return;
     var r = st.host.getBoundingClientRect(); if (!r.width || !r.height) return;
-    st.dpr = Math.min(2, window.devicePixelRatio || 1); st.w = Math.round(r.width); st.h = Math.round(r.height);
+    st.dpr = Math.min(1.5, window.devicePixelRatio || 1); st.w = Math.round(r.width); st.h = Math.round(r.height);
     st.cv.width = Math.round(st.w * st.dpr); st.cv.height = Math.round(st.h * st.dpr);
     kick(); if (reduce) { setCam(); draw(performance.now() / 1000); }
   }

@@ -745,8 +745,9 @@ function scheduleRender() {
           const now = new Date();
           const currentMonth = now.toISOString().slice(0, 7); // "YYYY-MM"
           const monthlyBets = bets.filter(b => b.date && b.date.startsWith(currentMonth));
+          const usedThisMonth = monthlyBets.length + deletedInMonth(currentMonth);   // biletele șterse contează în continuare
 
-          if (monthlyBets.length >= 20) {
+          if (usedThisMonth >= 20) {
             if (typeof showMsgToast === 'function') {
                 showMsgToast('Ai atins limita de 20 bilete/lună (Cont FREE)', 'error');
             } else {
@@ -903,6 +904,36 @@ function scheduleRender() {
         }
       }
 
+      /* ── Ștergerea biletelor ──
+         rgb_deleted_bets = { id: 'YYYY-MM' }: păstrează doar luna, ca limita lunară să nu poată fi ocolită,
+         iar sincronizarea (cloud-sync.js) să nu readucă biletul de pe alt dispozitiv. */
+      function deletedBets() {
+        try { const d = JSON.parse(localStorage.getItem('rgb_deleted_bets') || '{}'); return d && typeof d === 'object' && !Array.isArray(d) ? d : {}; } catch (e) { return {}; }
+      }
+      function deletedInMonth(ym) {
+        const d = deletedBets();
+        return Object.keys(d).filter(id => d[id] === ym && !bets.some(b => String(b.id) === id)).length;
+      }
+      window.rgDeletedInMonth = deletedInMonth;
+
+      async function deleteBet(id) {
+        const ro = currentLang === 'ro';
+        if (!bets.some(b => b.id === id)) return;
+        const text = (ro ? 'Ștergi definitiv acest bilet? Dispare din istoric și din statistici, pe toate dispozitivele.' : 'Delete this ticket permanently? It disappears from history and statistics on all devices.')
+          + (typeof isPremium === 'function' && !isPremium() ? (ro ? ' Contează în continuare la limita lunară.' : ' It still counts towards the monthly limit.') : '');
+        if (typeof window.rgAskConfirm !== 'function' || !(await window.rgAskConfirm(text))) return;
+        const bet = bets.find(b => b.id === id);          // lista se putea schimba prin sincronizare cât era deschis dialogul
+        if (!bet) return;
+        const gone = deletedBets();
+        gone[id] = String(bet.date || '').slice(0, 7);
+        localStorage.setItem('rgb_deleted_bets', JSON.stringify(gone));
+        bets = bets.filter(b => b.id !== id);
+        localStorage.setItem('rgb_bets', JSON.stringify(bets));
+        render();
+        if (window.streakMode) setTimeout(window.streakMode.detect, 150);
+        if (typeof showMsgToast === 'function') showMsgToast(ro ? 'Bilet șters.' : 'Ticket deleted.', 'success');
+      }
+
       function makeStatusPending(id) {
         const bet = bets.find(b => b.id === id);
         if(bet) {
@@ -1036,38 +1067,37 @@ function scheduleRender() {
             }
           }
         });
-        grid.innerHTML = '';
         const firstDay = new Date(year, month, 1).getDay();
         const daysInMonth = new Date(year, month + 1, 0).getDate();
-        let startOffset = firstDay === 0 ? 6 : firstDay - 1;
-        for (let i = 0; i < startOffset; i++) {
-          grid.innerHTML += `<div class="cal-cell empty"></div>`;
-        }
+        const startOffset = firstDay === 0 ? 6 : firstDay - 1;
+        const now = new Date(), isThisMonth = now.getFullYear() === year && now.getMonth() === month;
+        const days = Object.keys(dailyProfits);
+        const maxAbs = days.reduce((m, k) => Math.max(m, Math.abs(dailyProfits[k])), 0) || 1;
+        const total = days.reduce((s, k) => s + dailyProfits[k], 0);
+        let bestDay = 0, bestVal = 0;
+        days.forEach(k => { if (dailyProfits[k] > bestVal) { bestVal = dailyProfits[k]; bestDay = +k; } });
 
+        let out = '';   // un singur innerHTML (nu re-parsare la fiecare zi)
+        for (let i = 0; i < startOffset; i++) out += '<div class="cal-cell empty"></div>';
         for (let d = 1; d <= daysInMonth; d++) {
-          let pnl = dailyProfits[d];
-          let cellClass = 'cal-cell';
-          let valHtml = '';
-
+          const pnl = dailyProfits[d];
+          let cls = 'cal-cell', val = '', inten = 0;
           if (pnl !== undefined) {
-            if (pnl > 0) {
-              cellClass += ' cal-profit';
-              valHtml = `<div class="cal-val">+${pnl.toFixed(0)}</div>`;
-            } else if (pnl < 0) {
-              cellClass += ' cal-loss';
-              valHtml = `<div class="cal-val">${pnl.toFixed(0)}</div>`;
-            } else {
-              cellClass += ' cal-neutral';
-              valHtml = `<div class="cal-val">0</div>`;
-            }
+            inten = Math.min(1, Math.abs(pnl) / maxAbs);
+            if (pnl > 0) { cls += ' cal-profit'; val = `<div class="cal-val">+${pnl.toFixed(0)}</div>`; }
+            else if (pnl < 0) { cls += ' cal-loss'; val = `<div class="cal-val">${pnl.toFixed(0)}</div>`; }
+            else { cls += ' cal-neutral'; val = '<div class="cal-val">0</div>'; }
           }
+          if (d === bestDay) cls += ' cal-best';
+          if (isThisMonth && d === now.getDate()) cls += ' cal-today';
+          out += `<div class="${cls}" style="--i:${inten.toFixed(2)};--n:${startOffset + d}">${d}${val}</div>`;
+        }
+        grid.innerHTML = out;
 
-          grid.innerHTML += `
-            <div class="${cellClass}">
-              ${d}
-              ${valHtml}
-            </div>
-          `;
+        const totEl = document.getElementById('cal-total');
+        if (totEl) {
+          totEl.textContent = days.length ? (total > 0 ? '+' : '') + total.toFixed(0) : '';
+          totEl.className = 'cal-total' + (total > 0 ? ' pos' : total < 0 ? ' neg' : '');
         }
       }
 
@@ -1914,6 +1944,9 @@ function scheduleRender() {
                   <div style="display:flex; align-items:center; gap:10px;">
                     <button class="ticket-share-btn" onclick="if(window.openShareModal) openShareModal('${b.id}'); else alert('Loading...');">
                       <i class="fa-solid fa-share-nodes"></i>
+                    </button>
+                    <button class="ticket-share-btn ticket-del-btn" onclick="deleteBet(${b.id})" title="${currentLang === 'ro' ? 'Șterge biletul' : 'Delete ticket'}" aria-label="${currentLang === 'ro' ? 'Șterge biletul' : 'Delete ticket'}">
+                      <i class="fa-solid fa-trash-can"></i>
                     </button>
                     <span class="soc-ticket-stamp ${stampClass}">${statusLabel}</span>
                   </div>

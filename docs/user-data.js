@@ -13,7 +13,7 @@
     rgb_unlocked_badges: 1, rgb_badges_celebrated: 1, rgb_profit_offset: 1, rgb_initial_budget: 1,
     rgb_target: 1, rgb_slots_credits: 1, rgb_login_streak: 1, rgb_last_quest_reset: 1,
     rgb_daily_quests: 1, rgb_gamb_test: 1, rgb_streak_seen: 1, rgb_manual_currency: 1,
-    rgb_currency: 1, rgb_chart_range: 1, rgb_profile_theme: 1,
+    rgb_currency: 1, rgb_deleted_bets: 1, rgb_chart_range: 1, rgb_profile_theme: 1,
     rgb_friends: 1, rgb_friend_reqs: 1, rgb_messages: 1, rgb_unread: 1, rgb_follows: 1, rg_onboarded: 1, rgb_blocked_users: 1, rgb_blocked_synced: 1
   };
   var OWNER = 'rgd_data_owner', CLEARED = 'rgd_data_cleared';

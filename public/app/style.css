@@ -5131,6 +5131,10 @@ body[data-page="social"] .soc-action-bar {
 .ticket-share-btn:active {
     transform: scale(0.9);
 }
+/* zonă de atingere mai mare, fără să crească antetul biletului */
+.ticket-del-btn { position: relative; }
+.ticket-del-btn::after { content: ''; position: absolute; inset: -8px -5px; }
+.soc-ticket-realistic .ticket-del-btn:hover { color: #d32f2f !important; }
 
 /* Share btn pe bet-item cards */
   /* HIDDEN IN FAVOR OF TICKET-SHARE-BTN (v19.2) */

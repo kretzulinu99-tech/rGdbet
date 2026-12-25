@@ -80,27 +80,33 @@ window.renderQuestsUI = function() {
     if (!container) return;
 
     const progress = JSON.parse(localStorage.getItem(QUESTS_STORAGE_KEY) || '{}');
-    let streakData = JSON.parse(localStorage.getItem(STREAK_STORAGE_KEY) || '{"count": 0}');
+    const streakData = JSON.parse(localStorage.getItem(STREAK_STORAGE_KEY) || '{"count": 0}');
+    const ICONS = { analyze_lab: 'fa-flask', place_bet: 'fa-ticket', social_post: 'fa-share-nodes', high_odds: 'fa-bullseye' };
+    const done = DAILY_MISSIONS.filter(m => (progress[m.id] || 0) >= m.goal).length;
 
     let html = `
-        <div class="sec-title">🎯 DAILY MISSIONS</div>
+        <div class="sec-title">🎯 DAILY MISSIONS <span class="mq-count">${done}/${DAILY_MISSIONS.length}</span></div>
         <div class="quests-list">
     `;
 
     DAILY_MISSIONS.forEach(m => {
-        const p = progress[m.id] || 0;
-        const pct = Math.min(100, (p / m.goal) * 100);
+        const p = Math.min(progress[m.id] || 0, m.goal);
+        const frac = p / m.goal;
         const isDone = p >= m.goal;
 
         html += `
             <div class="quest-card ${isDone ? 'completed' : ''}">
+                <div class="mq-hex"><i class="fa-solid ${ICONS[m.id] || 'fa-star'}"></i></div>
                 <div class="quest-header">
                     <span class="quest-title">${m.title}</span>
                     <span class="quest-reward">+${m.reward} XP</span>
                 </div>
-                <div style="font-size:11px; color:var(--text2); margin-bottom:8px;">${m.desc}</div>
-                <div class="quest-progress-track">
-                    <div class="quest-progress-fill" style="width: ${pct}%"></div>
+                <div class="mq-desc">${m.desc}</div>
+                <div class="mq-bar">
+                    <div class="quest-progress-track">
+                        <div class="quest-progress-fill" style="--p:${frac.toFixed(3)}"></div>
+                    </div>
+                    <span class="mq-num">${p}/${m.goal}</span>
                 </div>
             </div>
         `;
@@ -108,10 +114,11 @@ window.renderQuestsUI = function() {
 
     html += `</div>`; // end quests-list
 
-    // Login Streak Calendar
+    // Login Streak: 7 orbe legate printr-o linie care se umple până la ziua curentă
+    const cnt = Math.max(0, Math.min(7, streakData.count || 0));
     html += `
-        <div class="sec-title" style="margin-top:20px;">🔥 LOGIN STREAK: ${streakData.count} DAYS</div>
-        <div class="streak-calendar">
+        <div class="sec-title mq-streak-title" style="margin-top:20px;">🔥 LOGIN STREAK: ${streakData.count} DAYS</div>
+        <div class="streak-calendar" style="--s:${cnt > 1 ? ((cnt - 1) / 6).toFixed(3) : 0}">
     `;
 
     for (let i = 1; i <= 7; i++) {
@@ -123,6 +130,11 @@ window.renderQuestsUI = function() {
     html += `</div>`;
 
     container.innerHTML = html;
+    if (!window._mqShown) {
+        window._mqShown = true;
+        container.classList.add('mq-first');
+        setTimeout(() => container.classList.remove('mq-first'), 1200);   // animația de intrare doar la prima afișare
+    }
 };
 
 // RPG Level Up Screen

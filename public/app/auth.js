@@ -260,7 +260,8 @@ function authSyncUserData(username) {
     try {
       const cur = JSON.parse(localStorage.getItem('rgb_bets') || '[]');
       if (!Array.isArray(cur) || cur.length === 0) {
-        localStorage.setItem('rgb_bets', savedBets);
+        const gone = JSON.parse(localStorage.getItem('rgb_deleted_bets') || '{}') || {};   // biletele șterse nu revin din copia veche
+        localStorage.setItem('rgb_bets', JSON.stringify(JSON.parse(savedBets).filter(b => b && !(b.id in gone))));
         if (typeof window.render === 'function') window.render();
       }
     } catch {}

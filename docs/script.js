@@ -745,8 +745,9 @@ function scheduleRender() {
           const now = new Date();
           const currentMonth = now.toISOString().slice(0, 7); // "YYYY-MM"
           const monthlyBets = bets.filter(b => b.date && b.date.startsWith(currentMonth));
+          const usedThisMonth = monthlyBets.length + deletedInMonth(currentMonth);   // biletele șterse contează în continuare
 
-          if (monthlyBets.length >= 20) {
+          if (usedThisMonth >= 20) {
             if (typeof showMsgToast === 'function') {
                 showMsgToast('Ai atins limita de 20 bilete/lună (Cont FREE)', 'error');
             } else {
@@ -901,6 +902,36 @@ function scheduleRender() {
             render();
           }
         }
+      }
+
+      /* ── Ștergerea biletelor ──
+         rgb_deleted_bets = { id: 'YYYY-MM' }: păstrează doar luna, ca limita lunară să nu poată fi ocolită,
+         iar sincronizarea (cloud-sync.js) să nu readucă biletul de pe alt dispozitiv. */
+      function deletedBets() {
+        try { const d = JSON.parse(localStorage.getItem('rgb_deleted_bets') || '{}'); return d && typeof d === 'object' && !Array.isArray(d) ? d : {}; } catch (e) { return {}; }
+      }
+      function deletedInMonth(ym) {
+        const d = deletedBets();
+        return Object.keys(d).filter(id => d[id] === ym && !bets.some(b => String(b.id) === id)).length;
+      }
+      window.rgDeletedInMonth = deletedInMonth;
+
+      async function deleteBet(id) {
+        const ro = currentLang === 'ro';
+        if (!bets.some(b => b.id === id)) return;
+        const text = (ro ? 'Ștergi definitiv acest bilet? Dispare din istoric și din statistici, pe toate dispozitivele.' : 'Delete this ticket permanently? It disappears from history and statistics on all devices.')
+          + (typeof isPremium === 'function' && !isPremium() ? (ro ? ' Contează în continuare la limita lunară.' : ' It still counts towards the monthly limit.') : '');
+        if (typeof window.rgAskConfirm !== 'function' || !(await window.rgAskConfirm(text))) return;
+        const bet = bets.find(b => b.id === id);          // lista se putea schimba prin sincronizare cât era deschis dialogul
+        if (!bet) return;
+        const gone = deletedBets();
+        gone[id] = String(bet.date || '').slice(0, 7);
+        localStorage.setItem('rgb_deleted_bets', JSON.stringify(gone));
+        bets = bets.filter(b => b.id !== id);
+        localStorage.setItem('rgb_bets', JSON.stringify(bets));
+        render();
+        if (window.streakMode) setTimeout(window.streakMode.detect, 150);
+        if (typeof showMsgToast === 'function') showMsgToast(ro ? 'Bilet șters.' : 'Ticket deleted.', 'success');
       }
 
       function makeStatusPending(id) {
@@ -1913,6 +1944,9 @@ function scheduleRender() {
                   <div style="display:flex; align-items:center; gap:10px;">
                     <button class="ticket-share-btn" onclick="if(window.openShareModal) openShareModal('${b.id}'); else alert('Loading...');">
                       <i class="fa-solid fa-share-nodes"></i>
+                    </button>
+                    <button class="ticket-share-btn ticket-del-btn" onclick="deleteBet(${b.id})" title="${currentLang === 'ro' ? 'Șterge biletul' : 'Delete ticket'}" aria-label="${currentLang === 'ro' ? 'Șterge biletul' : 'Delete ticket'}">
+                      <i class="fa-solid fa-trash-can"></i>
                     </button>
                     <span class="soc-ticket-stamp ${stampClass}">${statusLabel}</span>
                   </div>

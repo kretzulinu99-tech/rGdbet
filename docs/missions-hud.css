@@ -8,8 +8,7 @@
 }
 #daily-quests-container::before {   /* bandă „hazard" care curge sus */
   content: ''; position: absolute; top: 0; left: -40px; right: 0; height: 5px; pointer-events: none;
-  background: repeating-linear-gradient(-45deg, rgba(var(--v), .9) 0 8px, transparent 8px 16px); opacity: .75;
-  animation: mqHazard 1.4s linear infinite; will-change: transform;
+  background: repeating-linear-gradient(-45deg, rgba(var(--v), .9) 0 8px, transparent 8px 16px); opacity: .75; 
 }
 #daily-quests-container::after {    /* strălucire de fundal */
   content: ''; position: absolute; width: 240px; height: 240px; right: -90px; top: -90px; border-radius: 50%; pointer-events: none;
@@ -47,11 +46,10 @@
 }
 #daily-quests-container .quest-progress-fill {
   position: absolute; inset: 0; width: 100% !important; border-radius: 0; background: linear-gradient(90deg, rgba(var(--m), .7), rgb(var(--m))) !important; box-shadow: none !important;
-  transform: translate3d(calc((var(--p, 0) - 1) * 100%), 0, 0); transition: transform .8s cubic-bezier(.22, 1, .36, 1); will-change: transform;
+  transform: translate3d(calc((var(--p, 0) - 1) * 100%), 0, 0); transition: transform .8s cubic-bezier(.22, 1, .36, 1); 
 }
 #daily-quests-container .quest-progress-fill::after {   /* lumină care aleargă pe segmente */
-  content: ''; position: absolute; top: 0; bottom: 0; width: 40%; right: 0; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .55), transparent);
-  animation: mqRun 1.7s ease-in-out infinite; will-change: transform;
+  content: ''; position: absolute; top: 0; bottom: 0; width: 40%; right: 0; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .55), transparent); 
 }
 #daily-quests-container .mq-num { font-family: 'Rajdhani', sans-serif; font-weight: 800; font-size: 12px; color: rgb(var(--m)); min-width: 30px; text-align: right; }
 
@@ -61,7 +59,7 @@
 #daily-quests-container .quest-card.completed .quest-progress-fill::after { display: none; }
 #daily-quests-container .quest-card.completed::after {
   content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 45%; pointer-events: none;
-  background: linear-gradient(100deg, transparent 20%, rgba(255, 255, 255, .22) 50%, transparent 80%); transform: translate3d(-120%, 0, 0); animation: mqFoil 3.4s ease-in-out infinite; will-change: transform;
+  background: linear-gradient(100deg, transparent 20%, rgba(255, 255, 255, .22) 50%, transparent 80%); transform: translate3d(-120%, 0, 0); 
 }
 #daily-quests-container .quest-card.completed .mq-hex { color: #ffd24a; }
 #daily-quests-container .quest-card.completed .quest-title::after { content: '  ✔'; color: #ffd24a; }
@@ -79,17 +77,13 @@
   color: rgba(255, 255, 255, .45); background: #0b0716; border: 2px solid rgba(255, 255, 255, .16); margin: 0;
 }
 #daily-quests-container .streak-day.active { color: #1a0f00; background: radial-gradient(circle at 35% 30%, #fff1b8, #ffb020 60%, #ff7a00); border-color: #ffd24a; box-shadow: 0 0 14px rgba(255, 176, 32, .75), inset 0 -3px 5px rgba(120, 50, 0, .5); }
-#daily-quests-container .streak-day.today::after { content: ''; position: absolute; inset: -7px; border-radius: 50%; border: 2px solid #ffd24a; animation: mqPing 1.7s ease-out infinite; }
+#daily-quests-container .streak-day.today::after { content: ''; position: absolute; inset: -7px; border-radius: 50%; border: 2px solid #ffd24a;  }
 #daily-quests-container .streak-day:last-child:not(.active) { border-color: rgba(255, 210, 74, .6); color: #ffd24a; }
 
-#daily-quests-container.mq-first .quest-card { animation: mqIn .55s cubic-bezier(.2, .9, .3, 1) both; }
-#daily-quests-container.mq-first .quest-card:nth-child(2) { animation-delay: .08s; }
-#daily-quests-container.mq-first .quest-card:nth-child(3) { animation-delay: .16s; }
-#daily-quests-container.mq-first .quest-card:nth-child(4) { animation-delay: .24s; }
+#daily-quests-container.mq-first .quest-card {  }
+#daily-quests-container.mq-first .quest-card:nth-child(2) {  }
+#daily-quests-container.mq-first .quest-card:nth-child(3) {  }
+#daily-quests-container.mq-first .quest-card:nth-child(4) {  }
 
-@keyframes mqHazard { to { transform: translate3d(22.63px, 0, 0); } }   /* 16px / sin(45°): perioada benzii */
-@keyframes mqRun { 0% { transform: translate3d(-260%, 0, 0); opacity: 0; } 20% { opacity: 1; } 100% { transform: translate3d(60%, 0, 0); opacity: 0; } }
-@keyframes mqFoil { 0%, 35% { transform: translate3d(-120%, 0, 0); } 75%, 100% { transform: translate3d(320%, 0, 0); } }
-@keyframes mqPing { 0% { transform: scale(.85); opacity: .95; } 100% { transform: scale(1.5); opacity: 0; } }
-@keyframes mqIn { from { opacity: 0; transform: translate3d(-24px, 0, 0); } to { opacity: 1; transform: translate3d(0, 0, 0); } }
-@media (prefers-reduced-motion: reduce) { #daily-quests-container *, #daily-quests-container *::before, #daily-quests-container *::after { animation: none !important; } }
+   /* 16px / sin(45°): perioada benzii */
+@media (prefers-reduced-motion: reduce) { #daily-quests-container *, #daily-quests-container *::before, #daily-quests-container *::after {  } }

@@ -11,7 +11,7 @@
 
 const CLOUD_KEYS = [
   'rgb_bets', 'rgb_portfolios', 'rgb_current_portfolio', 'rgb_unlocked_badges', 'rgb_theme', 'rgb_lang',
-  'rgb_user', 'rgb_gamb_test', 'rgb_xp', 'rgb_xp_bonus', 'rgb_badges_celebrated', 'rgb_currency', 'rgb_profile_theme'
+  'rgb_user', 'rgb_gamb_test', 'rgb_xp', 'rgb_xp_bonus', 'rgb_badges_celebrated', 'rgb_currency', 'rgb_profile_theme', 'rgb_deleted_bets'
 ];
 /* Cache-urile sociale (prieteni, mesaje, feed) și avatarul „global” NU se salvează în backup-ul contului: sunt partajate pe dispozitiv și ar trece de la un cont la altul. */
 
@@ -75,6 +75,8 @@ const CLOUD_KEYS = [
     if (out.every(x => /^\d+$/.test(String(x.id)))) out.sort((a, b) => a.id - b.id);
     return out;
   }
+  /* biletele șterse ({ id: 'YYYY-MM' }): reuniune, deci ștergerea învinge pe orice dispozitiv, inclusiv unul cu versiune veche */
+  const gone = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {};
   const strip = u => { if (!u || typeof u !== 'object') return undefined; const o = { ...u }; USER_ID.forEach(k => delete o[k]); return o; };
 
   function readLocal() { const o = {}; CLOUD_KEYS.forEach(k => { const v = parse(localStorage.getItem(k)); if (v !== undefined && v !== null) o[k] = v; }); return o; }
@@ -82,6 +84,8 @@ const CLOUD_KEYS = [
   function mergeAll(remote, local, base) {
     const out = {}, trusted = String(remote.v || '') === VERSION;
     LISTS.forEach(k => { out[k] = mergeList(remote[k], local[k], base[k], trusted); });
+    const del = { ...gone(remote.rgb_deleted_bets), ...gone(local.rgb_deleted_bets) };
+    if (Object.keys(del).length) { out.rgb_deleted_bets = del; if (out.rgb_bets) out.rgb_bets = out.rgb_bets.filter(b => !(b.id in del)); }
     VALUES.forEach(k => { out[k] = mergeValue(remote[k], local[k], base[k]); });
     out.rgb_xp_bonus = remote.rgb_xp_bonus === undefined && local.rgb_xp_bonus === undefined ? undefined : Math.max(+remote.rgb_xp_bonus || 0, +local.rgb_xp_bonus || 0);
     out.rgb_badges_celebrated = [...new Set([].concat(remote.rgb_badges_celebrated || [], local.rgb_badges_celebrated || []))];
@@ -98,7 +102,7 @@ const CLOUD_KEYS = [
     return b;
   }
   /* ce diferă pentru utilizator între două stări (fără valorile recalculate) */
-  const essence = o => { const e = {}; LISTS.concat(VALUES, 'rgb_xp_bonus').forEach(k => { if (o[k] !== undefined) e[k] = LISTS.includes(k) && Array.isArray(o[k]) ? o[k].map(bare) : o[k]; }); if (o.rgb_user) e.rgb_user = strip(o.rgb_user); return e; };
+  const essence = o => { const e = {}; LISTS.concat(VALUES, 'rgb_xp_bonus', 'rgb_deleted_bets').forEach(k => { if (o[k] !== undefined) e[k] = LISTS.includes(k) && Array.isArray(o[k]) ? o[k].map(bare) : o[k]; }); if (o.rgb_user) e.rgb_user = strip(o.rgb_user); return e; };
 
   /* ── cont activ ── */
   function account() {

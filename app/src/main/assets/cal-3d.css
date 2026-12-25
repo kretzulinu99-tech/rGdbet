@@ -36,14 +36,13 @@
 #profit-calendar-section .cal-grid::after {   /* rază de scanare care trece peste placă */
   content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 38%; pointer-events: none; border-radius: 14px;
   background: linear-gradient(90deg, transparent, rgba(var(--c), .22) 60%, rgba(255, 255, 255, .35) 98%, transparent);
-  transform: translate3d(-110%, 0, 0); will-change: transform; animation: calScan 5.2s cubic-bezier(.4, 0, .6, 1) infinite;
+  transform: translate3d(-110%, 0, 0);  
 }
 #profit-calendar-section .cal-cell {
   position: relative; border-radius: 9px; border: 1px solid rgba(255, 255, 255, .07); color: rgba(255, 255, 255, .78); font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 13px;
-  background: linear-gradient(160deg, rgba(255, 255, 255, .07), rgba(0, 0, 0, .35)); transform: translateZ(0);
-  animation: calRise .55s cubic-bezier(.2, .9, .3, 1.2) both; animation-delay: calc(var(--n, 0) * 14ms);
+  background: linear-gradient(160deg, rgba(255, 255, 255, .07), rgba(0, 0, 0, .35)); transform: translateZ(0); 
 }
-#profit-calendar-section .cal-cell.empty { background: none; border: 0; box-shadow: none; animation: none; }
+#profit-calendar-section .cal-cell.empty { background: none; border: 0; box-shadow: none;  }
 #profit-calendar-section .cal-profit {
   --k: calc(.45 + var(--i, .5) * .55);
   background: linear-gradient(160deg, rgba(0, 255, 157, calc(.22 * var(--k))), rgba(0, 90, 60, .55)); border-color: rgba(0, 255, 157, calc(.35 + .5 * var(--i, .5))); color: #eafff5;
@@ -56,16 +55,12 @@
 #profit-calendar-section .cal-neutral { border-color: rgba(var(--c), .3); }
 #profit-calendar-section .cal-val { font-size: 9px; opacity: 1; margin-top: 1px; letter-spacing: .3px; }
 #profit-calendar-section .cal-cell.cal-best::before {   /* cea mai bună zi: halou pulsatoriu + stea */
-  content: ''; position: absolute; inset: -3px; border-radius: 11px; border: 1.5px solid #ffd24a; box-shadow: 0 0 12px #ffd24a; animation: calPulse 1.8s ease-in-out infinite; pointer-events: none;
+  content: ''; position: absolute; inset: -3px; border-radius: 11px; border: 1.5px solid #ffd24a; box-shadow: 0 0 12px #ffd24a;  pointer-events: none;
 }
 #profit-calendar-section .cal-cell.cal-best::after { content: '★'; position: absolute; top: -6px; right: -3px; font-size: 11px; color: #ffd24a; text-shadow: 0 0 6px #ffd24a; }
 #profit-calendar-section .cal-cell.cal-today { outline: 2px solid rgba(var(--c), .95); outline-offset: 1px; }
 #profit-calendar-section .cal-cell.cal-today::before {
-  content: ''; position: absolute; inset: -5px; border-radius: 13px; border: 1px solid rgb(var(--c)); animation: calPing 1.9s ease-out infinite; pointer-events: none;
+  content: ''; position: absolute; inset: -5px; border-radius: 13px; border: 1px solid rgb(var(--c));  pointer-events: none;
 }
 
-@keyframes calRise { from { opacity: 0; transform: translate3d(0, 14px, -26px); } to { opacity: 1; transform: translate3d(0, 0, 0); } }
-@keyframes calScan { 0% { transform: translate3d(-110%, 0, 0); } 60%, 100% { transform: translate3d(290%, 0, 0); } }
-@keyframes calPulse { 0%, 100% { opacity: .45; } 50% { opacity: 1; } }
-@keyframes calPing { 0% { transform: scale(.9); opacity: .9; } 100% { transform: scale(1.35); opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { #profit-calendar-section *, #profit-calendar-section *::before, #profit-calendar-section *::after { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { #profit-calendar-section *, #profit-calendar-section *::before, #profit-calendar-section *::after {  } }

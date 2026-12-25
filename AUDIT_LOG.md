@@ -22,3 +22,9 @@
 - F2 OK. Bug: poza biletului se salva necomprimata (data URL de MB) in rgb_bets (localStorage ~5 MB) si in copia cloud (limita 1 MiB/document) -> handlePhotoSelect redimensioneaza la max 1280 px, JPEG <= ~260 KB, cu tratare de erori (imagine ilizibila).
 - Salvarea biletului: localStorage.setItem era neprotejat (QuotaExceeded = bilet pierdut/UI blocat) -> reincercare fara poza, apoi anulare cu mesaj.
 - Camera (OCR) foloseste TakePicture + FileProvider din cache/ocr (fisiere sterse la fiecare pornire); fara permisiunea CAMERA in manifest (corect). Galeria: GetContent. Erori de retea: cloud-sync/social-sync/messages au catch pe operatiile Firestore.
+
+## Iteratia 5 (F1 final)
+- Subagentul firestore-rules-author nu poate porni in acest mediu (lista de unelte nepotrivita) -> editat direct, conform skill-ului firestore-rules-creation.
+- shared_tickets: create cere uid == auth.uid (daca exista), update nu mai poate schimba uid. social_shares: tipuri/lungimi pe postId, newPostId, at.
+- stats/public NEMODIFICAT: AuthManager scrie numarul real de conturi; limita +5 ar putea bloca sincronizarea.
+- Verificare sintaxa: paranteze/acolade echilibrate; `firebase deploy --dry-run` nu a produs rezultat (CLI neautentificat). De rulat la deploy.

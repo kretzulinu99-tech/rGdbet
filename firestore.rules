@@ -215,7 +215,10 @@ service cloud.firestore {
 
     match /social_shares/{id} {
       allow read: if authed();
-      allow create: if isAuthor(request.resource.data.user) && request.resource.data.keys().hasOnly(['postId', 'user', 'newPostId', 'at']);
+      allow create: if isAuthor(request.resource.data.user) && request.resource.data.keys().hasOnly(['postId', 'user', 'newPostId', 'at'])
+        && request.resource.data.postId is string && request.resource.data.postId.size() <= 80
+        && (!('newPostId' in request.resource.data) || (request.resource.data.newPostId is string && request.resource.data.newPostId.size() <= 80))
+        && (!('at' in request.resource.data) || request.resource.data.at is number);
     }
 
     /* Bilete partajate prin link public */
@@ -225,8 +228,11 @@ service cloud.firestore {
           && validName(d.author) && d.tickets is list && d.tickets.size() <= 20;
       }
       allow read: if authed();
-      allow create: if isAuthor(request.resource.data.author) && tkOk(request.resource.data);
-      allow update: if isAuthor(resource.data.author) && tkOk(request.resource.data) && request.resource.data.author == resource.data.author;
+      /* uid-ul din document (dacă există) trebuie să fie al contului curent și nu se poate schimba la actualizare */
+      allow create: if isAuthor(request.resource.data.author) && tkOk(request.resource.data)
+        && request.resource.data.get('uid', request.auth.uid) == request.auth.uid;
+      allow update: if isAuthor(resource.data.author) && tkOk(request.resource.data) && request.resource.data.author == resource.data.author
+        && request.resource.data.get('uid', null) == resource.data.get('uid', null);
       allow delete: if isAuthor(resource.data.author);
     }
 

@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>rGdbet – Analiză sportivă</title>
+<meta name="description" content="Aplicație Android pentru evidența și analiza biletelor sportive: statistici, laborator de probabilități, simulator de meci și comunitate. Nu este casă de pariuri. Doar 18+.">
+<link rel="canonical" href="https://rgdbet-rgd1495.web.app/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ro_RO">
+<meta property="og:url" content="https://rgdbet-rgd1495.web.app/">
+<meta property="og:title" content="rGdbet – Analiză sportivă">
+<meta property="og:description" content="Evidența și analiza biletelor tale sportive. Sume virtuale, fără mize și fără câștiguri. Doar 18+.">
+<meta property="og:image" content="https://rgdbet-rgd1495.web.app/assets/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0f3f9c">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/rajdhani-700-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Rajdhani;font-weight:600;font-display:swap;src:url(assets/rajdhani-600-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+1E00-1EFF,U+20A0-20AB,U+20AD-20C4}
+@font-face{font-family:Rajdhani;font-weight:600;font-display:swap;src:url(assets/rajdhani-600-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2212}
+@font-face{font-family:Rajdhani;font-weight:700;font-display:swap;src:url(assets/rajdhani-700-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+1E00-1EFF,U+20A0-20AB,U+20AD-20C4}
+@font-face{font-family:Rajdhani;font-weight:700;font-display:swap;src:url(assets/rajdhani-700-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2212}
+@font-face{font-family:Quicksand;font-weight:500 700;font-display:swap;src:url(assets/quicksand-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+1E00-1EFF,U+20A0-20AB,U+20AD-20C4}
+@font-face{font-family:Quicksand;font-weight:500 700;font-display:swap;src:url(assets/quicksand-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2212}
+
+:root{color-scheme:dark;--jersey:#0f3f9c;--jersey-deep:#0a2c73;--night:#06122e;--night-2:#0d1f47;--pitch:#1c7a3d;--pitch-2:#1f8543;--pitch-deep:#0f5228;--paper:#f7f4ea;--ink:#0b1838;--cyan:#22d3ff;--gold:#ffcc00;--pale:#cfdcfb}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{margin:0;background:var(--night);color:#fff;font:500 17px/1.6 Quicksand,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:Rajdhani,"Arial Narrow",sans-serif;font-weight:700;line-height:1.02;margin:0;text-wrap:balance}
+h1{font-size:clamp(42px,5.6vw,76px)}
+h2{font-size:clamp(36px,4.4vw,58px)}
+h3{font-size:24px;line-height:1.15}
+p{margin:0;max-width:62ch;text-wrap:pretty}
+a{color:inherit}
+img,svg{display:block;max-width:100%}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:6px}
+.band{padding:clamp(72px,9vw,128px) max(5vw,20px);position:relative}
+.in{max-width:1200px;margin:auto;position:relative}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(36px,6vw,96px);align-items:center}
+.copy{display:grid;gap:22px;justify-items:start}
+.copy p{color:var(--pale)}
+
+/* bara de sus */
+header{position:sticky;top:0;z-index:10;background:var(--jersey);padding:0 max(5vw,20px)}
+header .in{display:flex;align-items:center;gap:28px;height:68px}
+.logo{display:flex;align-items:center;gap:9px;font:700 28px/1 Rajdhani,sans-serif;text-decoration:none}
+.logo svg{width:27px}
+.logo b{color:var(--cyan);font-weight:700}
+nav{display:flex;gap:26px;margin-left:auto}
+nav a{text-decoration:none;font-weight:600;font-size:16px;padding:10px 0}
+nav a:hover{color:var(--cyan)}
+.age{font:700 17px/1 Rajdhani,sans-serif;border:2px solid;border-radius:50%;width:40px;height:40px;display:grid;place-items:center;flex:none}
+
+/* deschidere */
+.hero{background:linear-gradient(var(--jersey),#2f6fd8);padding:clamp(36px,5vw,72px) max(5vw,20px) 0;overflow:hidden}
+.hero .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:clamp(24px,4vw,64px);align-items:center;z-index:1}
+.hero .copy{padding-bottom:clamp(60px,13vw,190px)}
+.hero .copy p{font-size:19px;color:#eaf1ff}
+.field{position:absolute;inset:auto 0 0;width:100%;height:clamp(150px,25%,240px)}
+.act{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:12px;min-height:54px;padding:10px 24px;border-radius:12px;background:var(--gold);color:var(--ink);font:700 20px/1.1 Rajdhani,sans-serif;text-decoration:none}
+.btn svg{width:22px}
+a.btn:hover{background:#ffd940}
+.btn.line{background:none;color:#fff;box-shadow:inset 0 0 0 2px #fff}
+a.btn.line:hover{background:#fff;color:var(--jersey)}
+.phones{display:flex;justify-content:center;align-items:flex-end;padding-bottom:34px}
+.phone{background:#05080f;border-radius:36px;padding:8px;box-shadow:inset 0 0 0 1.5px #56627e,0 26px 44px #03102e80;width:100%;max-width:300px}
+.phone img{border-radius:29px;width:100%;height:auto;aspect-ratio:640/1385}
+.phones .phone{width:46%;flex:none;z-index:1}
+.phones .phone:first-child,.phones .phone:last-child{width:37%;z-index:0}
+.phones .phone:first-child{margin-right:-11%}
+.phones .phone:last-child{margin-left:-11%}
+
+/* bilete */
+.paper{background:var(--paper);color:var(--ink)}
+.paper .copy p,.paper dd{color:#3c4869}
+.slip{background:#fff;color:#10192f;max-width:430px;width:100%;margin:auto;transform:rotate(-2.5deg);filter:drop-shadow(0 22px 26px #4a412433)}
+.slip header{all:unset;display:flex;justify-content:space-between;align-items:center;background:var(--ink);color:#fff;padding:18px 24px;border-radius:14px 14px 0 0}
+.slip .state{background:#e2e7f3;color:var(--ink);border-radius:99px;padding:5px 14px;font-size:14px;font-weight:700}
+.slip ul{list-style:none;margin:0;padding:8px 24px}
+.slip li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;padding:14px 0;border-bottom:1.5px dashed #c9cedb;line-height:1.35}
+.slip li b{font-weight:700}
+.slip li span{font-size:15px;color:#56607a}
+.slip li strong{grid-area:1/2/3/3;align-self:center;font:700 21px/1 Rajdhani,sans-serif}
+.slip dl{display:grid;grid-template-columns:1fr auto;margin:0;padding:6px 24px 18px;font-size:15px;gap:4px;align-items:baseline}
+.slip dd{margin:0;font:700 25px/1.2 Rajdhani,sans-serif;color:#10192f}
+.bars{height:56px;margin:0 24px;background:repeating-linear-gradient(90deg,#10192f 0 3px,#fff 3px 5px,#10192f 5px 6px,#fff 6px 10px,#10192f 10px 14px,#fff 14px 17px)}
+.teeth{height:26px;background:conic-gradient(from 135deg at 50% 0,#0000 0 25%,#fff 0) 0 100%/18px 9px repeat-x,linear-gradient(#fff,#fff) 0 0/100% 17px no-repeat}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px clamp(24px,4vw,56px);margin:clamp(56px,7vw,88px) 0 0}
+.facts dt{font:700 25px/1.15 Rajdhani,sans-serif}
+.facts dd{margin:8px 0 0}
+.note{font-size:14.5px;opacity:.85}
+
+/* laborator */
+.lab{background:var(--night)}
+.lab .two{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);align-items:start}
+.calc{background:var(--night-2);border-radius:22px;padding:clamp(20px,3vw,36px);display:grid;gap:26px}
+.sl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px}
+.sl label{display:flex;justify-content:space-between;align-items:baseline;font-weight:600}
+.sl output{font:700 28px/1 Rajdhani,sans-serif}
+input[type=range]{appearance:none;-webkit-appearance:none;width:100%;height:44px;background:none;margin:0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:9px;background:#3a5390}
+input[type=range]::-moz-range-track{height:6px;border-radius:9px;background:#3a5390}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-10px;border-radius:50%;background:var(--c);border:0}
+input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:var(--c);border:0}
+#h{--c:var(--cyan)}#a{--c:#ff7a9c}
+.split{display:flex;gap:4px;height:62px;font:700 24px/1 Rajdhani,sans-serif;color:var(--ink)}
+.split div{display:grid;place-items:center;min-width:54px;border-radius:8px}
+.split small,.key{font:600 15px/1.3 Quicksand,sans-serif}
+.key{display:flex;justify-content:space-between;margin-top:8px;color:var(--pale)}
+.s1{background:var(--cyan)}.sx{background:var(--gold)}.s2{background:#ff7a9c}
+.grid{display:grid;grid-template-columns:auto repeat(6,minmax(0,1fr));gap:4px;text-align:center;font:600 16px/1 Rajdhani,sans-serif}
+.grid span{padding:11px 0;border-radius:6px}
+.grid .ax{color:var(--pale);padding-inline:6px}
+.more{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.more b{display:block;font:700 32px/1.1 Rajdhani,sans-serif}
+.more span{font-size:15px;color:var(--pale)}
+
+/* simulator */
+.sim{background:repeating-linear-gradient(90deg,var(--pitch) 0 9vw,var(--pitch-2) 9vw 18vw);overflow:hidden}
+.sim .lines{position:absolute;inset:0;width:100%;height:100%}
+.sim .copy p,.sim li{color:#eefbf1}
+.sim .phone{margin:auto}
+.dots{margin:0;padding:0;list-style:none;display:grid;gap:14px}
+.dots li{padding-left:28px;position:relative}
+.dots li::before{content:"";position:absolute;left:0;top:.5em;width:12px;height:12px;border-radius:50%;background:var(--gold)}
+
+/* comunitate */
+.club{background:var(--jersey)}
+.club .phone{margin:auto}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:30px 36px;margin-top:10px}
+.pair p{margin-top:6px;font-size:16px}
+
+/* abonament */
+.plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin-top:48px}
+.plan{border-radius:22px;padding:clamp(24px,3.4vw,44px);display:grid;gap:22px;align-content:start;background:#fff}
+.plan .cost{font:700 58px/1 Rajdhani,sans-serif}
+.plan .cost small{font-size:22px}
+.plan.pro{background:var(--jersey);color:#fff}
+.plan p{font-size:15.5px;color:#3c4869}.plan.pro p{color:var(--pale)}
+.paper .dots li::before{background:var(--jersey)}.paper .pro .dots li::before{background:var(--gold)}
+
+/* siguranță */
+.safe .two{align-items:start}
+.safe{background:var(--night)}
+details{border-top:1.5px solid #2c4277}
+details:last-child{border-bottom:1.5px solid #2c4277}
+summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:16px;align-items:center;font:700 22px/1.2 Rajdhani,sans-serif;padding:18px 0}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-size:30px;line-height:1;color:var(--cyan)}
+details[open] summary::after{content:"−"}
+details p{padding:0 0 20px;color:var(--pale)}
+
+footer{background:#030a1c;padding:48px max(5vw,20px);font-size:15.5px;color:var(--pale)}
+footer .in{display:grid;gap:26px}
+footer .row{display:flex;flex-wrap:wrap;gap:6px 28px;align-items:center}
+footer .row a:not(.logo){padding:10px 0}
+footer .logo{color:#fff;margin-right:auto}
+
+@media(max-width:900px){
+ nav{display:none}.age{margin-left:auto}
+ .hero .in,.two,.lab .two{grid-template-columns:minmax(0,1fr)}
+ .hero .copy{padding-bottom:0}
+ .phones{max-width:560px;margin:auto;width:100%}
+ .facts{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .club .copy{order:-1}
+}
+@media(max-width:600px){
+ .facts,.plans,.sl{grid-template-columns:minmax(0,1fr)}
+ .pair{grid-template-columns:minmax(0,1fr);gap:22px}
+ .sl{gap:14px}
+ .phone{border-radius:28px;padding:6px}.phone img{border-radius:22px}
+ .phones .phone{border-radius:22px;padding:5px}.phones img{border-radius:18px}
+ .grid{font-size:14px;gap:3px}.more b{font-size:27px}.more{gap:10px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="crown" viewBox="0 0 28 22"><path fill="#ffcc00" d="M3 18 1 6l7 5 6-10 6 10 7-5-2 12z"/><path fill="#e0a800" d="M3 19.500h22V22H3z"/></symbol></svg>
+
+<header><div class="in">
+ <a class="logo" href="#sus" aria-label="rGdbet, începutul paginii"><svg viewBox="0 0 28 22" aria-hidden="true"><use href="#crown"/></svg><span><b>rGd</b>bet</span></a>
+ <nav aria-label="Secțiuni"><a href="#bilete">Bilete</a><a href="#laborator">Laborator</a><a href="#simulator">Simulator</a><a href="#comunitate">Comunitate</a><a href="#abonament">Abonament</a></nav>
+ <span class="age" title="Doar pentru persoane de peste 18 ani">18+</span>
+</div></header>
+
+<main id="sus">
+<section class="hero">
+ <svg class="field" viewBox="0 0 1200 240" preserveAspectRatio="none" aria-hidden="true">
+  <path fill="#1c7a3d" d="M0 0h1200v240H0z"/>
+  <path fill="#238f49" d="M0 0h150L-90 240H-400zM300 0h150L330 240H90zM600 0h150l120 240H600zM900 0h150l360 240h-270z"/>
+  <path fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="4" vector-effect="non-scaling-stroke" d="M0 20h1200M600 20v220"/>
+  <ellipse cx="600" cy="130" rx="300" ry="72" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="4" vector-effect="non-scaling-stroke"/>
+ </svg>
+ <div class="in">
+  <div class="copy">
+   <h1>Evidența și analiza biletelor tale sportive</h1>
+   <p>rGdbet îți ține biletele la un loc, îți arată statisticile și calculează probabilități pentru meciuri. Nu este casă de pariuri: sumele sunt virtuale, fără depuneri și fără câștiguri.</p>
+   <div class="act"><span class="btn" data-play><svg viewBox="0 0 22 24" aria-hidden="true"><path fill="currentColor" d="M1 1.500v21L21 12z"/></svg><span>În curând pe Google Play</span></span><a class="btn line" href="#laborator">Încearcă un calcul</a></div>
+  </div>
+  <div class="phones">
+   <div class="phone"><img src="assets/ecran-bilete.webp" width="640" height="1385" alt="Lista de bilete din aplicație, cu un bilet în așteptare"></div>
+   <div class="phone"><img src="assets/ecran-acasa.webp" width="640" height="1385" alt="Ecranul Acasă: profit net, rată de reușită, formă recentă, ROI și randament"></div>
+   <div class="phone"><img src="assets/ecran-laborator.webp" width="640" height="1385" alt="Laboratorul statistic, cu probabilitățile calculate pentru un meci"></div>
+  </div>
+ </div>
+</section>
+
+<section class="band paper" id="bilete"><div class="in">
+ <div class="two">
+  <div class="slip" role="img" aria-label="Exemplu de bilet cu două selecții fictive, cota totală 3,15, sumă virtuală 10 RON">
+   <header><span class="logo"><svg viewBox="0 0 28 22"><use href="#crown"/></svg><span><b>rGd</b>bet</span></span><span class="state">În așteptare</span></header>
+   <ul><li><b>Olimpia Sud – FC Meridian</b><span>Ambele marchează, 20:45</span><strong>1.75</strong></li><li><b>Lupii – Vulturii</b><span>Peste 162.5 puncte, 19:00</span><strong>1.80</strong></li></ul>
+   <dl><dt>Cotă totală</dt><dd>3.15</dd><dt>Sumă virtuală</dt><dd>10 RON</dd></dl>
+   <div class="bars"></div><div class="teeth"></div>
+  </div>
+  <div class="copy">
+   <h2>Pui biletul, iar cifrele se fac singure</h2>
+   <p>Îl introduci manual sau îl scanezi cu camera ori dintr-o poză. Citirea pozei se face pe telefon.</p>
+   <p>Când marchezi rezultatul, statisticile, graficul și calendarul se actualizează.</p>
+  </div>
+ </div>
+ <dl class="facts">
+  <div><dt>ROI, randament, scădere maximă</dt><dd>Vezi cât din total ai recuperat și cât de adânc a fost cel mai slab interval.</dd></div>
+  <div><dt>Rată de reușită și formă</dt><dd>Procentul general și ultimele rezultate, pe ecranul principal.</dd></div>
+  <div><dt>Calendar lunar</dt><dd>Fiecare zi arată plusul sau minusul ei.</dd></div>
+  <div><dt>Distribuție pe sporturi</dt><dd>Fotbal, tenis, baschet și altele, separat.</dd></div>
+  <div><dt>Portofolii</dt><dd>Ții evidențe diferite, fiecare cu balanța ei de start.</dd></div>
+  <div><dt>Export și ștergere</dt><dd>Îți poți exporta datele sau șterge contul direct din aplicație.</dd></div>
+ </dl>
+</div></section>
+
+<section class="band lab" id="laborator"><div class="in two">
+ <div class="copy">
+  <h2>Laboratorul calculează șansele fiecărui scor</h2>
+  <p>Mută cele două valori și vezi cum se schimbă probabilitățile. Calculul de aici folosește modelul Poisson cu corecția Dixon-Coles, ca în aplicație.</p>
+  <p>În Laborator adaugi goluri așteptate, goluri reale, forma recentă și cotele, alegi între Poisson și Binomială Negativă și rulezi 10.000 de simulări Monte Carlo.</p>
+  <p class="note">Rezultatul este un indicator teoretic. Nu este o recomandare și nu garantează nimic.</p>
+ </div>
+ <div class="calc">
+  <div class="sl">
+   <div><label for="h">Goluri așteptate, gazde <output id="ho" for="h"></output></label><input type="range" id="h" min="0.2" max="4" step="0.05" value="1.6"></div>
+   <div><label for="a">Goluri așteptate, oaspeți <output id="ao" for="a"></output></label><input type="range" id="a" min="0.2" max="4" step="0.05" value="1.1"></div>
+  </div>
+  <div><div class="split" id="split"></div><div class="key"><span>Gazde</span><span>Egal</span><span>Oaspeți</span></div></div>
+  <div><p class="note" style="margin-bottom:10px">Probabilitatea fiecărui scor, în procente. Rânduri: golurile gazdelor. Coloane: golurile oaspeților.</p><div class="grid" id="grid"></div></div>
+  <div class="more" id="more"></div>
+ </div>
+</div></section>
+
+<section class="band sim" id="simulator">
+ <svg class="lines" viewBox="0 0 1200 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="4"><path d="M600 0v600M0 130h170v340H0M0 220h65v160H0M1200 130h-170v340h170M1200 220h-65v160h65"/><circle cx="600" cy="300" r="105"/><path d="M170 235a85 85 0 0 1 0 130M1030 235a85 85 0 0 0 0 130"/></g></svg>
+ <div class="in two">
+  <div class="copy">
+   <h2>Simulatorul joacă meciul, repriză cu repriză</h2>
+   <p>Reglezi cele două echipe, pornești cronometrul și urmărești ce se întâmplă pe teren.</p>
+   <ul class="dots"><li>Ofensivă, defensivă, tranziție, agresivitate, disciplină și stamina pentru fiecare echipă</li><li>Posesia și media de goluri a meciului</li><li>Raport la final: goluri, cornere, șuturi, cartonașe și faulturi pe reprize</li></ul>
+  </div>
+  <div class="phone"><img loading="lazy" src="assets/ecran-simulator.webp" width="640" height="1385" alt="Simulatorul în timpul primei reprize, cu terenul, scorul și raportul de analiză"></div>
+ </div>
+</section>
+
+<section class="band club" id="comunitate"><div class="in two">
+ <div class="phone"><img loading="lazy" src="assets/ecran-profil.webp" width="640" height="1385" alt="Pagina de profil, cu avatar, nivel și puncte de experiență"></div>
+ <div class="copy">
+  <h2>O comunitate cu profil, mesaje și clasament</h2>
+  <div class="pair">
+   <div><h3>Feed</h3><p>Postezi text, imagini sau bilete și comentezi la ale altora.</p></div>
+   <div><h3>Mesaje</h3><p>Conversații între doi utilizatori, cu text, imagini și bilete.</p></div>
+   <div><h3>Nivel și insigne</h3><p>Strângi experiență și îți urmărești locul în clasament.</p></div>
+   <div><h3>Teme vizuale</h3><p>Schimbi aspectul aplicației, avatarul și profilul.</p></div>
+   <div><h3>Raportare și blocare</h3><p>Raportezi conținutul abuziv și blochezi pe oricine, din feed, mesaje sau profil.</p></div>
+   <div><h3>10 limbi</h3><p>Română, engleză, italiană, spaniolă, germană, portugheză, rusă, chineză, franceză și turcă.</p></div>
+  </div>
+ </div>
+</div></section>
+
+<section class="band paper" id="abonament"><div class="in">
+ <h2>Gratuit pentru evidență, Premium pentru calcule</h2>
+ <div class="plans">
+  <div class="plan"><h3>Gratuit</h3><div class="cost">0 €</div><ul class="dots"><li>20 de bilete pe lună</li><li>Statistici, grafic și calendar</li><li>Feed, mesaje, clasament și profil</li></ul></div>
+  <div class="plan pro"><h3>Premium</h3><div class="cost">5 € <small>pe lună</small></div><ul class="dots"><li>Bilete nelimitate</li><li>Laboratorul statistic</li><li>Simulatorul de meci</li></ul><p>Plata se face prin Google Play, care afișează prețul final pentru țara ta. Anulezi oricând din Google Play, la Abonamente.</p></div>
+ </div>
+</div></section>
+
+<section class="band safe" id="responsabil"><div class="in two">
+ <div class="copy">
+  <h2>Doar pentru adulți, cu capul limpede</h2>
+  <p>Jocurile de noroc pot crea dependență. rGdbet este un instrument de analiză și educație, nu oferă sfaturi de pariere și nu promite câștiguri.</p>
+  <p>Aplicația include un test de joc responsabil, iar răspunsurile nu se salvează și nu se trimit. Dacă jocul te afectează, cere ajutor de specialitate.</p>
+  <a class="btn" href="https://jocresponsabil.ro" target="_blank" rel="noopener">Mergi la jocresponsabil.ro</a>
+ </div>
+ <div>
+  <details open><summary>Pot paria prin rGdbet?</summary><p>Nu. Aplicația nu primește mize, nu face depuneri și nu plătește câștiguri. Toate sumele sunt virtuale și servesc doar analizei.</p></details>
+  <details><summary>Ce se întâmplă cu datele mele?</summary><p>Nu vindem datele și nu afișăm reclame. Lista completă a datelor prelucrate este în <a href="privacy.html">politica de confidențialitate</a>.</p></details>
+  <details><summary>Cum îmi șterg contul?</summary><p>Din aplicație, la Profil, apoi Setări cont. Pașii și ce se șterge sunt descrise pe pagina <a href="data-deletion.html">Ștergerea datelor</a>.</p></details>
+  <details><summary>Pierd biletele dacă anulez Premium?</summary><p>Nu. Biletele rămân, iar tu revii la limita de 20 de bilete pe lună și la statisticile de bază.</p></details>
+  <details><summary>Pe ce telefoane merge?</summary><p>Pe telefoane cu Android 7.0 sau mai nou.</p></details>
+ </div>
+</div></section>
+</main>
+
+<footer><div class="in">
+ <div class="row"><a class="logo" href="#sus"><svg viewBox="0 0 28 22" aria-hidden="true"><use href="#crown"/></svg><span><b>rGd</b>bet</span></a><a href="termeni.html">Termeni și condiții</a><a href="privacy.html">Confidențialitate</a><a href="data-deletion.html">Ștergerea datelor</a><a href="mailto:rotarugabrieldanut@yahoo.com">Contact</a></div>
+ <p class="note">Interzis persoanelor sub 18 ani. Echipele, biletele și cifrele din imagini sunt demonstrative. Google Play este o marcă a Google LLC.</p>
+</div></footer>
+
+<script>
+{
+ /* După publicare, pune aici linkul din Google Play și butonul devine activ. */
+ const PLAY_URL = '';
+ if (PLAY_URL) document.querySelectorAll('[data-play]').forEach(s => {
+  const a = document.createElement('a'); a.className = s.className; a.href = PLAY_URL; a.append(...s.childNodes);
+  a.lastElementChild.textContent = 'Descarcă din Google Play'; s.replaceWith(a);
+ });
+
+ /* Același model ca în simulator.js: Poisson + corecția Dixon-Coles, ρ = -0.13 */
+ const $ = i => document.getElementById(i), RHO = -0.13, MAX = 14;
+ const pois = l => { const r = [Math.exp(-l)]; for (let k = 1; k <= MAX; k++) r[k] = r[k-1] * l / k; return r; };
+ const tau = (h, a, H, A) => Math.max(0, h > 1 || a > 1 ? 1 : h ? (a ? 1 - RHO : 1 + A * RHO) : (a ? 1 + H * RHO : 1 - H * A * RHO));
+ const draw = () => {
+  const H = +$('h').value, A = +$('a').value, x = pois(H), y = pois(A);
+  let m = x.map((p, h) => y.map((q, a) => p * q * tau(h, a, H, A)));
+  const sum = m.flat().reduce((s, v) => s + v, 0); m = m.map(r => r.map(v => v / sum));
+  let w = 0, d = 0, l = 0, o = 0, b = 0;
+  m.forEach((r, h) => r.forEach((p, a) => { if (h > a) w += p; else if (h === a) d += p; else l += p; if (h + a > 2) o += p; if (h && a) b += p; }));
+  const pc = v => (v * 100).toFixed(1).replace('.', ',') + '%';
+  $('ho').textContent = H.toFixed(2).replace('.', ','); $('ao').textContent = A.toFixed(2).replace('.', ',');
+  $('split').innerHTML = [['s1', w], ['sx', d], ['s2', l]].map(([c, v]) => `<div class="${c}" style="flex:${v}">${Math.round(v * 100)}%</div>`).join('');
+  const top = Math.max(...m.flat()), n = [0, 1, 2, 3, 4, 5];
+  $('grid').innerHTML = '<span></span>' + n.map(a => `<span class="ax">${a}</span>`).join('') + n.map(h => `<span class="ax">${h}</span>` + n.map(a => {
+   const p = m[h][a], k = p / top, c = h > a ? '34,211,255' : h === a ? '255,204,0' : '255,122,156';
+   return `<span style="background:rgba(${c},${(.1 + .9 * k).toFixed(2)});color:${k > .45 ? '#0b1838' : '#fff'}">${(p * 100).toFixed(1).replace('.', ',')}</span>`; }).join('')).join('');
+  let bh = 0, ba = 0; m.forEach((r, h) => r.forEach((p, a) => { if (p > m[bh][ba]) { bh = h; ba = a; } }));
+  $('more').innerHTML = [[pc(o), 'Peste 2,5 goluri'], [pc(b), 'Ambele marchează'], [bh + '–' + ba, 'Cel mai probabil scor']].map(([v, t]) => `<div><b>${v}</b><span>${t}</span></div>`).join('');
+ };
+ $('h').oninput = $('a').oninput = draw; draw();
+}
+</script>
+</body>
+</html>

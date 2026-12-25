@@ -36,6 +36,7 @@
         db.collection('chat_messages').where('uid', '==', uid),
         db.collection('blocks').where('by', '==', uid)
       ];
+      if (name) qs.push(db.collection('social_shares').where('user', '==', name));
       for (var i = 0; i < qs.length; i++) { try { await wipeQuery(qs[i]); } catch (e) { warn.push('interogare ' + i + ': ' + ((e && e.code) || 'eroare')); } }
       if (name) await tryDel(db.collection('users').doc(name), warn, 'profil');   /* înainte de uids/{uid}: regula verifică numele */
       if (name) await tryDel(db.collection('usernames').doc(name), warn, 'nume');

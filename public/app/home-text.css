@@ -1,0 +1,44 @@
+/* ═══ home-text.css — texte mai mari și mai groase pe pagina Acasă (lizibilitate) ═══
+   Doar #page-home; restul aplicației rămâne neschimbat. Rajdhani: 700 · Syncopate: 700 (maxim disponibil). */
+body #page-home .stat-label { font-size: 12px !important; font-weight: 700 !important; letter-spacing: .8px; }
+body #page-home .stat-val { font-size: 30px !important; font-weight: 800 !important; }
+body #page-home .sub-stat-val { font-size: 15px !important; font-weight: 800 !important; }
+body #page-home .sub-stat-label { font-size: 14px !important; font-weight: 700 !important; }
+
+body #page-home .bh-i { font-size: 11px !important; font-weight: 800 !important; }
+body #page-home .bh-cell-label { font-size: 12px !important; font-weight: 800 !important; }
+body #page-home .bh-cell-val { font-size: 21px !important; font-weight: 800 !important; }
+body #page-home .bh-unit { font-size: 13px !important; font-weight: 700 !important; }
+body #page-home select, body #page-home option { font-size: 13px !important; font-weight: 700 !important; }
+
+body #page-home .target-text-overlay { font-size: 11px !important; font-weight: 800 !important; }
+body #page-home .sec-title { font-size: 11px !important; font-weight: 800 !important; }
+
+body #page-home .pc-title { font-size: 10px !important; font-weight: 800 !important; }
+body #page-home .pc-value { font-size: 31px !important; font-weight: 800 !important; }
+body #page-home .pc-sub { font-size: 9px !important; font-weight: 800 !important; }
+body #page-home .pc-range button, body #page-home .pc-range .active { font-size: 10px !important; font-weight: 800 !important; }
+body #page-home .pc-empty-msg { font-size: 10px !important; font-weight: 700 !important; }
+
+body #page-home .btn-cashout-glitch { font-size: 17px !important; font-weight: 800 !important; }
+body #page-home .btn-plasma-blast { font-size: 19px !important; font-weight: 800 !important; }
+body #page-home #calcResultVal { font-size: 18px !important; font-weight: 800 !important; }
+
+body #page-home #cal-month-year { font-size: 13px !important; font-weight: 800 !important; }
+body #page-home .cal-weekdays > * { font-size: 14px !important; font-weight: 800 !important; }
+body #page-home .cal-cell { font-size: 14px !important; font-weight: 800 !important; }
+
+body #page-home #daily-quests-container .quest-title { font-size: 17px !important; font-weight: 800 !important; }
+body #page-home #daily-quests-container .quest-reward { font-size: 10px !important; font-weight: 800 !important; }
+body #page-home #daily-quests-container .streak-day { font-size: 10px !important; font-weight: 800 !important; }
+
+body #page-home .rg-title { font-size: 14px !important; font-weight: 800 !important; }
+body #page-home .rg-sub { font-size: 15px !important; font-weight: 800 !important; }
+body #page-home .rg-text { font-size: 14px !important; font-weight: 700 !important; }
+body #page-home .rg-help { font-size: 15px !important; font-weight: 800 !important; }
+body #page-home .rg-link { font-size: 14px !important; font-weight: 700 !important; }
+body #page-home .rg-head-txt { font-weight: 800 !important; }
+body #page-home #upgradeBtn { font-weight: 800 !important; }
+
+/* Profit net: valoarea puțin mai mică (încape mai bine în container) */
+body #page-home #total-p { font-size: 24px !important; }

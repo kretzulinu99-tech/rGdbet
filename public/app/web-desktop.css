@@ -1,0 +1,42 @@
+/* desktop.css — doar pe web. Sub 1000px rămâne exact aspectul de telefon. */
+.web-only { display: none !important; }
+.auth-screen { overflow-y: auto; }
+
+@media (min-width: 1000px) {
+  :root { --side: 232px; }
+  .web-only { display: flex !important; }
+
+  /* fundalurile sunt portret: pe lat le încadrăm sus și le stingem */
+  img.bg-fix { left: var(--side) !important; width: calc(100% - var(--side)) !important; object-position: 50% 28%; }
+  .bg-overlay { background: rgba(4, 8, 18, .8) !important; }
+
+  .app-wrapper { max-width: none !important; margin: 0 !important; padding: 0 0 40px var(--side) !important; }
+  .top-bar { padding: 18px 32px 0 !important; width: 100%; max-width: 1240px; margin: 0 auto; }
+  .spa-page { padding: 0 20px 48px !important; max-width: 1240px; margin: 0 auto; }
+
+  /* meniul de jos devine meniu lateral */
+  .bottom-nav { top: 0 !important; bottom: 0 !important; left: 0 !important; right: auto !important; margin: 0 !important; width: var(--side) !important; max-width: none !important; height: auto !important;
+    flex-direction: column !important; justify-content: flex-start !important; align-items: stretch !important; gap: 4px; padding: 26px 14px 20px !important;
+    border-top: 0 !important; border-right: 1px solid rgba(255, 255, 255, .09) !important; background: #070c18 !important; overflow-y: auto; }
+  .bottom-nav::before, .bottom-nav::after { display: none !important; }
+  .web-logo { align-items: center; gap: 10px; padding: 4px 12px 24px; color: #fff; text-decoration: none; font: 700 28px/1 Rajdhani, sans-serif; }
+  .web-logo i { color: var(--gold); font-size: 22px; }
+  .web-logo b { color: var(--nb); }
+  .bottom-nav .nav-btn, .bottom-nav .nav-btn-center { flex: none !important; flex-direction: row !important; justify-content: flex-start !important; align-items: center !important; gap: 14px !important;
+    width: 100% !important; height: 50px !important; min-height: 0 !important; margin: 0 !important; padding: 0 12px !important; position: relative !important; inset: auto !important; transform: none !important;
+    border-radius: 12px !important; background: none; border: 0; cursor: pointer; }
+  .bottom-nav .nav-btn:hover, .bottom-nav .nav-btn-center:hover { background: rgba(255, 255, 255, .06) !important; }
+  .bottom-nav .nav-btn.active, body[data-page="addbet"] .bottom-nav .nav-btn-center { background: rgba(0, 200, 255, .14) !important; }
+  .bottom-nav .nav-icon-wrap { width: 30px !important; height: 30px !important; flex: none; display: grid !important; place-items: center; background: none !important; box-shadow: none !important; border: 0 !important; margin: 0 !important; }
+  .bottom-nav .nav-icon-wrap::before, .bottom-nav .nav-active-dot, .bottom-nav .nav-btn-center::before { display: none !important; }
+  .bottom-nav .nav-icon-wrap i { font-size: 18px !important; animation: none !important; color: rgba(255, 255, 255, .7) !important; }
+  .bottom-nav .nav-label-text { font: 600 17px/1 Rajdhani, sans-serif !important; letter-spacing: .5px !important; color: rgba(255, 255, 255, .8) !important; text-shadow: none !important; }
+  .bottom-nav .nav-btn.active :is(i, .nav-label-text) { color: #fff !important; }
+  .bottom-nav .nav-center-inner { all: unset; display: flex !important; align-items: center; gap: 14px; animation: none !important; box-shadow: none !important; }
+  .bottom-nav .nav-center-inner > * { display: none !important; }
+  .bottom-nav .nav-center-inner::before, .bottom-nav .nav-center-inner::after { display: none !important; }
+  .bottom-nav .nav-center-ico { display: grid !important; place-items: center; width: 30px; height: 30px; font-size: 18px !important; color: rgba(255, 255, 255, .7) !important; animation: none !important; margin: 0 !important; }
+  .bottom-nav .nav-center-lbl { display: block !important; position: static !important; font: 600 17px/1 Rajdhani, sans-serif !important; letter-spacing: .5px !important; color: rgba(255, 255, 255, .8) !important; }
+  #web-sync { margin-top: auto; padding: 14px 12px 0; font: 600 14px/1.3 Rajdhani, sans-serif; color: rgba(255, 255, 255, .62); }
+  #web-sync button { width: 100%; min-height: 44px; border: 0; border-radius: 12px; background: var(--nb); color: #04101c; font: 700 16px Rajdhani, sans-serif; cursor: pointer; }
+}

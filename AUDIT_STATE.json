@@ -43,8 +43,8 @@
       "id": "C2",
       "domain": "compliance",
       "title": "Google Play: Data Safety vs. permisiuni/SDK-uri, politici publice, ștergere cont",
-      "status": "in_progress",
-      "note": "AD_ID/AdServices scoase din manifest (verificat in APK). Ramas: Data Safety vs SDK-uri, fluxul de stergere cont."
+      "status": "done",
+      "note": "Data Safety = tabelul din PLAY_STORE_TEXTE.md corespunde cu SDK-urile; reziduuri documentate in data-deletion.html. De redeployat firestore.rules."
     },
     {
       "id": "Q1",
@@ -57,7 +57,7 @@
       "id": "Q2",
       "domain": "qa",
       "title": "Teste unitare existente rulează",
-      "status": "pending"
+      "status": "in_progress"
     }
   ]
 }

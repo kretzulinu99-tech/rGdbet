@@ -147,7 +147,7 @@ Scanarea biletelor (ML Kit) se face pe dispozitiv, deci nu declari imagini trimi
 - **Perioadă de probă gratuită** (opțional, dar ajută la conversie): configurezi în „Oferte”.
 - **Beneficii afișate:** Laborator statistic, Simulator.
 - Adaugă-ți contul în **Licențe de testare** (Setări → Testare licențe) ca să cumperi fără plată reală.
-⚠ „25 €, −80%” e doar ancoră din interfață: Google nu are un preț tăiat automat. Folosește-o doar dacă e o ofertă reală și afișează prețul real din Google Play la plată.
+⚠ Prețul de 5 €/lună se afișează în aplicație fără „preț inițial” sau reducere (scoase pentru a evita afirmații înșelătoare). Pagina de upgrade arată și prețul real din Google Play pentru contul utilizatorului.
 
 ## 10. Lansare
 1. Producție → Creează lansare nouă (sau Test intern/Închis dacă ți se cere) → încarci `app-release.aab`.

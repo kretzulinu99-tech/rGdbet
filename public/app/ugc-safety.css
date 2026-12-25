@@ -1,0 +1,13 @@
+/* ugc-safety.css — buton „⋯” pe postări (raportare / blocare) */
+.sf-card { position: relative; }
+.ugc-more { position: absolute; top: 8px; right: 10px; z-index: 3; width: 34px; height: 34px; border-radius: 10px; border: 1px solid rgba(130,205,225,.25);
+  background: rgba(8,16,21,.7); color: #c3d6de; font-size: 18px; line-height: 1; cursor: pointer; touch-action: manipulation; }
+.sf-card .soc-action-ico.danger ~ .ugc-more, .sf-card:has(.soc-action-ico.danger) .ugc-more { display: none; }
+#ugc-sheet { z-index: 100002; }
+.ugc-pv { display: block; width: 100%; margin: 12px 0 28px; padding: 12px; border-radius: 14px; border: 1px solid rgba(255,51,102,.3); background: rgba(255,51,102,.06); color: #ff8fa8; font: 700 14px Rajdhani, sans-serif; cursor: pointer; }
+/* antet conversație: trei butoane încap și pe ecrane de 320 px */
+.msg-chat-header { gap: 6px; box-sizing: border-box; max-width: 100%; }
+.msg-chat-header > div { min-width: 0; }
+.msg-chat-header > div > div:last-child { min-width: 0; overflow: hidden; }
+.msg-chat-header .msg-username { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.msg-chat-header .msg-hd-btn { margin: 0; }

@@ -38,3 +38,10 @@
 - Verificat in cod: animatia de sezon din profil (profile-season.js: 30 fps, pauza la document.hidden si cand pagina nu e activa, auto-degradare a particulelor daca un cadru costa >5 ms, reduced-motion); stratul de teme (fx-paused la visibilitychange); graficul 3D (oprit cand nu e vizibil); streak-effects (rAF oprit la deactivate); confetti cu particleCount moderat; onDestroy cu destroy() WebView.
 - Reparat: MainActivity nu apela webView.onPause()/onResume() -> animatiile/randarea continuau in fundal; adaugat. WebView scos din parinte inainte de destroy() (scurgere de memorie). onResume nu mai poate crapa daca activitatea s-a inchis devreme din onCreate (binding neinitializat).
 - NU modificat (preferinta utilizatorului: fara schimbari de aspect pentru performanta): CSS cu ~74 animatii infinite si ~57 backdrop-filter/blur in style.css. Risc de lag pe telefoane slabe; de testat pe un dispozitiv real si, daca e nevoie, de decis impreuna.
+
+## Iteratia 8 (C2)
+- Data Safety (PLAY_STORE_TEXTE.md) comparat cu dependentele reale: Firebase Analytics/Auth/Firestore/Messaging, Play Billing, ML Kit text recognition (pe dispozitiv). Fara Crashlytics, fara SDK de reclame, AD_ID scos din manifest. Analytics nu are opt-out -> „Obligatoriu" e corect.
+- Politici publice: privacy.html, termeni.html, data-deletion.html (RO+EN) acopera stergerea din aplicatie, prin email (30 zile), ce se sterge si ce poate ramane.
+- Gaura gasita la stergerea contului: social_shares (contine username + id postari) nu se sterga si regulile nu permiteau delete -> regula `allow delete` pentru autor + interogare in account-delete.js.
+- PLAY_STORE_TEXTE.md: scoasa nota despre „25 €, -80%" (nu mai exista in app).
+- Reziduuri cunoscute (documentate in data-deletion.html): comentarii/reactii la postarile altora, mesaje primite de altii, rapoarte. In plus: documentele typing_status ({cid}_{nume}) nu pot fi sterse de client (regula `write` cere request.resource) – tranzitorii, doar isTyping/ts; si regula commentsOk permite oricarui cont sa stearga un comentariu al altcuiva (de strans intr-o iteratie ulterioara, nu blocant).

@@ -1,0 +1,118 @@
+/* ═══ messages-futuro.css — Mesaje „Command Deck” (sticlă · neon · lumini) ═══
+   Animații doar pe transform/opacity; se opresc în fundal și la „reduce motion”. */
+#page-messages {
+  background:
+    radial-gradient(70% 30% at 50% 0%, rgba(0,200,255,.18), transparent 72%),
+    radial-gradient(55% 26% at 100% 60%, rgba(0,255,136,.07), transparent 70%),
+    linear-gradient(rgba(140,210,230,.03) 1px, transparent 1px) 0 0 / 30px 30px,
+    linear-gradient(90deg, rgba(140,210,230,.03) 1px, transparent 1px) 0 0 / 30px 30px, var(--bg) !important;
+  background:
+    radial-gradient(70% 30% at 50% 0%, color-mix(in srgb, var(--nb) 18%, transparent), transparent 72%),
+    radial-gradient(55% 26% at 100% 60%, color-mix(in srgb, var(--ng) 7%, transparent), transparent 70%),
+    linear-gradient(rgba(140,210,230,.03) 1px, transparent 1px) 0 0 / 30px 30px,
+    linear-gradient(90deg, rgba(140,210,230,.03) 1px, transparent 1px) 0 0 / 30px 30px, var(--bg) !important;
+}
+#page-messages .side-panel-close-btn { border-bottom: 1px solid rgba(0,200,255,.28) !important; border-bottom: 1px solid color-mix(in srgb, var(--nb) 28%, transparent) !important; }
+#page-messages .side-panel-close-btn span { font-family: Syncopate, sans-serif; letter-spacing: 3px; text-shadow: 0 0 12px var(--nb); }
+
+/* sincronizare */
+.msg-sync-row { padding: 6px 16px 12px; }
+.msg-sync-btn { position: relative; overflow: hidden; width: 100%; padding: 12px; border-radius: 14px; border: 1px solid rgba(0,200,255,.45); border: 1px solid color-mix(in srgb, var(--nb) 45%, transparent);
+  background: linear-gradient(180deg, rgba(14,24,32,.9), rgba(7,13,18,.92)); color: #fff; cursor: pointer;
+  font: 700 9px Syncopate, sans-serif; letter-spacing: 2px; -webkit-tap-highlight-color: transparent; transition: transform .15s ease; }
+.msg-sync-btn i { color: var(--nb); margin-right: 8px; }
+.msg-sync-btn:active { transform: scale(.97); }
+.msg-sync-btn:active i { animation: msgSpin .6s linear; }
+@keyframes msgSpin { to { transform: rotate(360deg); } }
+
+/* secțiuni */
+#page-messages .msg-section { margin: 0 16px 16px; padding: 14px 12px 12px; border-radius: 18px; position: relative;
+  background: linear-gradient(180deg, rgba(14,24,32,.88), rgba(6,12,17,.92)); border: 1px solid rgba(0,200,255,.16); border: 1px solid color-mix(in srgb, var(--nb) 16%, transparent); }
+#page-messages .msg-section::before { content: ''; position: absolute; left: 14px; top: -1px; width: 34px; height: 3px; border-radius: 0 0 3px 3px; background: var(--nb); box-shadow: 0 0 10px var(--nb); }
+#page-messages .msg-section-title { font: 700 8px Syncopate, sans-serif; letter-spacing: 2.5px; color: rgb(38,208,255); color: color-mix(in srgb, var(--nb) 85%, #fff); margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+#page-messages .msg-empty { color: rgba(255,255,255,.4); font: 600 14px Rajdhani, sans-serif; text-align: center; padding: 14px 0; }
+#page-messages .msg-search-in { width: 100%; box-sizing: border-box; }
+
+/* avatare */
+#page-messages .msg-av { border: 1px solid rgba(0,200,255,.4) !important; border: 1px solid color-mix(in srgb, var(--nb) 40%, transparent) !important; box-shadow: 0 0 12px rgba(0,200,255,.18); box-shadow: 0 0 12px color-mix(in srgb, var(--nb) 18%, transparent); }
+
+/* conversații */
+#page-messages .msg-conv-row { position: relative; overflow: hidden; display: flex; align-items: center; gap: 12px; padding: 10px 12px; margin-bottom: 8px; border-radius: 15px; cursor: pointer;
+  background: linear-gradient(90deg, rgba(255,255,255,.045), rgba(255,255,255,.015)); border: 1px solid rgba(255,255,255,.08);
+  transition: transform .15s ease, border-color .15s ease; -webkit-tap-highlight-color: transparent; animation: msgRowIn .45s cubic-bezier(.2,.8,.3,1) both; }
+@keyframes msgRowIn { from { opacity: 0; transform: translateX(-12px); } to { opacity: 1; transform: none; } }
+#page-messages .msg-conv-row:active { transform: scale(.98); border-color: var(--nb); }
+#page-messages .msg-conv-row strong { color: #fff; font: 700 15px Rajdhani, sans-serif; }
+#page-messages .msg-conv-row small { color: rgba(255,255,255,.45); font: 600 11px Rajdhani, sans-serif; }
+#page-messages .msg-preview-text { color: rgba(255,255,255,.55); font: 600 13px Rajdhani, sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 62vw; }
+#page-messages .msg-conv-unread { border-color: rgba(0,200,255,.45); border-color: color-mix(in srgb, var(--nb) 45%, transparent); }
+#page-messages .msg-conv-unread::before { content: ''; position: absolute; left: 0; top: 16%; bottom: 16%; width: 3px; border-radius: 0 3px 3px 0; background: var(--nb); box-shadow: 0 0 10px var(--nb); }
+#page-messages .msg-conv-unread .msg-preview-text { color: #fff; }
+#page-messages .msg-unread-dot { animation: msgDot 1.8s ease-in-out infinite; }
+@keyframes msgDot { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(.85); opacity: .7; } }
+
+/* cereri de prietenie */
+#page-messages .msg-friend-req-card { border-radius: 15px !important; border: 1px solid rgba(255,204,0,.3) !important; background: linear-gradient(90deg, rgba(255,204,0,.07), rgba(255,255,255,.015)) !important; }
+
+/* ── chat ── */
+#page-messages .msg-chat-header { background: rgba(5,10,14,.94) !important; border-bottom: 1px solid rgba(0,200,255,.3) !important; border-bottom: 1px solid color-mix(in srgb, var(--nb) 30%, transparent) !important; }
+#page-messages .msg-chat-header::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; pointer-events: none;
+  background: linear-gradient(90deg, transparent, var(--nb), transparent); opacity: .55; }
+.msg-hd-btn { width: 38px; height: 38px; border-radius: 12px; flex: 0 0 38px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); color: var(--nb); font-size: 16px; cursor: pointer; }
+.msg-hd-btn:active { transform: scale(.92); }
+#chat-user-status { font: 600 11px Rajdhani, sans-serif; letter-spacing: .4px; }
+
+#page-messages .msg-bubble { font: 600 15px/1.4 Rajdhani, sans-serif; max-width: 78%; animation: msgPop .25s cubic-bezier(.2,.9,.3,1.2) both; }
+@keyframes msgPop { from { opacity: 0; transform: translateY(6px) scale(.97); } to { opacity: 1; transform: none; } }
+#page-messages .msg-bubble-me { background: linear-gradient(135deg, #00a8e8, #0070d6 60%, #0a4fb5) !important; background: linear-gradient(135deg, color-mix(in srgb, var(--nb) 75%, #0050b0), color-mix(in srgb, var(--nb) 35%, #062a66)) !important;
+  border: 1px solid rgba(255,255,255,.16); box-shadow: 0 4px 16px rgba(0,120,255,.28) !important; box-shadow: 0 4px 16px color-mix(in srgb, var(--nb) 28%, transparent) !important; }
+#page-messages .msg-bubble-other { background: linear-gradient(180deg, rgba(24,36,46,.95), rgba(12,20,27,.95)) !important; border: 1px solid rgba(255,255,255,.09) !important; }
+#page-messages .msg-bubble-time { text-align: right; }
+.msg-day-sep { display: flex; align-items: center; justify-content: center; margin: 14px 0 8px; }
+.msg-day-sep span { padding: 4px 14px; border-radius: 20px; font: 700 8px Syncopate, sans-serif; letter-spacing: 1.5px; text-transform: uppercase; color: rgba(255,255,255,.6);
+  background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.09); }
+
+/* imagini: fără pulsație (era animație continuă pe poze) */
+#page-messages .chat-img-wrap { animation: none !important; max-width: 240px; border-radius: 14px; overflow: hidden; }
+#page-messages .chat-img-msg { display: block; width: 100%; border-radius: 14px; }
+/* bilet partajat */
+#page-messages .chat-ticket-mini { background: linear-gradient(180deg, rgba(10,22,30,.98), rgba(5,12,17,.98)); color: #fff; border: 1px solid rgba(0,200,255,.35); border: 1px solid color-mix(in srgb, var(--nb) 35%, transparent); border-top: 3px solid var(--nb); }
+#page-messages .chat-ticket-mini .t-head { color: rgba(255,255,255,.55); }
+#page-messages .chat-ticket-mini .t-event { border-bottom: 1px dashed rgba(255,255,255,.15); }
+#page-messages .chat-ticket-mini .t-odds span:first-child { color: var(--ng); }
+#page-messages .reaction-menu { background: rgba(10,18,24,.97); border: 1px solid rgba(0,200,255,.3); }
+#page-messages .typing-bubble { background: rgba(24,36,46,.9); }
+#page-messages .typing-dot { background: var(--nb); }
+
+/* input */
+#page-messages .msg-input-container-fb, .msg-input-container-fb { background: linear-gradient(180deg, rgba(8,14,19,.97), rgba(4,8,11,.99)) !important; border-top: 1px solid rgba(0,200,255,.3) !important; border-top: 1px solid color-mix(in srgb, var(--nb) 30%, transparent) !important; }
+.msg-emoji-bar span { transition: transform .12s ease; } .msg-emoji-bar span:active { transform: scale(1.35); }
+.msg-tool-btn { width: 38px; height: 38px; flex: 0 0 38px; border-radius: 12px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.1); color: var(--nb); font-size: 16px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.msg-tool-btn:active { transform: scale(.9); }
+.msg-input-row .msg-input { flex: 1; min-width: 0; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.12); }
+.msg-input-row .msg-input:focus { border-color: var(--nb); box-shadow: 0 0 0 3px rgba(0,200,255,.14) !important; box-shadow: 0 0 0 3px color-mix(in srgb, var(--nb) 16%, transparent) !important; }
+.msg-input-row .msg-send-btn { width: 44px; height: 44px; flex: 0 0 44px; color: #02131a; font-size: 16px; box-shadow: 0 0 16px rgba(0,200,255,.35) !important; box-shadow: 0 0 16px color-mix(in srgb, var(--nb) 35%, transparent) !important; }
+
+/* acțiuni mesaj */
+.msg-actions-ov { position: fixed; inset: 0; z-index: 30000; background: rgba(0,0,0,.6); display: flex; align-items: flex-end; justify-content: center; animation: msgFade .2s ease both; }
+@keyframes msgFade { from { opacity: 0; } to { opacity: 1; } }
+.msg-actions-box { width: 100%; max-width: 500px; padding: 14px 16px 22px; border-radius: 22px 22px 0 0; background: linear-gradient(180deg, rgba(14,24,32,.99), rgba(5,10,14,.99)); border-top: 1px solid var(--nb); animation: msgUp .25s cubic-bezier(.2,.9,.3,1) both; }
+@keyframes msgUp { from { transform: translateY(40px); } to { transform: none; } }
+.msg-actions-emojis { display: flex; justify-content: space-around; font-size: 28px; padding: 6px 0 14px; }
+.msg-actions-emojis span { cursor: pointer; transition: transform .12s ease; } .msg-actions-emojis span:active { transform: scale(1.4); }
+.msg-actions-box button { width: 100%; margin-top: 8px; padding: 13px; border-radius: 14px; cursor: pointer; text-align: left; font: 700 15px Rajdhani, sans-serif; color: #fff; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.1); }
+.msg-actions-box button i { width: 22px; color: var(--nb); }
+.msg-actions-box button.danger { color: #ff6b8c; border-color: rgba(255,51,102,.3); } .msg-actions-box button.danger i { color: #ff6b8c; }
+.msg-actions-box button.cancel { text-align: center; font: 700 9px Syncopate, sans-serif; letter-spacing: 2px; opacity: .7; }
+
+body.app-hidden #page-messages * { animation-play-state: paused !important; }
+@media (prefers-reduced-motion: reduce) { #page-messages *, .msg-actions-ov, .msg-actions-box { animation: none !important; } }
+
+/* indicator cloud */
+.msg-cloud { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 20px; font: 700 8px Syncopate, sans-serif; letter-spacing: 1.2px; text-transform: uppercase; }
+.msg-sync-row .msg-cloud { margin: 0 0 8px; }
+.msg-cloud-on { color: var(--ng); background: rgba(0,255,136,.1); border: 1px solid rgba(0,255,136,.35); }
+.msg-cloud-wait { color: #ffcc00; background: rgba(255,204,0,.1); border: 1px solid rgba(255,204,0,.35); }
+.msg-cloud-wait i { animation: msgDot 1.2s ease-in-out infinite; }
+.msg-cloud-off { color: #ff6b8c; background: rgba(255,51,102,.1); border: 1px solid rgba(255,51,102,.35); }
+.msg-cloud-sm { padding: 1px 7px; font-size: 6.5px; margin-top: 3px; width: fit-content; }

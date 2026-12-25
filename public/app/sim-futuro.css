@@ -1,0 +1,232 @@
+/* ═══════════════════════════════════════════════════════════════
+   sim-futuro.css — Simulator Meci (DSS): aspect futurist (doar estetic)
+   • Limitat la #page-match (+ modalul de pauză, care ține de simulator); Laboratorul rămâne neschimbat.
+   • Nu atinge JS-ul / structura: aceleași clase, aceleași ID-uri, aceeași logică de simulare.
+   • Fără lag: animațiile folosesc DOAR transform + opacity, pe puține elemente; fără blur / backdrop-filter /
+     animații de box-shadow sau filter; rulează doar cât pagina e vizibilă (display:none le oprește).
+   Accent: verde-neon + cyan (în ton cu titlul paginii Simulator).
+═══════════════════════════════════════════════════════════════ */
+
+#page-match {
+  --sim-green: rgb(var(--t3-rgb, 0, 255, 136));
+  --sim-cyan: rgb(var(--t1-rgb, 0, 212, 255));
+  --sim-line: rgba(var(--t3-rgb, 0, 255, 136), .22);
+  --sim-panel: linear-gradient(165deg, rgba(var(--t3-rgb, 0, 255, 136), .09) 0%, rgba(10, 15, 26, .58) 40%, rgba(7, 10, 18, .70) 100%);
+}
+
+/* ── Fundal ambiental: grilă fină + lumină verde sus (static), pulsație foarte lentă (opacity) ── */
+#page-match::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(120% 38% at 50% 0%, rgba(var(--t3-rgb, 0, 255, 136), .14), transparent 70%),
+    radial-gradient(60% 30% at 0% 60%, rgba(var(--t1-rgb, 0, 212, 255), .09), transparent 70%),
+    linear-gradient(rgba(var(--t3-rgb, 0, 255, 136), .04) 1px, transparent 1px) 0 0 / 100% 34px,
+    linear-gradient(90deg, rgba(var(--t3-rgb, 0, 255, 136), .04) 1px, transparent 1px) 0 0 / 34px 100%;
+}
+#page-match::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; top: 0;
+  height: 260px;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(70% 100% at 50% 0%, rgba(var(--t3-rgb, 0, 255, 136), .20), transparent 72%);
+  opacity: .5;
+  will-change: opacity;
+  animation: simBreath 6s ease-in-out infinite;
+}
+
+/* ── Carduri ── */
+#page-match .lab-card {
+  position: relative;
+  /* !important: regulile globale .lab-card din style.css sunt și ele !important */
+  background: var(--sim-panel) !important;
+  border: 1px solid var(--sim-line) !important;
+  border-radius: var(--tr, 16px) !important;
+  animation: simIn .5s cubic-bezier(.2, .8, .3, 1) both;
+}
+#page-match .lab-card::before,
+#page-match .lab-card::after {
+  content: "";
+  position: absolute;
+  width: 14px; height: 14px;
+  pointer-events: none;
+  opacity: .9;
+}
+#page-match .lab-card::before { top: -1px; left: -1px; border-top: 2px solid var(--sim-green); border-left: 2px solid var(--sim-green); border-top-left-radius: var(--trb, 16px); }
+#page-match .lab-card::after  { bottom: -1px; right: -1px; border-bottom: 2px solid var(--sim-cyan); border-right: 2px solid var(--sim-cyan); border-bottom-right-radius: var(--trb, 16px); }
+
+#page-match > .lab-card:nth-child(1) { animation-delay: .00s; }
+#page-match > .lab-card:nth-child(2) { animation-delay: .07s; }
+#page-match > .lab-card:nth-child(3) { animation-delay: .14s; }
+#page-match > .lab-card:nth-child(4) { animation-delay: .21s; }
+#page-match > .lab-card:nth-child(5) { animation-delay: .28s; }
+
+/* ── Antet card ── */
+#page-match .lab-card-head { padding: 14px 16px; transition: background-color .2s ease; }
+#page-match .lab-card-head:active { background: rgba(var(--t3-rgb, 0, 255, 136), .06); }
+#page-match .lab-card-head-left { font-size: 10.5px; letter-spacing: 1.6px; color: #eafff4; }
+#page-match .lab-head-ico { width: 32px; height: 32px; border-radius: 10px; font-size: 14px; border: 1px solid transparent; }
+#page-match .lab-head-ico.blue   { background: linear-gradient(135deg, rgba(var(--t1-rgb, 0, 212, 255), .22), rgba(var(--t1-rgb, 0, 212, 255), .05)); border-color: rgba(var(--t1-rgb, 0, 212, 255), .40); }
+#page-match .lab-head-ico.gold   { background: linear-gradient(135deg, rgba(255, 204, 0, .22), rgba(255, 204, 0, .05)); border-color: rgba(255, 204, 0, .38); }
+#page-match .lab-head-ico.green  { background: linear-gradient(135deg, rgba(var(--t3-rgb, 0, 255, 136), .22), rgba(var(--t3-rgb, 0, 255, 136), .05)); border-color: rgba(var(--t3-rgb, 0, 255, 136), .38); }
+#page-match .lab-head-ico.purple { background: linear-gradient(135deg, rgba(var(--t2-rgb, 155, 92, 255), .26), rgba(var(--t2-rgb, 155, 92, 255), .06)); border-color: rgba(var(--t2-rgb, 155, 92, 255), .42); }
+#page-match .lab-chevron { color: var(--sim-green); opacity: .8; }
+
+/* ── Slidere: pistă cu gradient + buton luminos (stilizare statică) ── */
+#page-match .dss-ig { margin-bottom: 14px; }
+#page-match .dss-ig label {
+  font-size: 13px;
+  letter-spacing: .3px;
+  color: #b7cbd9;
+  margin-bottom: 6px;
+  align-items: center;
+}
+#page-match .dss-ig label span {
+  min-width: 42px;
+  text-align: center;
+  padding: 1px 8px;
+  border-radius: 8px;
+  background: rgba(var(--t3-rgb, 0, 255, 136), .10);
+  border: 1px solid rgba(var(--t3-rgb, 0, 255, 136), .35);
+  color: var(--sim-green);
+  font-variant-numeric: tabular-nums;
+}
+#page-match .dss-ig input[type=range] {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 24px;
+  background: transparent;
+  accent-color: var(--sim-green);
+}
+#page-match .dss-ig input[type=range]::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, rgba(var(--t3-rgb, 0, 255, 136), .60), rgba(var(--t1-rgb, 0, 212, 255), .60));
+}
+#page-match .dss-ig input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px; height: 20px;
+  margin-top: -8px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ffffff, rgb(var(--t3-rgb, 0, 255, 136)) 58%, rgba(var(--t3-rgb, 0, 255, 136), .55));
+  border: 2px solid #04120c;
+  box-shadow: 0 0 0 2px rgba(var(--t3-rgb, 0, 255, 136), .35), 0 0 10px rgba(var(--t3-rgb, 0, 255, 136), .55);
+}
+#page-match .dss-ig input[type=range]:disabled { opacity: .5; }
+
+/* ── Scoreboard: ramă luminoasă, vignetă, punct „LIVE” și o linie de scanare lentă ── */
+#page-match .dss-sb-wrap {
+  border-radius: 14px;
+  border: 1px solid rgba(var(--t3-rgb, 0, 255, 136), .45);
+}
+#page-match .dss-sb-wrap::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(90% 90% at 50% 50%, transparent 55%, rgba(0, 0, 0, .45) 100%),
+    linear-gradient(rgba(var(--t3-rgb, 0, 255, 136), .06) 1px, transparent 1px) 0 0 / 100% 6px;
+}
+#page-match .dss-sb-over::before {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; top: 0;
+  height: 36px;
+  background: linear-gradient(180deg, transparent, rgba(var(--t3-rgb, 0, 255, 136), .16), transparent);
+  will-change: transform;
+  animation: simScan 5s linear infinite;
+}
+#page-match .dss-sb-over { z-index: 1; }
+#page-match .dss-min { position: relative; border-radius: 6px; padding: 3px 12px 3px 22px; letter-spacing: 1px; }
+#page-match .dss-min::before {
+  content: "";
+  position: absolute;
+  left: 8px; top: 50%;
+  width: 7px; height: 7px;
+  margin-top: -3.5px;
+  border-radius: 50%;
+  background: #ff3366;
+  will-change: opacity;
+  animation: simLive 1.4s ease-in-out infinite;
+}
+#page-match .dss-score { text-shadow: 0 0 18px rgba(var(--t3-rgb, 0, 255, 136), .45), 2px 2px 8px #000, -2px -2px 8px #000; }
+
+/* ── Butoane de rulare ── */
+#page-match .dss-btn {
+  position: relative;
+  overflow: hidden;
+  min-height: 52px;
+  border-radius: 14px;
+  font-size: 10.5px;
+  letter-spacing: 1.4px;
+  border: 1px solid rgba(255, 255, 255, .25);
+  transition: transform .15s ease, opacity .2s ease;
+}
+#page-match .dss-btn-r1  { background: linear-gradient(120deg, rgba(var(--t3-rgb, 0, 255, 136), .6), rgb(var(--t3-rgb, 0, 255, 136)) 70%, rgba(255, 255, 255, .55)), #0a1020; border-color: rgba(var(--t3-rgb, 0, 255, 136), .7); }
+#page-match .dss-btn-r2  { background: linear-gradient(120deg, rgba(var(--t1-rgb, 0, 212, 255), .6), rgb(var(--t1-rgb, 0, 212, 255)) 60%, rgba(255, 255, 255, .5)), #0a1020; border-color: rgba(var(--t1-rgb, 0, 212, 255), .7); color: var(--t-fg, #fff); }
+#page-match .dss-btn-rst { background: linear-gradient(120deg, rgba(var(--t2-rgb, 155, 92, 255), .6), rgb(var(--t2-rgb, 155, 92, 255)) 70%, rgba(255, 255, 255, .45)), #0a1020; border-color: rgba(var(--t2-rgb, 155, 92, 255), .7); color: var(--t-fg, #fff); }
+#page-match .dss-btn:active { transform: scale(.985); }
+#page-match .dss-btn::after {
+  content: "";
+  position: absolute;
+  top: 0; bottom: 0; left: -40%;
+  width: 40%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .40), transparent);
+  transform: translateX(0) skewX(-18deg);
+  will-change: transform;
+  animation: simSheen 3.6s ease-in-out 1s infinite;
+  pointer-events: none;
+}
+#page-match .dss-btn:disabled::after { animation: none; opacity: 0; }
+
+/* ── Raport ── */
+#page-match .lab-results-head {
+  color: var(--sim-green);
+  opacity: 1;
+  letter-spacing: 1.6px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(var(--t3-rgb, 0, 255, 136), .16);
+}
+#page-match .dss-stat-table th,
+#page-match .dss-odds-table th { color: var(--sim-cyan); }
+#page-match .dss-stat-table tr:nth-child(even) td,
+#page-match .dss-odds-table tr:nth-child(even) td { background: rgba(255, 255, 255, .025); }
+#page-match .dss-stat-table td,
+#page-match .dss-odds-table td { font-variant-numeric: tabular-nums; }
+#page-match .dss-narrative {
+  background: linear-gradient(180deg, rgba(var(--t3-rgb, 0, 255, 136), .08), rgba(0, 0, 0, .18));
+  border: 1px solid rgba(var(--t3-rgb, 0, 255, 136), .24);
+  border-radius: 14px;
+}
+
+/* ── Modalul de pauză (mutat pe <body> de JS) ── */
+.dss-modal-box {
+  background: linear-gradient(165deg, rgba(var(--t3-rgb, 0, 255, 136), .10), rgba(8, 12, 20, .97) 45%);
+  border: 1px solid rgba(var(--t3-rgb, 0, 255, 136), .55);
+  border-radius: 18px;
+}
+.dss-modal-title { color: rgb(var(--t3-rgb, 0, 255, 136)); letter-spacing: 2px; }
+.dss-modal-score { text-shadow: 0 0 16px rgba(var(--t3-rgb, 0, 255, 136), .5); }
+
+/* ── Animații (doar transform / opacity) ── */
+@keyframes simIn     { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes simBreath { 0%, 100% { opacity: .32; } 50% { opacity: .68; } }
+@keyframes simScan   { from { transform: translateY(-40px); } to { transform: translateY(240px); } }
+@keyframes simLive   { 0%, 100% { opacity: 1; } 50% { opacity: .25; } }
+@keyframes simSheen  { 0%, 55% { transform: translateX(0) skewX(-18deg); } 100% { transform: translateX(420%) skewX(-18deg); } }
+
+/* ── Accesibilitate / baterie ── */
+@media (prefers-reduced-motion: reduce) {
+  #page-match::after, #page-match .dss-sb-over::before, #page-match .dss-min::before, #page-match .dss-btn::after { animation: none; }
+  #page-match .lab-card { animation: none; }
+}
+@media (max-width: 340px) {
+  #page-match .lab-card::before, #page-match .lab-card::after { display: none; }
+}

@@ -1,0 +1,454 @@
+/* ═══ upgrade.css v2 — Rgdbet PRO · obsidian / instrument-grade ═══
+   Reguli de performanță: fără backdrop-filter, fără animații infinite, fără blur/filter animat.
+   Se animă doar opacity/transform, o singură dată, la deschidere. */
+
+/* ── Buton „Fă-ți upgrade” (static, fără animații infinite) ── */
+.btn-upgrade-elite.rg-pro {
+  background: linear-gradient(#071219, #0b1b25) padding-box, linear-gradient(135deg, #36e6f2, #2dffa6 55%, #1a8f9a) border-box !important;
+  border: 1px solid transparent; color: #eafcff; gap: 9px; padding: 11px 14px 11px 18px;
+  box-shadow: 0 0 14px rgba(54, 230, 242, .22), inset 0 1px 0 rgba(255,255,255,.1) !important;
+  animation: none !important; letter-spacing: 1px; touch-action: manipulation;
+  transition: transform .18s ease, box-shadow .18s ease;
+}
+.btn-upgrade-elite.rg-pro::before, .btn-upgrade-elite.rg-pro::after { display: none !important; }
+.btn-upgrade-elite.rg-pro:hover { transform: translateY(-1px) !important; box-shadow: 0 0 20px rgba(54,230,242,.38), inset 0 1px 0 rgba(255,255,255,.14) !important; }
+.btn-upgrade-elite.rg-pro:active { transform: scale(.97) !important; }
+.btn-upgrade-elite.rg-pro .rg-bolt { color: #36e6f2; }
+.btn-upgrade-elite.rg-pro .rg-badge {
+  font-family: 'Rajdhani', sans-serif; font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 20px;
+  color: #02130d; background: linear-gradient(90deg, #2dffa6, #36e6f2); font-variant-numeric: tabular-nums;
+}
+
+/* ── Pagina ── */
+#rg-up { position: fixed; inset: 0; z-index: 100001; background: #04070a; color: #dbe9ef; font-family: 'Rajdhani', sans-serif;
+  opacity: 0; transition: opacity .25s ease; display: flex; justify-content: center; }
+#rg-up.rg-in { opacity: 1; }
+/* fundal static: grilă + lumină ambientală (strat fix, fără repaint la scroll) */
+#rg-up::before { content: ''; position: absolute; inset: 0; pointer-events: none;
+  background:
+    radial-gradient(70% 38% at 50% 0%, rgba(54,230,242,.16), transparent 70%),
+    radial-gradient(60% 30% at 100% 55%, rgba(45,255,166,.07), transparent 70%),
+    linear-gradient(rgba(120,200,220,.045) 1px, transparent 1px) 0 0 / 32px 32px,
+    linear-gradient(90deg, rgba(120,200,220,.045) 1px, transparent 1px) 0 0 / 32px 32px; }
+#rg-up .rg-scroll { position: relative; width: 100%; max-width: 500px; height: 100%; overflow-y: auto; overflow-x: hidden;
+  overscroll-behavior: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding: 0 14px 120px; }
+#rg-up .rg-scroll::-webkit-scrollbar { display: none; }
+#rg-up .rg-top { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 2px 10px; background: linear-gradient(#04070a 70%, rgba(4,7,10,0)); }
+#rg-up .rg-brand { font-family: 'Syncopate', sans-serif; font-size: 10px; letter-spacing: 4px; color: #36e6f2; font-weight: 700; }
+#rg-up .rg-brand i { font-style: normal; color: #2dffa6; }
+#rg-up .rg-close { width: 38px; height: 38px; border-radius: 12px; border: 1px solid rgba(160,220,235,.2); background: #0a1319; color: #dbe9ef; font-size: 15px; cursor: pointer; }
+
+/* intrare, o singură dată */
+#rg-up .rg-s { opacity: 0; transform: translateY(10px); }
+#rg-up.rg-in .rg-s { animation: rgIn .45s ease-out forwards; animation-delay: calc(var(--i, 0) * 60ms); }
+@keyframes rgIn { to { opacity: 1; transform: none; } }
+
+/* carduri: suprafață „mașinată” */
+#rg-up .rg-card { position: relative; margin: 0 0 12px; padding: 14px; border-radius: 16px;
+  background: linear-gradient(180deg, #0d171e, #081015); border: 1px solid rgba(130,205,225,.14);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.06), 0 10px 24px rgba(0,0,0,.45); contain: layout paint; }
+#rg-up .rg-card.defer { content-visibility: auto; contain-intrinsic-size: auto 240px; }
+#rg-up .rg-h { font-family: 'Syncopate', sans-serif; font-size: 8px; letter-spacing: 3px; color: #7fb7c4; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+#rg-up .rg-h b { color: #36e6f2; font-weight: 700; }
+#rg-up .rg-note { font-size: 11px; line-height: 1.4; color: #6c8794; margin-top: 8px; }
+#rg-up .pos { color: #2dffa6; } #rg-up .neg { color: #ff5c7a; } #rg-up .warn { color: #ffc857; }
+
+/* operator */
+#rg-up .rg-op { display: flex; gap: 12px; align-items: center; }
+#rg-up .rg-av { width: 52px; height: 52px; flex: 0 0 52px; border-radius: 14px; display: flex; align-items: center; justify-content: center;
+  font-family: 'Syncopate', sans-serif; font-weight: 700; font-size: 20px; color: #02130d; background: linear-gradient(135deg, #36e6f2, #2dffa6); overflow: hidden; }
+#rg-up .rg-av img { width: 100%; height: 100%; object-fit: cover; }
+#rg-up .rg-who { flex: 1; min-width: 0; }
+#rg-up .rg-name { font-size: 20px; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#rg-up .rg-meta { font-size: 12px; color: #7f9aa7; }
+#rg-up .rg-chip { padding: 4px 9px; border-radius: 8px; font-family: 'Syncopate', sans-serif; font-size: 7px; letter-spacing: 1.5px; border: 1px solid rgba(255,200,87,.5); color: #ffc857; white-space: nowrap; }
+#rg-up .rg-chip.t { border-color: rgba(45,255,166,.5); color: #2dffa6; }
+#rg-up .rg-xp { margin-top: 12px; }
+#rg-up .rg-xpbar { height: 6px; border-radius: 4px; background: rgba(255,255,255,.07); overflow: hidden; }
+#rg-up .rg-xpbar i { display: block; height: 100%; border-radius: 4px; background: linear-gradient(90deg, #1a8f9a, #36e6f2, #2dffa6); }
+#rg-up .rg-xpl { display: flex; justify-content: space-between; font-size: 11px; color: #7f9aa7; margin-top: 5px; font-variant-numeric: tabular-nums; }
+
+/* titlu personalizat + comutator Free/Pro */
+#rg-up .rg-hero { padding: 6px 2px 4px; }
+#rg-up .rg-hero h2 { font-family: 'Rajdhani', sans-serif; font-size: 27px; line-height: 1.08; font-weight: 700; color: #fff; margin: 0 0 6px; }
+#rg-up .rg-hero h2 em { font-style: normal; color: #36e6f2; }
+#rg-up .rg-hero p { font-size: 14px; color: #8fa8b4; line-height: 1.35; }
+#rg-up .rg-demo { margin-top: 8px; padding: 8px 10px; border-radius: 10px; font-size: 12px; color: #ffc857; border: 1px dashed rgba(255,200,87,.45); background: rgba(255,200,87,.05); }
+#rg-up .rg-seg { display: flex; padding: 3px; margin: 12px 0; border-radius: 14px; background: #091016; border: 1px solid rgba(130,205,225,.16); position: sticky; top: 60px; z-index: 15; }
+#rg-up .rg-seg button { flex: 1; padding: 9px 4px; border: 0; border-radius: 11px; background: transparent; color: #7f9aa7; font-family: 'Syncopate', sans-serif; font-size: 8px; letter-spacing: 2px; cursor: pointer; }
+#rg-up .rg-seg button.on { background: linear-gradient(135deg, rgba(54,230,242,.22), rgba(45,255,166,.16)); color: #fff; box-shadow: inset 0 0 0 1px rgba(54,230,242,.45); }
+
+/* KPI */
+#rg-up .rg-kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+#rg-up .rg-k { padding: 10px 11px; border-radius: 12px; background: #0a141a; border: 1px solid rgba(130,205,225,.1); }
+#rg-up .rg-kl { display: block; font-family: 'Syncopate', sans-serif; font-size: 6.5px; letter-spacing: 1.6px; color: #6f8c99; margin-bottom: 4px; }
+#rg-up .rg-kv { font-size: 24px; font-weight: 700; color: #fff; font-variant-numeric: tabular-nums; line-height: 1.05; }
+#rg-up .rg-kv small { font-size: 12px; color: #7f9aa7; margin-left: 3px; font-weight: 600; }
+
+/* grafice SVG */
+#rg-up svg { display: block; width: 100%; height: auto; }
+#rg-up .ax { stroke: rgba(130,205,225,.16); stroke-width: 1; }
+#rg-up .zero { stroke: rgba(130,205,225,.4); stroke-dasharray: 3 4; stroke-width: 1; }
+#rg-up .ln { fill: none; stroke: #36e6f2; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+#rg-up .pl { display: none; }
+#rg-up.pv .pl { display: inline; }
+#rg-up .lg { display: flex; gap: 12px; flex-wrap: wrap; font-size: 11px; color: #7f9aa7; margin-top: 8px; }
+#rg-up .lg i { display: inline-block; width: 14px; height: 3px; border-radius: 2px; margin-right: 5px; vertical-align: middle; }
+
+/* free / pro */
+#rg-up .on-pro { display: none !important; }
+#rg-up.pv .on-pro { display: revert !important; }
+#rg-up.pv .on-free { display: none !important; }
+#rg-up .lk .m { color: #4b6370; letter-spacing: 2px; }
+#rg-up .lk .v { display: none; }
+#rg-up.pv .lk .m { display: none; }
+#rg-up.pv .lk .v { display: inline; }
+#rg-up .lw { position: relative; }
+#rg-up .lw .lc { opacity: .16; }
+#rg-up.pv .lw .lc { opacity: 1; }
+#rg-up .lw .lo { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  font-family: 'Syncopate', sans-serif; font-size: 8px; letter-spacing: 2px; color: #cfe6ee; text-align: center; }
+#rg-up.pv .lw .lo { display: none; }
+
+/* utilizare */
+#rg-up .rg-use { display: flex; gap: 14px; align-items: center; }
+#rg-up .rg-ring { position: relative; width: 104px; flex: 0 0 104px; }
+#rg-up .rg-ring text { fill: #fff; font-family: 'Rajdhani', sans-serif; font-weight: 700; }
+#rg-up .rg-ring .tr { fill: none; stroke: rgba(255,255,255,.08); stroke-width: 9; }
+#rg-up .rg-ring .pg { fill: none; stroke-width: 9; stroke-linecap: round; transform: rotate(-90deg); transform-origin: 50% 50%; transition: stroke-dashoffset .9s ease-out; }
+#rg-up .rg-ul { flex: 1; font-size: 14px; }
+#rg-up .rg-ul div { display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px solid rgba(130,205,225,.08); font-variant-numeric: tabular-nums; }
+#rg-up .rg-ul div span:first-child { color: #7f9aa7; }
+
+/* insight-uri */
+#rg-up .rg-ins { display: flex; gap: 10px; align-items: center; padding: 10px 0; border-top: 1px solid rgba(130,205,225,.08); }
+#rg-up .rg-ins:first-of-type { border-top: 0; }
+#rg-up .rg-ins .ic { width: 30px; height: 30px; flex: 0 0 30px; border-radius: 9px; display: flex; align-items: center; justify-content: center; background: rgba(54,230,242,.1); color: #36e6f2; font-size: 13px; }
+#rg-up .rg-ins .tx { flex: 1; min-width: 0; font-size: 14px; color: #c3d6de; line-height: 1.2; }
+#rg-up .rg-ins .tx small { display: block; font-size: 11px; color: #6c8794; }
+#rg-up .rg-ins .vl { font-weight: 700; color: #fff; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+
+/* tab-uri + tabele */
+#rg-up .rg-tabs { display: flex; gap: 6px; margin-bottom: 10px; }
+#rg-up .rg-tab { flex: 1; padding: 9px 4px; border-radius: 11px; border: 1px solid rgba(130,205,225,.16); background: #091016; color: #7f9aa7; font-family: 'Syncopate', sans-serif; font-size: 8px; letter-spacing: 2px; cursor: pointer; }
+#rg-up .rg-tab.on { color: #fff; border-color: #36e6f2; background: rgba(54,230,242,.12); }
+#rg-up .rg-pane { display: none; } #rg-up .rg-pane.on { display: block; }
+#rg-up table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+#rg-up th { text-align: right; font-family: 'Syncopate', sans-serif; font-size: 6.5px; letter-spacing: 1.5px; color: #6f8c99; padding: 4px 0 6px; font-weight: 400; }
+#rg-up th:first-child, #rg-up td:first-child { text-align: left; }
+#rg-up td { text-align: right; padding: 6px 0; border-top: 1px solid rgba(130,205,225,.08); }
+#rg-up .rg-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+
+/* sporturi */
+#rg-up .rg-sp { display: grid; grid-template-columns: 74px 1fr 64px; gap: 8px; align-items: center; margin: 7px 0; font-size: 13px; font-variant-numeric: tabular-nums; }
+#rg-up .rg-sp .tr { height: 7px; border-radius: 4px; background: rgba(255,255,255,.07); position: relative; overflow: hidden; }
+#rg-up .rg-sp .tr i { position: absolute; top: 0; bottom: 0; border-radius: 4px; }
+#rg-up .rg-sp span:last-child { text-align: right; }
+
+/* ce se schimbă */
+#rg-up .rg-ch { list-style: none; margin: 0; padding: 0; }
+#rg-up .rg-ch li { display: flex; gap: 10px; padding: 9px 0; border-top: 1px solid rgba(130,205,225,.08); font-size: 14px; line-height: 1.25; color: #c3d6de; }
+#rg-up .rg-ch li:first-child { border-top: 0; }
+#rg-up .rg-ch li::before { content: '✓'; color: #2dffa6; font-weight: 700; }
+
+/* preț + comparație */
+#rg-up .rg-price { text-align: center; }
+#rg-up .rg-old { font-size: 20px; color: #6c8794; text-decoration: line-through; text-decoration-color: #ff5c7a; font-variant-numeric: tabular-nums; }
+#rg-up .rg-now { font-size: 60px; font-weight: 700; line-height: 1; color: #2dffa6; font-variant-numeric: tabular-nums; }
+#rg-up .rg-now small { font-size: 16px; color: #aee9d3; margin-left: 4px; }
+#rg-up .rg-pills { display: flex; gap: 8px; justify-content: center; margin-top: 10px; flex-wrap: wrap; }
+#rg-up .rg-pill { padding: 4px 11px; border-radius: 20px; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
+#rg-up .rg-pill.a { background: linear-gradient(90deg, #2dffa6, #36e6f2); color: #02130d; }
+#rg-up .rg-pill.b { border: 1px solid rgba(45,255,166,.55); color: #2dffa6; }
+#rg-up .rg-cmp .r, #rg-up .rg-cmp .h { display: grid; grid-template-columns: 1.5fr .8fr 1fr; padding: 8px 0; font-size: 13px; border-top: 1px solid rgba(130,205,225,.08); }
+#rg-up .rg-cmp .h { border-top: 0; font-family: 'Syncopate', sans-serif; font-size: 7px; letter-spacing: 2px; color: #7fb7c4; }
+#rg-up .rg-cmp .pro { color: #2dffa6; font-weight: 700; } #rg-up .rg-cmp .fr { color: #7f9aa7; }
+#rg-up .rg-terms { font-size: 11px; line-height: 1.5; color: #6c8794; padding: 0 2px; }
+#rg-up .rg-test { margin: 0 0 12px; padding: 9px 11px; border-radius: 10px; font-size: 12px; color: #ffc857; border: 1px dashed rgba(255,200,87,.45); }
+
+/* bară CTA fixă */
+#rg-up .rg-bar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 30; display: flex; justify-content: center; padding: 10px 14px calc(12px + env(safe-area-inset-bottom));
+  background: linear-gradient(rgba(4,7,10,0), #04070a 38%); pointer-events: none; }
+#rg-up .rg-bar > div { pointer-events: auto; width: 100%; max-width: 472px; display: flex; align-items: center; gap: 12px; padding: 10px 10px 10px 14px; border-radius: 16px;
+  background: #0b161d; border: 1px solid rgba(54,230,242,.4); box-shadow: 0 8px 28px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.07); }
+#rg-up .rg-bp { line-height: 1; } #rg-up .rg-bp s { font-size: 12px; color: #6c8794; text-decoration-color: #ff5c7a; }
+#rg-up .rg-bp b { display: block; font-size: 24px; color: #2dffa6; font-variant-numeric: tabular-nums; } #rg-up .rg-bp b small { font-size: 11px; color: #8fb8aa; }
+#rg-up .rg-cta { flex: 1; padding: 14px 8px; border: 0; border-radius: 12px; cursor: pointer; font-family: 'Syncopate', sans-serif; font-size: 9px; font-weight: 700; letter-spacing: 1.6px;
+  color: #02130d; background: linear-gradient(90deg, #2dffa6, #36e6f2); box-shadow: 0 0 18px rgba(45,255,166,.3); touch-action: manipulation; }
+#rg-up .rg-cta:active { transform: scale(.98); }
+
+/* onboarding */
+#rg-ob { position: fixed; left: 12px; right: 12px; bottom: 82px; max-width: 476px; margin: 0 auto; z-index: 100000; padding: 14px; border-radius: 16px;
+  background: linear-gradient(180deg, #0d171e, #081015); border: 1px solid rgba(54,230,242,.4); box-shadow: 0 10px 30px rgba(0,0,0,.6);
+  color: #dbe9ef; font-family: 'Rajdhani', sans-serif; transform: translateY(24px); opacity: 0; transition: transform .35s ease, opacity .35s ease; }
+#rg-ob.rg-in { transform: none; opacity: 1; }
+#rg-ob b { font-family: 'Syncopate', sans-serif; font-size: 9px; letter-spacing: 2px; color: #36e6f2; }
+#rg-ob p { font-size: 14px; margin: 6px 0 10px; color: #a9bfca; }
+#rg-ob .rg-obrow { display: flex; gap: 6px; flex-wrap: wrap; }
+#rg-ob button { flex: 1; min-width: 90px; padding: 9px 6px; border-radius: 11px; border: 1px solid rgba(54,230,242,.4); background: rgba(54,230,242,.1); color: #fff; font-family: 'Syncopate', sans-serif; font-size: 8px; letter-spacing: 1px; cursor: pointer; }
+#rg-ob .rg-skip { flex: 0 0 auto; border-color: rgba(255,255,255,.18); background: transparent; color: #7f9aa7; }
+
+@media (prefers-reduced-motion: reduce) {
+  #rg-up, #rg-up * , #rg-ob { animation: none !important; transition: none !important; }
+  #rg-up .rg-s { opacity: 1; transform: none; }
+}
+
+/* ── Fulgere animate pe butonul „Fă-ți upgrade” (doar transform + opacity) ── */
+.btn-upgrade-elite.rg-pro { position: relative; overflow: hidden; }
+.btn-upgrade-elite.rg-pro > *:not(.rg-zaps) { position: relative; z-index: 1; }
+.rg-zaps { position: absolute; inset: 0; pointer-events: none; z-index: 0; }
+.rg-zaps i { position: absolute; font-style: normal; line-height: 1; opacity: 0; color: #36e6f2;
+  text-shadow: 0 0 6px rgba(54,230,242,.9), 0 0 12px rgba(45,255,166,.6); animation: rgZap 2.4s ease-in-out infinite; will-change: transform, opacity; }
+.rg-zaps .z1 { left: 6%;  top: 18%; font-size: 13px; animation-delay: 0s; }
+.rg-zaps .z2 { left: 26%; top: 56%; font-size: 10px; animation-delay: .7s; color: #2dffa6; }
+.rg-zaps .z3 { left: 52%; top: 8%;  font-size: 11px; animation-delay: 1.3s; }
+.rg-zaps .z4 { left: 74%; top: 52%; font-size: 14px; animation-delay: .35s; color: #2dffa6; }
+.rg-zaps .z5 { left: 90%; top: 14%; font-size: 10px; animation-delay: 1.8s; }
+@keyframes rgZap {
+  0%, 62%, 100% { opacity: 0; transform: translate(0,0) scale(.6) rotate(-12deg); }
+  66% { opacity: 1; transform: translate(2px,-2px) scale(1.15) rotate(6deg); }
+  70% { opacity: .25; transform: translate(-2px,1px) scale(.9) rotate(-8deg); }
+  75% { opacity: 1; transform: translate(3px,-4px) scale(1.2) rotate(10deg); }
+  88% { opacity: .5; transform: translate(6px,-9px) scale(1) rotate(0); }
+}
+@media (prefers-reduced-motion: reduce) { .rg-zaps { display: none; } }
+
+/* ═══ UPGRADE BUTTON v3 — ultra-futuristic: bordură energetică rotativă, sticlă cu colțuri HUD, sweep de lumină, plasmă ═══
+   Se animă doar transform + opacity (GPU), deci rămâne fluid. */
+.btn-upgrade-elite.rg-pro {
+  position: relative; overflow: hidden; isolation: isolate; border: 0 !important;
+  padding: 13px 16px 13px 20px; gap: 10px; border-radius: 14px; color: #f2feff; letter-spacing: 1.5px;
+  background: #02080c !important;
+  box-shadow: 0 0 0 1px rgba(54,230,242,.25), 0 0 18px rgba(54,230,242,.45), 0 0 46px rgba(45,255,166,.18), 0 10px 22px rgba(0,0,0,.55) !important;
+  animation: rgBreath 3.2s ease-in-out infinite !important;
+  text-shadow: 0 0 8px rgba(54,230,242,.85), 0 1px 0 rgba(0,0,0,.6);
+}
+/* 1) bordura energetică (conic gradient rotativ, tăiat de overflow) */
+.btn-upgrade-elite.rg-pro::before {
+  display: block !important; content: ''; position: absolute; left: 50%; top: 50%; width: 150%; aspect-ratio: 1; border: 0; border-radius: 0;
+  background: conic-gradient(from 0deg, transparent 0 55%, rgba(54,230,242,.15) 62%, #36e6f2 74%, #ffffff 80%, #2dffa6 86%, rgba(45,255,166,.1) 94%, transparent 100%);
+  transform: translate(-50%,-50%) rotate(0deg); animation: rgSpin 3.4s linear infinite !important; opacity: 1; z-index: 0; pointer-events: none;
+}
+/* 2) corpul de sticlă: sticlă neagră + gloss + colțuri HUD + grilă fină */
+.btn-upgrade-elite.rg-pro::after {
+  display: block !important; content: ''; position: absolute; inset: 2px; border: 0; border-radius: 12px; z-index: 0; pointer-events: none; transform: none;
+  animation: none !important; opacity: 1;
+  background:
+    linear-gradient(#36e6f2,#36e6f2) 6px 6px / 9px 1.5px no-repeat,
+    linear-gradient(#36e6f2,#36e6f2) 6px 6px / 1.5px 9px no-repeat,
+    linear-gradient(#2dffa6,#2dffa6) right 6px bottom 6px / 9px 1.5px no-repeat,
+    linear-gradient(#2dffa6,#2dffa6) right 6px bottom 6px / 1.5px 9px no-repeat,
+    linear-gradient(180deg, rgba(255,255,255,.20) 0%, rgba(255,255,255,.04) 46%, rgba(0,0,0,0) 50%),
+    repeating-linear-gradient(0deg, rgba(54,230,242,.06) 0 1px, transparent 1px 3px),
+    radial-gradient(120% 140% at 50% 120%, rgba(45,255,166,.28), transparent 60%),
+    linear-gradient(135deg, #06202b 0%, #04141c 55%, #071f25 100%);
+}
+.btn-upgrade-elite.rg-pro > *:not(.rg-zaps) { position: relative; z-index: 2; }
+.btn-upgrade-elite.rg-pro .rg-bolt { color: #fff; text-shadow: 0 0 6px #36e6f2, 0 0 14px #36e6f2, 0 0 26px #2dffa6; animation: rgFlicker 2.6s steps(1,end) infinite; }
+.btn-upgrade-elite.rg-pro .rg-badge {
+  position: relative; overflow: hidden; color: #00120c; text-shadow: none; font-weight: 800;
+  background: linear-gradient(90deg, #2dffa6, #36e6f2); box-shadow: 0 0 10px rgba(45,255,166,.75), inset 0 1px 0 rgba(255,255,255,.7);
+  animation: rgBadge 1.8s ease-in-out infinite;
+}
+/* 3) sweep de lumină metalică + linie de scanare */
+.btn-upgrade-elite.rg-pro .rg-zaps { z-index: 1; overflow: hidden; border-radius: 12px; }
+.rg-zaps::before { content: ''; position: absolute; top: -20%; bottom: -20%; left: 0; width: 38%;
+  background: linear-gradient(100deg, transparent 0%, rgba(255,255,255,.0) 20%, rgba(255,255,255,.55) 50%, rgba(255,255,255,0) 80%, transparent 100%);
+  transform: translateX(-160%) skewX(-22deg); animation: rgSweep 3.2s ease-in-out infinite; will-change: transform; }
+.rg-zaps::after { content: ''; position: absolute; left: 0; right: 0; height: 2px; top: 0;
+  background: linear-gradient(90deg, transparent, rgba(54,230,242,.85), transparent); box-shadow: 0 0 8px rgba(54,230,242,.9);
+  animation: rgScan 2.8s linear infinite; will-change: transform, opacity; }
+.btn-upgrade-elite.rg-pro:hover { transform: translateY(-1px) scale(1.04) !important; }
+.btn-upgrade-elite.rg-pro:active { transform: scale(.96) !important; filter: brightness(1.25); }
+
+@keyframes rgSpin   { to { transform: translate(-50%,-50%) rotate(360deg); } }
+@keyframes rgBreath { 0%,100% { transform: scale(1); } 50% { transform: scale(1.025); } }
+@keyframes rgSweep  { 0%,35% { transform: translateX(-160%) skewX(-22deg); } 75%,100% { transform: translateX(420%) skewX(-22deg); } }
+@keyframes rgScan   { 0% { transform: translateY(-4px); opacity: 0; } 12% { opacity: 1; } 88% { opacity: 1; } 100% { transform: translateY(54px); opacity: 0; } }
+@keyframes rgFlicker{ 0%,100% { opacity: 1; } 44% { opacity: 1; } 46% { opacity: .35; } 48% { opacity: 1; } 50% { opacity: .5; } 52% { opacity: 1; } }
+@keyframes rgBadge  { 0%,100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+@media (prefers-reduced-motion: reduce) {
+  .btn-upgrade-elite.rg-pro, .btn-upgrade-elite.rg-pro::before, .btn-upgrade-elite.rg-pro .rg-bolt,
+  .btn-upgrade-elite.rg-pro .rg-badge, .rg-zaps::before, .rg-zaps::after { animation: none !important; }
+}
+
+/* ═══ v5 — PREMIUM DELUXE: emblemă, beneficii, hartă, FAQ ═══
+   Strat static (fără animații infinite în pagină). Accente: cyan/verde (tema rGdbet) + auriu premium. */
+#rg-up { --gold: #ffc857; --gold2: #ffe3a0; --cy: #36e6f2; --gr: #2dffa6; }
+#rg-up::before {
+  background:
+    radial-gradient(70% 38% at 50% 0%, rgba(54,230,242,.20), transparent 70%),
+    radial-gradient(50% 26% at 8% 30%, rgba(255,200,87,.07), transparent 70%),
+    radial-gradient(60% 30% at 100% 55%, rgba(45,255,166,.09), transparent 70%),
+    linear-gradient(rgba(120,200,220,.045) 1px, transparent 1px) 0 0 / 32px 32px,
+    linear-gradient(90deg, rgba(120,200,220,.045) 1px, transparent 1px) 0 0 / 32px 32px;
+}
+
+/* carduri: margine luminoasă + linie de accent sus + colțuri HUD */
+#rg-up .rg-card {
+  border: 1.5px solid rgba(130,205,225,.26);
+  background: linear-gradient(180deg, #0e1a22 0%, #081015 100%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.09), inset 0 0 22px rgba(54,230,242,.05), 0 0 12px rgba(54,230,242,.10), 0 12px 26px rgba(0,0,0,.5);
+}
+#rg-up .rg-card::before {
+  content: ''; position: absolute; left: 18px; right: 18px; top: -1px; height: 2px; border-radius: 2px;
+  background: linear-gradient(90deg, transparent, var(--cy), var(--gr), transparent); opacity: .8; pointer-events: none;
+}
+#rg-up .rg-h span { color: #9fd0dc; }
+#rg-up .rg-h span::before { content: '◆'; color: var(--gold); margin-right: 7px; font-size: 7px; vertical-align: 1px; }
+
+/* emblema Pro */
+#rg-up .rg-crest { text-align: center; padding: 6px 0 14px; position: relative; }
+#rg-up .rg-crown {
+  width: 74px; height: 74px; margin: 0 auto 10px; border-radius: 22px; display: flex; align-items: center; justify-content: center;
+  font-size: 32px; color: #2a1b00; position: relative;
+  background: linear-gradient(145deg, var(--gold2), var(--gold) 45%, #c98a12);
+  box-shadow: 0 0 0 2px rgba(255,200,87,.35), 0 0 26px rgba(255,200,87,.55), 0 0 60px rgba(255,200,87,.2), inset 0 2px 0 rgba(255,255,255,.65), inset 0 -4px 8px rgba(120,70,0,.4);
+  transform: rotate(-4deg);
+}
+#rg-up .rg-crown::after { content: ''; position: absolute; inset: -9px; border-radius: 28px; border: 1px dashed rgba(255,200,87,.45); }
+#rg-up .rg-crest-t { font-family: 'Syncopate', sans-serif; font-size: 20px; font-weight: 700; letter-spacing: 6px; color: #fff; text-shadow: 0 0 14px rgba(54,230,242,.7); }
+#rg-up .rg-crest-t b { background: linear-gradient(90deg, var(--gold2), var(--gold)); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; }
+#rg-up .rg-crest-s { margin-top: 5px; font-family: 'Syncopate', sans-serif; font-size: 7px; letter-spacing: 4px; color: #7fb7c4; }
+#rg-up .rg-hero h2 { text-align: center; font-size: 25px; }
+#rg-up .rg-hero p { text-align: center; }
+
+/* rând de încredere */
+#rg-up .rg-trust { display: flex; gap: 6px; margin: 0 0 12px; }
+#rg-up .rg-trust span {
+  flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 4px; border-radius: 11px;
+  background: #0a141a; border: 1.5px solid rgba(130,205,225,.22); font-size: 11.5px; font-weight: 700; color: #b9d6df; white-space: nowrap;
+}
+#rg-up .rg-trust i { color: var(--gr); font-size: 12px; }
+
+/* card auriu „Ce deblochezi” */
+#rg-up .rg-card.rg-gold { border-color: rgba(255,200,87,.5); box-shadow: inset 0 1px 0 rgba(255,235,180,.16), inset 0 0 26px rgba(255,200,87,.06), 0 0 16px rgba(255,200,87,.16), 0 12px 26px rgba(0,0,0,.5); }
+#rg-up .rg-card.rg-gold::before { background: linear-gradient(90deg, transparent, var(--gold), var(--gold2), var(--gold), transparent); }
+#rg-up .rg-card.rg-gold .rg-h b { color: var(--gold); }
+#rg-up .rg-feat { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+#rg-up .rg-feat .ft {
+  padding: 11px 10px; border-radius: 13px; background: linear-gradient(160deg, #101e27, #091117);
+  border: 1.5px solid rgba(255,200,87,.22); position: relative;
+}
+#rg-up .rg-feat .fi {
+  width: 34px; height: 34px; border-radius: 11px; display: flex; align-items: center; justify-content: center; margin-bottom: 8px;
+  font-size: 15px; color: #2a1b00; background: linear-gradient(145deg, var(--gold2), var(--gold)); box-shadow: 0 0 12px rgba(255,200,87,.45), inset 0 1px 0 rgba(255,255,255,.6);
+}
+#rg-up .rg-feat b { display: block; font-size: 14.5px; color: #fff; line-height: 1.1; }
+#rg-up .rg-feat small { display: block; margin-top: 3px; font-size: 11.5px; line-height: 1.25; color: #7f9aa7; }
+
+/* KPI + insight-uri mai groase/luminoase */
+#rg-up .rg-k { border: 1.5px solid rgba(130,205,225,.22); box-shadow: inset 0 0 12px rgba(54,230,242,.05); }
+#rg-up .rg-ins { border-top-color: rgba(130,205,225,.16); }
+#rg-up .rg-ins .ic { border: 1px solid rgba(54,230,242,.4); box-shadow: 0 0 10px rgba(54,230,242,.25); }
+
+/* hartă de activitate */
+#rg-up .rg-heat { display: grid; grid-template-rows: repeat(7, 1fr); grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; }
+#rg-up .rg-heat i { aspect-ratio: 1; border-radius: 4px; background: rgba(255,255,255,.04); border: 1px solid rgba(130,205,225,.08); display: block; }
+#rg-up .rg-heat i.e { background: rgba(255,255,255,.035); }
+#rg-up .rg-heat i:not(.e) { border-color: rgba(255,255,255,.18); box-shadow: 0 0 6px rgba(255,255,255,.08); }
+
+/* preț: ramă aurie + cost pe zi */
+#rg-up .rg-card.rg-price { border-color: rgba(45,255,166,.5); box-shadow: inset 0 0 30px rgba(45,255,166,.07), 0 0 20px rgba(45,255,166,.18), 0 12px 26px rgba(0,0,0,.5); }
+#rg-up .rg-now { text-shadow: 0 0 22px rgba(45,255,166,.55); }
+#rg-up .rg-perday { margin-top: 10px; font-size: 13px; color: var(--gold2); font-weight: 600; }
+
+/* comparație + tabs + seg: contur mai gros */
+#rg-up .rg-seg, #rg-up .rg-tab { border-width: 1.5px; }
+#rg-up .rg-seg button.on { box-shadow: inset 0 0 0 1.5px rgba(54,230,242,.7), 0 0 14px rgba(54,230,242,.25); }
+#rg-up .rg-cmp .pro { text-shadow: 0 0 10px rgba(45,255,166,.4); }
+
+/* FAQ */
+#rg-up .rg-q { border-top: 1px solid rgba(130,205,225,.14); }
+#rg-up .rg-q:first-of-type { border-top: 0; }
+#rg-up .rg-q summary { list-style: none; cursor: pointer; padding: 11px 24px 11px 0; font-size: 14.5px; font-weight: 700; color: #dbe9ef; position: relative; }
+#rg-up .rg-q summary::-webkit-details-marker { display: none; }
+#rg-up .rg-q summary::after { content: '+'; position: absolute; right: 2px; top: 8px; font-size: 20px; color: var(--cy); font-weight: 400; }
+#rg-up .rg-q[open] summary::after { content: '–'; color: var(--gold); }
+#rg-up .rg-q p { margin: 0 0 11px; font-size: 13px; line-height: 1.4; color: #8fa8b4; }
+
+/* bara CTA: cadru mai gros + strălucire */
+#rg-up .rg-bar > div { border: 2px solid rgba(54,230,242,.6); box-shadow: 0 0 22px rgba(54,230,242,.28), 0 8px 28px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.09); }
+#rg-up .rg-cta { box-shadow: 0 0 22px rgba(45,255,166,.5), inset 0 1px 0 rgba(255,255,255,.55); }
+
+/* ═══ v6 — fluiditate la scroll + fără erori de afișare ═══
+   • content-visibility/contain:paint tăiau strălucirea cardurilor și făceau salturi de scroll → scoase
+   • umbre cu blur mare (costisitoare la repictare) → înlocuite cu umbre ieftine; marginea groasă/luminoasă rămâne
+   • animațiile de intrare se opresc după terminare (nu mai ține straturi GPU), pagina din spate e pusă pe pauză */
+#rg-up .rg-card { contain: layout style; box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 6px 14px rgba(0,0,0,.4); }
+#rg-up .rg-card.defer { content-visibility: visible; contain-intrinsic-size: none; }
+#rg-up .rg-card.rg-gold { box-shadow: inset 0 1px 0 rgba(255,235,180,.16), 0 6px 14px rgba(0,0,0,.4); }
+#rg-up .rg-card.rg-price { box-shadow: inset 0 1px 0 rgba(180,255,220,.14), 0 6px 14px rgba(0,0,0,.4); }
+#rg-up .rg-k { box-shadow: none; }
+#rg-up .rg-ins .ic { box-shadow: none; }
+#rg-up .rg-feat .fi { box-shadow: inset 0 1px 0 rgba(255,255,255,.6); }
+#rg-up .rg-heat i:not(.e) { box-shadow: none; }
+#rg-up .rg-seg button.on { box-shadow: inset 0 0 0 1.5px rgba(54,230,242,.7); }
+#rg-up .rg-cta { box-shadow: inset 0 1px 0 rgba(255,255,255,.55); }
+#rg-up .rg-now { text-shadow: none; }
+#rg-up .rg-crest-t { text-shadow: none; }
+
+/* straturi stabile pentru elementele lipite / fixe (fără sfârâit la scroll) */
+#rg-up .rg-top, #rg-up .rg-seg, #rg-up .rg-bar { will-change: transform; transform: translateZ(0); }
+#rg-up .rg-scroll { touch-action: pan-y; }
+#rg-up .rg-card, #rg-up .rg-feat .ft { backface-visibility: hidden; }
+
+/* după intrare: element static, fără animație/strat rămas */
+#rg-up.rg-done .rg-s { animation: none !important; opacity: 1; transform: none; will-change: auto; }
+
+/* cât timp pagina Pro e deschisă, restul aplicației nu mai randează animații în spate */
+body.rg-up-open > *:not(#rg-up),
+body.rg-up-open > *:not(#rg-up) *,
+body.rg-up-open > *:not(#rg-up) *::before,
+body.rg-up-open > *:not(#rg-up) *::after { animation-play-state: paused !important; }
+
+/* ═══ v7 — Hartă de activitate: calendar Lu–Du, cercuri 3D, etichete de lună, statistici ═══ */
+#rg-up .rg-hm { display: grid; grid-template-columns: 16px 1fr; grid-template-rows: auto auto; column-gap: 6px; row-gap: 5px; }
+#rg-up .hm-m { grid-column: 2; grid-row: 1; display: grid; grid-template-columns: repeat(12, 1fr); gap: 5px; }
+#rg-up .hm-m span { font-family: 'Syncopate', sans-serif; font-size: 6.5px; letter-spacing: 1px; color: #7fb7c4; text-transform: uppercase; white-space: nowrap; overflow: visible; }
+#rg-up .hm-d { grid-column: 1; grid-row: 2; display: grid; grid-template-rows: repeat(7, 1fr); gap: 5px; }
+#rg-up .hm-d span { display: flex; align-items: center; justify-content: center; font-family: 'Syncopate', sans-serif; font-size: 6.5px; color: #6f8c99; }
+#rg-up .hm-g { grid-column: 2; grid-row: 2; display: grid; grid-template-rows: repeat(7, 1fr); grid-auto-flow: column; grid-auto-columns: 1fr; gap: 5px; }
+#rg-up .hm-g i, #rg-up .lg-o { display: block; aspect-ratio: 1; border-radius: 50%; box-sizing: border-box; }
+#rg-up .hm-g i.f { visibility: hidden; }
+#rg-up .hm-g i.e, #rg-up .lg-o.e { background: rgba(130,205,225,.07); border: 1.5px solid rgba(130,205,225,.2); }
+#rg-up .hm-g i.p, #rg-up .lg-o.p {
+  border: 1.5px solid rgba(190,255,225,.75);
+  background: radial-gradient(circle at 34% 28%, rgba(230,255,244,calc(var(--a, .8) * .95)) 0 12%, rgba(45,255,166,var(--a, .8)) 48%, rgba(8,96,62,var(--a, .8)) 100%);
+}
+#rg-up .hm-g i.l, #rg-up .lg-o.l {
+  border: 1.5px solid rgba(255,190,200,.75);
+  background: radial-gradient(circle at 34% 28%, rgba(255,232,236,calc(var(--a, .8) * .95)) 0 12%, rgba(255,92,122,var(--a, .8)) 48%, rgba(110,16,38,var(--a, .8)) 100%);
+}
+#rg-up .lg-o.p, #rg-up .lg-o.l, #rg-up .lg-o.e { display: inline-block; width: 11px; height: 11px; margin-right: 5px; vertical-align: -1px; --a: .9; }
+#rg-up .hm-g i.t { outline: 2px solid #36e6f2; outline-offset: 1px; }
+#rg-up .rg-hs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+#rg-up .rg-hs > div { padding: 9px 10px; border-radius: 12px; background: #0a141a; border: 1.5px solid rgba(130,205,225,.22); }
+#rg-up .rg-hs span { display: block; font-family: 'Syncopate', sans-serif; font-size: 6px; letter-spacing: 1.3px; color: #6f8c99; margin-bottom: 4px; }
+#rg-up .rg-hs b { font-size: 19px; font-weight: 700; color: #fff; font-variant-numeric: tabular-nums; line-height: 1.05; }
+#rg-up .rg-hs b small { font-size: 10px; color: #7f9aa7; margin-left: 2px; }
+
+/* ═══ v8 — Card ofertă: bordură luminoasă subtilă + tilt 3D (GPU) + avertisment analitic/18+ ═══
+   Fără animații infinite. Tilt-ul (transform) e pus de JS doar la atingere/hover; la reduced-motion e oprit. */
+#rg-up .rg-offer { perspective: 700px; overflow: visible; border-color: transparent;
+  background: linear-gradient(180deg, #0e1a22, #081015) padding-box, linear-gradient(135deg, rgba(54,230,242,.85), rgba(45,255,166,.55) 50%, rgba(255,200,87,.7)) border-box;
+  box-shadow: inset 0 1px 0 rgba(180,255,220,.14), 0 0 14px rgba(45,255,166,.16), 0 6px 14px rgba(0,0,0,.4); }
+#rg-up .rg-offer::before { display: none; }
+#rg-up .rg-tilt { position: relative; overflow: hidden; border-radius: 14px; transform-style: preserve-3d; transform-origin: 50% 50%;
+  transition: transform .25s ease-out; will-change: transform; touch-action: pan-y; }
+#rg-up .rg-glare { position: absolute; left: -25%; top: -25%; width: 150%; height: 150%; pointer-events: none; opacity: 0; z-index: 0;
+  background: radial-gradient(closest-side, rgba(120,255,225,.20), transparent 70%); transition: opacity .25s ease-out; will-change: transform, opacity; }
+#rg-up .rg-tilt > *:not(.rg-glare) { position: relative; z-index: 1; }
+#rg-up .rg-unl { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; text-align: left; }
+#rg-up .rg-unl > div { padding: 10px; border-radius: 12px; background: rgba(10,20,26,.85); border: 1px solid rgba(45,255,166,.35); }
+#rg-up .rg-unl i { color: var(--gr); font-size: 15px; margin-bottom: 6px; display: block; }
+#rg-up .rg-unl b { display: block; color: #fff; font-size: 15px; line-height: 1.1; }
+#rg-up .rg-unl small { display: block; margin-top: 2px; font-size: 11.5px; color: #7f9aa7; line-height: 1.25; }
+#rg-up .rg-legal { display: flex; gap: 9px; align-items: flex-start; margin-top: 12px; padding: 9px 10px; border-radius: 11px; text-align: left;
+  border: 1px solid rgba(255,200,87,.35); background: rgba(255,200,87,.04); font-size: 11.5px; line-height: 1.35; color: #a9bfca; }
+#rg-up .rg-18 { flex: 0 0 auto; padding: 2px 7px; border-radius: 7px; border: 1.5px solid var(--gold); color: var(--gold); font-weight: 700; font-size: 12px; }
+@media (prefers-reduced-motion: reduce) {
+  #rg-up .rg-tilt { transform: none !important; will-change: auto; }
+  #rg-up .rg-glare { display: none; }
+}

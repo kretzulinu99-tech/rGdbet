@@ -219,6 +219,8 @@ service cloud.firestore {
         && request.resource.data.postId is string && request.resource.data.postId.size() <= 80
         && (!('newPostId' in request.resource.data) || (request.resource.data.newPostId is string && request.resource.data.newPostId.size() <= 80))
         && (!('at' in request.resource.data) || request.resource.data.at is number);
+      /* ștergerea contului: autorul își poate șterge înregistrările de distribuire */
+      allow delete: if isAuthor(resource.data.user);
     }
 
     /* Bilete partajate prin link public */

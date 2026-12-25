@@ -247,7 +247,7 @@
 
                             <com.rgdbet.app.ui.NeonProgressBar
  android:id="@+id/progressContainer1"
- android:layout_width="match_parent"
+ android:layout_width="130dp"
  android:layout_height="9dp"
  android:layout_marginTop="6dp"
  android:tag="charge" />
@@ -321,7 +321,7 @@
 
                     <com.rgdbet.app.ui.NeonProgressBar
  android:id="@+id/progressContainer2"
- android:layout_width="match_parent"
+ android:layout_width="110dp"
  android:layout_height="9dp"
  android:layout_marginTop="6dp"
  android:tag="comet" />

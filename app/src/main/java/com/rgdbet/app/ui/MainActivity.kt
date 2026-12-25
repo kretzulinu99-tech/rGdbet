@@ -31,7 +31,6 @@ import com.rgdbet.app.auth.AuthState
 import com.rgdbet.app.databinding.ActivityMainBinding
 import com.rgdbet.app.notify.AppNotifier
 import com.rgdbet.app.ocr.TicketParser
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
@@ -50,7 +49,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var binding: ActivityMainBinding
     private var filePathCallback: ValueCallback<Array<Uri>>? = null
 
-    /** Starea reală de Premium (Google Play Billing sau flag Firestore). Citită din JS prin isPremiumUser(). */
+    /** Starea reală de Premium (doar Google Play Billing, legat de contul curent; Firestore nu mai e de încredere). Citită din JS prin isPremiumUser(). */
     @Volatile private var premiumNow = false
     private val isDebuggableBuild get() = (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
 
@@ -139,6 +138,8 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // deschidere directă (ex. din notificare) fără vârstă/termeni confirmați
+        if (!com.rgdbet.app.legal.Consent.isGiven(this)) { startActivity(Intent(this, ConsentActivity::class.java)); finish(); return }
         if ((application as RgdbetApplication).authManager.needsEmailVerification()) {
             startActivity(Intent(this, VerifyEmailActivity::class.java)); finish(); return
         }
@@ -181,12 +182,7 @@ class MainActivity : AppCompatActivity() {
     private fun observePremiumStatus() {
         val app = application as RgdbetApplication
         lifecycleScope.launch {
-            combine(
-                app.billingManager.isPremium,
-                app.premiumManager.isPremium
-            ) { billing, firestore ->
-                billing || firestore
-            }.collect { isPremium ->
+            app.billingManager.isPremium.collect { isPremium ->
                 premiumNow = isPremium
                 binding.webView.evaluateJavascript(
                     "if(typeof window.onPremiumStatusChanged === 'function') window.onPremiumStatusChanged($isPremium);",
@@ -197,6 +193,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
+        if (!::binding.isInitialized) { super.onDestroy(); return }   // închis din onCreate (email/vârstă neconfirmate)
         recognizer.close()
         filePathCallback?.onReceiveValue(null)
         filePathCallback = null
@@ -545,6 +542,10 @@ class MainActivity : AppCompatActivity() {
             }
             mContext.startActivity(intent)
         }
+
+        /** Vârsta confirmată la prima pornire (ConsentActivity): ecranul web de vârstă nu mai întreabă. */
+        @JavascriptInterface
+        fun isAgeConfirmed(): Boolean = com.rgdbet.app.legal.Consent.isGiven(mContext)
 
         /** Meniul nativ de share (WhatsApp, Facebook, Mesaje etc.) */
         @JavascriptInterface

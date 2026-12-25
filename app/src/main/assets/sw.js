@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rgdbet-v48.4-cache';
+const CACHE_NAME = 'rgdbet-v50.5-cache';
 /* Lista e generată din fișierele din assets (fără video/fonturi mari). Activ doar pe http(s) — nu pe file:///android_asset. */
 const ASSETS = [
   './',
@@ -56,15 +56,19 @@ const ASSETS = [
   './premium.js',
   './profile-futuro.css',
   './profile-futuro.js',
+  './account-delete.js',
+  './ugc-safety.js',
+  './ugc-safety.css',
   './profile-season.css',
   './profile-season.js',
   './profile-viewer.js',
   './quests.js',
   './rGdbet_bg.webp',
+  './calc-3d.js',
+  './profit-3d.js',
   './script.js',
   './simulator.js',
   './simulator_bg.webp',
-  './slots.js',
   './social-feed.js',
   './social-sync.js',
   './social.js',
@@ -80,6 +84,7 @@ const ASSETS = [
   './user-data.js',
   './utils.js',
   './vendor/chart.umd.min.js',
+  './vendor/sport3d.js',
   './vendor/confetti.browser.min.js',
   './vendor/fa/all.min.css',
   './vendor/firebase/firebase-app-compat.js',

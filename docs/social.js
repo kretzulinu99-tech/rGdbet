@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════
-   social.js — Modulul Social Betting Network
+   social.js — Modulul comunitate
    Versiune: v16.94 Apex Community Sovereign (Themes & Layout Master)
    Conține: Auth, Profile, Multi-Post Engine, Cloud Sync, Social Interactions
 ═══════════════════════════════════════════════════════════════ */
@@ -63,8 +63,8 @@ window._avApply = function(user, av) {
   user.avatar = av;
   const k = String(user.username || '').toLowerCase();
   try {
-    if (av === '👤' || !av) { localStorage.removeItem('rgd_persistent_avatar_' + k); localStorage.removeItem('rgb_global_persistent_avatar'); }
-    else { localStorage.setItem('rgd_persistent_avatar_' + k, av); localStorage.setItem('rgb_global_persistent_avatar', av); }
+    if (av === '👤' || !av) { localStorage.removeItem('rgd_persistent_avatar_' + k); }
+    else { localStorage.setItem('rgd_persistent_avatar_' + k, av); }
     const db = JSON.parse(localStorage.getItem('rgb_users_db') || '{}');
     if (db[k]) { db[k].avatar = av; localStorage.setItem('rgb_users_db', JSON.stringify(db)); }
   } catch (e) {}
@@ -254,9 +254,11 @@ window.buildProfilePage = function() {
         <div class="prof-row" onclick="this.querySelector('span').textContent=(rgbFx.toggle('haptic')?'Vibrații: pornite':'Vibrații: oprite')"><div style="display:flex; align-items:center; gap:12px;"><i class="fa-solid fa-mobile-screen-button" style="color:var(--nb);"></i><span>${(window.rgbFx && !rgbFx.isHaptic()) ? 'Vibrații: oprite' : 'Vibrații: pornite'}</span></div><i class="fa-solid fa-chevron-right"></i></div>
         <div class="prof-row" onclick="if(window.rgThemeEngine)this.querySelector('span').textContent=rgThemeEngine.cycleLevel()"><div style="display:flex; align-items:center; gap:12px;"><i class="fa-solid fa-wand-magic-sparkles" style="color:var(--nb);"></i><span>${window.rgThemeEngine ? rgThemeEngine.levelLabel() : 'Efecte: complete'}</span></div><i class="fa-solid fa-chevron-right"></i></div>
         <div class="prof-row" onclick="showTerms()"><div style="display:flex; align-items:center; gap:12px;"><i class="fa-solid fa-file-contract" style="color:var(--nb);"></i><span>Termeni și Condiții</span></div><i class="fa-solid fa-chevron-right"></i></div>
+        <div class="prof-row" onclick="showPrivacy()"><div style="display:flex; align-items:center; gap:12px;"><i class="fa-solid fa-user-shield" style="color:var(--nb);"></i><span>Confidențialitate</span></div><i class="fa-solid fa-chevron-right"></i></div>
         <div class="prof-row" onclick="openGamblingTest()"><div style="display:flex; align-items:center; gap:12px;"><i class="fa-solid fa-brain" style="color:var(--nb);"></i><span>Test Joc Responsabil</span></div><i class="fa-solid fa-chevron-right"></i></div>
         <div class="prof-row" onclick="exportAccountData()"><div style="display:flex; align-items:center; gap:12px;"><i class="fa-solid fa-cloud-download" style="color:var(--ng);"></i><span>Export Date Cont</span></div><i class="fa-solid fa-chevron-right"></i></div>
         <div class="prof-row" onclick="authLogout()" style="margin-top:20px; border-color:rgba(255,51,102,0.2);"><div style="display:flex; align-items:center; gap:12px;"><i class="fa-solid fa-power-off" style="color:var(--danger);"></i><span style="color:var(--danger);">Deconectare</span></div><i class="fa-solid fa-chevron-right"></i></div>
+        <div class="prof-row" onclick="authConfirmDeleteAccount()" style="border-color:rgba(255,51,102,0.2);"><div style="display:flex; align-items:center; gap:12px;"><i class="fa-solid fa-trash" style="color:var(--danger);"></i><span style="color:var(--danger);">Șterge contul</span></div><i class="fa-solid fa-chevron-right"></i></div>
       </div>
     `;
 

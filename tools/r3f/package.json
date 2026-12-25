@@ -1,0 +1,5 @@
+{ "name": "rgdbet-r3f", "private": true, "version": "1.0.0",
+  "scripts": {
+  "build": "esbuild src/sport3d.jsx --bundle --minify --format=iife --target=chrome90 --define:process.env.NODE_ENV=\\\"production\\\" --outfile=../../app/src/main/assets/vendor/sport3d.js" },
+  "dependencies": { "react": "^18.3.1", "react-dom": "^18.3.1", "three": "^0.169.0", "@react-three/fiber": "^8.17.10" },
+  "devDependencies": { "esbuild": "^0.24.0" } }

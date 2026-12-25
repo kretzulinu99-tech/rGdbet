@@ -1,20 +1,7 @@
 # Termeni și Condiții — Rgdbet
 
-**Data intrării în vigoare:** [DE COMPLETAT]
-**Ultima actualizare:** 2026-12-22
-
-> **DRAFT.** Acest document este un proiect redactat pentru Rgdbet și trebuie verificat de un avocat înainte de publicare. Câmpurile marcate `[DE COMPLETAT]` trebuie completate de dezvoltator.
-
-## 0. Date despre dezvoltator
-
-| Câmp | Valoare |
-|---|---|
-| Denumire societate / dezvoltator | [DE COMPLETAT] |
-| CUI / CIF / Nr. Reg. Comerțului | [DE COMPLETAT] |
-| Sediu | [DE COMPLETAT] |
-| Email suport | [DE COMPLETAT] |
-| URL Politică de Confidențialitate | [DE COMPLETAT] (ex.: pagina `privacy.html` publicată) |
-| URL Ștergere date | [DE COMPLETAT] (ex.: pagina `data-deletion.html` publicată) |
+**Data intrării în vigoare:** 2026-12-24
+**Ultima actualizare:** 2026-12-24
 
 ## 1. Identitatea și rolul aplicației
 
@@ -62,7 +49,7 @@
 
 4.4. **Moderare.** Dezvoltatorul poate, fără notificare prealabilă, să **ascundă, modifice, restricționeze sau șterge** orice Conținut și să **suspende sau să șteargă** conturi care încalcă acești Termeni.
 
-4.5. **Raportare și blocare.** Utilizatorii pot raporta conținut sau utilizatori abuzivi folosind funcția de raportare din Aplicație [DE COMPLETAT — vezi nota din checklist: funcția trebuie să existe în Social] sau la adresa de suport [DE COMPLETAT]. Utilizatorii pot **bloca** alți utilizatori. Rapoartele sunt analizate într-un termen rezonabil.
+4.5. **Raportare și blocare.** Utilizatorii pot raporta conținut sau utilizatori abuzivi folosind funcția de raportare din Aplicație (butonul „⋯” de pe postările din Feed, din conversații și din profiluri) sau la adresa de suport rotarugabrieldanut@yahoo.com. Utilizatorii pot **bloca** alți utilizatori. Rapoartele sunt analizate într-un termen rezonabil.
 
 4.6. Îi acorzi dezvoltatorului o licență neexclusivă, gratuită, limitată la funcționarea Aplicației, de a stoca și afișa Conținutul tău în cadrul serviciului. Păstrezi drepturile asupra Conținutului.
 
@@ -76,7 +63,7 @@
 
 ## 6. Abonamente și funcții premium
 
-6.1. Unele funcții (de exemplu **Laboratorul** sau **Simulatorul**) pot fi, în prezent sau pe viitor, disponibile contra cost. [DE COMPLETAT — în versiunea actuală funcțiile premium sunt deblocate pentru toți utilizatorii; actualizează textul când introduci plata.]
+6.1. Unele funcții (de exemplu **Laboratorul** sau **Simulatorul**) pot fi, în prezent sau pe viitor, disponibile contra cost. Aceste funcții sunt disponibile prin abonament lunar, achiziționat prin Google Play, la prețul afișat în Aplicație în momentul achiziției.
 
 6.2. Plata se face **exclusiv pentru servicii digitale de analiză și software**, prin **Google Play Billing**, conform politicilor Google Play. Plata nu are legătură cu mize, depuneri sau premii în bani.
 
@@ -97,9 +84,9 @@
 
 ## 8. Date personale
 
-8.1. Datele personale sunt prelucrate conform **Politicii de Confidențialitate** (GDPR / Regulamentul (UE) 2016/679): [DE COMPLETAT — URL].
+8.1. Datele personale sunt prelucrate conform **Politicii de Confidențialitate** (GDPR / Regulamentul (UE) 2016/679): https://rgdbet-rgd1495.web.app/privacy.html.
 
-8.2. Poți cere ștergerea contului și a datelor asociate conform instrucțiunilor din pagina „Ștergerea datelor” [DE COMPLETAT — URL].
+8.2. Poți cere ștergerea contului și a datelor asociate conform instrucțiunilor din pagina „Ștergerea datelor”: https://rgdbet-rgd1495.web.app/data-deletion.html.
 
 ## 9. Proprietate intelectuală
 
@@ -107,7 +94,7 @@ Aplicația, denumirea, logo-ul, designul, codul și conținutul propriu aparțin
 
 ## 10. Suspendarea și închiderea contului
 
-10.1. Poți șterge contul oricând.
+10.1. Poți șterge contul oricând din Aplicație: Profil → Setări cont → Șterge contul.
 
 10.2. Dezvoltatorul poate suspenda sau închide contul în caz de încălcare a Termenilor, de fraudă, de abuz, de suspiciune de minor sau când legea o cere.
 
@@ -129,13 +116,14 @@ Termenii pot fi modificați. Versiunea actualizată se publică în Aplicație c
 
 14.1. Acești Termeni sunt guvernați de **legea română**.
 
-14.2. Litigiile se rezolvă amiabil, iar în caz contrar de instanțele române competente [DE COMPLETAT — instanța / sediul].
+14.2. Litigiile se rezolvă amiabil, iar în caz contrar de instanțele române competente.
 
 14.3. Consumatorii pot folosi platforma europeană de soluționare online a litigiilor (SOL) și pot apela la ANPC, conform legii.
 
+
 ## 15. Contact
 
-[DE COMPLETAT — denumire, sediu, email suport]
+Pentru întrebări, sesizări sau solicitări legate de acești Termeni, de cont sau de datele tale, ne poți scrie la: rotarugabrieldanut@yahoo.com.
 
 ---
 

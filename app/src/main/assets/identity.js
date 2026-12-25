@@ -11,7 +11,7 @@
        numele revendicat de request.auth.uid  →  nimeni nu mai poate scrie „în numele" altcuiva.
    Conturi create de versiunea veche (email real) sunt migrate automat la prima autentificare.
    API: rgIdentityLogin(user, pass) · rgIdentityState() · rgIdentityOk() · rgIdentityPreflight()
-        rgIdentityChangePassword(old, new) · rgIdentityRelease() · rgIdentityMsg()
+        rgIdentityChangePassword(old, new) · rgIdentityMsg()
    ═══════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
@@ -206,16 +206,6 @@
     } catch (e) { return { ok: false, why: code(e) }; }
   }
 
-  /* Eliberează numele (la ștergerea contului local). */
-  async function release() {
-    try {
-      await sdk(); var u = fbAuth.currentUser; if (!u || u.isAnonymous || S.state !== 'ok') return false;
-      var b = fbDb.batch(); b.delete(fbDb.collection('usernames').doc(S.name)); b.delete(fbDb.collection('uids').doc(u.uid)); await b.commit();
-      try { await u.delete(); } catch (e) {}
-      set({ state: 'none', name: null, display: null, uid: null, err: '' });
-      return true;
-    } catch (e) { console.warn('[Identity] release:', code(e)); return false; }
-  }
   async function logout() { try { if (typeof fbAuth !== 'undefined' && fbAuth && fbAuth.currentUser && !fbAuth.currentUser.isAnonymous) await fbAuth.signOut(); } catch (e) {} set({ state: 'none', name: null, display: null, uid: null, err: '' }); }
 
   /* Mesaj prietenos pentru utilizator, în funcție de stare. */
@@ -225,7 +215,7 @@
     if (S.state === 'conflict') return S.err === 'password' ? 'Contul social ' + n + ' există deja cu altă parolă. Folosește parola cu care ai creat contul.' : 'Numele ' + n + ' este deja revendicat de alt cont. Alege alt nume (Profil → Șterge cont → înregistrează-te din nou).';
     if (S.state === 'offline') return 'Fără conexiune — contul social se activează când ești online.';
     if (S.state === 'busy') return 'Se activează contul social…';
-    return 'Contul social nu este activ pe acest telefon. Deconectează-te și autentifică-te din nou cu parola.';
+    return 'Contul social nu este activ pe acest telefon. Introdu parola în fereastra care se deschide (o cerem o singură dată).';
   }
 
   var uidCache = {};
@@ -304,10 +294,15 @@
     var lu = localUser();
     return S.state === 'ok' && !!lu && safe(lu.username).toLowerCase() === S.name && !!(typeof fbAuth !== 'undefined' && fbAuth && fbAuth.currentUser && !fbAuth.currentUser.isAnonymous);
   };
-  window.rgIdentityMsg = msg;
+  /* Când o funcție socială eșuează fiindcă sesiunea cloud lipsește (ex. „Sincronizează cont”), mesajul de eroare
+     deschide singur dialogul de activare cu parola — fără deconectare. Respectă pauza de 60 s după „Mai târziu”. */
+  window.rgIdentityMsg = function () {
+    var m = msg();
+    if (S.state === 'none' && !unlockP && localUser()) setTimeout(function () { try { unlock(); } catch (e) {} }, 350);
+    return m;
+  };
   window.rgIdentityPreflight = preflight;
   window.rgIdentityChangePassword = changePassword;
-  window.rgIdentityRelease = release;
   window.rgIdentityLogout = logout;
   window.rgIdentityRestore = restore;
 
@@ -346,7 +341,7 @@
       if (!s) return oDel.apply(self, args);
       if (!window.confirm('Ești sigur că vrei să ștergi contul "' + s.username + '"?\n\nAceastă acțiune este ireversibilă și va șterge toate datele tale.')) return;
       var go = function () { var oc = window.confirm; window.confirm = function () { return true; }; try { oDel.apply(self, args); } finally { window.confirm = oc; } };
-      Promise.race([release(), new Promise(function (r) { setTimeout(r, 4000); })]).then(go, go);
+      go();   /* rgCloudDeleteAccount șterge întâi datele, apoi numele și contul (altfel regulile ar refuza ștergerea datelor) */
     };
 
     var oEdit = window.authSaveEdit;

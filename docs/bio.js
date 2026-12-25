@@ -60,7 +60,7 @@
     document.head.appendChild(s);
   }
 
-  var CHIPS = ['Analizez înainte să pariez.', 'Disciplină înainte de profit.', 'Pariez responsabil, doar pentru distracție.', 'Caut value bets și cote mari.'];
+  var CHIPS = ['Analizez datele înainte de orice decizie.', 'Disciplină și statistici, nu noroc.', 'Folosesc simulatorul doar pentru învățare.', 'Caut tipare în date și probabilități.'];
 
   function viewHtml(bio) {
     if (!bio) {

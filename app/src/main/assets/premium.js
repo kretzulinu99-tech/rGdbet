@@ -11,28 +11,11 @@ function premiumGetTier() {
   if (window.Android && typeof window.Android.isPremiumUser === 'function') {
     try { return window.Android.isPremiumUser() ? 'premium' : 'free'; } catch (e) { return 'free'; }
   }
-  // Versiunea web: nivelul salvat pe cont (setat de premiumSetTier)
-  try {
-    const session = typeof authGetSession === 'function' ? authGetSession() : null;
-    if (session) {
-      const users = typeof authGetUsers === 'function' ? authGetUsers() : {};
-      const u = users[(session.username || '').toLowerCase()];
-      if (u && u.tier === 'premium') return 'premium';
-    }
-  } catch (e) {}
+  // Versiunea web: nu există plată reală, deci nu se deblochează nimic local (Premium vine doar din Google Play Billing, în aplicația Android).
   return 'free';
 }
 
-function premiumSetTier(tier) {
-  const session = typeof authGetSession === 'function' ? authGetSession() : null;
-  if (!session) return;
-  const users = typeof authGetUsers === 'function' ? authGetUsers() : {};
-  const key   = (session.username || '').toLowerCase();
-  if (users[key]) {
-    users[key].tier = tier;
-    if (typeof authSaveUsers === 'function') authSaveUsers(users);
-  }
-}
+function premiumSetTier() { /* dezactivat: nivelul Premium nu se mai poate seta local */ }
 
 window.premiumGetTier = premiumGetTier;
 window.premiumSetTier = premiumSetTier;
@@ -62,16 +45,16 @@ function premiumInjectLock(pageId, featureName) {
   overlay.className = 'premium-lock-overlay';
   overlay.innerHTML = `
     <div class="lock-icon"><i class="fa-solid fa-lock"></i></div>
-    <div class="lock-title">FUNCȚIE PREMIUM</div>
+    <div class="lock-title">FUNCȚIE PRO</div>
     <div class="lock-sub">
       ${featureName} este disponibil exclusiv utilizatorilor
-      cu abonament <strong style="color:var(--gold);">Premium</strong>.
+      cu abonament <strong style="color:var(--gold);">Pro</strong>.
     </div>
     <button class="lock-upgrade-btn" onclick="openUpgradeAction('${pageId === 'page-match' ? 'sim' : 'lab'}')">
-      ⚡ UPGRADE TO PREMIUM
+      ⚡ FĂ-ȚI UPGRADE
     </button>
     <div style="margin-top:12px;font-family:Rajdhani,sans-serif;font-size:12px;color:rgba(255,255,255,.3);">
-      5 €/lună · -80% (preț inițial 25 €)
+      5 €/lună
     </div>
   `;
   wrap.appendChild(overlay);
@@ -123,39 +106,9 @@ window.premiumActivate = function (plan) {
     return;
   }
 
-  // In productie: integreaza Stripe / RevenueCat / Google Pay
-  // Deocamdata: simulare locala cu confirmare
-  const prices = { monthly: '4.99 RON', yearly: '39.99 RON' };
-  const msg = `🔓 Activezi abonamentul PREMIUM (${prices[plan] || plan})?\n\nÎn producție, vei fi redirecționat spre pagina de plată securizată.`;
-  if (!confirm(msg)) return;
-
-  premiumSetTier('premium');
-
-  // Feedback vizual
-  const btn = document.querySelector(`[data-plan="${plan}"]`);
-  if (btn) {
-    btn.innerHTML = '<i class="fa-solid fa-check"></i> ACTIVAT!';
-    btn.style.background = 'linear-gradient(135deg,#00ff88,#00cc66)';
-    btn.style.color = '#000';
-  }
-
-  // Rebuld profil si aplica unlock
-  const session = typeof authGetSession === 'function' ? authGetSession() : null;
-  if (session) {
-    const users = typeof authGetUsers === 'function' ? authGetUsers() : {};
-    const user  = users[(session.username || '').toLowerCase()];
-    if (user) {
-      buildProfileUI(user);
-      premiumApplyLocks();
-    }
-  }
-
-  // Confetti gold
-  if (typeof window.confetti === 'function') {
-    window.confetti({ particleCount: 120, spread: 100, colors: ['#ffcc00','#ff9900','#fff700','#ffffff'], origin: { y: 0.5 } });
-  }
-
-  alert('🎉 Felicitări! Contul tău Premium este acum activ. Ai acces la toate funcțiile avansate!');
+  // Varianta web/browser: abonamentul se plătește exclusiv prin Google Play Billing (aplicația Android).
+  const m = 'Abonamentul Pro se activează doar din aplicația Android, prin Google Play. Pe web nu se poate activa.';
+  if (typeof showMsgToast === 'function') showMsgToast(m, 'error'); else alert(m);
 };
 
 /* ─── Hook pe buildLabUI / buildMatchUI pentru a aplica lock-urile dupa build ─── */
@@ -186,7 +139,7 @@ function premiumBuildPlansSection(tier) {
       <div class="profile-section-title">ABONAMENT</div>
       <div class="premium-upgrade-card">
         <div class="premium-card-title">
-          ${tier === 'premium' ? '⚡ CONT PREMIUM ACTIV' : '⚡ UPGRADE TO PREMIUM'}
+          ${tier === 'premium' ? '⚡ CONT PRO ACTIV' : '⚡ FĂ-ȚI UPGRADE'}
         </div>
         <div class="premium-card-sub">
           ${tier === 'premium'
@@ -203,22 +156,19 @@ function premiumBuildPlansSection(tier) {
         ${tier === 'premium' ? `
           <div style="text-align:center;padding:8px 0;">
             <span style="font-family:Syncopate,sans-serif;font-size:9px;color:var(--gold);letter-spacing:1px;">
-              ✓ PREMIUM ACTIV
+              ✓ PRO ACTIV
             </span>
           </div>
         ` : `
           <div class="premium-plans">
-            <div class="premium-plan" data-plan="monthly" onclick="premiumActivate('monthly')">
+            <div class="premium-plan recommended" data-plan="monthly" onclick="premiumActivate('monthly')">
               <div class="premium-plan-name">LUNAR</div>
-              <div class="premium-plan-price">4.99</div>
-              <div class="premium-plan-period">RON / lună</div>
+              <div class="premium-plan-price">5 €</div>
+              <div class="premium-plan-period">/ lună</div>
             </div>
-            <div class="premium-plan recommended" data-plan="yearly" onclick="premiumActivate('yearly')">
-              <div class="premium-plan-name">ANUAL</div>
-              <div class="premium-plan-price">39.99</div>
-              <div class="premium-plan-period">RON / an</div>
-              <div class="premium-plan-badge">-33% SAVE</div>
-            </div>
+          </div>
+          <div style="margin-top:10px;font-size:11px;line-height:1.4;color:rgba(255,255,255,.45);">
+            Instrument de analiză și simulare — nu este joc de noroc și nu plasează pariuri. 18+. Plata se face prin Google Play; poți anula oricând.
           </div>
         `}
       </div>

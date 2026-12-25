@@ -19,6 +19,22 @@ service cloud.firestore {
     function changedOnly(keys) { return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys); }
     function sizeOk(v, max) { return v == null || (v is string && v.size() <= max); }
 
+    /* utilizatorul „owner" l-a blocat pe cel care face cererea? */
+    function blockedBy(owner) { return exists(/databases/$(database)/documents/blocks/$(owner + '_' + request.auth.uid)); }
+
+    /* ═════════════ BLOCĂRI (cerință Google Play pentru mesaje 1-la-1) ═════════════
+       blocks/{uid care blochează}_{uid blocat}. Doar cel care a blocat o vede și o poate șterge. */
+    match /blocks/{id} {
+      allow read, delete: if authed() && resource.data.by == request.auth.uid;
+      allow create, update: if isPasswordAuth()
+        && request.resource.data.keys().hasOnly(['by', 'target', 'name', 'ts'])
+        && request.resource.data.by == request.auth.uid
+        && request.resource.data.target is string && request.resource.data.target != request.auth.uid
+        && id == request.auth.uid + '_' + request.resource.data.target
+        && lowerName(request.resource.data.name)
+        && request.resource.data.ts is number;
+    }
+
     match /usernames/{n} {
       allow read: if authed();
       allow create: if isPasswordAuth() && lowerName(n)
@@ -63,20 +79,29 @@ service cloud.firestore {
           && (!('avatar' in d) || sizeOk(d.avatar, 120000))
           && (!('bio' in d) || sizeOk(d.bio, 300));
       }
-      /* document de cont (id = uid Firebase): doar contor de jucători, FĂRĂ email sau alte date personale */
+      /* document de cont (id = uid Firebase): doar contor de jucători, FĂRĂ email sau alte date personale.
+         Premium se decide DOAR din Google Play Billing, pe dispozitiv; câmpurile isPremium/premiumUpdatedAt rămân
+         permise doar ca date vechi (neschimbabile din client), ca să nu blocheze actualizările documentelor existente. */
       function accountDocOk(d) {
         return d.keys().hasOnly(['uid', 'displayName', 'createdAt', 'lastLogin', 'provider', 'emailSelfConfirmed', 'isPremium', 'premiumUpdatedAt'])
           && d.uid == request.auth.uid
-          && (!('isPremium' in d) || d.isPremium is bool)
-          && (!('premiumUpdatedAt' in d) || d.premiumUpdatedAt is number)
           && (!('displayName' in d) || (d.displayName is string && d.displayName.size() <= 80));
+      }
+      function accountCreateOk(d) {
+        return accountDocOk(d) && !('isPremium' in d) && !('premiumUpdatedAt' in d);
+      }
+      function accountUpdateOk(d) {
+        return accountDocOk(d)
+          && d.get('isPremium', null) == resource.data.get('isPremium', null)
+          && d.get('premiumUpdatedAt', null) == resource.data.get('premiumUpdatedAt', null);
       }
       allow read: if authed();
       allow create: if (isUser(userId) && lowerName(userId) && profileOk(request.resource.data))
-        || (authed() && userId == request.auth.uid && accountDocOk(request.resource.data));
+        || (authed() && userId == request.auth.uid && accountCreateOk(request.resource.data));
       allow update: if (isUser(userId) && profileOk(request.resource.data))
-        || (authed() && userId == request.auth.uid && accountDocOk(request.resource.data));
-      allow delete: if false;
+        || (authed() && userId == request.auth.uid && accountUpdateOk(request.resource.data));
+      /* ștergerea contului (cerință Google Play): proprietarul își poate șterge profilul public și documentul de cont */
+      allow delete: if isUser(userId) || (authed() && userId == request.auth.uid);
     }
 
     /* ═════════════ MESAGERIE 1-la-1 (privată: doar cei doi participanți) ═════════════
@@ -91,7 +116,8 @@ service cloud.firestore {
           && d.participantUids is list && d.participantUids[0] == request.auth.uid
           && (
                (d.participantUids.size() == 2 && !('pending' in d)
-                 && d.participantUids[1] == get(/databases/$(database)/documents/usernames/$(d.to)).data.uid)
+                 && d.participantUids[1] == get(/databases/$(database)/documents/usernames/$(d.to)).data.uid
+                 && !blockedBy(d.participantUids[1]))
             /* destinatarul nu și-a activat încă contul: mesajul așteaptă și îl „adoptă" el la activare */
             || (d.participantUids.size() == 1 && d.pending == true
                  && !exists(/databases/$(database)/documents/usernames/$(d.to)))
@@ -128,6 +154,7 @@ service cloud.firestore {
         && request.resource.data.from != request.resource.data.to
         && request.resource.data.fromUid == request.auth.uid
         && request.resource.data.toUid == get(/databases/$(database)/documents/usernames/$(request.resource.data.to)).data.uid
+        && !blockedBy(request.resource.data.toUid)
         && request.resource.data.status == 'pending';
       /* acceptă doar destinatarul */
       allow update: if authed() && resource.data.toUid == request.auth.uid && changedOnly(['status'])
@@ -210,6 +237,20 @@ service cloud.firestore {
           request.resource.data.keys().hasOnly(['tokens', 'updatedAt'])
           && request.resource.data.tokens is list && request.resource.data.tokens.size() <= 10
           && request.resource.data.updatedAt is number));
+    }
+
+    /* Rapoarte de conținut (moderare, cerință Google Play pentru conținut generat de utilizatori):
+       oricine autentificat poate trimite un raport; nimeni nu îl poate citi/modifica din client (doar consola / Admin SDK). */
+    match /reports/{id} {
+      allow read, update, delete: if false;
+      allow create: if isPasswordAuth()
+        && request.resource.data.keys().hasOnly(['type', 'postId', 'author', 'reporterUid', 'reason', 'ts'])
+        && request.resource.data.type in ['post', 'user']
+        && request.resource.data.reporterUid == request.auth.uid
+        && request.resource.data.reason in ['spam', 'harassment', 'illegal', 'gambling_ad', 'other']
+        && validName(request.resource.data.author)
+        && request.resource.data.postId is string && request.resource.data.postId.size() <= 80
+        && request.resource.data.ts is number;
     }
 
     /* Copia de siguranță a contului: doar proprietarul (după uid) */

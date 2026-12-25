@@ -26,6 +26,9 @@ function _disp(name) { const u = _pub(name); return _esc((u && u.username) || na
 /* numele cu spații/diacritice (ex. cont nativ „calin alexandru”) → forma sigură folosită în cloud */
 function _me() { const u = typeof getCurrentUser === 'function' ? getCurrentUser() : null; if (!u || !u.username) return u; const sn = _safeName(u.username); return sn && sn !== u.username ? Object.assign({}, u, { username: sn }) : u; }
 function _meKey() { const m = _me(); return m && m.username ? m.username.toLowerCase() : null; }
+/* utilizatori blocați (ugc-safety.js): nu văd mesajele/cererile lor și nu le pot scrie */
+function _isBl(name) { return !!(window.rgBlockedUsers && rgBlockedUsers.isBlocked(_safeName(name))); }
+function _otherOf(cid, myKey) { const p = String(cid || '').split('::'); return p[0] === myKey ? p[1] : p[0]; }
 function _msgPageVisible() { return document.body.getAttribute('data-page') === 'messages'; }
 
 /* mesajele păstrate local nu mai conțin imaginile (base64 depășea cota localStorage) */
@@ -56,7 +59,7 @@ window.rgFriendState = function (name) {
   if (FR.recv[k] && FR.recv[k].status === 'pending') return 'received';
   return 'none';
 };
-function frPendingCount() { return Object.keys(FR.recv).filter(k => FR.recv[k].status === 'pending').length; }
+function frPendingCount() { return Object.keys(FR.recv).filter(k => FR.recv[k].status === 'pending' && !_isBl(k)).length; }
 
 function frStop() {
   FR.unsubs.forEach(u => { try { u(); } catch (e) {} });
@@ -97,7 +100,7 @@ function msgStartFriendLive() {
   FR.unsubs.push(fbDb.collection('friend_requests').where('toUid', '==', uid).onSnapshot(snap => {
     const next = {};
     snap.docs.forEach(d => { const x = d.data(), f = _safeName(x.from).toLowerCase(); if (f) next[f] = { id: d.id, status: x.status || 'pending', ts: x.ts || 0 }; });
-    const fresh = FR.recvReady ? Object.keys(next).filter(f => next[f].status === 'pending' && !(FR.recv[f] && FR.recv[f].status === 'pending')) : [];
+    const fresh = FR.recvReady ? Object.keys(next).filter(f => next[f].status === 'pending' && !_isBl(f) && !(FR.recv[f] && FR.recv[f].status === 'pending')) : [];
     FR.recv = next; FR.recvReady = true;
     if (fresh.length) { playRecvSnd(); showMsgToast('🤝 @' + fresh[0] + ' ți-a trimis o cerere de prietenie', 'info'); if (document.hidden && typeof window.notifyFriendRequest === 'function') window.notifyFriendRequest(fresh[0]); }
     frChanged();
@@ -117,6 +120,7 @@ window.sendFriendRequest = async function (toUsername) {
   if (!me) { if (typeof authShowScreen === 'function') authShowScreen(); return false; }
   const from = me.username.toLowerCase(), to = _safeName(toUsername).toLowerCase();
   if (!to || from === to) return false;
+  if (_isBl(to)) { showMsgToast('L-ai blocat pe @' + to + '. Deblochează-l ca să îi trimiți o cerere.', 'info'); return false; }
   if (!_idOk() && typeof window.rgIdentityUnlock === 'function') await window.rgIdentityUnlock({ force: true });
   if (!(await msgEnsureCloud())) { showMsgToast(_cloudErr(), 'error'); return false; }
   try {
@@ -200,7 +204,8 @@ window.rgPvFriend = function (username) {
   box.dataset.user = u;
   const btn = (cls, ico, label, act) => `<button class="pv-frbtn ${cls}" onclick="${act}"><i class="fa-solid ${ico}"></i> ${label}</button>`;
   let h = '';
-  if (st === 'none') h = btn('pv-fr-add', 'fa-user-plus', 'ADAUGĂ PRIETEN', `sendFriendRequest('${u}')`);
+  if (_isBl(u)) h = `<button class="pv-frbtn pv-fr-no" data-ugc="unblock" data-au="${u}"><i class="fa-solid fa-ban"></i> BLOCAT · DEBLOCHEAZĂ</button>`;
+  else if (st === 'none') h = btn('pv-fr-add', 'fa-user-plus', 'ADAUGĂ PRIETEN', `sendFriendRequest('${u}')`);
   else if (st === 'sent') h = btn('pv-fr-sent', 'fa-clock', 'CERERE TRIMISĂ · ANULEAZĂ', `cancelFriendRequest('${u}')`);
   else if (st === 'received') h = btn('pv-fr-ok', 'fa-check', 'ACCEPTĂ', `respondFriendRequest('${u}',true)`) + btn('pv-fr-no', 'fa-xmark', 'REFUZĂ', `respondFriendRequest('${u}',false)`);
   else if (st === 'friends') h = btn('pv-fr-friend', 'fa-user-check', 'PRIETENI ✓ · ELIMINĂ', `removeFriend('${u}')`);
@@ -264,6 +269,7 @@ async function _sendMessage(toUsername, text, isSystem, extra) {
   const from = me.username.toLowerCase();
   const to = _safeName(toUsername).toLowerCase();
   if (!to) return false;
+  if (_isBl(to)) { if (!isSystem) showMsgToast('L-ai blocat pe @' + to + '. Deblochează-l ca să îi scrii.', 'info'); return false; }
   const cid = convId(from, to);
 
   const msgData = {
@@ -446,7 +452,7 @@ function renderInboxView(page, me) {
   const reqs = getFriendReqs()[myKey] || [];
   const pending = (FR.recvReady
       ? Object.keys(FR.recv).filter(k => FR.recv[k].status === 'pending').map(k => ({ from: k }))
-      : reqs.filter(r => r.status === 'pending' && r.to === myKey)).filter(r => _safeName(r.from));
+      : reqs.filter(r => r.status === 'pending' && r.to === myKey)).filter(r => _safeName(r.from) && !_isBl(r.from));
   const msgs = getMessages();
   const unread = getUnread()[myKey] || {};
   const cids = new Set([...Object.keys(msgs), ...Object.keys(unread)]);
@@ -456,9 +462,9 @@ function renderInboxView(page, me) {
     const other = _safeName(parts[0] === myKey ? parts[1] : parts[0]); if (!other) return null;
     const m_ = msgs[cid] || [];
     return { username: other, last: m_[m_.length - 1], unread: unread[cid] || 0, ts: m_[m_.length - 1]?.ts || 0 };
-  }).filter(c => c && c.username.toLowerCase() !== myKey).sort((a, b) => b.ts - a.ts);
+  }).filter(c => c && c.username.toLowerCase() !== myKey && !_isBl(c.username)).sort((a, b) => b.ts - a.ts);
 
-  const friendsList = (FR.ready ? FR.friends : (getFriends()[myKey] || [])).map(_safeName).filter(Boolean);
+  const friendsList = (FR.ready ? FR.friends : (getFriends()[myKey] || [])).map(_safeName).filter(f => f && !_isBl(f));
 
   page.innerHTML = `
     <div class="side-panel-close-btn" style="background:transparent;"><button onclick="closeMessagesPanel()"><i class="fa-solid fa-xmark"></i></button><span data-no-i18n>MESAJE</span></div>
@@ -498,6 +504,7 @@ function renderInboxView(page, me) {
 
     <div class="msg-section"><div class="msg-section-title">CAUTĂ PARIORI</div><input class="auth-input msg-search-in" oninput="msgSearchUsers(this.value)" placeholder="Introdu username..." autocomplete="off" autocapitalize="none" spellcheck="false">
     <div id="msgSearchResults" style="margin-top:10px;"></div></div>
+    ${window.rgBlockedUsers && rgBlockedUsers.list().length ? `<button class="msg-sync-btn" data-ugc="blocked" style="margin:0 0 20px;"><i class="fa-solid fa-ban"></i> Utilizatori blocați (${rgBlockedUsers.list().length})</button>` : ''}
   `;
 
   const ni = page.querySelector('.msg-search-in');
@@ -515,6 +522,17 @@ function renderChatView(page, me, other) {
   const u = _pub(o) || { username: o };
   const fs = rgFriendState(o);
   page.dataset.chat = o.toLowerCase();
+  if (_isBl(o)) {                                          /* fără listă și fără câmp de scris cât timp e blocat */
+    page.innerHTML = `
+    <div class="msg-chat-header" style="background: rgba(10,15,26,0.95); border-bottom: 1px solid rgba(255,255,255,0.05); padding: 12px 16px; position:sticky; top:0; z-index:1100;">
+      <button class="msg-back-btn" onclick="closeConversation()" aria-label="Înapoi" style="background:none; border:none; color:var(--nb); font-size:20px;"><i class="fa-solid fa-arrow-left"></i></button>
+      <div class="msg-username" style="flex:1; margin-left:10px; font-size:16px; font-weight:700; color:#fff;">@${_disp(o)}</div>
+      <button class="msg-hd-btn" data-ugc="menu" data-au="${o}" aria-label="Raportează sau blochează"><i class="fa-solid fa-ellipsis-vertical"></i></button>
+    </div>
+    <div class="msg-empty" style="margin-top:60px; text-align:center;">Ai blocat acest utilizator. Nu îi vezi mesajele și nu îi poți scrie.
+      <button class="msg-req-accept" data-ugc="unblock" data-au="${o}" style="display:block; margin:18px auto 0; padding:10px 18px;">DEBLOCHEAZĂ</button></div>`;
+    return;
+  }
 
   page.innerHTML = `
     <div class="msg-chat-header" style="background: rgba(10,15,26,0.95); border-bottom: 1px solid rgba(255,255,255,0.05); padding: 12px 16px; position:sticky; top:0; z-index:1100;">
@@ -532,6 +550,7 @@ function renderChatView(page, me, other) {
       </div>
       ${fs === 'none' ? `<button class="msg-hd-btn" onclick="sendFriendRequest('${o}')" aria-label="Adaugă prieten"><i class="fa-solid fa-user-plus"></i></button>` : ''}
       <button class="msg-hd-btn" onclick="if(typeof viewUserProfile==='function') viewUserProfile('${o}')" aria-label="Profil"><i class="fa-solid fa-circle-info"></i></button>
+      <button class="msg-hd-btn" data-ugc="menu" data-au="${o}" aria-label="Raportează sau blochează"><i class="fa-solid fa-ellipsis-vertical"></i></button>
     </div>
 
     <div class="msg-chat-list fb-messenger-style" id="msgChatList" style="padding: 20px 16px 160px; min-height:85vh; background:transparent;">
@@ -611,7 +630,7 @@ window.openConversation = function (username) {
 };
 
 async function msgAttachChat(username) {
-  const me = _me(); if (!me) return;
+  const me = _me(); if (!me || _isBl(username)) return;
   const cid = convId(me.username, username), key = me.username.toLowerCase();
   if ((_msgUnsub && _attachedCid === cid) || _attachingCid === cid) return;
   msgDetachChat(); _attachingCid = cid;
@@ -820,7 +839,7 @@ window.msgSearchUsers = function (query, immediate) {
     const found = window.rgSearchUsers ? await rgSearchUsers(q) : Object.values(getUsers()).filter(u => u.username.toLowerCase().includes(q.toLowerCase()));
     if (seq !== _searchSeq) return;
     const mk = me.username.toLowerCase();
-    const matches = found.filter(u => u && u.username && u.username.toLowerCase() !== mk);
+    const matches = found.filter(u => u && u.username && u.username.toLowerCase() !== mk && !_isBl(u.username));
     if (!matches.length) { res.innerHTML = '<div class="msg-empty">Niciun utilizator găsit.</div>'; return; }
     res.innerHTML = matches.map(u => {
       const n = _safeName(u.username), st = rgFriendState(n);
@@ -880,7 +899,7 @@ function msgMyKey() { return _meKey(); }
 window.getTotalUnread = function () {
   const k = msgMyKey(); if (!k) return 0;
   const u = (getUnread()[k]) || {};
-  return Object.keys(u).reduce((n, c) => n + (u[c] || 0), 0);
+  return Object.keys(u).reduce((n, c) => n + (_isBl(_otherOf(c, k)) ? 0 : (u[c] || 0)), 0);
 };
 
 window.updateMsgBadge = function () {
@@ -920,6 +939,7 @@ window.showMsgActions = function (id, who, other) {
     <div class="msg-actions-emojis">${['👍', '❤️', '😂', '🔥', '😢', '😡'].map(e => `<span onclick="msgSetReaction('${id}','${e}');document.getElementById('msg-actions')?.remove()">${e}</span>`).join('')}</div>
     <button onclick="msgCopyText('${id}')"><i class="fa-regular fa-copy"></i> Copiază textul</button>
     ${who === 'me' ? `<button class="danger" onclick="msgDeleteMsg('${id}')"><i class="fa-solid fa-trash"></i> Șterge mesajul</button>` : ''}
+    ${who !== 'me' ? `<button class="danger" data-ugc="report-msg" data-pid="msg:${id}" data-au="${_safeName(other)}"><i class="fa-solid fa-flag"></i> Raportează mesajul</button>` : ''}
     <button class="cancel" onclick="document.getElementById('msg-actions')?.remove()">ÎNCHIDE</button></div>`;
   document.body.appendChild(ov);
 };
@@ -975,7 +995,7 @@ function msgStartInbox() {
     const visibleCid = (_activeConv && _msgPageVisible()) ? convId(key, _activeConv) : null;
     snap.docs.forEach(d => {
       const m = { id: d.id, ...d.data() };
-      if (!m.cid) return;
+      if (!m.cid || _isBl(m.from)) return;
       counts[m.cid] = (counts[m.cid] || 0) + 1;
       const arr = store[m.cid] || [];
       if (!arr.some(x => x.id === m.id)) { arr.push(m); arr.sort((a, b) => (a.ts || 0) - (b.ts || 0)); _storeConv(store, m.cid, arr, 200); touched = true; }
@@ -984,11 +1004,11 @@ function msgStartInbox() {
     if (visibleCid) delete counts[visibleCid];                 /* conversația deschisă se citește singură */
     const all = getUnread(); all[key] = counts; saveUnread(all);
     if (_inboxReady && !snap.metadata.hasPendingWrites) {
-      const fresh = snap.docChanges().some(ch => ch.type === 'added' && !(ch.doc.data().isSystem) && ch.doc.data().cid !== visibleCid);
+      const fresh = snap.docChanges().some(ch => ch.type === 'added' && !(ch.doc.data().isSystem) && !_isBl(ch.doc.data().from) && ch.doc.data().cid !== visibleCid);
       if (fresh) {
         playRecvSnd(); if (window.rgbFx && rgbFx.message) rgbFx.message();
         if (document.hidden && typeof window.notifyNewMessage === 'function') {
-          const ch = snap.docChanges().find(c => c.type === 'added' && !c.doc.data().isSystem);
+          const ch = snap.docChanges().find(c => c.type === 'added' && !c.doc.data().isSystem && !_isBl(c.doc.data().from));
           if (ch) { const m = ch.doc.data(); window.notifyNewMessage(m.from || 'cineva', m.type === 'image' ? '📷 Imagine' : (m.type === 'ticket' ? '🎫 Bilet' : (m.text || ''))); }
         }
       }
@@ -999,6 +1019,15 @@ function msgStartInbox() {
     if (pg && pg.classList.contains('active') && !_activeConv && _msgPageVisible()) { const me = _me(); if (me) { renderInboxView(pg, me); msgPaintCloud(); } }
   }, err => console.warn('[Mesaje] inbox live indisponibil:', err && (err.code || err.message)));
 }
+
+/* blocare / deblocare: reîmprospătăm imediat contorul, inboxul și conversația deschisă */
+document.addEventListener('rg-block-change', () => {
+  if (_inboxUnsub) { _inboxUnsub(); _inboxUnsub = null; _inboxFor = null; }
+  if (_activeConv) msgDetachChat();
+  msgStartInbox(); updateMsgBadge();
+  if (_msgPageVisible()) window.buildMessagesPage();
+  const box = document.getElementById('pv-friend'); if (box) window.rgPvFriend(box.dataset.user);
+});
 
 (function msgInit() {
   let lastBeat = 0;

@@ -13,9 +13,10 @@
     rgb_unlocked_badges: 1, rgb_badges_celebrated: 1, rgb_profit_offset: 1, rgb_initial_budget: 1,
     rgb_target: 1, rgb_slots_credits: 1, rgb_login_streak: 1, rgb_last_quest_reset: 1,
     rgb_daily_quests: 1, rgb_gamb_test: 1, rgb_streak_seen: 1, rgb_manual_currency: 1,
-    rgb_currency: 1, rgb_chart_range: 1, rgb_profile_theme: 1
+    rgb_currency: 1, rgb_chart_range: 1, rgb_profile_theme: 1,
+    rgb_friends: 1, rgb_friend_reqs: 1, rgb_messages: 1, rgb_unread: 1, rgb_follows: 1, rg_onboarded: 1, rgb_blocked_users: 1, rgb_blocked_synced: 1
   };
-  var OWNER = 'rgd_data_owner';
+  var OWNER = 'rgd_data_owner', CLEARED = 'rgd_data_cleared';
   var blocked = false;
   var ls = window.localStorage;
   var oSet = ls.setItem.bind(ls), oRem = ls.removeItem.bind(ls), oGet = ls.getItem.bind(ls);
@@ -58,8 +59,21 @@
   };
 
   /* 2) comutare de cont */
+  /* după logout datele personale sunt scoase din spațiul global (rămân salvate în spațiul contului) */
+  /* true doar când datele din spațiul global aparțin contului logat (nu în timpul unei schimbări de cont / după logout) */
+  window.rgDataOwnerOk = function () { var a = active(); return !!a && oGet(OWNER) === a && !oGet(CLEARED) && !blocked; };
+  /* ștergerea contului: golește tot spațiul local al contului (global + namespace) fără să-l mai „salveze" la logout */
+  window.rgWipeLocalUserData = function (name) { var u = String(name || '').toLowerCase(); blocked = true; try { clearGlobals(); if (u) clearNs(u); oRem(OWNER); oRem(CLEARED); } finally { blocked = false; } };
+  function clearOnLogout() {
+    var owner = oGet(OWNER); if (!owner || active() || oGet(CLEARED)) return;
+    blocked = true; try { flush(owner); clearGlobals(); oSet(CLEARED, '1'); } finally { blocked = false; }
+  }
   function switchTo(user, isNew) {
     var u = String(user.username).toLowerCase(), owner = oGet(OWNER);
+    if (oGet(CLEARED)) {            /* globalele au fost golite la logout: se reîncarcă datele contului care se loghează */
+      blocked = true; if (isNew) clearNs(u); else loadNs(u);
+      oSet(OWNER, u); oRem(CLEARED); return true;
+    }
     if (owner === u && !isNew) return false;
     if (!owner && !isNew) { oSet(OWNER, u); flush(u); return false; } /* primul cont de pe dispozitiv: preia datele existente */
     blocked = true;
@@ -93,6 +107,13 @@
     return true;
   }
   wrap();
+  (function hookLogout() {
+    if (typeof window.authLogout !== 'function' || window.authLogout._ud) return;
+    var o = window.authLogout;
+    var w = async function () { try { return await o.apply(this, arguments); } finally { try { clearOnLogout(); } catch (e) {} } };
+    w._ud = true; window.authLogout = w;
+  })();
+  try { clearOnLogout(); } catch (e) {}
 
   /* 3) la pornire: dacă există sesiune dar nu e stabilit proprietarul, datele curente aparțin contului logat */
   try { var a = active(); if (a && !oGet(OWNER)) { oSet(OWNER, a); flush(a); } } catch (e) {}

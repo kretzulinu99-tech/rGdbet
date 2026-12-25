@@ -14,6 +14,8 @@ import com.android.billingclient.api.Purchase
 import com.android.billingclient.api.PurchasesUpdatedListener
 import com.android.billingclient.api.QueryProductDetailsParams
 import com.android.billingclient.api.QueryPurchasesParams
+import com.google.firebase.auth.FirebaseAuth
+import java.security.MessageDigest
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -48,8 +50,25 @@ class BillingManager(private val context: Context) : PurchasesUpdatedListener {
 
     private var retryAttempt = 0
 
+    /** Identificator opac al contului curent, trimis la Google Play: abonamentul aparține contului Rgdbet, nu doar telefonului. */
+    private fun accountTag(): String? {
+        val uid = FirebaseAuth.getInstance().currentUser?.uid ?: return null
+        return MessageDigest.getInstance("SHA-256").digest(("rgdbet:" + uid).toByteArray())
+            .joinToString("") { "%02x".format(it) }.take(48)
+    }
+
+    private fun ownedByCurrentUser(p: Purchase): Boolean {
+        val tag = accountTag() ?: return false
+        return p.accountIdentifiers?.obfuscatedAccountId == tag
+    }
+
     init {
         startConnection()
+        // schimbare de cont: starea Premium a contului anterior nu se păstrează; se recalculează pentru contul nou
+        FirebaseAuth.getInstance().addAuthStateListener {
+            _isPremium.value = false
+            if (billingClient.isReady) checkCurrentPurchases()
+        }
     }
 
     private fun startConnection() {
@@ -95,9 +114,9 @@ class BillingManager(private val context: Context) : PurchasesUpdatedListener {
             .setProductList(productList)
             .build()
 
-        billingClient.queryProductDetailsAsync(params) { billingResult, productDetailsList ->
+        billingClient.queryProductDetailsAsync(params) { billingResult, result ->
             if (billingResult.responseCode == BillingClient.BillingResponseCode.OK) {
-                _premiumDetails.value = productDetailsList.find { it.productId == PREMIUM_PRODUCT_ID }
+                _premiumDetails.value = result.productDetailsList.find { it.productId == PREMIUM_PRODUCT_ID }
                 Log.d(TAG, "Product details loaded: ${_premiumDetails.value?.name}")
             } else {
                 Log.e(TAG, "Error querying products: ${billingResult.debugMessage}")
@@ -132,8 +151,14 @@ class BillingManager(private val context: Context) : PurchasesUpdatedListener {
                 .build()
         )
 
+        val tag = accountTag()
+        if (tag == null) {
+            _messages.tryEmit("Autentifică-te în cont înainte de a activa abonamentul.")
+            return
+        }
         val billingFlowParams = BillingFlowParams.newBuilder()
             .setProductDetailsParamsList(productDetailsParamsList)
+            .setObfuscatedAccountId(tag)
             .build()
 
         val r = billingClient.launchBillingFlow(activity, billingFlowParams)
@@ -164,52 +189,29 @@ class BillingManager(private val context: Context) : PurchasesUpdatedListener {
             _messages.tryEmit("Plata este în așteptare. Premium se activează automat după confirmare.")
             return
         }
-        if (purchase.purchaseState == Purchase.PurchaseState.PURCHASED) {
-            if (!purchase.isAcknowledged) {
-                val acknowledgeParams = AcknowledgePurchaseParams.newBuilder()
-                    .setPurchaseToken(purchase.purchaseToken)
-                    .build()
-                
-                billingClient.acknowledgePurchase(acknowledgeParams) { billingResult ->
-                    if (billingResult.responseCode == BillingClient.BillingResponseCode.OK) {
-                        Log.d(TAG, "Purchase acknowledged successfully")
-                        _isPremium.value = true
-                        
-                        // Sincronizăm cu Firestore via PremiumManager
-                        val app = context.applicationContext as? com.rgdbet.app.RgdbetApplication
-                        app?.let {
-                            scope.launch {
-                                it.premiumManager.updatePremiumStatus(true)
-                            }
-                        }
-                    }
-                }
-            } else {
-                _isPremium.value = true
+        if (purchase.purchaseState != Purchase.PurchaseState.PURCHASED) return
+        if (!ownedByCurrentUser(purchase)) { Log.w(TAG, "Achiziție a altui cont Rgdbet: ignorată"); return }
+        if (!purchase.isAcknowledged) {
+            val acknowledgeParams = AcknowledgePurchaseParams.newBuilder().setPurchaseToken(purchase.purchaseToken).build()
+            billingClient.acknowledgePurchase(acknowledgeParams) { r ->
+                if (r.responseCode == BillingClient.BillingResponseCode.OK) { Log.d(TAG, "Purchase acknowledged"); _isPremium.value = true }
             }
+        } else {
+            _isPremium.value = true
         }
     }
 
+    /** Sursa unică de adevăr pentru Premium: abonamentele active din Google Play, legate de contul Rgdbet curent. */
     fun checkCurrentPurchases() {
-        val params = QueryPurchasesParams.newBuilder()
-            .setProductType(BillingClient.ProductType.SUBS)
-            .build()
-
+        val params = QueryPurchasesParams.newBuilder().setProductType(BillingClient.ProductType.SUBS).build()
         billingClient.queryPurchasesAsync(params) { billingResult, purchases ->
-            if (billingResult.responseCode == BillingClient.BillingResponseCode.OK) {
-                // achiziție neconfirmată (acknowledge) încă în curs de procesare: o confirmăm acum
-                purchases.filter { it.products.contains(PREMIUM_PRODUCT_ID) && it.purchaseState == Purchase.PurchaseState.PURCHASED && !it.isAcknowledged }
-                    .forEach { handlePurchase(it) }
-                val hasPremium = purchases.any { purchase ->
-                    purchase.products.contains(PREMIUM_PRODUCT_ID) && 
-                    purchase.purchaseState == Purchase.PurchaseState.PURCHASED
-                }
-                _isPremium.value = hasPremium
-                Log.d(TAG, "Premium status check: $hasPremium")
-                // oglindim starea reală în Firestore (și o retragem când abonamentul expiră)
-                val pm = (context.applicationContext as? com.rgdbet.app.RgdbetApplication)?.premiumManager
-                if (pm != null && pm.isPremium.value != hasPremium) scope.launch { pm.updatePremiumStatus(hasPremium) }
-            }
+            if (billingResult.responseCode != BillingClient.BillingResponseCode.OK) return@queryPurchasesAsync
+            val mine = purchases.filter { it.products.contains(PREMIUM_PRODUCT_ID) && ownedByCurrentUser(it) }
+            // achiziție neconfirmată (acknowledge) încă în curs de procesare: o confirmăm acum
+            mine.filter { it.purchaseState == Purchase.PurchaseState.PURCHASED && !it.isAcknowledged }.forEach { handlePurchase(it) }
+            val hasPremium = mine.any { it.purchaseState == Purchase.PurchaseState.PURCHASED }
+            _isPremium.value = hasPremium   // fals și la expirare / altă achiziție / alt cont
+            Log.d(TAG, "Premium status check: $hasPremium")
         }
     }
 }

@@ -7,6 +7,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import com.rgdbet.app.RgdbetApplication
 import com.rgdbet.app.auth.AuthState
+import com.rgdbet.app.legal.Consent
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
@@ -15,6 +16,8 @@ class SplashActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // vârsta și termenii, înainte de orice autentificare
+        if (!Consent.isGiven(this)) { startActivity(Intent(this, ConsentActivity::class.java)); finish(); return }
         val authManager = (application as RgdbetApplication).authManager
 
         lifecycleScope.launch {

@@ -52,6 +52,7 @@ class RegisterActivity : AppCompatActivity() {
         binding.logoWrapper.setOnClickListener { playWhistleEffect() }
         binding.tvGoLogin.setOnClickListener { finish() }
 
+        com.rgdbet.app.legal.Consent.linkify(binding.cbTerms)
         setupValidation()
     }
 

@@ -154,8 +154,7 @@ function authStartSession(user) {
 
   // RESTAURARE AVATAR PERSISTENT INAINTE DE SALVARE
   const persistentKey = 'rgd_persistent_avatar_' + user.username.toLowerCase();
-  const globalKey = 'rgb_global_persistent_avatar';
-  const savedAvatar = localStorage.getItem(persistentKey) || localStorage.getItem(globalKey);
+  const savedAvatar = localStorage.getItem(persistentKey);
   if (savedAvatar && (!user.avatar || user.avatar === '👤' || user.avatar === 'default')) {
     user.avatar = savedAvatar;
   }
@@ -506,13 +505,18 @@ window.authExportData = function() {
 /* ─────────────────────────────────────────────
    14. STERGERE CONT
 ───────────────────────────────────────────── */
-window.authConfirmDeleteAccount = function() {
+window.authConfirmDeleteAccount = async function() {
   const session = authGetSession();
   if (!session) return;
   const confirmed = window.confirm(
     `Ești sigur că vrei să ștergi contul "${session.username}"?\n\nAceastă acțiune este ireversibilă și va șterge toate datele tale.`
   );
   if (!confirmed) return;
+  // Ștergere în cloud (Firestore + cont Firebase) — cerință Google Play; la eșec nu ștergem local ca utilizatorul să poată reîncerca
+  if (typeof window.rgCloudDeleteAccount === 'function') {
+    const r = await window.rgCloudDeleteAccount(session.username);
+    if (r && !r.ok) { alert(r.message || 'Ștergerea contului a eșuat. Încearcă din nou.'); return; }
+  }
   const users = authGetUsers();
   delete users[session.username.toLowerCase()];
   authSaveUsers(users);
@@ -525,6 +529,7 @@ window.authConfirmDeleteAccount = function() {
     }
   }
   keysToDelete.forEach(k => localStorage.removeItem(k));
+  if (typeof window.rgWipeLocalUserData === 'function') window.rgWipeLocalUserData(session.username);
   authLogout();
 };
 

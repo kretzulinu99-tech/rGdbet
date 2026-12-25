@@ -14,9 +14,9 @@ const BADGES_CONFIG = [
   { id: 'comeback_king', name: 'Regele Revenirii', desc: 'Câștigă după 3 pierderi consecutive.', icon: '👑', goal: 1, check: (s) => s.comebacks, color: '#ff9900' },
 
   // ── VOLUM BILETE & EVENIMENTE ──
-  { id: 'rookie', name: 'Începător', desc: 'Plasează primele 10 bilete.', icon: '🌱', goal: 10, check: (s) => s.total, color: '#aed581' },
-  { id: 'golden_ticket', name: 'Biletul de Aur', desc: 'Plasează 50 de bilete.', icon: '🏆', goal: 50, check: (s) => s.total, color: '#ffcc00' },
-  { id: 'veteran', name: 'Veteran', desc: 'Plasează 100 de bilete.', icon: '🎖️', goal: 100, check: (s) => s.total, color: '#795548' },
+  { id: 'rookie', name: 'Începător', desc: 'Înregistrează primele 10 bilete.', icon: '🌱', goal: 10, check: (s) => s.total, color: '#aed581' },
+  { id: 'golden_ticket', name: 'Biletul de Aur', desc: 'Înregistrează 50 de bilete.', icon: '🏆', goal: 50, check: (s) => s.total, color: '#ffcc00' },
+  { id: 'veteran', name: 'Veteran', desc: 'Înregistrează 100 de bilete.', icon: '🎖️', goal: 100, check: (s) => s.total, color: '#795548' },
   { id: 'event_collector', name: 'Colecționarul', desc: 'Adaugă 100 de evenimente pe bilete.', icon: '📚', goal: 100, check: (s) => s.totalEventsPlaced, color: '#00c8ff' },
   { id: 'event_master', name: 'Maestrul Selecțiilor', desc: 'Câștigă 50 de evenimente individuale.', icon: '✅', goal: 50, check: (s) => s.totalEventsWon, color: '#4caf50' },
   { id: 'encyclopedia', name: 'Enciclopedia', desc: 'Câștigă 200 de evenimente individuale.', icon: '📖', goal: 200, check: (s) => s.totalEventsWon, color: '#009688' },
@@ -34,7 +34,7 @@ const BADGES_CONFIG = [
   { id: 'millionaire', name: 'Miliardarul', desc: 'Atinge un profit net de +5000 RON.', icon: '💰', goal: 5000, check: (s) => s.netProfit, color: '#ff9800' },
   { id: 'high_roller', name: 'High Roller', desc: 'Câștigă un total de 1000 RON.', icon: '💎', goal: 1000, check: (s) => s.totalWonAmount, color: '#b026ff' },
   { id: 'whale', name: 'Balena', desc: 'Câștigă un total de 10000 RON.', icon: '🐋', goal: 10000, check: (s) => s.totalWonAmount, color: '#1a237e' },
-  { id: 'investor', name: 'Investitorul', desc: 'Rulează (mizează) 2000 RON în total.', icon: '📊', goal: 2000, check: (s) => s.totalStaked, color: '#607d8b' },
+  { id: 'investor', name: 'Investitorul', desc: 'Ai înregistrat bilete cu o miză totală de 2000 RON (doar statistică).', icon: '📊', goal: 2000, check: (s) => s.totalStaked, color: '#607d8b' },
 
   // ── SPORTURI SPECIFICE ──
   { id: 'football_fan', name: 'Microbistul', desc: 'Câștigă 10 bilete la Fotbal.', icon: '⚽', goal: 10, check: (s) => s.winFootball, color: '#388e3c' },

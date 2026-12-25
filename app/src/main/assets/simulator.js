@@ -51,11 +51,13 @@ function logGamma(z) {
 
 // Dixon-Coles τ correction for low scores (0,0), (1,0), (0,1), (1,1)
 function dcTau(hg, ag, lambdaH, lambdaA, rho) {
-  if (hg === 0 && ag === 0) return 1 - lambdaH * lambdaA * rho;
-  if (hg === 1 && ag === 0) return 1 + lambdaA * rho;
-  if (hg === 0 && ag === 1) return 1 + lambdaH * rho;
-  if (hg === 1 && ag === 1) return 1 - rho;
-  return 1;
+  /* τ nu poate fi negativ (probabilitate invalidă) → plafonăm la 0 */
+  let t = 1;
+  if (hg === 0 && ag === 0) t = 1 - lambdaH * lambdaA * rho;
+  else if (hg === 1 && ag === 0) t = 1 + lambdaA * rho;
+  else if (hg === 0 && ag === 1) t = 1 + lambdaH * rho;
+  else if (hg === 1 && ag === 1) t = 1 - rho;
+  return Math.max(0, t);
 }
 
 // Gamma random variate (Marsaglia-Tsang)
@@ -100,7 +102,7 @@ function randNegBin(r, p) {
 /* ─────────────────────────────────────────────
    2. SCORE MATRIX (up to MAX_G goals each)
 ───────────────────────────────────────────── */
-const MAX_G = 10;
+const MAX_G = 14;   /* 15×15 celule: acoperă >99,99% din masa de probabilitate chiar la λ = 4,5 (cu 10 se pierdea ~2% și se renormaliza) */
 
 function buildScoreMatrix(lambdaH, lambdaA, rho, useNB, dispersion) {
   const matrix = [];
@@ -268,12 +270,14 @@ function monteCarloFromMatrix(matrix, N = 10000) {
 ───────────────────────────────────────────── */
 
 function calcEV(prob, odds, stake) {
+  if (!(odds > 1) || !(stake > 0)) return 0;   /* fără cotă validă nu există EV de calculat */
   // EV = prob * (odds-1) * stake - (1-prob) * stake
   return prob * (odds - 1) * stake - (1 - prob) * stake;
 }
 
 function kellyFraction(prob, odds) {
   // Kelly: f* = (prob*(odds-1) - (1-prob)) / (odds-1)
+  if (!(odds > 1)) return 0;                   /* cotă lipsă/invalidă: evită împărțirea la 0 */
   const b = odds - 1;
   return (prob * b - (1 - prob)) / b;
 }
@@ -298,9 +302,12 @@ function formIndex(results) {
 }
 
 // xG efficiency: actual goals / xG (squad quality multiplier)
+/* Golurile reale sunt TOTALUL ultimelor 5 meciuri, xG-ul e pe meci → comparăm la același nivel (pe meci).
+   Eșantion mic = zgomot: limităm raportul la [0,6; 1,5]; fără date (0) rămâne neutru (1). */
+const LAB_RECENT_MATCHES = 5;
 function xgEfficiency(actualGoals, xgGoals) {
-  if (xgGoals <= 0) return 1;
-  return Math.min(actualGoals / xgGoals, 2); // cap at 2x
+  if (!(xgGoals > 0) || !(actualGoals > 0)) return 1;
+  return Math.min(Math.max((actualGoals / LAB_RECENT_MATCHES) / xgGoals, 0.6), 1.5);
 }
 
 /* ─────────────────────────────────────────────
@@ -329,17 +336,23 @@ function runSimulator(params) {
   const hXgEff = xgEfficiency(homeGoalsFor, homeXgFor);
   const aXgEff = xgEfficiency(awayGoalsFor, awayXgFor);
 
-  // Adjusted attack/defense using xG + form
-  // Attack strength = team xG for / league avg * form * xgEfficiency
-  const lgAvg = leagueAvgGoals || 2.6;
-  const hAttack  = (homeXgFor  / (lgAvg / 2)) * (0.7 + 0.3 * hForm) * (0.85 + 0.15 * hXgEff);
-  const hDefense = (awayXgAgainst / (lgAvg / 2)) * (0.7 + 0.3 * (1 - aForm)) * (0.85 + 0.15 * xgEfficiency(awayGoalsAgainst, awayXgAgainst));
-  const aAttack  = (awayXgFor  / (lgAvg / 2)) * (0.7 + 0.3 * aForm) * (0.85 + 0.15 * aXgEff);
-  const aDefense = (homeXgAgainst / (lgAvg / 2)) * (0.7 + 0.3 * (1 - hForm)) * (0.85 + 0.15 * xgEfficiency(homeGoalsAgainst, homeXgAgainst));
+  // Atac/apărare = xG relativ la media ligii, ajustat cu forma recentă și eficiența față de xG.
+  // Toți factorii sunt CENTRAȚI pe 1 (formă neutră 50% și eficiență 1,0 nu modifică nimic);
+  // înainte, forma neutră reducea λ cu ~28%, iar eficiența era umflată (goluri pe 5 meciuri vs xG pe meci).
+  const lgAvg = leagueAvgGoals > 0 ? leagueAvgGoals : 2.6;
+  const base  = lgAvg / 2;                                   // gol mediu per echipă
+  const fF = f => 0.8 + 0.4 * f;                             // formă: ±20% (5 meciuri = zgomot)
+  const fE = e => 0.9 + 0.1 * e;                             // eficiență: ±~5%
+  const hAttack  = (homeXgFor     / base) * fF(hForm)     * fE(hXgEff);
+  const aAttack  = (awayXgFor     / base) * fF(aForm)     * fE(aXgEff);
+  const hDefense = (awayXgAgainst / base) * fF(1 - aForm) * fE(xgEfficiency(awayGoalsAgainst, awayXgAgainst));
+  const aDefense = (homeXgAgainst / base) * fF(1 - hForm) * fE(xgEfficiency(homeGoalsAgainst, homeXgAgainst));
 
-  // Expected goals for match
-  let lambdaH = hAttack * hDefense * (lgAvg / 2) * homeAdvantage;
-  let lambdaA = aAttack * aDefense * (lgAvg / 2);
+  // Avantajul terenului simetric (√ARE la gazdă, 1/√ARE la oaspeți): xG-ul echipelor e o medie
+  // pe toate meciurile, deci nu trebuie crescut totalul de goluri, doar redistribuit.
+  const ha = homeAdvantage > 0 ? Math.sqrt(homeAdvantage) : 1;
+  let lambdaH = hAttack * hDefense * base * ha;
+  let lambdaA = aAttack * aDefense * base / ha;
 
   // Clamp to reasonable range
   lambdaH = Math.min(Math.max(lambdaH, 0.2), 4.5);
@@ -354,14 +367,15 @@ function runSimulator(params) {
   // Monte Carlo (10k) from matrix
   const mc = monteCarloFromMatrix(matrix, 10000);
 
-  // Blend analytic + MC (analytic is exact for the model; MC adds confidence intervals)
+  // Probabilitățile din model sunt EXACTE (suma peste matricea de scoruri); Monte Carlo (10k) rămâne
+  // verificare independentă (eroare standard ≈ ±0,5 pp) — înainte se amestecau 50/50 și adăugau zgomot.
+  const expGoals = (function () { let t = 0; for (let h = 0; h <= MAX_G; h++) for (let a = 0; a <= MAX_G; a++) t += (h + a) * matrix[h][a]; return t; })();
   const blend = {
-    pHW:   (analytic.pH * 0.5 + mc.pHW * 0.5),
-    pD:    (analytic.pD * 0.5 + mc.pD  * 0.5),
-    pAW:   (analytic.pA * 0.5 + mc.pAW * 0.5),
-    pOver25: (analytic.pOver25 * 0.5 + mc.pO25 * 0.5),
-    pBTTS:   (analytic.pBTTS   * 0.5 + mc.pBTTS * 0.5),
+    pHW: analytic.pH, pD: analytic.pD, pAW: analytic.pA,
+    pOver15: analytic.pOver15, pOver25: analytic.pOver25, pOver35: analytic.pOver35,
+    pBTTS: analytic.pBTTS
   };
+  mc.avgGoals = expGoals;
 
   // EV calculations
   const evH  = calcEV(blend.pHW,   parseFloat(homeOdds) || 0, stake);
@@ -442,11 +456,11 @@ function buildLabUI() {
     <!-- ── GOLURI REALE CARD ── -->
     <div class="lab-card">
       <div class="lab-card-head" onclick="labToggleSection('goals')">
-        <div class="lab-card-head-left"><i class="fa-solid fa-futbol lab-head-ico blue"></i><span>GOLURI REALE (ULT. 5 MECIURI)</span></div>
+        <div class="lab-card-head-left"><i class="fa-solid fa-futbol lab-head-ico blue"></i><span class="lab-goals-title">GOLURI REALE (ULT. 5 MECIURI)</span></div>
         <i class="fa-solid fa-chevron-down lab-chevron" id="lab-chev-goals"></i>
       </div>
       <div class="lab-card-body" id="lab-body-goals">
-        <div class="lab-stat-grid lab-stat-grid-4">
+        <div class="lab-stat-grid lab-stat-grid-4 lab-goals-grid">
           <div class="lab-stat-cell">
             <label class="lab-stat-label"><i class="fa-solid fa-house"></i> Marcate</label>
             <input id="sim-h-gfor" type="number" step="0.1" class="lab-stat-input" value="7" />
@@ -678,14 +692,15 @@ window.runStrategySim = function() {
   } else if (plan === 'kelly') {
     // Probabilitate estimată (valoare subtilă: 5% peste cota pieței pentru a justifica pariul)
     const prob = (1 / odds) + 0.05;
+    // Ipoteză DECLARATĂ: un avantaj de +5 puncte procentuale față de probabilitatea implicită a cotei
     const f = ((prob * odds) - 1) / (odds - 1);
     // Folosim un Kelly Fracționar de 0.25 pentru management conservator
     miza = bank * Math.max(0, f * 0.25);
-    desc = `Miză Kelly Fracționar (Management de Risc): <strong>${miza.toFixed(2)} ${curr}</strong>`;
+    desc = `Simulare Kelly fracționar ¼ (ipoteză: avantaj de +5 p.p. față de cotă; indicator teoretic, nu recomandare de mizare): <strong>${miza.toFixed(2)} ${curr}</strong>`;
   } else if (plan === 'fibonacci') {
     // 1% din bancă ca pas inițial în șir
     miza = bank * 0.01;
-    desc = `Pas inițial Fibonacci (1%): <strong>${miza.toFixed(2)} ${curr}</strong>`;
+    desc = `Simulare — pas inițial Fibonacci (1%): <strong>${miza.toFixed(2)} ${curr}</strong>`;
   } else if (plan === 'ratio') {
     // Miza fixă adaptivă (3% din bankroll)
     miza = bank * 0.03;
@@ -753,6 +768,14 @@ window.runSimulatorUI = function() {
   setTimeout(() => {
     try {
       const params = gatherParams();
+      // Validare: valori imposibile dau rezultate fără sens (λ plafonat, probabilități false)
+      const bad = [];
+      if (!(params.homeXgFor > 0 && params.homeXgAgainst > 0 && params.awayXgFor > 0 && params.awayXgAgainst > 0)) bad.push('xG-ul (atac și apărare) trebuie să fie > 0 pentru ambele echipe');
+      if (!(params.leagueAvgGoals >= 1 && params.leagueAvgGoals <= 5)) bad.push('media golurilor în ligă trebuie să fie între 1 și 5');
+      if (!(params.homeAdvantage >= 0.8 && params.homeAdvantage <= 1.6)) bad.push('avantajul terenului trebuie să fie între 0,8 și 1,6');
+      if (bad.length) { alert('Verifică datele introduse:\n• ' + bad.join('\n• ')); return; }
+      params.rho = Math.min(0, Math.max(-0.2, params.rho));
+      params.dispersion = Math.min(20, Math.max(1, params.dispersion || 5));
       const res = runSimulator(params);
       renderResults(res, params);
       document.getElementById('sim-results').style.display = 'block';
@@ -825,7 +848,7 @@ function evClass(ev) {
 }
 
 function kellyLabel(k) {
-  if (k <= 0) return { text: 'SKIP', cls: 'kelly-skip' };
+  if (!(k > 0)) return { text: '—', cls: 'kelly-skip' };
   if (k < 0.05) return { text: fmt(k*100)+'% (micro)', cls: 'kelly-low' };
   if (k < 0.15) return { text: fmt(k*100)+'%', cls: 'kelly-med' };
   return { text: fmt(k*100)+'% ⚠️', cls: 'kelly-high' };
@@ -858,20 +881,24 @@ function renderResults(res, params) {
     </div>
   `;
 
-  // ── 1X2 ──
+  // ── 1X2 ── probabilități implicite ale pieței, cu marja casei scoasă (altfel „edge” e umflat artificial)
+  const oh = parseFloat(homeOdds), od = parseFloat(drawOdds), oa = parseFloat(awayOdds);
+  let fairImp = [oh > 1 ? 1 / oh : 0, od > 1 ? 1 / od : 0, oa > 1 ? 1 / oa : 0], overround = 0;
+  if (oh > 1 && od > 1 && oa > 1) { const sum = fairImp[0] + fairImp[1] + fairImp[2]; overround = sum - 1; fairImp = fairImp.map(x => x / sum); }
   const maxP1x2 = Math.max(blend.pHW, blend.pD, blend.pAW);
   document.getElementById('sim-1x2').innerHTML = `
-    ${make1x2Card('1', homeName, blend.pHW, analytic.pH, mc.pHW, homeOdds, maxP1x2 === blend.pHW)}
-    ${make1x2Card('X', 'Egal', blend.pD, analytic.pD, mc.pD, drawOdds, maxP1x2 === blend.pD)}
-    ${make1x2Card('2', awayName, blend.pAW, analytic.pA, mc.pAW, awayOdds, maxP1x2 === blend.pAW)}
+    ${make1x2Card('1', homeName, blend.pHW, analytic.pH, mc.pHW, homeOdds, maxP1x2 === blend.pHW, fairImp[0])}
+    ${make1x2Card('X', 'Egal', blend.pD, analytic.pD, mc.pD, drawOdds, maxP1x2 === blend.pD, fairImp[1])}
+    ${make1x2Card('2', awayName, blend.pAW, analytic.pA, mc.pAW, awayOdds, maxP1x2 === blend.pAW, fairImp[2])}
+    ${overround > 0 ? `<div class="matrix-note" style="grid-column:1/-1;">Marja pieței: ${(overround * 100).toFixed(1)}% · Edge calculat față de probabilitățile implicite FĂRĂ marjă</div>` : ''}
   `;
 
   // ── Markets ──
   document.getElementById('sim-markets').innerHTML = `
     <div class="mkt-bars-wrap">
-      ${mktRow('Over 1.5', analytic.pOver15, mc.pO15, (analytic.pOver15+mc.pO15)/2)}
+      ${mktRow('Over 1.5', analytic.pOver15, mc.pO15, blend.pOver15)}
       ${mktRow('Over 2.5', analytic.pOver25, mc.pO25, blend.pOver25)}
-      ${mktRow('Over 3.5', analytic.pOver35, mc.pO35, (analytic.pOver35+mc.pO35)/2)}
+      ${mktRow('Over 3.5', analytic.pOver35, mc.pO35, blend.pOver35)}
       ${mktRow('BTTS (GG)', analytic.pBTTS, mc.pBTTS, blend.pBTTS)}
       ${mktRow('Under 2.5', 1-analytic.pOver25, 1-mc.pO25, 1-blend.pOver25)}
       ${mktRow('NG (No GG)', 1-analytic.pBTTS, 1-mc.pBTTS, 1-blend.pBTTS)}
@@ -911,9 +938,9 @@ function renderResults(res, params) {
   `;
 }
 
-function make1x2Card(label, name, blend, analytic, mc, odds, best) {
-  const implied = odds > 0 ? 1 / odds : 0;
-  const edge = blend - implied;
+function make1x2Card(label, name, blend, analytic, mc, odds, best, fairImplied) {
+  const implied = fairImplied != null ? fairImplied : (odds > 1 ? 1 / odds : 0);
+  const edge = implied > 0 ? blend - implied : 0;
   const gaugeColor = best ? 'var(--ng)' : 'var(--nb)';
   return `
     <div class="result-1x2 ${best ? 'result-best' : ''}">
@@ -927,7 +954,7 @@ function make1x2Card(label, name, blend, analytic, mc, odds, best) {
       <div class="res-name">${name}</div>
       <div class="res-sub">Model ${pct(analytic)} · MC ${pct(mc)}</div>
       <div class="res-edge ${edge > 0 ? 'edge-pos' : 'edge-neg'}">
-        ${edge > 0 ? '▲' : '▼'} Edge ${edge > 0 ? '+' : ''}${pct(edge)}
+        ${implied > 0 ? `${edge > 0 ? '▲' : '▼'} Edge ${edge > 0 ? '+' : ''}${pct(edge)}` : 'Fără cotă'}
       </div>
     </div>
   `;
@@ -953,8 +980,12 @@ function mktRow(label, analytic, mc, blend) {
 
 function evRow(label, prob, odds, ev, kelly) {
   const kl = kellyLabel(kelly);
-  const verdictCls = ev > 0 ? 'verdict-pos' : 'verdict-neg';
-  const verdict = ev > 0 ? '✅ VALUE BET' : (ev > -3 ? '⚠️ MARGINAL' : '❌ SKIP');
+  const hasOdds = parseFloat(odds) > 1;
+  const stakeV = parseFloat((document.getElementById('sim-stake') || {}).value) || 0;
+  const roi = stakeV > 0 ? ev / stakeV : 0;   /* prag relativ la miză (înainte: −3 în valută, depindea de monedă) */
+  const verdictCls = hasOdds && ev > 0 ? 'verdict-pos' : 'verdict-neg';
+  const verdict = !hasOdds ? 'FĂRĂ COTĂ' : (ev > 0 ? '✅ EV TEORETIC POZITIV' : (roi > -0.03 ? '⚠️ APROAPE DE ZERO' : '❌ EV TEORETIC NEGATIV'));
+  const curr = typeof getCurrency === 'function' ? getCurrency() : 'RON';
   return `
     <div class="ev-card ${evClass(ev)}-card">
       <div class="ev-card-top">
@@ -964,7 +995,7 @@ function evRow(label, prob, odds, ev, kelly) {
       <div class="ev-card-stats">
         <div class="ev-stat"><span class="ev-stat-k">Prob.</span><span class="ev-stat-v">${pct(prob)}</span></div>
         <div class="ev-stat"><span class="ev-stat-k">Cotă</span><span class="ev-stat-v">${parseFloat(odds) > 0 ? parseFloat(odds).toFixed(2) : '—'}</span></div>
-        <div class="ev-stat"><span class="ev-stat-k">EV</span><span class="ev-stat-v ${evClass(ev)}">${ev > 0 ? '+' : ''}${fmt(ev)} RON</span></div>
+        <div class="ev-stat"><span class="ev-stat-k">EV</span><span class="ev-stat-v ${evClass(ev)}">${hasOdds ? (ev > 0 ? '+' : '') + fmt(ev) + ' ' + curr : '—'}</span></div>
         <div class="ev-stat"><span class="ev-stat-k">Kelly</span><span class="ev-stat-v ${kl.cls}">${kl.text}</span></div>
       </div>
     </div>

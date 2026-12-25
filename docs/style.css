@@ -9089,7 +9089,7 @@ body[data-page="social"] .soc-action-bar {
 #add-ticket-card select,
 #add-ticket-card textarea{color:#fff !important;-webkit-text-fill-color:#fff !important;caret-color:#fff}
 #add-ticket-card input::placeholder,
-#add-ticket-card textarea::placeholder{color:rgba(255,255,255,.65) !important;-webkit-text-fill-color:rgba(255,255,255,.65) !important;opacity:1}
+#add-ticket-card textarea::placeholder{color:#FFFFFF !important;-webkit-text-fill-color:#FFFFFF !important;opacity:1}  /* aceeași culoare ca la câmpurile de login (#FFFFFF) */
 #add-ticket-card select option{color:#fff;background:#0d131d}
 
 /* Termeni și Condiții (modal) */
@@ -9289,3 +9289,28 @@ body[data-page="social"] .soc-action-bar {
 .pv-frbtn.pv-fr-sent { border-color: rgba(255,200,87,.6); color: #ffc857; }
 .pv-frbtn.pv-fr-friend { border-color: rgba(45,255,166,.6); color: var(--ng, #2dffa6); }
 .rgb-bio-pub { margin: 12px auto 0; max-width: 320px; padding: 9px 12px; border-radius: 12px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.1); font: 15px/1.3 Rajdhani, sans-serif; color: var(--text, #fff); word-break: break-word; }
+
+
+/* Lab → Goluri reale: tot conținutul vizibil (2×2, etichete lizibile, titlu care se rupe pe rânduri) */
+.lab-card-head-left { min-width: 0; }
+.lab-goals-title { white-space: normal; overflow-wrap: anywhere; line-height: 1.35; }
+#page-lab .lab-goals-grid { grid-template-columns: 1fr 1fr !important; gap: 10px; }
+#page-lab .lab-goals-grid .lab-stat-cell { min-width: 0; }
+#page-lab .lab-goals-grid .lab-stat-label { font-size: 11px; letter-spacing: .5px; white-space: normal; }
+#page-lab .lab-goals-grid .lab-stat-input { font-size: 20px; min-width: 0; }
+
+/* Calculator de venit: buton cu rotire 3D la tragere (calc-3d.js) */
+#income-calculator { perspective: 600px; }
+#income-calculator .btn-plasma-blast.btn-3d { touch-action: pan-y; transform-style: preserve-3d; will-change: transform; }
+#income-calculator .btn-plasma-blast.btn-3d.btn-3d-on {
+  transform: perspective(500px) rotateY(var(--ry, 0deg)) scale(.97) !important;
+  transition: none !important;
+  box-shadow: var(--sh, 0px) 8px 22px rgba(0, 240, 255, .35) !important;
+}
+#income-calculator .btn-plasma-blast.btn-3d.btn-3d-back {
+  transition: transform .55s cubic-bezier(.34, 1.8, .5, 1), box-shadow .4s ease !important;
+}
+
+/* Grafic profit 3D (profit-3d.js) */
+.pc3d-cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: pan-y; cursor: grab; border-radius: 14px; }
+.pc3d-cv:active { cursor: grabbing; }

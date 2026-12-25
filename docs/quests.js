@@ -9,7 +9,7 @@ const STREAK_STORAGE_KEY = 'rgb_login_streak';
 
 let DAILY_MISSIONS = [
     { id: 'analyze_lab', title: 'Deep Analysis', desc: 'Analizează 3 meciuri în LAB', goal: 3, reward: 250, type: 'count', key: 'lab_analyses' },
-    { id: 'place_bet', title: 'Risk Taker', desc: 'Plasează 2 bilete noi', goal: 2, reward: 150, type: 'count', key: 'bets_placed' },
+    { id: 'place_bet', title: 'Risk Taker', desc: 'Înregistrează 2 bilete noi', goal: 2, reward: 150, type: 'count', key: 'bets_placed' },
     { id: 'social_post', title: 'Influencer', desc: 'Postează un bilet în Social', goal: 1, reward: 100, type: 'count', key: 'social_posts' },
     { id: 'high_odds', title: 'Sniper Shot', desc: 'Câștigă un bilet cu cotă > 2.0', goal: 1, reward: 500, type: 'bool', key: 'win_high_odds' }
 ];

@@ -2,17 +2,27 @@
    age-gate.js — Verificare vârstă +18
    Prima deschidere: overlay obligatoriu
    Confirmare salvată în localStorage
-   Refuz: redirectare la google.com
+   Refuz: se memorează; ecranul rămâne blocat (nu se poate reveni și apăsa „DA”)
+   În aplicația Android vârsta și termenii se cer nativ, înainte de cont (ConsentActivity)
 ═══════════════════════════════════════════════════════════════ */
 'use strict';
 
 const AG_KEY  = 'rgb_age_verified';  // localStorage key
 const AG_VER  = '1';                 // incrementează dacă vrei să re-afișezi
 
+function ageGateDenied() {
+  const box = document.querySelector('#age-gate .age-gate-box');
+  if (!box) return;
+  box.querySelector('.age-gate-btns')?.remove();
+  const q = box.querySelector('.age-gate-q');
+  if (q) q.textContent = 'Aplicația este disponibilă doar persoanelor de peste 18 ani.';
+}
+
 window.ageGateConfirm = function (confirmed) {
+  if (localStorage.getItem(AG_KEY) === 'denied') return;
   if (!confirmed) {
-    // Minorul este redirectionat
-    try { window.location.replace('https://www.google.com'); } catch {}
+    localStorage.setItem(AG_KEY, 'denied');
+    ageGateDenied();
     return;
   }
 
@@ -60,7 +70,11 @@ document.addEventListener('click', function (e) {
   const overlay = document.getElementById('age-gate');
   if (!overlay) return;
 
+  let native = false;
+  try { native = !!(window.Android && typeof window.Android.isAgeConfirmed === 'function' && window.Android.isAgeConfirmed()); } catch (e) {}
+  if (native) localStorage.setItem(AG_KEY, AG_VER);
   const verified = localStorage.getItem(AG_KEY);
+  if (verified === 'denied') { ageGateDenied(); return; }
   if (verified === AG_VER) {
     // Deja confirmat — ascundem imediat fără animație
     overlay.style.display = 'none';

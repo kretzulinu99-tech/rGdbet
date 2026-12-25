@@ -12,26 +12,23 @@ const CLOUD_KEYS = [
   'rgb_unlocked_badges',
   'rgb_theme',
   'rgb_lang',
-  'rgb_messages',
-  'rgb_friends',
-  'rgb_friend_reqs',
-  'rgb_unread',
   'rgb_user',
-  'rgb_social_feed',
   'rgb_gamb_test',
   'rgb_xp',
   'rgb_xp_bonus',
   'rgb_badges_celebrated',
   'rgb_currency',
-  'rgb_global_persistent_avatar',
   'rgb_profile_theme'
 ];
+/* Cache-urile sociale (prieteni, mesaje, feed) și avatarul „global” NU se salvează în backup-ul contului: sunt partajate pe dispozitiv și ar trece de la un cont la altul. */
 
 /**
  * Salvează datele folosind cel mai bun motor disponibil.
  */
 window.cloudPushData = function() {
   return new Promise((resolve) => {
+    // Izolare: nu urcăm în contul curent date care aparțin altui cont (schimbare de cont în curs / după logout)
+    if (typeof window.rgDataOwnerOk === 'function' && !window.rgDataOwnerOk()) { resolve(false); return; }
     const payload = {};
 
     // Asigurăm că avem avatarul în payload chiar dacă nu e în LocalStorage direct
@@ -73,6 +70,7 @@ window.cloudPullData = async function() {
   else if (typeof fbUser !== 'undefined' && fbUser) uid = fbUser.uid;
 
   if (!uid || typeof fbDb === 'undefined') return;
+  if (typeof window.rgDataOwnerOk === 'function' && !window.rgDataOwnerOk()) return;   // izolare: nu scriem în spațiul altui cont
 
   log('[CloudSync] Restaurare date cont pentru UID:', uid);
 
@@ -95,7 +93,7 @@ window.cloudPullData = async function() {
 
               // RESTAURARE AVATAR PERSISTENT (v16.21 FIX)
               const userKey = 'rgd_persistent_avatar_' + (restoredUser.username || '').toLowerCase();
-              const persistentAvatar = localStorage.getItem(userKey) || localStorage.getItem('rgb_global_persistent_avatar');
+              const persistentAvatar = localStorage.getItem(userKey);
               if (persistentAvatar && (!restoredUser.avatar || restoredUser.avatar === '👤')) {
                 restoredUser.avatar = persistentAvatar;
               }

@@ -4,7 +4,7 @@
    Plata reală: Android.purchasePremium() (Google Play Billing). Prețurile afișate sunt de prezentare. */
 (function () {
   'use strict';
-  var PRICE_OLD = 25, PRICE_NOW = 5, FREE_LIMIT = 20, MIN_BETS = 5;
+  var PRICE_NOW = 5, FREE_LIMIT = 20, MIN_BETS = 5;
   var reduce = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   var el = null, lastFocus = null, uid = 0;
 
@@ -19,7 +19,7 @@
   function cls(v) { return v > 0 ? 'pos' : v < 0 ? 'neg' : ''; }
   function css() {
     if (document.getElementById('rg-up-css')) return;
-    var l = document.createElement('link'); l.id = 'rg-up-css'; l.rel = 'stylesheet'; l.href = 'upgrade.css?v=7';
+    var l = document.createElement('link'); l.id = 'rg-up-css'; l.rel = 'stylesheet'; l.href = 'upgrade.css?v=8';
     document.head.appendChild(l);
   }
 
@@ -374,7 +374,7 @@
         '<div class="rg-pane' + (tabLab ? ' on' : '') + '" data-pane="lab"><div class="lw"><div class="lc">' +
           '<div class="rg-3"><div class="rg-k"><span class="rg-kl">EV / ' + t('BILET', 'TICKET') + '</span><b class="rg-kv ' + cls(ev) + '">' + sgn(ev, 1) + '<small>%</small></b></div>' +
           '<div class="rg-k"><span class="rg-kl">KELLY</span><b class="rg-kv">' + fmt(kelly * 100, 1) + '<small>%</small></b></div>' +
-          '<div class="rg-k"><span class="rg-kl">¼ KELLY</span><b class="rg-kv">' + fmt(bank * kelly / 4, 0) + '<small>' + cur + '</small></b></div></div>' +
+          '<div class="rg-k"><span class="rg-kl">¼ KELLY · ' + t('TEORETIC', 'THEORETICAL') + '</span><b class="rg-kv">' + fmt(bank * kelly / 4, 0) + '<small>' + cur + '</small></b></div></div>' +
           '<table style="margin-top:10px"><tr><th>' + t('COTE', 'ODDS') + '</th><th>' + t('BILETE', 'TICKETS') + '</th><th>' + t('CÂȘTIG', 'WIN') + '</th><th>ROI</th></tr>' + bandRows + '</table></div>' +
           '<div class="lo"><i class="fa-solid fa-lock"></i>' + t('LABORATOR PRO', 'LAB PRO') + '</div></div>' +
           '<div class="rg-note">' + t('EV = rata ta de câștig × cota medie − 1; Kelly = (p·cotă − 1)/(cotă − 1). Calcul orientativ din istoric, nu o previziune.', 'EV = your win rate × average odds − 1; Kelly = (p·odds − 1)/(odds − 1). Indicative, from history; not a forecast.') + '</div></div>' +
@@ -390,10 +390,14 @@
 
       '<div ' + s('rg-card defer') + '><div class="rg-h"><span>' + t('CE SE SCHIMBĂ PENTRU TINE', 'WHAT CHANGES FOR YOU') + '</span></div><ul class="rg-ch">' + changes.map(function (c) { return '<li>' + esc(c) + '</li>'; }).join('') + '</ul></div>' +
 
-      '<div ' + s('rg-card rg-price defer') + '><div class="rg-h"><span>' + t('OFERTA', 'THE OFFER') + '</span><b>RGDBET PRO</b></div>' +
-        '<div class="rg-old">' + PRICE_OLD + ' €/' + t('lună', 'mo') + '</div><div class="rg-now"><span id="rg-cnt">' + (reduce ? PRICE_NOW : PRICE_OLD) + '</span> €<small>/' + t('lună', 'month') + '</small></div>' +
-        '<div class="rg-pills"><span class="rg-pill a">-80%</span><span class="rg-pill b">' + t('Economisești', 'You save') + ' ' + (PRICE_OLD - PRICE_NOW) + ' €/' + t('lună', 'mo') + '</span></div>' +
-        '<div class="rg-perday">' + t('doar ≈ ', 'just ≈ ') + fmt(PRICE_NOW / 30, 2) + ' €/' + t('zi · mai puțin decât o cafea', 'day · less than a coffee') + '</div></div>' +
+      '<div ' + s('rg-card rg-price rg-offer defer') + '><div class="rg-tilt"><i class="rg-glare" aria-hidden="true"></i>' +
+        '<div class="rg-h"><span>' + t('OFERTA', 'THE OFFER') + '</span><b>RGDBET PRO</b></div>' +
+        '<div class="rg-now"><span id="rg-cnt">' + PRICE_NOW + '</span> €<small>/' + t('lună', 'month') + '</small></div>' +
+        '<div class="rg-unl"><div><i class="fa-solid fa-flask"></i><b>' + t('Laborator', 'Lab') + '</b><small>' + t('EV, Kelly, randament pe cote', 'EV, Kelly, return by odds') + '</small></div>' +
+        '<div><i class="fa-solid fa-dice-d20"></i><b>' + t('Simulator', 'Simulator') + '</b><small>' + t('scenarii Monte Carlo', 'Monte Carlo scenarios') + '</small></div></div>' +
+        '<div class="rg-perday">' + t('doar ≈ ', 'just ≈ ') + fmt(PRICE_NOW / 30, 2) + ' €/' + t('zi · mai puțin decât o cafea', 'day · less than a coffee') + '</div>' +
+        '<div class="rg-legal"><span class="rg-18">18+</span><span>' + t('Instrument de analiză și simulare — nu este joc de noroc, nu primește și nu plasează pariuri. Rezultatele sunt orientative.', 'Analysis and simulation tool — not gambling; it does not accept or place bets. Results are indicative.') + '</span></div>' +
+      '</div></div>' +
 
       '<div ' + s('rg-card rg-cmp defer') + '><div class="rg-h"><span>FREE VS PRO</span></div><div class="h"><span>' + t('FUNCȚIE', 'FEATURE') + '</span><span>FREE</span><span>PRO</span></div>' + cmp + '</div>' +
 
@@ -401,11 +405,11 @@
 
       (test ? '<div class="rg-test">' + t('Mod test: funcțiile PRO sunt deja deblocate pe acest dispozitiv.', 'Test mode: PRO features are already unlocked on this device.') + '</div>' : '') +
       '<div class="rg-terms">' +
-        t('Abonament lunar de 5 €/lună (preț inițial 25 €/lună, -80%). Se reînnoiește automat lunar până la anulare. Poți anula oricând din Google Play → Abonamente; accesul rămâne până la sfârșitul perioadei plătite. Prețul final și moneda sunt cele afișate de Google Play. Cifrele din această pagină sunt calculate local din biletele tale și nu reprezintă o garanție de câștig. Rgdbet oferă analiză statistică; pariază responsabil, 18+.',
-          'Monthly subscription at €5/month (original price €25/month, -80%). Renews automatically each month until cancelled. Cancel anytime in Google Play → Subscriptions; access continues until the end of the paid period. The final price and currency are those shown by Google Play. Figures on this page are computed locally from your tickets and are not a guarantee of winnings. Rgdbet provides statistical analysis; gamble responsibly, 18+.') +
+        t('Abonament lunar de 5 €/lună. Se reînnoiește automat lunar până la anulare. Poți anula oricând din Google Play → Abonamente; accesul rămâne până la sfârșitul perioadei plătite. Prețul final și moneda sunt cele afișate de Google Play. Cifrele din această pagină sunt calculate local din biletele tale și nu reprezintă o garanție de câștig. Rgdbet este un instrument de analiză statistică și simulare, nu o platformă de jocuri de noroc și nu plasează pariuri; destinat persoanelor de 18+ ani.',
+          'Monthly subscription at €5/month. Renews automatically each month until cancelled. Cancel anytime in Google Play → Subscriptions; access continues until the end of the paid period. The final price and currency are those shown by Google Play. Figures on this page are computed locally from your tickets and are not a guarantee of winnings. Rgdbet is a statistical analysis and simulation tool, not a gambling platform, and does not place bets; intended for adults aged 18+.') +
       '</div></div>' +
 
-      '<div class="rg-bar"><div><div class="rg-bp"><s>' + PRICE_OLD + ' €</s><b>' + PRICE_NOW + ' €<small>/' + t('lună', 'mo') + '</small></b></div>' +
+      '<div class="rg-bar"><div><div class="rg-bp"><b>' + PRICE_NOW + ' €<small>/' + t('lună', 'mo') + '</small></b></div>' +
       '<button class="rg-cta" id="rg-buy">' + t('ACTIVEAZĂ PRO', 'ACTIVATE PRO') + '</button></div></div>';
   }
 
@@ -421,10 +425,28 @@
         var v = parseFloat(n.getAttribute('data-c')) * e, d = +n.getAttribute('data-d'), tn = n.firstChild;
         if (tn && tn.nodeType === 3) tn.nodeValue = (n.getAttribute('data-s') === '1' ? sgn(v, d) : fmt(v, d));
       });
-      if (c) c.textContent = Math.round(PRICE_OLD + (PRICE_NOW - PRICE_OLD) * e);
       if (k < 1) requestAnimationFrame(f);
     })(t0);
     setTimeout(function () { if (el) el.classList.add('rg-done'); }, 1700);
+  }
+
+  /* tilt 3D pe cardul ofertei: doar transform (GPU), 1 update / frame, dezactivat la reduced-motion */
+  function tilt(root) {
+    var card = root.querySelector('.rg-offer'); if (!card || reduce) return;
+    var box = card.querySelector('.rg-tilt'), glare = card.querySelector('.rg-glare'), r = null, raf = 0, px = 0, py = 0, MAX = 7;
+    function paint() {
+      raf = 0; if (!r) return;
+      var x = Math.max(0, Math.min(1, (px - r.left) / r.width)), y = Math.max(0, Math.min(1, (py - r.top) / r.height));
+      box.style.transform = 'perspective(700px) rotateX(' + ((.5 - y) * MAX * 2).toFixed(2) + 'deg) rotateY(' + ((x - .5) * MAX * 2).toFixed(2) + 'deg)';
+      glare.style.transform = 'translate3d(' + ((x - .5) * 100).toFixed(1) + '%,' + ((y - .5) * 100).toFixed(1) + '%,0)';
+      glare.style.opacity = '1';
+    }
+    function move(e) { if (!r) r = card.getBoundingClientRect(); px = e.clientX; py = e.clientY; if (!raf) raf = requestAnimationFrame(paint); }
+    function end() { r = null; if (raf) { cancelAnimationFrame(raf); raf = 0; } box.style.transform = ''; glare.style.opacity = ''; glare.style.transform = ''; }
+    card.addEventListener('pointerenter', function () { r = card.getBoundingClientRect(); });
+    card.addEventListener('pointermove', move, { passive: true });
+    card.addEventListener('pointerleave', end); card.addEventListener('pointercancel', end); card.addEventListener('pointerup', end);
+    var sc = document.getElementById('rg-sc'); if (sc) sc.addEventListener('scroll', function () { r = null; }, { passive: true });
   }
 
   function closeModal() {
@@ -465,6 +487,7 @@
       }
     });
     document.addEventListener('keydown', onKey);
+    tilt(el);
     requestAnimationFrame(function () {
       requestAnimationFrame(function () {
         if (!el) return;
@@ -483,7 +506,7 @@
     if (!b || b.classList.contains('rg-pro')) return;
     css();
     b.classList.add('rg-pro');
-    b.innerHTML = '<span class="rg-bolt">⚡</span> <span data-i18n="upgrade_btn">' + t('FĂ-ȚI UPGRADE!', 'GO PRO!') + '</span><span class="rg-badge">5€ · -80%</span>' +
+    b.innerHTML = '<span class="rg-bolt">⚡</span> <span data-i18n="upgrade_btn">' + t('FĂ-ȚI UPGRADE!', 'GO PRO!') + '</span><span class="rg-badge">5€</span>' +
       '<span class="rg-zaps" aria-hidden="true"><i class="z1">⚡</i><i class="z2">⚡</i><i class="z3">⚡</i><i class="z4">⚡</i><i class="z5">⚡</i></span>';
     b.setAttribute('onclick', "openUpgradeAction('general')");
   }

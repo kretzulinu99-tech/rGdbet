@@ -78,7 +78,7 @@ window.getCurrentUser = function() {
     let u = JSON.parse(uStr);
     if (u && u.username) {
       const pKey = 'rgd_persistent_avatar_' + u.username.toLowerCase();
-      const saved = localStorage.getItem(pKey) || localStorage.getItem('rgb_global_persistent_avatar');
+      const saved = localStorage.getItem(pKey);
       if (saved && (!u.avatar || u.avatar === '👤' || u.avatar === 'default')) {
         u.avatar = saved;
         localStorage.setItem(STORAGE_KEYS.user, JSON.stringify(u));
@@ -93,7 +93,6 @@ window.saveCurrentUser = function(u) {
   if (!u) return;
   if (u.avatar && u.avatar !== '👤' && u.avatar !== 'default' && u.username) {
     localStorage.setItem('rgd_persistent_avatar_' + (u.username||'').toLowerCase(), u.avatar);
-    localStorage.setItem('rgb_global_persistent_avatar', u.avatar);
   }
   sessionStorage.setItem(STORAGE_KEYS.user, JSON.stringify(u));
   localStorage.setItem(STORAGE_KEYS.user, JSON.stringify(u));

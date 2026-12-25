@@ -113,6 +113,7 @@ function renderProfileViewerOverlay(target) {
           <span class="tx">TRIMITE MESAJ<small>@${target.username}</small></span>
           <i class="fa-solid fa-chevron-right ar"></i>
         </button>
+        <button class="ugc-pv" data-ugc="menu" data-au="${target.username}"><i class="fa-solid fa-flag"></i> Raportează sau blochează</button>
       </div>
     </div>
   `;

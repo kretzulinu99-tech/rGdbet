@@ -1,0 +1,61 @@
+{
+  "app": "Rgdbet",
+  "updated": "2026-12-25",
+  "items": [
+    {
+      "id": "R1",
+      "domain": "release",
+      "title": "Build release (R8/minify) + lint fără erori blocante",
+      "status": "done"
+    },
+    {
+      "id": "R2",
+      "domain": "release",
+      "title": "Semnare release (keystore.properties) + versionCode/versionName",
+      "status": "done"
+    },
+    {
+      "id": "B1",
+      "domain": "billing",
+      "title": "BillingManager compatibil Billing 8.x + flux abonament 5 EUR deblochează Laborator/Simulator",
+      "status": "pending"
+    },
+    {
+      "id": "F1",
+      "domain": "firebase",
+      "title": "firestore.rules + storage.rules: audit acces, zero-state conturi noi",
+      "status": "pending"
+    },
+    {
+      "id": "F2",
+      "domain": "firebase",
+      "title": "Upload bilete (cameră/galerie) + erori de rețea",
+      "status": "pending"
+    },
+    {
+      "id": "C1",
+      "domain": "compliance",
+      "title": "ONJN: joc responsabil, disclaimers, 18+, texte legale",
+      "status": "pending"
+    },
+    {
+      "id": "C2",
+      "domain": "compliance",
+      "title": "Google Play: Data Safety vs. permisiuni/SDK-uri, politici publice, ștergere cont",
+      "status": "in_progress",
+      "note": "AD_ID/AdServices scoase din manifest (verificat in APK). Ramas: Data Safety vs SDK-uri, fluxul de stergere cont."
+    },
+    {
+      "id": "Q1",
+      "domain": "qa",
+      "title": "Animații (bilet câștigător, teme anotimpuri) fără lag; leak-uri; race conditions",
+      "status": "pending"
+    },
+    {
+      "id": "Q2",
+      "domain": "qa",
+      "title": "Teste unitare existente rulează",
+      "status": "pending"
+    }
+  ]
+}

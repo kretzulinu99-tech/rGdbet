@@ -139,6 +139,7 @@
     var me = getCurrentUser();
     if (!me || !me.username) return;
     if (!(typeof fbAuth !== 'undefined' && fbAuth && fbAuth.currentUser)) return;
+    if (typeof window.rgDataOwnerOk === 'function' && !window.rgDataOwnerOk()) return;   /* izolare: nu publicăm date ale altui cont */
     if (typeof window.rgIdentityOk === 'function' && !window.rgIdentityOk()) return;     /* regulile cer cont cloud verificat */
     var name = window.rgSafeUser(me.username), key = name.toLowerCase();
     if (!name) return;

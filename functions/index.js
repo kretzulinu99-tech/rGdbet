@@ -3,6 +3,7 @@
    • mesaj nou 1-la-1            → notificare către destinatar
    • cerere de prietenie nouă    → notificare către destinatar
    • cerere de prietenie acceptată → notificare către cel care a trimis-o
+   • raport nou de conținut      → notificare către administratori (ADMIN_UIDS)
    Mesajele FCM sunt „data-only"; aplicația Android le afișează (RgdbetMessagingService).
    Regiunea europe-west1 se potrivește cu baza Firestore (eur3).
 ═══════════════════════════════════════════════════════════════ */
@@ -64,4 +65,20 @@ exports.onFriendRequestAccepted = onDocumentUpdated({ ...OPTS, document: 'friend
   const after = event.data && event.data.after.data();
   if (!before || !after || before.status === 'accepted' || after.status !== 'accepted' || !after.fromUid) return;
   await pushToUid(after.fromUid, { title: '🎉 Cerere acceptată', body: '@' + (after.to || 'cineva') + ' ți-a acceptat cererea de prietenie', type: 'friend' });
+});
+
+
+/* Raport nou de conținut (reports/{id}): te anunță, ca să-l verifici repede (cerință Google Play: moderare).
+   • push către conturile din ADMIN_UIDS (variabilă în functions/.env, UID-uri Firebase separate prin virgulă);
+   • log de nivel WARNING „content_report" — poți crea o alertă în Cloud Logging/Monitoring (email) pe acest mesaj. */
+exports.onNewReport = onDocumentCreated({ ...OPTS, document: 'reports/{id}' }, async (event) => {
+  const r = event.data && event.data.data();
+  if (!r) return;
+  logger.warn('content_report', { id: event.params.id, type: r.type, author: r.author, reason: r.reason, postId: r.postId });
+  const admins = String(process.env.ADMIN_UIDS || '').split(',').map(s => s.trim()).filter(Boolean);
+  await Promise.all(admins.map(uid => pushToUid(uid, {
+    title: '🚩 Raport nou',
+    body: (r.type === 'post' ? 'Postare' : 'Utilizator') + ' @' + String(r.author || '?') + ' · motiv: ' + String(r.reason || '?'),
+    type: 'report'
+  })));
 });

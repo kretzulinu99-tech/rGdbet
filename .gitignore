@@ -51,3 +51,4 @@ app/build/
 keystore.properties
 *.jks
 *.keystore
+tools/r3f/node_modules

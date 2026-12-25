@@ -282,6 +282,7 @@ body.app-hidden .pf2-scan, body.app-hidden .pf2-glint, body.app-hidden .pf2-set-
 .pf2-set-h .ttl { font: 800 12px Syncopate, sans-serif; letter-spacing: 3.5px; background: linear-gradient(90deg, #fff 20%, var(--nb) 60%, var(--ng)); background-size: 200% 100%;
   -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; text-shadow: none; animation: pf2Shine 5s linear infinite; }
 @keyframes pf2Shine { from { background-position: 0 0; } to { background-position: -200% 0; } }
+.pf2-set-h .tt { position: absolute; left: 50%; top: 50%; transform: translate(calc(-50% - 14px), -50%); align-items: center; text-align: center; white-space: nowrap; pointer-events: none; }
 .pf2-set-h .sub { margin: 0; font: 600 8px Syncopate, sans-serif; letter-spacing: 2px; opacity: .45; }
 .pf2-set-h .chip { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font: 700 8px Syncopate, sans-serif; letter-spacing: 1.5px; color: var(--ng);
   padding: 5px 9px; border-radius: 99px; border: 1px solid rgba(0,255,136,.4); background: rgba(0,255,136,.07); }

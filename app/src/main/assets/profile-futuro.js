@@ -52,7 +52,7 @@
     head.className = 'pf2-set-h';
     head.removeAttribute('style');
     head.innerHTML = '<span class="hex"><svg viewBox="0 0 40 40" aria-hidden="true"><polygon class="hx1" points="20,2 36,11 36,29 20,38 4,29 4,11"/><polygon class="hx2" points="20,8 31,14.5 31,25.5 20,32 9,25.5 9,14.5"/></svg><i class="fa-solid fa-sliders"></i></span>' +
-      '<span class="tt"><span class="ttl">SETĂRI CONT</span><span class="sub">PANOU DE CONTROL</span></span><span class="chip"><span class="led"></span>ONLINE</span>';
+      '<span class="tt"><span class="ttl">SETĂRI CONT</span></span><span class="chip"><span class="led"></span>ONLINE</span>';
 
     /* straturi decorative (doar transform/opacity în animații) */
     var deco = '<span class="pf2-bg" aria-hidden="true"><span class="pf2-grid"></span><span class="pf2-aur a1"></span><span class="pf2-aur a2"></span>';
@@ -66,8 +66,8 @@
     var groups = [
       ['CONT', '#2dffa6', [pick(/rg-verify-row|rgVerifyOpen/), pick(/exportAccountData/)]],
       ['PREFERINȚE', '#36e6f2', [pick(/toggle\('sound'\)/), pick(/toggle\('haptic'\)/)]],
-      ['INFORMAȚII', '#bf5fff', [pick(/showTerms/), pick(/openGamblingTest/)]],
-      ['SESIUNE', '#ff3366', [pick(/authLogout/)]]
+      ['INFORMAȚII', '#bf5fff', [pick(/showTerms/), pick(/showPrivacy/), pick(/openGamblingTest/)]],
+      ['SESIUNE', '#ff3366', [pick(/authLogout/), pick(/authConfirmDeleteAccount/)]]
     ];
     var cols = { 'rg-verify-row': null }, palette = ['#36e6f2', '#bf5fff', '#ffcc00', '#ff7ad9', '#2dffa6', '#ff3366'], k = 0, d = 0;
     var wrap = document.createElement('div'); wrap.className = 'pf2-body';
@@ -81,7 +81,7 @@
         if (!isVerify) r.style.setProperty('--c', palette[k % palette.length]);
         r.style.setProperty('--d', (d * 60) + 'ms'); k++; d++;
         var ic = r.querySelector('i'); if (ic) ic.style.color = '';
-        var sp = r.querySelector('span'); if (sp && /Deconectare/i.test(sp.textContent)) { sp.style.color = ''; r.classList.add('danger'); }
+        var sp = r.querySelector('span'); if (sp && /Deconectare|Șterge contul/i.test(sp.textContent)) { sp.style.color = ''; r.classList.add('danger'); }
         /* comutatoare neon pentru Sunete / Vibrații */
         var on = (r.getAttribute('onclick') || '');
         if (/toggle\('(sound|haptic)'\)/.test(on)) {

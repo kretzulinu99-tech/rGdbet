@@ -49,9 +49,11 @@
     return fbDb.collection('users').doc(fu.uid).set(Object.assign({ uid: fu.uid, displayName: fu.displayName || '' }, extra), { merge: true })
       .catch(function (e) { console.warn('[web] cont:', e.code); });
   }
+  /* Firestore așteaptă la nesfârșit când nu e rețea: după 25 s spunem utilizatorului ce se întâmplă */
+  function limit(p) { return Promise.race([p, new Promise(function (_, no) { setTimeout(function () { no({ code: 'timeout' }); }, 25000); })]); }
   /* identitatea (numele revendicat) trebuie să fie gata înainte de sincronizare */
   async function finish(fu, name) {
-    var claimed = await fbDb.collection('uids').doc(fu.uid).get();
+    var claimed = await limit(fbDb.collection('uids').doc(fu.uid).get());
     if (claimed.exists && window.rgSafeUser(name || fu.displayName || '').toLowerCase() !== claimed.data().name) name = claimed.data().display;
     startSession(fu, name);
     if (window.rgIdentityRestore) { await window.rgIdentityRestore(); }
@@ -92,11 +94,17 @@
         var b = fbDb.batch(), now = Date.now();
         b.set(fbDb.collection('usernames').doc(lower), { uid: fu.uid, username: cloud, createdAt: now });
         b.set(fbDb.collection('uids').doc(fu.uid), { name: lower, display: cloud, createdAt: now });
-        await b.commit();
+        await limit(b.commit());
       } catch (e) {
         if (e.code !== 'permission-denied') throw e;
+        /* Refuzul poate însemna și că numele e deja al ACESTUI cont (răspuns pierdut pe drum, conectare din alt loc).
+           Contul se șterge doar dacă numele aparține sigur altcuiva. */
+        var owner = await limit(fbDb.collection('usernames').doc(lower).get());
+        if (!owner.exists) throw e;
+        if (owner.data().uid !== fu.uid) {
         await fu.delete(); fu = null;
         authShowError('Numele „' + name + '” este deja folosit. Alege alt nume.'); busy('btn-register', false); return;
+        }
       }
       accountDoc(fu, { createdAt: Date.now() });
       var sent = true; try { await fu.sendEmailVerification(); sentAt = Date.now(); } catch (e) { sent = false; }

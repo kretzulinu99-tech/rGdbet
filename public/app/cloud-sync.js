@@ -31,6 +31,19 @@ const CLOUD_KEYS = [
     : JSON.stringify(v === undefined ? null : v);
   const hash = v => { const s = canon(v); let a = 5381, b = 52711; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = Math.imul(a, 33) ^ c; b = Math.imul(b, 31) ^ c; } return (a >>> 0).toString(36) + (b >>> 0).toString(36) + s.length.toString(36); };
   const same = (a, b) => canon(a) === canon(b);
+  /* Pozele biletelor: documentul din cloud are limita de 1 MB, deci poza nu face parte din comparație
+     și se urcă doar cât încape. Pe dispozitivul pe care a fost adăugată rămâne mereu. */
+  const PHOTO_ADD = 600000, PHOTO_MAX = 850000;
+  const bare  = x => { if (!x || typeof x !== 'object' || !('photo' in x)) return x; const o = { ...x }; delete o.photo; return o; };
+  const withPhoto = (x, other) => !x.photo && other && other.photo ? { ...x, photo: other.photo } : x;
+  function cloudBets(bets, remote) {
+    const had = new Set((Array.isArray(remote) ? remote : []).filter(b => b && b.photo).map(b => String(b.id))), keep = new Set();
+    let size = JSON.stringify(bets.map(bare)).length, changed = false;
+    const photos = bets.filter(b => b && b.photo).reverse();       // cele mai noi întâi
+    photos.filter(b => had.has(String(b.id))).forEach(b => { if (size + b.photo.length < PHOTO_MAX) { size += b.photo.length; keep.add(b.id); } else changed = true; });
+    photos.filter(b => !had.has(String(b.id))).forEach(b => { if (size + b.photo.length < PHOTO_ADD) { size += b.photo.length; keep.add(b.id); changed = true; } });
+    return { bets: bets.map(b => keep.has(b.id) ? b : bare(b)), changed };
+  }
   const settled = b => !!b && !!b.status && b.status !== 'pending';
 
   /* ── îmbinare ── */
@@ -49,14 +62,15 @@ const CLOUD_KEYS = [
     const out = [];
     lm.forEach((l, id) => {
       const r = rm.get(id), b = base && base[id];
-      if (r === undefined) { if (!(b && remoteKnowsDeletes && hash(l) === b)) out.push(l); return; }
-      if (same(l, r)) return void out.push(l);
-      if (b && hash(l) === b) return void out.push(r);
-      if (b && hash(r) === b) return void out.push(l);
-      if (settled(r) !== settled(l)) return void out.push(settled(r) ? r : l);
-      out.push(b || isApp() ? l : r);
+      if (r === undefined) { if (!(b && remoteKnowsDeletes && hash(bare(l)) === b)) out.push(l); return; }
+      const lb = bare(l), rb = bare(r), useL = () => out.push(withPhoto(l, r)), useR = () => out.push(withPhoto(r, l));
+      if (same(lb, rb)) return void useL();
+      if (b && hash(lb) === b) return void useR();
+      if (b && hash(rb) === b) return void useL();
+      if (settled(r) !== settled(l)) return void (settled(r) ? useR() : useL());
+      if (b || isApp()) useL(); else useR();
     });
-    rm.forEach((r, id) => { if (!lm.has(id) && !(base && base[id] === hash(r))) out.push(r); });
+    rm.forEach((r, id) => { if (!lm.has(id) && !(base && base[id] === hash(bare(r)))) out.push(r); });
     /* id-ul biletului = momentul creării; ordinea contează pentru serii și grafic */
     if (out.every(x => /^\d+$/.test(String(x.id)))) out.sort((a, b) => a.id - b.id);
     return out;
@@ -78,13 +92,13 @@ const CLOUD_KEYS = [
   }
   function makeBase(m) {
     const b = {};
-    LISTS.forEach(k => { if (Array.isArray(m[k])) { b[k] = {}; m[k].forEach(x => { if (x && x.id != null) b[k][x.id] = hash(x); }); } });
+    LISTS.forEach(k => { if (Array.isArray(m[k])) { b[k] = {}; m[k].forEach(x => { if (x && x.id != null) b[k][x.id] = hash(bare(x)); }); } });
     VALUES.forEach(k => { if (m[k] !== undefined) b[k] = hash(m[k]); });
     if (m.rgb_user) b.rgb_user = hash(strip(m.rgb_user));
     return b;
   }
   /* ce diferă pentru utilizator între două stări (fără valorile recalculate) */
-  const essence = o => { const e = {}; LISTS.concat(VALUES, 'rgb_xp_bonus').forEach(k => { if (o[k] !== undefined) e[k] = o[k]; }); if (o.rgb_user) e.rgb_user = strip(o.rgb_user); return e; };
+  const essence = o => { const e = {}; LISTS.concat(VALUES, 'rgb_xp_bonus').forEach(k => { if (o[k] !== undefined) e[k] = LISTS.includes(k) && Array.isArray(o[k]) ? o[k].map(bare) : o[k]; }); if (o.rgb_user) e.rgb_user = strip(o.rgb_user); return e; };
 
   /* ── cont activ ── */
   function account() {
@@ -138,8 +152,10 @@ const CLOUD_KEYS = [
     await fbDb.runTransaction(async tx => {
       const snap = await tx.get(ref), remote = snap.exists ? snap.data() : {};
       merged = mergeAll(remote, local, base); stamp = remote.lastSync || 0;
-      if (snap.exists && String(remote.v) === VERSION && same(essence(merged), essence(remote))) return;
+      const pics = cloudBets(merged.rgb_bets || [], remote.rgb_bets);
+      if (snap.exists && String(remote.v) === VERSION && !pics.changed && same(essence(merged), essence(remote))) return;
       const out = { ...merged };
+      if (out.rgb_bets) out.rgb_bets = pics.bets;
       DERIVED.forEach(k => { if (local[k] !== undefined) out[k] = local[k]; });
       if (out.rgb_user) { out.rgb_user = { ...out.rgb_user }; delete out.rgb_user.passwordHash; }
       stamp = Math.max(Date.now(), stamp + 1);
@@ -202,5 +218,5 @@ const CLOUD_KEYS = [
   window.addEventListener('online', () => { watch(); schedule(500); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { watch(); schedule(300); } });
 
-  window._cloudSyncTest = { mergeAll, makeBase, mergeList };
+  window._cloudSyncTest = { mergeAll, makeBase, mergeList, cloudBets };
 })();

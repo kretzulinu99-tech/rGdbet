@@ -41,7 +41,7 @@
   .bottom-nav .nav-icon-wrap i { font-size: 18px !important; animation: none !important; color: rgba(255, 255, 255, .7) !important; }
   .bottom-nav .nav-label-text { font: 600 17px/1 Rajdhani, sans-serif !important; letter-spacing: .5px !important; color: rgba(255, 255, 255, .8) !important; text-shadow: none !important; }
   .bottom-nav .nav-btn.active :is(i, .nav-label-text) { color: #fff !important; }
-  .bottom-nav .nav-center-inner { all: unset; border: 0 !important; outline: 0 !important; display: flex !important; align-items: center; gap: 14px; animation: none !important; box-shadow: none !important; }
+  .bottom-nav .nav-btn-center .nav-center-inner { all: unset; border: 0 !important; outline: 0 !important; display: flex !important; align-items: center; gap: 14px; animation: none !important; box-shadow: none !important; }
   .bottom-nav .nav-center-inner > * { display: none !important; }
   .bottom-nav .nav-center-inner::before, .bottom-nav .nav-center-inner::after { display: none !important; }
   .bottom-nav .nav-center-ico { display: grid !important; place-items: center; width: 30px; height: 30px; font-size: 18px !important; color: rgba(255, 255, 255, .7) !important; animation: none !important; margin: 0 !important; }
@@ -61,4 +61,7 @@
   #page-addbet > * { grid-column: 2; min-width: 0; }
   #page-addbet > .page-top-title { grid-column: 1 / -1; }
   #page-addbet > #add-ticket-card { grid-column: 1; grid-row: 2 / span 7; align-self: start; }
+
+  /* mesajul „Funcție Pro” rămâne vizibil sus, chiar dacă pagina din spate e lungă */
+  .premium-lock-overlay { justify-content: flex-start !important; align-items: center !important; padding-top: 140px !important; }
 }

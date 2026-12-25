@@ -17,3 +17,8 @@
 - storage.rules: era permisiv (orice utilizator autentificat, inclusiv anonim, putea scrie imagini de 8 MB in chat_images) desi Storage nu e folosit in app -> deny-all.
 - firestore.rules auditat integral: mesaje (participantUids, blocare), friend_requests, blocks, reports (doar create), push_tokens, user_data – corecte.
 - Recomandari minore (neaplicate; firestore.rules trebuie modificat prin subagentul firestore-rules-author): shared_tickets/shared_feed create nu valideaza uid == request.auth.uid; social_shares fara validare de tip/lungime; stats/public poate fi crescut cu +100 de orice cont autentificat.
+
+## Iteratia 4
+- F2 OK. Bug: poza biletului se salva necomprimata (data URL de MB) in rgb_bets (localStorage ~5 MB) si in copia cloud (limita 1 MiB/document) -> handlePhotoSelect redimensioneaza la max 1280 px, JPEG <= ~260 KB, cu tratare de erori (imagine ilizibila).
+- Salvarea biletului: localStorage.setItem era neprotejat (QuotaExceeded = bilet pierdut/UI blocat) -> reincercare fara poza, apoi anulare cu mesaj.
+- Camera (OCR) foloseste TakePicture + FileProvider din cache/ocr (fisiere sterse la fiecare pornire); fara permisiunea CAMERA in manifest (corect). Galeria: GetContent. Erori de retea: cloud-sync/social-sync/messages au catch pe operatiile Firestore.

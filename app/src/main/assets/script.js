@@ -368,18 +368,33 @@ function scheduleRender() {
         if (typeof updateKellyRecommendation === 'function') updateKellyRecommendation();
       }
 
+      /* Poza biletului se redimensionează (max 1280 px) și se salvează JPEG ~150 KB: altfel o poză de cameră (3–10 MB)
+         umple localStorage și depășește limita de 1 MiB a copiei din cloud. */
       function handlePhotoSelect(input) {
-        const file = input.files[0];
-        if (file) {
-          const reader = new FileReader();
-          reader.onload = function(e) {
-            base64Photo = e.target.result;
-            const statusEl = document.getElementById('photo-status');
-            statusEl.setAttribute('data-i18n', 'photo_added');
-            statusEl.textContent = t('photo_added');
-          };
-          reader.readAsDataURL(file);
-        }
+        const file = input.files && input.files[0];
+        const statusEl = document.getElementById('photo-status');
+        const fail = () => {
+          base64Photo = '';
+          if (statusEl) { statusEl.removeAttribute('data-i18n'); statusEl.textContent = currentLang === 'ro' ? 'Poza nu a putut fi citită. Încearcă altă imagine.' : 'The photo could not be read. Try another image.'; }
+        };
+        if (!file) return;
+        if (!/^image\//.test(file.type || 'image/')) return fail();
+        const url = URL.createObjectURL(file), img = new Image();
+        img.onload = function () {
+          try {
+            const MAX = 1280, k = Math.min(1, MAX / Math.max(img.naturalWidth, img.naturalHeight));
+            const c = document.createElement('canvas');
+            c.width = Math.max(1, Math.round(img.naturalWidth * k)); c.height = Math.max(1, Math.round(img.naturalHeight * k));
+            c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+            let q = 0.72, out = c.toDataURL('image/jpeg', q);
+            while (out.length > 260000 && q > 0.35) { q -= 0.1; out = c.toDataURL('image/jpeg', q); }
+            base64Photo = out;
+            if (statusEl) { statusEl.setAttribute('data-i18n', 'photo_added'); statusEl.textContent = t('photo_added'); }
+          } catch (e) { fail(); }
+          URL.revokeObjectURL(url);
+        };
+        img.onerror = function () { URL.revokeObjectURL(url); fail(); };
+        img.src = url;
       }
 
       const MAX_TICKET_EVENTS = 30;
@@ -768,7 +783,13 @@ function scheduleRender() {
           kellyProbability: kellyProbability // probabilitatea estimata de succes (slider Kelly), salvata pe bilet
         };
         bets.push(newBet);
-        localStorage.setItem('rgb_bets', JSON.stringify(bets));
+        try { localStorage.setItem('rgb_bets', JSON.stringify(bets)); }
+        catch (e) {
+          /* memorie plină: scoatem poza (cea mai grea parte) și reîncercăm; dacă tot nu merge, anulăm adăugarea */
+          newBet.photo = '';
+          try { localStorage.setItem('rgb_bets', JSON.stringify(bets)); alert(currentLang === 'ro' ? 'Memoria aplicației este plină: biletul a fost salvat fără poză.' : 'App storage is full: the ticket was saved without its photo.'); }
+          catch (e2) { bets.pop(); alert(currentLang === 'ro' ? 'Memoria aplicației este plină. Șterge bilete vechi și încearcă din nou.' : 'App storage is full. Delete old tickets and try again.'); return; }
+        }
 
         // XP derivat din bilete (recalculat din starea reală a biletelor)
         if (typeof reconcileXP === 'function') reconcileXP({ notify: true });

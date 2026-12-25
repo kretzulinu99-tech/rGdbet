@@ -366,11 +366,26 @@ class MainActivity : AppCompatActivity() {
                     const notifBtn = document.getElementById('topNotifBtn');
                     if (notifBtn) notifBtn.style.display = 'flex';
                     
+                    // Datele locale trec pe contul conectat (user-data.js); dacă s-au schimbat, pagina se reîncarcă pe ele
+                    if (window.__rgReloading) return 'reload';
+                    if (typeof window.rgAdoptSession === 'function' && window.rgAdoptSession()) {
+                        window.__rgReloading = true;
+                        setTimeout(function () { location.reload(); }, 60);
+                        return 'reload';
+                    }
                     if (typeof render === 'function') render();
+                    return '';
                 })();
             """.trimIndent()
             
-            binding.webView.evaluateJavascript(js, null)
+            binding.webView.evaluateJavascript(js) { result ->
+                // la reîncărcare, onPageFinished reia apelul: parola nu se consumă pe o pagină care dispare
+                if (!isDestroyed && result?.contains("reload") != true) handOffIdentity(authManager, jsUser, pageLoaded)
+            }
+        }
+    }
+
+    private fun handOffIdentity(authManager: com.rgdbet.app.auth.AuthManager, jsUser: String, pageLoaded: Boolean) {
 
             // Activăm contul social fără să mai cerem parola: parola/tokenul de la autentificarea nativă
             // (doar în memorie) se predă o singură dată paginii; identity.js face autentificarea în cloud.
@@ -388,7 +403,6 @@ class MainActivity : AppCompatActivity() {
                 binding.webView.evaluateJavascript(
                     "(function(){var n=0,t=setInterval(function(){ if(window.$fn){clearInterval(t);try{ $call }catch(e){}} else if(++n>80){clearInterval(t);} },500);})();", null)
             }
-        }
     }
 
     private fun processImageForOCR(uri: Uri) {

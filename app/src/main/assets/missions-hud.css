@@ -1,0 +1,95 @@
+/* missions-hud.css — DAILY MISSIONS: HUD „cyber" cu colțuri tăiate, bare segmentate, sigiliu hexagonal și orbe de streak.
+   Design diferit de calendar (violet/magenta/chihlimbar, forme unghiulare, 2D „flat-tech" cu relief).
+   Animații continue doar pe transform/opacity; pauză când containerul nu se vede. */
+#daily-quests-container.form-card {
+  --v: var(--t2-rgb, 155, 92, 255);
+  background: linear-gradient(180deg, rgba(14, 8, 30, .97), rgba(5, 3, 14, .98)) !important;
+  border: 1px solid rgba(var(--v), .35) !important; display: block !important; padding: 18px 14px 16px !important; overflow: hidden !important; position: relative;
+}
+#daily-quests-container::before {   /* bandă „hazard" care curge sus */
+  content: ''; position: absolute; top: 0; left: -40px; right: 0; height: 5px; pointer-events: none;
+  background: repeating-linear-gradient(-45deg, rgba(var(--v), .9) 0 8px, transparent 8px 16px); opacity: .75;
+  animation: mqHazard 1.4s linear infinite; will-change: transform;
+}
+#daily-quests-container::after {    /* strălucire de fundal */
+  content: ''; position: absolute; width: 240px; height: 240px; right: -90px; top: -90px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, rgba(var(--v), .28), transparent 65%); opacity: .8;
+}
+#daily-quests-container .sec-title { position: relative; z-index: 1; display: flex; align-items: center; gap: 8px; letter-spacing: 3px; color: #fff; text-shadow: 0 0 12px rgba(var(--v), .9); }
+#daily-quests-container .mq-count { margin-left: auto; font-family: 'Rajdhani', sans-serif; font-weight: 800; font-size: 13px; letter-spacing: 1px; color: #ffd24a; padding: 2px 10px; border: 1px solid rgba(255, 210, 74, .5); border-radius: 4px; background: rgba(255, 210, 74, .08); }
+#daily-quests-container .quests-list { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+
+#daily-quests-container .quest-card {
+  --m: 0, 229, 255; position: relative; padding: 11px 12px 11px 58px; margin: 0; min-height: 66px; border: 0 !important;
+  clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px));
+  background: linear-gradient(120deg, rgba(var(--m), .16), rgba(0, 0, 0, .5) 70%) !important; box-shadow: none !important;
+}
+#daily-quests-container .quest-card:nth-child(2) { --m: 255, 61, 160; }
+#daily-quests-container .quest-card:nth-child(3) { --m: 0, 255, 157; }
+#daily-quests-container .quest-card:nth-child(4) { --m: 255, 176, 32; }
+#daily-quests-container .quest-card::before {   /* bară de stare în stânga */
+  content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: rgb(var(--m)); box-shadow: 0 0 12px rgb(var(--m));
+}
+#daily-quests-container .mq-hex {   /* sigiliu hexagonal cu pictogramă */
+  position: absolute; left: 12px; top: 50%; width: 36px; height: 40px; margin-top: -20px; display: grid; place-items: center; color: rgb(var(--m)); font-size: 15px;
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); background: rgba(var(--m), .22); box-shadow: inset 0 0 0 1px rgba(var(--m), .8);
+}
+#daily-quests-container .quest-header { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+#daily-quests-container .quest-title { font-family: 'Syncopate', sans-serif; font-size: 9.5px; letter-spacing: 1.8px; color: #fff; text-transform: uppercase; }
+#daily-quests-container .quest-reward {
+  font-family: 'Rajdhani', sans-serif; font-weight: 800; font-size: 13px; color: #ffd24a; letter-spacing: .5px; text-shadow: 0 0 8px rgba(255, 210, 74, .6);
+}
+#daily-quests-container .mq-desc { font-size: 11px; color: rgba(255, 255, 255, .62); margin: 3px 0 8px; }
+#daily-quests-container .mq-bar { display: flex; align-items: center; gap: 8px; }
+#daily-quests-container .quest-progress-track {   /* 10 segmente, umplere prin transform */
+  position: relative; flex: 1; height: 9px; border-radius: 2px; overflow: hidden; background: rgba(255, 255, 255, .07);
+  -webkit-mask-image: repeating-linear-gradient(90deg, #000 0 calc(10% - 3px), transparent calc(10% - 3px) 10%); mask-image: repeating-linear-gradient(90deg, #000 0 calc(10% - 3px), transparent calc(10% - 3px) 10%);
+}
+#daily-quests-container .quest-progress-fill {
+  position: absolute; inset: 0; width: 100% !important; border-radius: 0; background: linear-gradient(90deg, rgba(var(--m), .7), rgb(var(--m))) !important; box-shadow: none !important;
+  transform: translate3d(calc((var(--p, 0) - 1) * 100%), 0, 0); transition: transform .8s cubic-bezier(.22, 1, .36, 1); will-change: transform;
+}
+#daily-quests-container .quest-progress-fill::after {   /* lumină care aleargă pe segmente */
+  content: ''; position: absolute; top: 0; bottom: 0; width: 40%; right: 0; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .55), transparent);
+  animation: mqRun 1.7s ease-in-out infinite; will-change: transform;
+}
+#daily-quests-container .mq-num { font-family: 'Rajdhani', sans-serif; font-weight: 800; font-size: 12px; color: rgb(var(--m)); min-width: 30px; text-align: right; }
+
+/* misiune îndeplinită: folie holografică + bifă */
+#daily-quests-container .quest-card.completed { background: linear-gradient(120deg, rgba(255, 210, 74, .2), rgba(0, 0, 0, .5) 70%) !important; --m: 255, 210, 74; }
+#daily-quests-container .quest-card.completed .quest-progress-fill { background: linear-gradient(90deg, #ffb020, #ffe27a) !important; }
+#daily-quests-container .quest-card.completed .quest-progress-fill::after { display: none; }
+#daily-quests-container .quest-card.completed::after {
+  content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 45%; pointer-events: none;
+  background: linear-gradient(100deg, transparent 20%, rgba(255, 255, 255, .22) 50%, transparent 80%); transform: translate3d(-120%, 0, 0); animation: mqFoil 3.4s ease-in-out infinite; will-change: transform;
+}
+#daily-quests-container .quest-card.completed .mq-hex { color: #ffd24a; }
+#daily-quests-container .quest-card.completed .quest-title::after { content: '  ✔'; color: #ffd24a; }
+
+/* streak: orbe legate printr-o linie care se umple */
+#daily-quests-container .mq-streak-title { position: relative; z-index: 1; margin-top: 18px !important; color: #fff; text-shadow: 0 0 12px rgba(255, 176, 32, .8); }
+#daily-quests-container .streak-calendar {
+  position: relative; z-index: 1; display: flex; justify-content: space-between; align-items: center; margin-top: 12px; padding: 0 4px; gap: 0;
+}
+#daily-quests-container .streak-calendar::before, #daily-quests-container .streak-calendar::after { content: ''; position: absolute; left: 22px; right: 22px; top: 50%; height: 3px; margin-top: -1.5px; border-radius: 2px; }
+#daily-quests-container .streak-calendar::before { background: rgba(255, 255, 255, .1); }
+#daily-quests-container .streak-calendar::after { background: linear-gradient(90deg, #ff7a00, #ffd24a); box-shadow: 0 0 10px rgba(255, 176, 32, .8); transform-origin: 0 50%; transform: scaleX(var(--s, 0)); transition: transform .9s cubic-bezier(.22, 1, .36, 1); }
+#daily-quests-container .streak-day {
+  position: relative; z-index: 1; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-family: 'Rajdhani', sans-serif; font-weight: 800; font-size: 14px;
+  color: rgba(255, 255, 255, .45); background: #0b0716; border: 2px solid rgba(255, 255, 255, .16); margin: 0;
+}
+#daily-quests-container .streak-day.active { color: #1a0f00; background: radial-gradient(circle at 35% 30%, #fff1b8, #ffb020 60%, #ff7a00); border-color: #ffd24a; box-shadow: 0 0 14px rgba(255, 176, 32, .75), inset 0 -3px 5px rgba(120, 50, 0, .5); }
+#daily-quests-container .streak-day.today::after { content: ''; position: absolute; inset: -7px; border-radius: 50%; border: 2px solid #ffd24a; animation: mqPing 1.7s ease-out infinite; }
+#daily-quests-container .streak-day:last-child:not(.active) { border-color: rgba(255, 210, 74, .6); color: #ffd24a; }
+
+#daily-quests-container.mq-first .quest-card { animation: mqIn .55s cubic-bezier(.2, .9, .3, 1) both; }
+#daily-quests-container.mq-first .quest-card:nth-child(2) { animation-delay: .08s; }
+#daily-quests-container.mq-first .quest-card:nth-child(3) { animation-delay: .16s; }
+#daily-quests-container.mq-first .quest-card:nth-child(4) { animation-delay: .24s; }
+
+@keyframes mqHazard { to { transform: translate3d(22.63px, 0, 0); } }   /* 16px / sin(45°): perioada benzii */
+@keyframes mqRun { 0% { transform: translate3d(-260%, 0, 0); opacity: 0; } 20% { opacity: 1; } 100% { transform: translate3d(60%, 0, 0); opacity: 0; } }
+@keyframes mqFoil { 0%, 35% { transform: translate3d(-120%, 0, 0); } 75%, 100% { transform: translate3d(320%, 0, 0); } }
+@keyframes mqPing { 0% { transform: scale(.85); opacity: .95; } 100% { transform: scale(1.5); opacity: 0; } }
+@keyframes mqIn { from { opacity: 0; transform: translate3d(-24px, 0, 0); } to { opacity: 1; transform: translate3d(0, 0, 0); } }
+@media (prefers-reduced-motion: reduce) { #daily-quests-container *, #daily-quests-container *::before, #daily-quests-container *::after { animation: none !important; } }

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rgdbet-v50.6-cache';
+const CACHE_NAME = 'rgdbet-v50.7-cache';
 /* Lista e generată din fișierele din assets (fără video/fonturi mari). Activ doar pe http(s) — nu pe file:///android_asset. */
 const ASSETS = [
   './',
@@ -68,6 +68,9 @@ const ASSETS = [
   './profit-3d.js',
   './goal-3d.js',
   './goal-3d.css',
+  './cal-3d.css',
+  './missions-hud.css',
+  './fx-visibility.js',
   './script.js',
   './simulator.js',
   './simulator_bg.webp',

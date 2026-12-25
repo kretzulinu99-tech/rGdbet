@@ -1138,6 +1138,7 @@ function scheduleRender() {
           targetFill.style.boxShadow = `0 0 15px ${color}, inset 0 0 10px rgba(255,255,255,0.3)`;
         }
         if (targetText) targetText.textContent = percentage.toFixed(1) + '% ' + t('realized');
+        if (window.rgGoal3D) rgGoal3D.set(displayPercent, percentage, `hsl(${displayPercent * 1.2}, 100%, 50%)`);
       }
 
       /* ═══ ACTUALIZAREA STATISTICILOR (NUMAR BILETE) ═══ */

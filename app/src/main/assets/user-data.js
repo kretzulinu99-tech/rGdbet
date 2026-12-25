@@ -84,6 +84,35 @@
     return true;
   }
 
+  /* Autentificarea nativă (Android) scrie sesiunea direct, fără authStartSession: aici datele trec pe contul conectat.
+     Fără acest pas, după logout + login semnul CLEARED rămânea pus: biletele nu reveneau și sincronizarea era oprită.
+     Întoarce true dacă datele din spațiul global s-au schimbat (pagina trebuie reîncărcată). */
+  function snapshot() { return personalKeys().sort().map(function (k) { return k + '=' + oGet(k); }).join('\n'); }
+  function list(s) { try { var a = JSON.parse(s || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+  window.rgAdoptSession = function () {
+    var a = active(), owner = oGet(OWNER), cleared = oGet(CLEARED);
+    if (!a || blocked || (owner === a && !cleared)) return false;
+    var before = snapshot();
+    if (!cleared) { switchTo({ username: a }, false); return snapshot() !== before; }
+    blocked = true;
+    try {
+      var own = [];
+      if (owner !== a) {
+        /* bilete adăugate de contul curent cât timp semnul era blocat; dacă sunt identice cu ale proprietarului, sunt ale lui */
+        var g = oGet('rgb_bets');
+        if (g && !(owner && g === oGet(ns(owner) + 'rgb_bets'))) own = list(g);
+        clearGlobals();
+      }
+      loadNs(a);
+      if (own.length) {
+        var have = list(oGet('rgb_bets')), ids = {}; have.forEach(function (b) { if (b) ids[b.id] = 1; });
+        oSet('rgb_bets', JSON.stringify(have.concat(own.filter(function (b) { return b && !ids[b.id]; }))));
+      }
+      oSet(OWNER, a); oRem(CLEARED); flush(a);
+    } finally { blocked = false; }
+    return snapshot() !== before;
+  };
+
   function wrap() {
     if (typeof window.authStartSession !== 'function' || window.authStartSession._ud) return false;
     var orig = window.authStartSession;
@@ -116,5 +145,5 @@
   try { clearOnLogout(); } catch (e) {}
 
   /* 3) la pornire: dacă există sesiune dar nu e stabilit proprietarul, datele curente aparțin contului logat */
-  try { var a = active(); if (a && !oGet(OWNER)) { oSet(OWNER, a); flush(a); } } catch (e) {}
+  try { var a = active(); if (a && !oGet(OWNER)) { oSet(OWNER, a); flush(a); } else if (a && a === oGet(OWNER) && oGet(CLEARED)) window.rgAdoptSession(); } catch (e) {}
 })();

@@ -29,6 +29,18 @@
             android:textColor="@color/rgb_text_secondary"
             android:textSize="16sp" />
 
+        <TextView
+            android:id="@+id/tvResponsible"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:autoLink="web"
+            android:linksClickable="true"
+            android:text="rGdbet este o aplicație de analiză, nu o casă de pariuri. Jocurile de noroc pot crea dependență: joacă responsabil. Ajutor: https://jocresponsabil.ro"
+            android:textColor="@color/rgb_text_secondary"
+            android:textColorLink="#00D4FF"
+            android:textSize="13sp" />
+
         <LinearLayout
             android:id="@+id/groupForm"
             android:layout_width="match_parent"

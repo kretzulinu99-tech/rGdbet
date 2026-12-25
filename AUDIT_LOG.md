@@ -28,3 +28,8 @@
 - shared_tickets: create cere uid == auth.uid (daca exista), update nu mai poate schimba uid. social_shares: tipuri/lungimi pe postId, newPostId, at.
 - stats/public NEMODIFICAT: AuthManager scrie numarul real de conturi; limita +5 ar putea bloca sincronizarea.
 - Verificare sintaxa: paranteze/acolade echilibrate; `firebase deploy --dry-run` nu a produs rezultat (CLI neautentificat). De rulat la deploy.
+
+## Iteratia 6 (C1)
+- Verificat: disclaimer 18+ si „nu este operator de jocuri de noroc / nu detine licenta ONJN" (index.html, termeni.html), sectiune Joc responsabil (7.x) cu jocresponsabil.ro, linkuri jocresponsabil.ro + onjn.gov.ro in app, test de joc responsabil, interzicere reclame la operatori nelicentiati in termeni. Zero nume/linkuri de case de pariuri in cod. PLAY_STORE_TEXTE.md: categorie Sport/Unelte, 18+, raspuns „fara jocuri de noroc cu bani reali".
+- Adaugat pe ecranul de consimtamant (inainte de cont) mesajul de joc responsabil + link jocresponsabil.ro (autoLink).
+- Nota pentru Play Console: la chestionarul de rating raspunde ca aplicatia nu permite pariuri cu bani reali; daca intreaba de pariuri simulate/evidenta, raspunsul din PLAY_STORE_TEXTE.md (linia 111) e cel pregatit.

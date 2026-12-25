@@ -34,6 +34,7 @@
       bio: String(d.bio || '').replace(/[\u0000-\u001f<>]/g, '').slice(0, 300),
       createdAt: d.createdAt || null,
       lastSeen: +d.lastSeen || 0,
+      pro: d.pro === true,                                  /* abonat Premium (bifa albastră) */
       _ts: Date.now()
     };
   }
@@ -60,7 +61,9 @@
       xp: Math.max(parseInt(loc && loc.xp, 10) || 0, (c && c.xp) || 0),
       bio: String((loc && loc.bio) || (c && c.bio) || '').replace(/[<>]/g, '').slice(0, 300),
       createdAt: (loc && loc.createdAt) || (c && c.createdAt) || null,
-      lastSeen: (c && c.lastSeen) || 0
+      lastSeen: (c && c.lastSeen) || 0,
+      /* bifa: contul meu — starea reală din Google Play; ceilalți — steagul publicat de ei */
+      pro: mine ? !!(typeof window.isPremium === 'function' && window.isPremium()) : !!(c && c.pro === true)
     };
   };
   window.rgPublicUsers = function () {
@@ -151,7 +154,8 @@
       xp: parseInt(localStorage.getItem('rgb_xp'), 10) || 0,
       bio: String(me.bio || '').slice(0, 300),
       createdAt: created ? String(created).slice(0, 40) : null,
-      uid: fbAuth.currentUser.uid
+      uid: fbAuth.currentUser.uid,
+      pro: !!(typeof window.isPremium === 'function' && window.isPremium())
     };
     var h = JSON.stringify(payload);
     if (force !== true && h === lastHash && Date.now() - lastAt < 30 * 60 * 1000) return;

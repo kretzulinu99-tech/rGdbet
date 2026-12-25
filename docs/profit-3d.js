@@ -17,7 +17,7 @@
     ptr: null, ptrT: 0, born: 0, grow: 0, run: false, raf: 0, vis: true, last: 0, ft: 16, q: 0.4, slow: 0,
     parts: [], acc: '0,250,255', frameNo: 0, hint: 1, scan: null
   };
-  var tr = { cy: 1, sy: 0, cp: 1, sp: 0, cx: 0, cy0: 0, U: 1 };
+  var tr = { cy: 1, sy: 0, cp: 1, sp: 0, cx: 0, cy0: 0, U: 1, kx: 1 };
 
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
   function ease(t) { return 1 - Math.pow(1 - t, 3); }
@@ -29,12 +29,14 @@
     var w = st.w, h = st.h, pitch = 0.5;
     tr.cy = Math.cos(st.yaw); tr.sy = Math.sin(st.yaw); tr.cp = Math.cos(pitch); tr.sp = Math.sin(pitch);
     tr.cx = w / 2; tr.cy0 = h * 0.55; tr.U = Math.min(w * 0.40, h * 0.50);
+    /* panou foarte lat (calculator): scena se întinde pe orizontală; pe telefon rămâne 1 */
+    tr.kx = w / h > 2.4 ? clamp(w * 0.34 / tr.U, 1, 2.6) : 1;
   }
   function pj(x, y, z) {
     var x1 = x * tr.cy + z * tr.sy, z1 = -x * tr.sy + z * tr.cy;
     var y2 = y * tr.cp + z1 * tr.sp, z2 = z1 * tr.cp - y * tr.sp;
     var s = F / (z2 + CAM);
-    return [tr.cx + x1 * s * tr.U, tr.cy0 - y2 * s * tr.U, s, z2];
+    return [tr.cx + x1 * s * tr.U * tr.kx, tr.cy0 - y2 * s * tr.U, s, z2];
   }
   function rgba(rgb, a) { return 'rgba(' + rgb + ',' + a + ')'; }
 

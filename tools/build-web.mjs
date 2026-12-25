@@ -24,11 +24,18 @@ const ver = v.digest('hex').slice(0, 10);
 let h = fs.readFileSync(path.join(SRC, 'index.html'), 'utf8').replace(/\r\n/g, '\n');
 h = swap(h, 'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no', 'width=device-width, initial-scale=1.0');
 h = swap(h, '<script src="vendor/chart.umd.min.js"></script>', `<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">\n  <script src="web-boot.js?v=${ver}"></script>\n  <script src="vendor/chart.umd.min.js"></script>`);
-h = swap(h, '</head>', `  <link rel="stylesheet" href="web-desktop.css?v=${ver}"/>\n</head>`);
+h = swap(h, '</head>', `  <link rel="manifest" href="manifest.webmanifest">\n  <link rel="stylesheet" href="web-desktop.css?v=${ver}"/>\n</head>`);
 h = swap(h, '<source src="splash_video.mp4" type="video/mp4">', '');
 h = swap(h, 'const duration = 10000;', 'const duration = 600;');
 h = swap(h, '</body>', `<script src="web-shell.js?v=${ver}"></script>\n</body>`);
 fs.writeFileSync(path.join(OUT, 'index.html'), h);
+
+/* instalabilă ca aplicație pe calculator, din Chrome sau Edge */
+fs.writeFileSync(path.join(OUT, 'manifest.webmanifest'), JSON.stringify({
+  name: 'rGdbet', short_name: 'rGdbet', description: 'Evidența și analiza biletelor sportive. Doar 18+.', lang: 'ro',
+  start_url: './', scope: './', display: 'standalone', background_color: '#060a14', theme_color: '#060a14',
+  icons: [{ src: '../assets/icon.svg', sizes: 'any', type: 'image/svg+xml' }]
+}));
 
 let sw = fs.readFileSync(path.join(SRC, 'sw.js'), 'utf8').replace(/\r\n/g, '\n');
 const cached = files.filter(f => !/^sw\.js$|^index\.html$|\.txt$/.test(f)).map(f => './' + f);

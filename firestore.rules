@@ -71,10 +71,11 @@ service cloud.firestore {
     /* ═════════════ PROFILURI PUBLICE ═════════════ */
     match /users/{userId} {
       function profileOk(d) {
-        return d.keys().hasOnly(['username', 'usernameLower', 'avatar', 'xp', 'bio', 'createdAt', 'uid', 'updatedAt', 'lastSeen', 'profileTheme'])
+        return d.keys().hasOnly(['username', 'usernameLower', 'avatar', 'xp', 'bio', 'createdAt', 'uid', 'updatedAt', 'lastSeen', 'profileTheme', 'pro'])
           && (!('username' in d) || (validName(d.username) && d.username.lower() == userId))
           && (!('usernameLower' in d) || d.usernameLower == userId)
           && (!('uid' in d) || d.uid == request.auth.uid)
+          && (!('pro' in d) || d.pro is bool)   /* bifa de abonat Premium (publicată din aplicație, după Google Play Billing) */
           && (!('xp' in d) || (d.xp is number && d.xp >= 0 && d.xp < 100000000))
           && (!('avatar' in d) || sizeOk(d.avatar, 120000))
           && (!('bio' in d) || sizeOk(d.bio, 300));

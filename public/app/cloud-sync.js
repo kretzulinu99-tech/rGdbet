@@ -11,7 +11,7 @@
 
 const CLOUD_KEYS = [
   'rgb_bets', 'rgb_portfolios', 'rgb_current_portfolio', 'rgb_unlocked_badges', 'rgb_theme', 'rgb_lang',
-  'rgb_user', 'rgb_gamb_test', 'rgb_xp', 'rgb_xp_bonus', 'rgb_badges_celebrated', 'rgb_currency', 'rgb_profile_theme', 'rgb_deleted_bets'
+  'rgb_user', 'rgb_xp', 'rgb_xp_bonus', 'rgb_badges_celebrated', 'rgb_currency', 'rgb_profile_theme', 'rgb_deleted_bets'
 ];
 /* Cache-urile sociale (prieteni, mesaje, feed) și avatarul „global” NU se salvează în backup-ul contului: sunt partajate pe dispozitiv și ar trece de la un cont la altul. */
 
@@ -19,7 +19,7 @@ const CLOUD_KEYS = [
   const VERSION = '12';
   const LISTS   = ['rgb_bets', 'rgb_portfolios'];                 // elemente cu id, îmbinate unul câte unul
   const DERIVED = ['rgb_xp', 'rgb_unlocked_badges'];              // recalculate local din bilete: se urcă, nu se descarcă
-  const VALUES  = ['rgb_current_portfolio', 'rgb_theme', 'rgb_lang', 'rgb_gamb_test', 'rgb_currency', 'rgb_profile_theme'];
+  const VALUES  = ['rgb_current_portfolio', 'rgb_theme', 'rgb_lang', 'rgb_currency', 'rgb_profile_theme'];
   const USER_ID = ['username', 'email', 'passwordHash', 'provider', 'createdAt', 'xp'];   // rămân ale sesiunii locale
   const isApp   = () => !!window.Android;
 
@@ -157,13 +157,15 @@ const CLOUD_KEYS = [
       const snap = await tx.get(ref), remote = snap.exists ? snap.data() : {};
       merged = mergeAll(remote, local, base); stamp = remote.lastSync || 0;
       const pics = cloudBets(merged.rgb_bets || [], remote.rgb_bets);
-      if (snap.exists && String(remote.v) === VERSION && !pics.changed && same(essence(merged), essence(remote))) return;
+      if (snap.exists && String(remote.v) === VERSION && remote.rgb_gamb_test === undefined && !pics.changed && same(essence(merged), essence(remote))) return;
       const out = { ...merged };
       if (out.rgb_bets) out.rgb_bets = pics.bets;
       DERIVED.forEach(k => { if (local[k] !== undefined) out[k] = local[k]; });
       if (out.rgb_user) { out.rgb_user = { ...out.rgb_user }; delete out.rgb_user.passwordHash; }
       stamp = Math.max(Date.now(), stamp + 1);
       out.lastSync = stamp; out.v = VERSION;
+      /* răspunsurile la testul de joc responsabil nu se trimit; versiuni vechi le puteau urca */
+      if (remote.rgb_gamb_test !== undefined) out.rgb_gamb_test = firebase.firestore.FieldValue.delete();
       tx.set(ref, out, { mergeFields: Object.keys(out) });
     });
     if (account() !== uid) return false;                           // contul s-a schimbat între timp

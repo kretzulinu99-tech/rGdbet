@@ -42,14 +42,22 @@ img,svg{display:block;max-width:100%}
 .copy{display:grid;gap:22px;justify-items:start}
 .copy p{color:var(--pale)}
 
+/* versiunea pentru calculator */
+.desk{background:var(--jersey)}
+.desk .copy{max-width:720px;margin-bottom:clamp(28px,4vw,48px)}
+.win{margin:0;border-radius:14px;overflow:hidden;background:#0a1224;border:1px solid #ffffff2e;box-shadow:0 30px 60px -20px #0009}
+.winbar{display:flex;gap:8px;padding:12px 16px}
+.winbar i{width:11px;height:11px;border-radius:50%;background:#ffffff40}
+.win img{display:block;width:100%;height:auto}
+
 /* bara de sus */
 header{position:sticky;top:0;z-index:10;background:var(--jersey);padding:0 max(5vw,20px)}
 header .in{display:flex;align-items:center;gap:28px;height:68px}
 .logo{display:flex;align-items:center;gap:9px;font:700 28px/1 Rajdhani,sans-serif;text-decoration:none}
 .logo svg{width:27px}
 .logo b{color:var(--cyan);font-weight:700}
-nav{display:flex;gap:26px;margin-left:auto}
-nav a{text-decoration:none;font-weight:600;font-size:16px;padding:10px 0}
+nav{display:flex;gap:clamp(14px,2vw,26px);margin-left:auto}
+nav a{white-space:nowrap;text-decoration:none;font-weight:600;font-size:16px;padding:10px 0}
 nav a:hover{color:var(--cyan)}
 .enter{display:grid;place-items:center;min-height:44px;padding:0 18px;border:2px solid;border-radius:12px;font:700 17px/1 Rajdhani,sans-serif;text-decoration:none;white-space:nowrap}
 .enter:hover{color:var(--cyan)}
@@ -160,7 +168,7 @@ footer .row{display:flex;flex-wrap:wrap;gap:6px 28px;align-items:center}
 footer .row a:not(.logo){padding:10px 0}
 footer .logo{color:#fff;margin-right:auto}
 
-@media(max-width:900px){
+@media(max-width:960px){
  nav{display:none}.enter{margin-left:auto}header .in{gap:14px}
  .hero .in,.two,.lab .two{grid-template-columns:minmax(0,1fr)}
  .hero .copy{padding-bottom:0}
@@ -186,7 +194,7 @@ footer .logo{color:#fff;margin-right:auto}
 
 <header><div class="in">
  <a class="logo" href="#sus" aria-label="rGdbet, începutul paginii"><svg viewBox="0 0 28 22" aria-hidden="true"><use href="#crown"/></svg><span><b>rGd</b>bet</span></a>
- <nav aria-label="Secțiuni"><a href="#bilete">Bilete</a><a href="#laborator">Laborator</a><a href="#simulator">Simulator</a><a href="#comunitate">Comunitate</a><a href="#abonament">Abonament</a></nav>
+ <nav aria-label="Secțiuni"><a href="#bilete">Bilete</a><a href="#desktop">Pe calculator</a><a href="#laborator">Laborator</a><a href="#simulator">Simulator</a><a href="#comunitate">Comunitate</a><a href="#abonament">Abonament</a></nav>
  <a class="enter" href="app/">Intră în cont</a>
  <span class="age" title="Doar pentru persoane de peste 18 ani">18+</span>
 </div></header>
@@ -237,6 +245,15 @@ footer .logo{color:#fff;margin-right:auto}
  </dl>
 </div></section>
 
+<section class="band desk" id="desktop"><div class="in">
+ <div class="copy">
+  <h2>Același cont, și pe calculator</h2>
+  <p>Deschizi aplicația direct în browser, fără instalare. Biletele, banca și tema se sincronizează cu telefonul când ai aplicația deschisă și conexiune la internet.</p>
+  <a class="btn" href="app/">Deschide aplicația web</a>
+ </div>
+ <figure class="win"><div class="winbar" aria-hidden="true"><i></i><i></i><i></i></div><img loading="lazy" src="assets/ecran-desktop.webp" width="1440" height="840" alt="Aplicația web pe calculator: meniu lateral, formularul de bilet la stânga și istoricul biletelor la dreapta"></figure>
+</div></section>
+
 <section class="band lab" id="laborator"><div class="in two">
  <div class="copy">
   <h2>Laboratorul calculează șansele fiecărui scor</h2>
@@ -285,8 +302,8 @@ footer .logo{color:#fff;margin-right:auto}
 <section class="band paper" id="abonament"><div class="in">
  <h2>Gratuit pentru evidență, Premium pentru calcule</h2>
  <div class="plans">
-  <div class="plan"><h3>Gratuit</h3><div class="cost">0 €</div><ul class="dots"><li>20 de bilete pe lună</li><li>Statistici, grafic și calendar</li><li>Feed, mesaje, clasament și profil</li></ul></div>
-  <div class="plan pro"><h3>Premium</h3><div class="cost">5 € <small>pe lună</small></div><ul class="dots"><li>Bilete nelimitate</li><li>Laboratorul statistic</li><li>Simulatorul de meci</li></ul><p>Plata se face prin Google Play, care afișează prețul final pentru țara ta. Anulezi oricând din Google Play, la Abonamente.</p></div>
+  <div class="plan"><h3>Gratuit</h3><div class="cost">0 €</div><ul class="dots"><li>20 de bilete pe lună, inclusiv cele șterse</li><li>Statistici, grafic și calendar</li><li>Feed, mesaje, clasament și profil</li></ul></div>
+  <div class="plan pro"><h3>Premium</h3><div class="cost">5 € <small>pe lună</small></div><ul class="dots"><li>Bilete nelimitate</li><li>Laboratorul statistic</li><li>Simulatorul de meci</li></ul><p>Plata se face prin Google Play, care afișează prețul final pentru țara ta. Anulezi oricând din Google Play, la Abonamente.</p><p><b>Premium funcționează deocamdată doar în aplicația Android.</b> În versiunea web, Laboratorul și Simulatorul sunt încă blocate, iar limita de 20 de bilete se aplică și abonaților.</p></div>
  </div>
 </div></section>
 

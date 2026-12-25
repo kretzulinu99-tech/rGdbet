@@ -8719,7 +8719,7 @@ body[data-page="social"] .soc-action-bar {
   background: linear-gradient(135deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.01) 100%) !important;
   border: 1px solid rgba(255,255,255,0.1) !important;
   padding: 14px 16px !important; margin-bottom: 10px !important;
-  border-radius: 16px !important; transition: all .3s ease;
+  border-radius: 16px !important;
 }
 .quest-card.completed {
   border-color: var(--ng) !important;
@@ -8738,7 +8738,7 @@ body[data-page="social"] .soc-action-bar {
   height: 6px; background: rgba(0,0,0,0.3); border-radius: 3px; overflow: hidden;
 }
 .quest-progress-fill {
-  height: 100%; background: var(--nb); transition: width .5s cubic-bezier(.4,0,.2,1);
+  height: 100%; background: var(--nb);
 }
 .completed .quest-progress-fill { background: var(--ng); }
 
@@ -8776,34 +8776,11 @@ body[data-page="social"] .soc-action-bar {
   box-shadow: none !important;
 }
 .streak-day.today {
-  animation: pulseToday 2s infinite alternate; border-color: var(--gold);
-}
-@keyframes pulseToday { from { transform: scale(1); } to { transform: scale(1.1); } }
-
-
-/* ── NEW EFFECT FOR DAILY MISSIONS CONTAINER (v9.1) ── */
-#daily-quests-container {
-    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) !important;
+  border-color: var(--gold);
 }
 
-#daily-quests-container:active, #daily-quests-container:hover {
-    transform: scale(1.03) translateY(-5px) !important;
-    border-color: var(--gold) !important;
-    box-shadow: none !important;
-}
 
-#daily-quests-container:active::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: radial-gradient(circle, rgba(255, 204, 0, 0.1) 0%, transparent 70%);
-    animation: questFlash .4s ease-out;
-}
-
-@keyframes questFlash {
-    from { opacity: 1; transform: scale(0.8); }
-    to { opacity: 0; transform: scale(1.5); }
-}
+/* Daily Missions: fără efecte speciale (scalare/flash la atingere eliminate) */
 
 
 /* ─── SPECIFICITY SHIELD v16.0 ─── */
@@ -9107,28 +9084,28 @@ body[data-page="social"] .soc-action-bar {
   position:relative;overflow:hidden;margin:0 16px 20px;padding:20px 16px 16px;border-radius:24px;text-align:center;
   background:linear-gradient(160deg,rgba(24,18,8,.92),rgba(10,14,26,.94) 55%,rgba(26,10,14,.92));
   border:2px solid rgba(255,196,0,.55);
-  box-shadow:inset 0 0 28px rgba(255,170,0,.10);
+  box-shadow:none;
 }
 .rg-glow{position:absolute;inset:-1px;border-radius:inherit;pointer-events:none;
   box-shadow:0 0 0 2px rgba(255,196,0,.9),inset 0 0 36px rgba(255,150,0,.35);
-  opacity:.15;animation:rg-halo 2.8s ease-in-out infinite;will-change:opacity}
+  opacity:0}
 @keyframes rg-halo{0%,100%{opacity:.12}50%{opacity:.85}}
 .rg-sheen{position:absolute;top:0;bottom:0;left:0;width:40%;pointer-events:none;
   background:linear-gradient(105deg,transparent,rgba(255,225,140,.16),transparent);
-  transform:translate3d(-130%,0,0);animation:rg-sweep 5s ease-in-out infinite;will-change:transform}
+  display:none}
 @keyframes rg-sweep{0%{transform:translate3d(-130%,0,0)}55%,100%{transform:translate3d(330%,0,0)}}
 .rg-head{position:relative;display:flex;align-items:center;gap:14px;text-align:left;margin-bottom:14px}
 .rg-medal{position:relative;flex:0 0 62px;height:62px;display:grid;place-items:center}
 .rg-medal-ring{position:absolute;inset:0;border-radius:50%;
   background:conic-gradient(from 0deg,#ff2d3d,#ffc400,#fff1a8,#ffc400,#ff2d3d);
   -webkit-mask:radial-gradient(circle,transparent 62%,#000 64%);mask:radial-gradient(circle,transparent 62%,#000 64%);
-  animation:rg-spin 6s linear infinite;will-change:transform}
+}
 @keyframes rg-spin{to{transform:rotate(360deg)}}
 .rg-medal-core{position:relative;font-family:'Rajdhani',sans-serif;font-weight:900;font-size:26px;color:#fff;
-  text-shadow:0 0 10px rgba(255,196,0,.9);line-height:1}
+  line-height:1}
 .rg-medal-core sup{font-size:15px;color:#ffc400;margin-left:1px}
 .rg-title{font-family:'Syncopate',sans-serif;font-size:13px;font-weight:700;letter-spacing:2px;color:#ffd24a;
-  text-shadow:0 0 14px rgba(255,196,0,.55)}
+}
 .rg-sub{margin-top:5px;font-family:'Rajdhani',sans-serif;font-size:14px;font-weight:700;color:#ff6b78;letter-spacing:.3px}
 .rg-rules{position:relative;list-style:none;margin:0 0 12px;padding:0;text-align:left;display:flex;flex-direction:column;gap:7px}
 .rg-rules li{display:flex;align-items:center;gap:10px;padding:8px 11px;border-radius:12px;
@@ -9140,7 +9117,7 @@ body[data-page="social"] .soc-action-bar {
 .rg-text b{color:rgba(255,255,255,.9)}
 .rg-help{position:relative;display:block;padding:12px 14px;border-radius:14px;margin-bottom:12px;
   font-family:'Rajdhani',sans-serif;font-weight:800;font-size:14px;letter-spacing:.3px;color:#1a1200;text-decoration:none;
-  background:linear-gradient(90deg,#ffb300,#ffe27a,#ffb300);box-shadow:0 0 14px rgba(255,190,0,.35)}
+  background:#ffcb3d}
 .rg-help i{margin-right:6px}
 .rg-links{position:relative;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;margin-bottom:4px}
 .rg-link{background:none;border:none;padding:0;font-family:'Rajdhani',sans-serif;font-size:12.5px;color:rgba(255,255,255,.6);cursor:pointer;text-decoration:none}

@@ -16,17 +16,16 @@ const SK = {
 /* ── DATA CORE (Migrated to utils.js v14.0) ── */
 // Using window.getUsers, window.getCurrentUser, window.getPosts, etc.
 
+/* Bifa albastră: doar conturile cu abonament Premium activ (starea vine din Google Play pentru contul meu,
+   iar pentru ceilalți din steagul `pro` din profilul lor public — vezi social-sync.js). */
 window.getVerificationBadge = function(username) {
   if (!username) return '';
-  const u = username.toLowerCase();
-  const verified = ['kretzulinu', 'admin', 'rgdbet', 'elite'];
-  if (verified.includes(u)) {
-    return `<span class="fb-verified-wrap" title="Elite Verified">
-              <i class="fa-solid fa-certificate fb-verified-bg"></i>
-              <i class="fa-solid fa-check fb-verified-check"></i>
-            </span>`;
-  }
-  return '';
+  const u = typeof window.rgPublicUser === 'function' ? window.rgPublicUser(username) : null;
+  if (!u || !u.pro) return '';
+  return `<span class="fb-verified-wrap" title="Abonat Premium">
+            <i class="fa-solid fa-certificate fb-verified-bg"></i>
+            <i class="fa-solid fa-check fb-verified-check"></i>
+          </span>`;
 };
 
 window.renderAvatarContent = function(av) {

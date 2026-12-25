@@ -62,6 +62,15 @@
   #page-addbet > .page-top-title { grid-column: 1 / -1; }
   #page-addbet > #add-ticket-card { grid-column: 1; grid-row: 2 / span 7; align-self: start; }
 
+  /* Social: compunerea la stânga, postările la dreapta */
+  #page-social .sf-wrap { max-width: none; padding: 16px 0 40px; display: grid; grid-template-columns: minmax(320px, 400px) minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: 24px; }
+  #page-social #sf-status, #page-social .sf-composer { grid-column: 1; align-self: start; }
+  #page-social #sf-feed { grid-column: 2; grid-row: 1 / span 2; max-width: 680px; width: 100%; }
+
+  /* Profil: insignele rămân mici, pe un singur rând */
+  .pf2-showcase { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 12px; }
+  .pf2-bd { font-size: 32px; }
+
   /* mesajul „Funcție Pro” rămâne vizibil sus, chiar dacă pagina din spate e lungă */
   .premium-lock-overlay { justify-content: flex-start !important; align-items: center !important; padding-top: 140px !important; }
 }

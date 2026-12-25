@@ -54,16 +54,7 @@ class ConsentActivity : AppCompatActivity() {
 
     private fun format(y: Int, m: Int, d: Int) = String.format(Locale.ROOT, "%02d.%02d.%d", d, m + 1, y)
 
-    /** (an, lună 0..11, zi) dacă textul e o dată reală ZZ.LL.AAAA, altfel null. */
-    private fun parseBirth(): Triple<Int, Int, Int>? {
-        val p = binding.etBirth.text.toString().split('.')
-        if (p.size != 3 || p[2].length != 4) return null
-        val d = p[0].toIntOrNull() ?: return null
-        val m = p[1].toIntOrNull() ?: return null
-        val y = p[2].toIntOrNull() ?: return null
-        val cal = Calendar.getInstance().apply { isLenient = false; clear(); set(y, m - 1, d) }
-        return try { cal.timeInMillis; Triple(y, m - 1, d) } catch (e: IllegalArgumentException) { null }
-    }
+    private fun parseBirth(): Triple<Int, Int, Int>? = AgeCheck.parseDate(binding.etBirth.text.toString())
 
     private fun error(msg: String) {
         binding.tvConsentError.text = msg

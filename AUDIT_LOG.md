@@ -45,3 +45,8 @@
 - Gaura gasita la stergerea contului: social_shares (contine username + id postari) nu se sterga si regulile nu permiteau delete -> regula `allow delete` pentru autor + interogare in account-delete.js.
 - PLAY_STORE_TEXTE.md: scoasa nota despre „25 €, -80%" (nu mai exista in app).
 - Reziduuri cunoscute (documentate in data-deletion.html): comentarii/reactii la postarile altora, mesaje primite de altii, rapoarte. In plus: documentele typing_status ({cid}_{nume}) nu pot fi sterse de client (regula `write` cere request.resource) – tranzitorii, doar isTyping/ts; si regula commentsOk permite oricarui cont sa stearga un comentariu al altcuiva (de strans intr-o iteratie ulterioara, nu blocant).
+
+## Iteratia 9 (Q2 + verificare finala)
+- 18 teste unitare trec. Extras AgeCheck.parseDate (din ConsentActivity) + 2 teste (date reale/invalide, 29.02 an bisect/nebisect).
+- Verificare finala: lintRelease + bundleRelease + assembleRelease fara erori; AAB semnat generat.
+- Ramase doar pasi manuali (vezi AUDIT_STATE.json: manual_steps_remaining): deploy reguli/functii/hosting, Play Console, test pe telefon real.

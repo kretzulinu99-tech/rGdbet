@@ -5,7 +5,7 @@
   'use strict';
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function mask(e) { return String(e || '').replace(/^(.{1,2})[^@]*(@.*)$/, '$1***$2'); }
-  var A = function () { return window.Android; };
+  var A = function () { return window.Android || window.rgWebAccount; };   // pe web: contul Firebase (web/shell.js)
   var ST = { state: 'local', email: '', cooldown: 0, note: '', ok: true };
 
   function read() {

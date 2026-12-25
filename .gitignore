@@ -52,3 +52,6 @@ keystore.properties
 *.jks
 *.keystore
 tools/r3f/node_modules
+
+# Versiunea web, generata de tools/build-web.mjs
+/public/app/

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>rGdbet – Analiză sportivă</title>
-<meta name="description" content="Aplicație Android pentru evidența și analiza biletelor sportive: statistici, laborator de probabilități, simulator de meci și comunitate. Nu este casă de pariuri. Doar 18+.">
+<meta name="description" content="Aplicație Android și web pentru evidența și analiza biletelor sportive: statistici, laborator de probabilități, simulator de meci și comunitate. Nu este casă de pariuri. Doar 18+.">
 <link rel="canonical" href="https://rgdbet-rgd1495.web.app/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ro_RO">
@@ -51,6 +51,8 @@ header .in{display:flex;align-items:center;gap:28px;height:68px}
 nav{display:flex;gap:26px;margin-left:auto}
 nav a{text-decoration:none;font-weight:600;font-size:16px;padding:10px 0}
 nav a:hover{color:var(--cyan)}
+.enter{display:grid;place-items:center;min-height:44px;padding:0 18px;border:2px solid;border-radius:12px;font:700 17px/1 Rajdhani,sans-serif;text-decoration:none;white-space:nowrap}
+.enter:hover{color:var(--cyan)}
 .age{font:700 17px/1 Rajdhani,sans-serif;border:2px solid;border-radius:50%;width:40px;height:40px;display:grid;place-items:center;flex:none}
 
 /* deschidere */
@@ -159,7 +161,7 @@ footer .row a:not(.logo){padding:10px 0}
 footer .logo{color:#fff;margin-right:auto}
 
 @media(max-width:900px){
- nav{display:none}.age{margin-left:auto}
+ nav{display:none}.enter{margin-left:auto}header .in{gap:14px}
  .hero .in,.two,.lab .two{grid-template-columns:minmax(0,1fr)}
  .hero .copy{padding-bottom:0}
  .phones{max-width:560px;margin:auto;width:100%}
@@ -185,6 +187,7 @@ footer .logo{color:#fff;margin-right:auto}
 <header><div class="in">
  <a class="logo" href="#sus" aria-label="rGdbet, începutul paginii"><svg viewBox="0 0 28 22" aria-hidden="true"><use href="#crown"/></svg><span><b>rGd</b>bet</span></a>
  <nav aria-label="Secțiuni"><a href="#bilete">Bilete</a><a href="#laborator">Laborator</a><a href="#simulator">Simulator</a><a href="#comunitate">Comunitate</a><a href="#abonament">Abonament</a></nav>
+ <a class="enter" href="app/">Intră în cont</a>
  <span class="age" title="Doar pentru persoane de peste 18 ani">18+</span>
 </div></header>
 
@@ -200,7 +203,7 @@ footer .logo{color:#fff;margin-right:auto}
   <div class="copy">
    <h1>Evidența și analiza biletelor tale sportive</h1>
    <p>rGdbet îți ține biletele la un loc, îți arată statisticile și calculează probabilități pentru meciuri. Nu este casă de pariuri: sumele sunt virtuale, fără depuneri și fără câștiguri.</p>
-   <div class="act"><span class="btn soon" data-play><svg viewBox="0 0 22 24" aria-hidden="true"><path fill="currentColor" d="M1 1.500v21L21 12z"/></svg><span>În curând pe Google Play</span></span><a class="btn" href="#laborator">Încearcă un calcul</a></div>
+   <div class="act"><span class="btn soon" data-play><svg viewBox="0 0 22 24" aria-hidden="true"><path fill="currentColor" d="M1 1.500v21L21 12z"/></svg><span>În curând pe Google Play</span></span><a class="btn" href="app/">Deschide aplicația web</a></div>
   </div>
   <div class="phones">
    <div class="phone"><img src="assets/ecran-bilete.webp" width="640" height="1385" alt="Lista de bilete din aplicație, cu un bilet în așteptare"></div>
@@ -299,7 +302,7 @@ footer .logo{color:#fff;margin-right:auto}
   <details><summary>Ce se întâmplă cu datele mele?</summary><p>Nu vindem datele și nu afișăm reclame. Lista completă a datelor prelucrate este în <a href="privacy.html">politica de confidențialitate</a>.</p></details>
   <details><summary>Cum îmi șterg contul?</summary><p>Din aplicație, la Profil, apoi Setări cont. Pașii și ce se șterge sunt descrise pe pagina <a href="data-deletion.html">Ștergerea datelor</a>.</p></details>
   <details><summary>Pierd biletele dacă anulez Premium?</summary><p>Nu. Biletele rămân, iar tu revii la limita de 20 de bilete pe lună și la statisticile de bază.</p></details>
-  <details><summary>Pe ce telefoane merge?</summary><p>Pe telefoane cu Android 7.0 sau mai nou.</p></details>
+  <details><summary>Pe ce dispozitive merge?</summary><p>Pe telefoane cu Android 7.0 sau mai nou și pe calculator, <a href="app/">direct în browser</a>. Folosești același cont, iar biletele se sincronizează. Scanarea biletelor cu camera există doar pe telefon.</p></details>
  </div>
 </div></section>
 </main>

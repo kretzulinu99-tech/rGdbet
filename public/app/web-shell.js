@@ -24,6 +24,9 @@
   }
   function busy(id, on, label) { var b = $(id); if (!b) return; if (on) { b._h = b.innerHTML; b.disabled = true; b.textContent = label; } else { b.innerHTML = b._h || b.innerHTML; b.disabled = false; } }
 
+  /* Enter în câmpul parolei ocolește butonul dezactivat, deci verificăm și aici acordul */
+  function agreed(id) { var c = $(id); if (!c || c.checked) return true; authShowError('Bifează întâi că accepți Termenii și Politica de confidențialitate.'); return false; }
+
   /* ── sesiunea locală, exact cum o scrie MainActivity.syncUserToWebView ── */
   function startSession(fu, name) {
     var username = name || fu.displayName || String(fu.email || '').split('@')[0], key = username.toLowerCase();
@@ -60,6 +63,7 @@
     if (!email) return authShowError('Introdu adresa de email.');
     if (email.indexOf('@') < 0) return authShowError('Folosește adresa de email a contului, nu numele de utilizator.');
     if (!pass) return authShowError('Introdu parola.');
+    if (!agreed('login-tc')) return;
     busy('btn-login', true, 'Se conectează…');
     try {
       await fbLoadSDK();
@@ -74,6 +78,7 @@
     var name = val('reg-username').trim(), email = rgNormEmail(val('reg-email')), pass = val('reg-pass');
     var err = rgNameCheck(name) || rgEmailCheck(email) || (pass.length < 6 ? 'Parola trebuie să aibă minim 6 caractere.' : '') || (pass !== val('reg-pass2') ? 'Parolele nu coincid.' : '');
     if (err) return authShowError(err);
+    if (!agreed('reg-tc')) return;
     var sug = rgEmailSuggest(email);
     if (sug && window._rgEmailAccepted !== email) { window._rgEmailAccepted = email; return authShowError('Ai vrut ' + sug + ' ? Corectează adresa sau apasă din nou ca s-o păstrezi.'); }
     var cloud = window.rgSafeUser(name), lower = cloud.toLowerCase(), fu = null;
@@ -103,6 +108,7 @@
   }
 
   async function google() {
+    var reg = $('panel-register'); if (!agreed(reg && reg.classList.contains('active') ? 'reg-tc' : 'login-tc')) return;
     try {
       await fbLoadSDK();
       var fu = (await fbAuth.signInWithPopup(new firebase.auth.GoogleAuthProvider())).user;

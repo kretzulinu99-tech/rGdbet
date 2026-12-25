@@ -57,7 +57,15 @@
       "id": "Q2",
       "domain": "qa",
       "title": "Teste unitare existente rulează",
-      "status": "in_progress"
+      "status": "done",
+      "note": "18 teste unitare trec (AgeCheck +2 pentru parseDate). Teste instrumentate/pe dispozitiv: neexistente."
     }
+  ],
+  "final_release_check": "lintRelease + bundleRelease + assembleRelease: OK (2026-12-25)",
+  "manual_steps_remaining": [
+    "firebase deploy --only firestore:rules,functions (+ functions/.env cu ADMIN_UIDS)",
+    "firebase deploy --only hosting (pagini publice)",
+    "Play Console: Data Safety, content rating, test intern pe telefon real",
+    "Test pe dispozitiv: ecran de consimtamant, grafic 3D, upgrade/plata de test"
   ]
 }

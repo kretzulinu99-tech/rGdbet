@@ -21,4 +21,16 @@ class AgeCheckTest {
         assertFalse(AgeCheck.isPlausible(1900, Calendar.JANUARY, 1, now))
         assertTrue(AgeCheck.isPlausible(1990, Calendar.JUNE, 15, now))
     }
+
+    @org.junit.Test
+    fun parseDate_acceptsRealDates() {
+        org.junit.Assert.assertEquals(Triple(1990, 2, 15), AgeCheck.parseDate("15.03.1990"))
+        org.junit.Assert.assertEquals(Triple(2000, 1, 29), AgeCheck.parseDate("29.02.2000"))
+    }
+
+    @org.junit.Test
+    fun parseDate_rejectsInvalid() {
+        for (bad in listOf("", "31.02.2000", "29.02.2001", "00.01.2000", "10.13.2000", "1.1.99", "15-03-1990", "ab.cd.efgh", "15.03.19900", "15.03"))
+            org.junit.Assert.assertNull(bad, AgeCheck.parseDate(bad))
+    }
 }

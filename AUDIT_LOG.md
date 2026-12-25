@@ -12,3 +12,8 @@
 - B1 OK: BillingManager verificat pe Billing 8.3.0 (PendingPurchasesParams, queryProductDetailsAsync cu ProductDetailsResult, acknowledge, legare obfuscatedAccountId, reconectare cu backoff, recalcul la onResume si la schimbare cont). Debug-unlock doar pe FLAG_DEBUGGABLE.
 - Adaugat Android.getPremiumPrice() + linia „Pret in Google Play pentru contul tau" in pagina de upgrade (transparenta pretului real, nu doar 5 EUR hardcodat).
 - Limita cunoscuta: starea Premium e verificata doar pe client (fara server/RTDN) – acceptabil pentru functii locale (Laborator/Simulator).
+
+## Iteratia 3 (F1, partial)
+- storage.rules: era permisiv (orice utilizator autentificat, inclusiv anonim, putea scrie imagini de 8 MB in chat_images) desi Storage nu e folosit in app -> deny-all.
+- firestore.rules auditat integral: mesaje (participantUids, blocare), friend_requests, blocks, reports (doar create), push_tokens, user_data – corecte.
+- Recomandari minore (neaplicate; firestore.rules trebuie modificat prin subagentul firestore-rules-author): shared_tickets/shared_feed create nu valideaza uid == request.auth.uid; social_shares fara validare de tip/lungime; stats/public poate fi crescut cu +100 de orice cont autentificat.

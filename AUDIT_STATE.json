@@ -24,7 +24,8 @@
       "id": "F1",
       "domain": "firebase",
       "title": "firestore.rules + storage.rules: audit acces, zero-state conturi noi",
-      "status": "in_progress"
+      "status": "in_progress",
+      "note": "storage.rules: deny-all (Storage neutilizat). firestore.rules auditat: ok pe mesaje/blocari/rapoarte/profiluri. Recomandari minore ramase (necesita delegare la subagentul firestore-rules-author): validare uid==auth pe shared_tickets/shared_feed create, schema pe social_shares."
     },
     {
       "id": "F2",

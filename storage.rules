@@ -1,16 +1,10 @@
 rules_version = '2';
 service firebase.storage {
   match /b/{bucket}/o {
-
-    // Imagini de chat: doar userii autentificați pot urca/citi
-    match /chat_images/{cid}/{fileName} {
-      allow read: if request.auth != null;
-      allow write: if request.auth != null
-                   && request.resource.size < 8 * 1024 * 1024   // max 8MB per imagine
-                   && request.resource.contentType.matches('image/.*');
+    // Aplicația nu folosește Cloud Storage: imaginile (avatar, chat) se trimit comprimate direct în Firestore
+    // (vezi firestore.rules). Orice acces este refuzat, ca bucket-ul să nu poată fi folosit ca spațiu gratuit de stocare.
+    match /{allPaths=**} {
+      allow read, write: if false;
     }
-
-    // Orice alt path este refuzat implicit. Aplicația nu folosește Storage pentru avatare:
-    // imaginile (avatar, chat) se trimit comprimate direct în Firestore (vezi firestore.rules).
   }
 }

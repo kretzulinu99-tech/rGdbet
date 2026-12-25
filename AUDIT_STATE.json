@@ -18,13 +18,13 @@
       "id": "B1",
       "domain": "billing",
       "title": "BillingManager compatibil Billing 8.x + flux abonament 5 EUR deblochează Laborator/Simulator",
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "F1",
       "domain": "firebase",
       "title": "firestore.rules + storage.rules: audit acces, zero-state conturi noi",
-      "status": "pending"
+      "status": "in_progress"
     },
     {
       "id": "F2",

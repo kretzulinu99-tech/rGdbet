@@ -628,6 +628,15 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
+        /** Prețul real al abonamentului, cum îl afișează Google Play (moneda utilizatorului, taxe incluse); gol dacă încă nu s-a încărcat. */
+        @JavascriptInterface
+        fun getPremiumPrice(): String {
+            val app = mContext.applicationContext as RgdbetApplication
+            val phase = app.billingManager.premiumDetails.value?.subscriptionOfferDetails?.firstOrNull()
+                ?.pricingPhases?.pricingPhaseList?.lastOrNull()
+            return phase?.formattedPrice ?: ""
+        }
+
         /** Starea reală de Premium: Google Play Billing / Firestore. Build-urile de debug (dezvoltare) rămân deblocate. */
         @JavascriptInterface
         fun isPremiumUser(): Boolean {

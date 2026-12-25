@@ -405,6 +405,7 @@
 
       (test ? '<div class="rg-test">' + t('Mod test: funcțiile PRO sunt deja deblocate pe acest dispozitiv.', 'Test mode: PRO features are already unlocked on this device.') + '</div>' : '') +
       '<div class="rg-terms">' +
+        (function () { var pr = ''; try { pr = (window.Android && Android.getPremiumPrice) ? Android.getPremiumPrice() : ''; } catch (e) {} return pr ? '<b>' + t('Preț în Google Play pentru contul tău: ', 'Price in Google Play for your account: ') + esc(pr) + t(' / lună. ', ' / month. ') + '</b>' : ''; })() +
         t('Abonament lunar de 5 €/lună. Se reînnoiește automat lunar până la anulare. Poți anula oricând din Google Play → Abonamente; accesul rămâne până la sfârșitul perioadei plătite. Prețul final și moneda sunt cele afișate de Google Play. Cifrele din această pagină sunt calculate local din biletele tale și nu reprezintă o garanție de câștig. Rgdbet este un instrument de analiză statistică și simulare, nu o platformă de jocuri de noroc și nu plasează pariuri; destinat persoanelor de 18+ ani.',
           'Monthly subscription at €5/month. Renews automatically each month until cancelled. Cancel anytime in Google Play → Subscriptions; access continues until the end of the paid period. The final price and currency are those shown by Google Play. Figures on this page are computed locally from your tickets and are not a guarantee of winnings. Rgdbet is a statistical analysis and simulation tool, not a gambling platform, and does not place bets; intended for adults aged 18+.') +
       '</div></div>' +

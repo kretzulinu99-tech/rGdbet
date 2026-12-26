@@ -90,15 +90,17 @@ function scris(v) {
 }
 
 const el = (n, text, atr) => { const e = document.createElement(n); if (text) e.textContent = text; for (const k in atr) e.setAttribute(k, atr[k]); return e; };
+/* iconițele vin din același fișier ca în pagină */
+const iconita = n => { const NS = 'http://www.w3.org/2000/svg', s = document.createElementNS(NS, 'svg'), u = document.createElementNS(NS, 'use'); s.setAttribute('class', 'ic'); s.setAttribute('aria-hidden', 'true'); u.setAttribute('href', document.querySelector('.hamb use').getAttribute('href').split('#')[0] + '#' + n); s.append(u); return s; };
 /* axa: unde te afli față de jucătorii care aleg la întâmplare */
 function axa(v) {
   const a = Math.min(v.jos, v.net, 0), b = Math.max(v.sus, v.net, 0), l = b - a || 1, x = y => 1.5 + 97 * (y - a) / l, NS = 'http://www.w3.org/2000/svg';
   const fig = el('figure', '', { class: 'axa' }), s = document.createElementNS(NS, 'svg'); s.setAttribute('role', 'img');
   s.setAttribute('aria-label', `Tu: ${semnat(v.net)}. Nouă din zece jucători la întâmplare termină între ${semnat(v.jos)} și ${semnat(v.sus)}.`);
-  const linie = (x1, x2, y1, y2, w, c) => { const e = document.createElementNS(NS, 'line'); e.setAttribute('x1', x1 + '%'); e.setAttribute('x2', x2 + '%'); e.setAttribute('y1', y1); e.setAttribute('y2', y2); e.style.cssText = `stroke:var(${c});stroke-width:${w}`; s.appendChild(e); };
-  const scrie = (y, t, p, gros) => { const e = document.createElementNS(NS, 'text'), q = x(p); e.setAttribute('x', q + '%'); e.setAttribute('y', y); e.setAttribute('text-anchor', q < 12 ? 'start' : q > 88 ? 'end' : 'middle'); e.textContent = t; e.style.cssText = `fill:var(${gros ? '--cerneala' : '--secundar'});font:${gros ? '700 19px var(--titlu)' : '400 15px var(--text)'}`; s.appendChild(e); };
-  linie(0, 100, 42, 42, 1, '--linie'); linie(x(v.jos), x(v.sus), 42, 42, 8, '--contur'); linie(x(v.mijloc), x(v.mijloc), 34, 50, 3, '--cerneala'); linie(x(0), x(0), 32, 56, 1.5, '--secundar');
-  const p = document.createElementNS(NS, 'circle'); p.setAttribute('cx', x(v.net) + '%'); p.setAttribute('cy', 42); p.setAttribute('r', 9); p.style.cssText = `fill:var(${v.net < 0 ? '--minus' : '--plus'});stroke:var(--fond);stroke-width:2`; s.appendChild(p);
+  const linie = (x1, x2, y1, y2, w, c) => { const e = document.createElementNS(NS, 'line'); e.setAttribute('x1', x1 + '%'); e.setAttribute('x2', x2 + '%'); e.setAttribute('y1', y1); e.setAttribute('y2', y2); e.style.cssText = `stroke:var(${c});stroke-width:${w}`; s.appendChild(e); return e; };
+  const scrie = (y, t, p, gros) => { const e = document.createElementNS(NS, 'text'), q = x(p); e.setAttribute('x', q + '%'); e.setAttribute('y', y); e.setAttribute('text-anchor', q < 12 ? 'start' : q > 88 ? 'end' : 'middle'); e.textContent = t; e.style.cssText = `fill:var(${gros ? '--cerneala' : '--secundar'});font:${gros ? '700 23px' : '600 17px'} var(--text)`; s.appendChild(e); };
+  linie(0, 100, 42, 42, 1, '--linie'); linie(x(v.jos), x(v.sus), 42, 42, 8, '--contur').setAttribute('class', 'banda'); linie(x(v.mijloc), x(v.mijloc), 34, 50, 3, '--cerneala'); linie(x(0), x(0), 32, 56, 1.5, '--secundar');
+  const p = document.createElementNS(NS, 'circle'); p.setAttribute('cx', x(v.net) + '%'); p.setAttribute('cy', 42); p.setAttribute('r', 9); p.setAttribute('class', 'tu'); p.style.cssText = `fill:var(${v.net < 0 ? '--minus' : '--plus'});color:var(${v.net < 0 ? '--minus' : '--plus'});stroke:#fff;stroke-width:2.5`; s.appendChild(p);
   scrie(20, 'tu', v.net, true); scrie(74, 'zero', 0, false);
   const dl = el('dl'); [[semnat(v.net), 'rezultatul tău'], [semnat(v.mijloc), 'jucătorul de la mijloc: jumătate termină sub el'], [`${semnat(v.jos)} … ${semnat(v.sus)}`, 'aici termină nouă din zece jucători, cu mai mult sau mai puțin noroc']].forEach(([t, d]) => dl.append(el('dt', t), el('dd', d)));
   fig.append(el('figcaption', 'Unde te afli față de cineva care ar fi ales la întâmplare, cu aceleași mize și cote. Bara groasă cuprinde nouă din zece jucători.'), s, dl); return fig;
@@ -109,13 +111,13 @@ function arata(v) {
   const u = el('div', '', { class: 'urmeaza' }), baza = f.dataset.baza;
   if (r.ajutor) {
     u.append(el('h3', 'Ce faci în următoarele zece minute'), el('p', 'Sună gratuit, de luni până vineri, între 09:00 și 17:00. În restul timpului, scrie pe chatul de la jocresponsabil.ro, unde răspund psihologi zi și noapte.'));
-    const p = el('p'); p.append(el('a', '0800 800 099', { class: 'telefon', href: 'tel:0800800099' })); u.append(p);
+    const p = el('p'); const nr = el('a', '', { class: 'telefon', href: 'tel:0800800099' }); nr.append(iconita('telefon'), '0800 800 099'); p.append(nr); u.append(p);
     const q = el('p', 'Apoi închide-ți accesul. '); q.append(el('a', 'Pașii pentru autoexcludere și primele 24 de ore', { href: baza + 'cand-te-opresti.html' }), '.'); u.append(q);
   } else {
     u.append(el('h3', 'Ce poți face cu răspunsul')); const l = el('ul'); r.pasi.forEach(x => l.append(el('li', x))); u.append(l);
     const q = el('p'); q.append(el('a', v.cod === 'rar' ? 'Cum îți pui limite pe care să le respecți' : 'Cum te oprești, pas cu pas', { href: baza + (v.cod === 'rar' ? 'bani-si-miza.html' : 'cand-te-opresti.html') }), '.'); u.append(q);
   }
-  out.append(u); out.hidden = false; h.focus({ preventScroll: true }); out.scrollIntoView();
+  out.append(u); out.dataset.fel = v.cod; out.hidden = false;   // culoarea panoului, din site.css h.focus({ preventScroll: true }); out.scrollIntoView();
 }
 
 f.addEventListener('submit', e => { e.preventDefault(); const d = citeste(); if (d) arata(C.verdict(d)); });

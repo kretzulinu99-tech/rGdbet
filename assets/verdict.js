@@ -113,10 +113,10 @@ function arata(v) {
     const chat = el('p', 'Sună gratuit, de luni până vineri, între 09:00 și 17:00. În restul timpului, scrie pe chatul de la '); chat.append(el('a', 'jocresponsabil.ro', { href: 'https://jocresponsabil.ro', target: '_blank', rel: 'noopener', translate: 'no' }), ', unde răspund psihologi zi și noapte.');
     u.append(el('h3', 'Ce faci în următoarele zece minute'), chat);
     const p = el('p'); const nr = el('a', '', { class: 'telefon', href: 'tel:0800800099' }); nr.append(iconita('telefon'), '0800 800 099'); p.append(nr); u.append(p);
-    const q = el('p', 'Apoi închide-ți accesul. '); q.append(el('a', 'Pașii pentru autoexcludere și primele 24 de ore', { href: baza + 'cand-te-opresti.html' }), '.'); u.append(q);
+    const q = el('p', 'Apoi închide-ți accesul. '); q.append(el('a', 'Cererea de autoexcludere la ONJN', { href: 'https://onjn.gov.ro/relatii-publice/autoexcludere/', target: '_blank', rel: 'noopener' }), '.'); u.append(q);
   } else {
     u.append(el('h3', 'Ce poți face cu răspunsul')); const l = el('ul'); r.pasi.forEach(x => l.append(el('li', x))); u.append(l);
-    const q = el('p'); q.append(el('a', v.cod === 'rar' ? 'Cum îți pui limite pe care să le respecți' : 'Cum te oprești, pas cu pas', { href: baza + (v.cod === 'rar' ? 'bani-si-miza.html' : 'cand-te-opresti.html') }), '.'); u.append(q);
+    const q = el('p'); q.append(el('a', 'Cum îți pui limite pe care să le respecți', { href: baza + 'bani-si-miza.html' }), '.'); u.append(q);
   }
   out.append(u); out.dataset.fel = v.cod;   // culoarea panoului, din site.css
   out.hidden = false; h.focus({ preventScroll: true }); out.scrollIntoView();

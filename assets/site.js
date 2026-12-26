@@ -8,7 +8,7 @@ if (/[?&]share=/.test(location.search) && acasa) { location.replace('app/' + loc
 /* secțiunile vechii prime pagini s-au mutat pe pagina aplicației */
 const vechi = { '#ecrane': '#ecrane', '#bilete': '#bilete', '#laborator': '#laborator', '#simulator': '#simulator', '#desktop': '#calculator', '#comunitate': '#comunitate', '#abonament': '#premium' };
 if (acasa && vechi[location.hash]) { location.replace('aplicatia.html' + vechi[location.hash]); return; }
-if (acasa && location.hash === '#responsabil') { location.replace('cand-te-opresti.html'); return; }
+if (acasa && location.hash === '#responsabil') { location.replace('verdict.html'); return; }
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 document.documentElement.classList.add('js');

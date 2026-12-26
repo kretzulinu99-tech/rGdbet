@@ -194,7 +194,7 @@ void main(){vc=c;va=d.w;gl_Position=vec4(((d.xy-uFit.xy)/uFit.z)/uRes*2.-1.,0,1)
 const PF = `#version 300 es
 precision mediump float;in vec3 vc;in float va;out vec4 o;void main(){float a=va*smoothstep(.5,.25,length(gl_PointCoord-.5));o=vec4(vc*a,a);}`;
 
-export async function creeaza(gl, url, loc) {
+export async function creeaza(gl, url, loc, gata = p => p) {
   const r = await fetch(url); if (!r.ok) throw new Error('portar.bin ' + r.status);
   let bin = await r.arrayBuffer(); if (new Uint8Array(bin, 0, 1)[0] === 31) bin = await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
   const { A, M: plase } = despacheteaza(bin), B = A.oase, cadre = A.cadre.map(c => [...c, 0]), KX = loc.x, KZ = loc.z;
@@ -328,8 +328,9 @@ export async function creeaza(gl, url, loc) {
   };
 
   /* ── placa video ── */
-  const prog = (v, f, iesiri) => { const p = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]]) { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); gl.attachShader(p, x); } if (iesiri) gl.transformFeedbackVaryings(p, iesiri, gl.INTERLEAVED_ATTRIBS); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getAttachedShaders(p).map(s => gl.getShaderInfoLog(s)).join('') || gl.getProgramInfoLog(p)); const u = {}; for (let i = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i--;) { const n = gl.getActiveUniform(p, i).name; u[n.replace('[0]', '')] = gl.getUniformLocation(p, n); } return { p, u }; };
-  const PT = prog(VT, FT, ['tw', 'tn', 'ts']), PK = prog(VS, FS), PP = prog(PV, PF);
+  const prog = (v, f, iesiri) => { const p = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]]) { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); gl.attachShader(p, x); } if (iesiri) gl.transformFeedbackVaryings(p, iesiri, gl.INTERLEAVED_ATTRIBS); gl.linkProgram(p); return p; };
+  const uni = async p => { await gata(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getAttachedShaders(p).map(s => gl.getShaderInfoLog(s)).join('') || gl.getProgramInfoLog(p)); const u = {}; for (let i = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i--;) { const n = gl.getActiveUniform(p, i).name; u[n.replace('[0]', '')] = gl.getUniformLocation(p, n); } return { p, u }; };
+  const [PT, PK, PP] = await Promise.all([prog(VT, FT, ['tw', 'tn', 'ts']), prog(VS, FS), prog(PV, PF)].map(uni));   // toate pornesc deodată, în fundal
   /* toate părțile într-un singur rând de vârfuri; părul la urmă, fiindcă se calculează cu grosimea lui */
   const nume = Object.keys(plase).sort((x, y) => (x === 'par') - (y === 'par')), nv = nume.reduce((n, x) => n + plase[x].n, 0), nt = nume.reduce((n, x) => n + plase[x].T.length, 0);
   const aP = new Float32Array(nv * 3), aN = new Int8Array(nv * 4), aI = new Uint8Array(nv * 4), aW = new Uint8Array(nv * 4), aE = new Uint8Array(nv * 2), aT = new Uint16Array(nt), parti = []; let v0 = 0, t0 = 0;

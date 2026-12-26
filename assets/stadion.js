@@ -148,14 +148,17 @@ async function start() {
   const sh = (t, s) => { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); return x; };
   const prog = (v, f) => { const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, v)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, f)); gl.linkProgram(p); return p; };
   const uni = p => { if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getAttachedShaders(p).map(s => gl.getShaderInfoLog(s)).join('') || gl.getProgramInfoLog(p)); const u = {}; for (let i = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i--;) { const a = gl.getActiveUniform(p, i); u[a.name.replace('[0]', '')] = gl.getUniformLocation(p, a.name); } return u; };
+  /* placa video pregătește programele în fundal; cine întreabă prea devreme de ele blochează toată pagina câteva secunde la prima deschidere */
+  const gata = (p => new Promise(r => { const x = gl.getExtension('KHR_parallel_shader_compile'); (function f() { !x || gl.isContextLost() || gl.getProgramParameter(p, x.COMPLETION_STATUS_KHR) ? r(p) : setTimeout(f, 40); })(); }));
   const pm = prog(QUAD, FRAG), ps = prog(QUAD, SKIN), pd = prog(DUST_V, DUST_F);          // compilate în paralel, cât se descarcă imaginile
   let narrow = innerWidth <= 960; const set = narrow ? 'm-' : 'd-';
   const HOME = [0, .118, 0], GOAL = { x: .95, z: -16.5 };
   /* portarul stă în poartă, puțin spre dreapta ca să nu-l acopere mingea; la șut se aruncă după ea, dar nu ajunge: e gol de fiecare dată */
   const [meta, plate, front, data, sky, KP, NP] = await Promise.all([fetch(DIR + 'scena.json' + V).then(r => r.json()), pic(set + 'teren'), pic(set + 'fire'), pic(set + 'date'), pic('cer'),
-    import(DIR + 'portar.js' + V).then(m => m.creeaza(gl, DIR + 'portar.bin' + V, { x: GOAL.x + .9, z: GOAL.z + .25, stanga: GOAL.x - 3.3, dreapta: GOAL.x + 3.3 })).catch(e => (console.warn('[stadion] portar', e && e.message), null)),   // fără el scena merge mai departe
-    import(DIR + 'plasa.js' + V).then(m => m.creeaza(gl, GOAL)).catch(e => (console.warn('[stadion] plasa', e && e.message), null))]);
+    import(DIR + 'portar.js' + V).then(m => m.creeaza(gl, DIR + 'portar.bin' + V, { x: GOAL.x + .9, z: GOAL.z + .25, stanga: GOAL.x - 3.3, dreapta: GOAL.x + 3.3 }, gata)).catch(e => (console.warn('[stadion] portar', e && e.message), null)),   // fără el scena merge mai departe
+    import(DIR + 'plasa.js' + V).then(m => m.creeaza(gl, GOAL, gata)).catch(e => (console.warn('[stadion] plasa', e && e.message), null))]);
   try { await Promise.race([document.fonts.load('700 100px Rajdhani', 'rGdbetĂ'), new Promise(r => setTimeout(r, 1500))]); } catch (e) { /* rămâne fontul de rezervă */ }
+  await Promise.all([pm, ps, pd].map(gata));
   const M = meta[narrow ? 'm' : 'd'], um = uni(pm), us = uni(ps), ud = uni(pd);
   const VAO = gl.createVertexArray(); gl.bindVertexArray(VAO);
 

@@ -6,7 +6,7 @@ layout(location=0)in vec4 p;uniform vec3 uFit;uniform vec2 uRes;uniform float uE
 void main(){float w=.92-p.z,s=1500./w;vec2 q=vec2(p.x*s,(p.y-.17)*s+84.8);a=p.w;gl_Position=vec4(((q-uFit.xy)/uFit.z)/uRes*2.-1.,0,1);}`;
 const FS = `#version 300 es
 precision mediump float;in float a;uniform float uA;out vec4 o;void main(){float k=a*uA;o=vec4(vec3(.80,.86,.96)*k,k);}`;
-export function creeaza(gl, G) {
+export async function creeaza(gl, G, gata = p => p) {
   const L = 7.32, C = .122, NU = Math.round(L / C), SUS = 9, SPATE = 21, NV = SUS + SPATE, W = NU + 1, H = NV + 1, n = W * H, x0 = G.x - L / 2, zs = 1.1, zj = 2.1;
   /* marginea plasei, văzută din lateral: bara → colțul de sus din spate → iarbă */
   const profil = v => v <= SUS ? [2.46 - .16 * v / SUS, -zs * v / SUS] : [2.30 * (1 - (v - SUS) / SPATE), -zs - (zj - zs) * (v - SUS) / SPATE];
@@ -34,7 +34,7 @@ export function creeaza(gl, G) {
   for (let i = 0; i < 40; i++) pas1(null, 6);
   V.fill(0);
   /* desenul */
-  const pr = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, FS]]) { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); gl.attachShader(pr, x); } gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error(gl.getAttachedShaders(pr).map(s => gl.getShaderInfoLog(s)).join('') || gl.getProgramInfoLog(pr));
+  const pr = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, FS]]) { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); gl.attachShader(pr, x); } gl.linkProgram(pr); await gata(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error(gl.getAttachedShaders(pr).map(s => gl.getShaderInfoLog(s)).join('') || gl.getProgramInfoLog(pr));
   const u = x => gl.getUniformLocation(pr, x), U = { fit: u('uFit'), res: u('uRes'), a: u('uA') }, date = new Float32Array((n + lat.length) * 4), vao = gl.createVertexArray(), vb = gl.createBuffer(), idx = new Uint16Array(F.length + lat.length); idx.set(F); for (let i = 0; i < lat.length; i++) { idx[F.length + i] = n + i; date.set([...lat[i], .55], (n + i) * 4); }
   gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferData(gl.ARRAY_BUFFER, date.byteLength, gl.DYNAMIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 0, 0); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW); gl.bindVertexArray(null); gl.bindBuffer(gl.ARRAY_BUFFER, null);
   const tex = gl.createTexture(), fT = gl.createFramebuffer(), fM = gl.createFramebuffer(), rb = gl.createRenderbuffer(), mostre = Math.min(4, gl.getParameter(gl.MAX_SAMPLES)); let w = 0, ht = 0, nou = true, ultim = '';

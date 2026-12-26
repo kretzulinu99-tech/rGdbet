@@ -1220,7 +1220,7 @@ Se deconectează…|Signing out…|Disconnessione…|Cerrando sesión…|Abmeldu
   var C = document.querySelector('.auth-card'); if (!C) return;
   var $ = function (id) { return document.getElementById(id); }, lampa = function (n) { return '<i style="--i:' + n + '"><b></b></i>'; };
   var A = document.createElement('div'); A.className = 'ac'; A.setAttribute('aria-hidden', 'true');
-  A.innerHTML = '<i class="ac-balta"></i><i class="ac-umbra"></i><i class="ac-muchie"></i><i class="ac-canal"><b></b></i><i class="ac-metal"></i>' +
+  A.innerHTML = '<i class="ac-balta"></i><i class="ac-umbra"></i><i class="ac-grosime"></i><i class="ac-muchie"></i><i class="ac-canal"><b></b></i><i class="ac-metal"></i>' +
     '<i class="ac-ecran"></i><i class="ac-aer"><i class="ac-con"></i><i class="ac-con"></i><i class="ac-praf"></i><i class="ac-scan"></i></i>' +
     '<span class="ac-lampi">' + [5, 4, 3, 2, 1].map(lampa).join('') + '<span class="ac-coroana fa-solid fa-crown"></span>' + [1, 2, 3, 4, 5].map(lampa).join('') + '</span>' +
     '<span class="ac-teren"><i class="ac-poarta"></i><i class="ac-drum"><i class="ac-minge"><b></b></i></i></span>';

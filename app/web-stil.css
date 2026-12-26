@@ -4096,3 +4096,29 @@ background:linear-gradient(180deg,rgb(0 0 0 / .5),transparent 45%),linear-gradie
 :root[data-ascuns] .auth-card *,:root[data-stare=cont] .auth-card *{animation-play-state:paused}
 :root[data-fara-efecte] :is(.ac i,.ac b,.auth-btn,.auth-panel),:root[data-fara-efecte] .auth-btn::after{animation:none!important}
 @media (prefers-reduced-motion:reduce){:is(.ac i,.ac b,.auth-panel),.auth-btn::after{animation:none!important}.ac *,.auth-tabs::before,.auth-input-wrap::after{transition:none!important}}
+#auth-screen{perspective:1700px}
+.auth-card{--n2:255 64 200;animation:ac-pluteste3d 7s ease-in-out infinite alternate}
+@keyframes ac-pluteste3d{from{rotate:0 1 0 -2.6deg;translate:0 0}to{rotate:0 1 0 2.6deg;translate:0 -7px}}
+.ac .ac-grosime{inset:0;top:9px;bottom:-9px;clip-path:polygon(0 calc(var(--t) + 10px),var(--t) 10px,calc(50% - 74px) 10px,calc(50% - 60px) 0,calc(50% + 60px) 0,calc(50% + 74px) 10px,calc(100% - var(--t)) 10px,100% calc(var(--t) + 10px),100% calc(100% - var(--t)),calc(100% - var(--t)) 100%,var(--t) 100%,0 calc(100% - var(--t)));background:linear-gradient(180deg,#0a1022,#02050c 70%,rgb(var(--l-c) / .9))}
+.ac .ac-umbra{box-shadow:-10px 0 70px 2px rgb(var(--l-c) / .5),14px 4px 90px 4px rgb(var(--n2) / .26),0 0 16px rgb(var(--l-c) / .7),0 46px 80px 6px rgb(0 0 0 / .85)}
+.ac .ac-balta{background:radial-gradient(closest-side,rgb(var(--l-c) / .6),rgb(var(--n2) / .16) 58%,transparent)}
+.ac .ac-muchie{background:linear-gradient(168deg,#f4fbff 0,#9fb4d0 8%,#3a4350 30%,#20262f 62%,rgb(var(--l-c) / .85) 100%)}
+.ac-ecran::before,.ac-ecran::after{content:"";position:absolute;left:0;right:0;pointer-events:none}
+.ac-ecran::before{bottom:0;height:170px;background:radial-gradient(ellipse 120px 46px at 50% 100%,transparent 0 96%,rgb(var(--l-c) / .4) 97% 99%,transparent 100%),linear-gradient(0deg,rgb(var(--l-c) / .14),transparent)}
+.ac-ecran::after{left:-60%;right:-60%;bottom:0;height:150px;transform-origin:50% 100%;transform:perspective(190px) rotateX(62deg);
+background:repeating-linear-gradient(90deg,rgb(var(--l-c) / .5) 0 1px,transparent 1px 42px),repeating-linear-gradient(0deg,rgb(var(--l-c) / .5) 0 1px,transparent 1px 30px);opacity:.5;animation:ac-grila 2.4s linear infinite}
+@keyframes ac-grila{to{transform:perspective(190px) rotateX(62deg) translateY(30px)}}
+.auth-logo-text{text-shadow:0 0 18px rgb(var(--a) / .55)}
+.auth-logo-crown{text-shadow:0 0 14px rgb(var(--g) / .9),0 0 34px rgb(var(--g) / .55)}
+.auth-tab.active{text-shadow:0 0 6px #fff,0 0 18px rgb(var(--alba))}
+.auth-tabs::before{box-shadow:inset 0 1px 0 rgb(255 255 255 / .7),0 0 14px rgb(var(--alba)),0 0 34px rgb(var(--alba) / .75)}
+.auth-oauth-btn{border-color:rgb(var(--alba) / .75);box-shadow:inset 0 1px 0 rgb(255 255 255 / .3),inset 0 0 18px rgb(var(--alba) / .22),0 3px 0 #04080f,0 0 18px rgb(var(--alba) / .38)}
+.auth-btn{box-shadow:inset 0 1px 0 rgb(255 255 255 / .8),0 3px 0 #5d4200,0 0 22px rgb(var(--g) / .65),0 0 52px rgb(var(--g) / .35)}
+.auth-btn:hover{box-shadow:inset 0 1px 0 #fff,0 3px 0 #5d4200,0 0 30px rgb(var(--g) / .9),0 0 76px rgb(var(--g) / .55)}
+.auth-input-wrap .auth-input{border-color:rgb(var(--alba) / .45)}
+.ac-teren{box-shadow:inset 0 2px 5px rgb(0 0 0 / .85),0 0 14px rgb(var(--w) / .55),0 1px 0 rgb(255 255 255 / .16)}
+.ac .ac-poarta{box-shadow:0 0 8px #fff,0 0 20px rgb(var(--l-c) / .8)}
+.ac .ac-minge{box-shadow:0 3px 4px rgb(0 0 0 / .55),0 0 14px rgb(255 255 255 / .5)}
+@media (prefers-reduced-motion:reduce){.auth-card,.ac-ecran::after{animation:none!important}}
+:root[data-fara-efecte] :is(.auth-card,.ac-ecran::after){animation:none!important}
+:root[data-ascuns] .auth-card,:root[data-stare=cont] .auth-card{animation-play-state:paused}

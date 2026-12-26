@@ -1660,7 +1660,8 @@ function scheduleRender() {
         const sc = document.createElement('script'); sc.src = 'vendor/sport3d.js?v=2';
         const done = ok => { if (!ok) _sport3dState = 'failed'; const q = loadSport3D._q || []; loadSport3D._q = []; q.forEach(f => f(ok)); };
         sc.onload = () => done(!!window.rgSport3D); sc.onerror = () => done(false);
-        document.head.appendChild(sc);
+        if (document.documentElement.dataset.stare !== 'login') document.head.appendChild(sc);
+        else window.addEventListener('rg-stare', function f(e) { if (e.detail === 'login') return; window.removeEventListener('rg-stare', f); document.head.appendChild(sc); });
       }
       function updateSportChart3D(labels, values, colors) {
         const cv = document.getElementById('sportChart'); if (!cv) return false;

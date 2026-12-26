@@ -3,7 +3,7 @@
 'use strict';
 const C = window.RGCalcul; if (!C) return;
 const nf = (x, z) => x.toLocaleString('ro-RO', { minimumFractionDigits: z, maximumFractionDigits: z }), pro = (x, z = 1) => nf(100 * x, z) + '%';
-const cota = t => { const x = parseFloat(String(t).trim().replace(',', '.')); return x > 1 && x <= 10000 ? x : NaN; };
+const cota = t => { const x = parseFloat(C.cifre(t).trim().replace(/[,٫]/, '.')); return x > 1 && x <= 10000 ? x : NaN; };
 
 /* cadranul: șansele fără marjă umplu cercul, iar marja e arcul roșu care trece peste întreg */
 const cadran = (sanse, marja) => {

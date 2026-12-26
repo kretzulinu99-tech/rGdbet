@@ -32,7 +32,7 @@ try { if (JSON.parse(localStorage.getItem('rgd_session') || 'null')) $$('[data-c
   const lasa = () => { raza.classList.remove('da'); if (placa) { placa.style.removeProperty('--ry'); placa.style.removeProperty('--rx'); } if (bilet) { bilet.style.removeProperty('--gx'); bilet.style.removeProperty('--gy'); bilet = null; } };
   const misca = () => {
     cer = 0; if (!pe || !pe.closest) return;
-    const p = pe.closest('.s'); if (p !== panou) { panou = p; if (p) p.append(raza); }
+    const p = pe.closest('.s,.limbi'); if (p !== panou) { panou = p; if (p) p.append(raza); }
     raza.classList.toggle('da', !!p); if (p) { const r = p.getBoundingClientRect(); pata.style.transform = `translate(${Math.round(x - r.left)}px,${Math.round(y - r.top)}px)`; }
     if (linistit.matches) return;
     if (placa && cap.contains(pe)) { const r = placa.parentNode.getBoundingClientRect(), k = v => Math.max(-1, Math.min(1, v)); intoarce(placa, '--ry', '--rx', (15 * k((x - r.left - r.width / 2) / innerWidth * 1.6)).toFixed(1), (-7 * k((y - r.top - r.height / 2) / r.height)).toFixed(1)); }
@@ -62,16 +62,16 @@ addEventListener('hashchange', arata); arata();
 /* verdictul scurt de pe prima pagină: cifrele trec mai departe după „#”, deci nu ajung la server */
 const scurt = $('#scurt'); if (scurt) scurt.addEventListener('submit', e => {
   e.preventDefault(); const q = new URLSearchParams(); for (const c of scurt.elements) if (c.name && c.value.trim()) q.set(c.name, c.value.trim());
-  location.href = scurt.dataset.tinta + '#' + q;
+  location.href = window.RGLimba.adresa(scurt.dataset.tinta) + '#' + q;
 });
 
-/* căutarea din Ajutor: fără diacritice, toate cuvintele trebuie să apară */
+/* căutarea din Ajutor: fără diacritice, toate cuvintele trebuie să apară; pagina tradusă se caută și în limba ei */
 const q = $('#cauta'); if (q) {
   const flat = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''), items = $$('details').map(d => ({ d, t: flat(d.textContent + ' ' + (d.dataset.cuvinte || '')) })), info = $('#gasit');
   let auto = null;   // răspunsul deschis de căutare, nu de cititor
   const run = () => {
     const w = flat(q.value).split(/\s+/).filter(Boolean); let n = 0; if (auto) { auto.open = false; auto = null; }
-    items.forEach(({ d, t }) => { const ok = w.every(x => t.includes(x)); d.hidden = !ok; if (ok) n++; });
+    items.forEach(({ d, t }) => { const tot = window.RGLimba.tradus ? t + ' ' + flat(d.textContent) : t, ok = w.every(x => tot.includes(x)); d.hidden = !ok; if (ok) n++; });
     $$('.s').forEach(s => { if (s.querySelector('details')) s.hidden = !s.querySelector('details:not([hidden])'); });
     if (w.length && n === 1) { auto = items.find(i => !i.d.hidden).d; if (auto.open) auto = null; else auto.open = true; }
     info.textContent = !w.length ? '' : n ? (n === 1 ? 'Un răspuns găsit.' : n + (n > 19 ? ' de' : '') + ' răspunsuri găsite.') : 'Niciun răspuns. Încearcă alt cuvânt sau scrie-ne.';

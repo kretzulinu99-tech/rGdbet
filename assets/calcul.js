@@ -70,6 +70,17 @@ function marja(cote) { var s = cote.reduce(function (a, o) { return a + 1 / o; }
 /* un bilet cu „sel” selecții la aceeași cotă */
 function bilet(sel, cota) { var t = Math.pow(cota, sel); return { cota: t, sansa: Math.min(1, intoarce(sel) / t), inapoi: intoarce(sel) }; }
 
-var api = { COST: COST, FEL: FEL, SEMNE: SEMNE, intoarce: intoarce, binomial: binomial, dinTotaluri: dinTotaluri, dinBilete: dinBilete, semne: semne, verdict: verdict, marja: marja, bilet: bilet };
+/* cifrele scrise cu altă tastatură (arabă, persană, hindi) → 0–9; cifrele stau mereu la rând în Unicode, deci valoarea este distanța până la zero */
+function cifre(t) { return String(t).replace(/[^\x00-\x7f]/g, function (c) { if (!/\p{Nd}/u.test(c)) return c; var k = c.charCodeAt(0), v = 0; while (v < 9 && /\p{Nd}/u.test(String.fromCharCode(k - v - 1))) v++; return v; }); }
+/* „1.250,50”, „1250.5”, „1 250” → număr; gol sau altceva → NaN. punct: limba paginii scrie zecimalele cu punct, deci „2,400” înseamnă două mii patru sute */
+function numar(t, punct) {
+  t = cifre(t).replace(/[\s\u00a0\u202f'’٬]|lei|ron/gi, '').replace(/٫/g, ',');
+  if (punct && /^\d{1,3}(,\d{3})+(\.\d+)?$/.test(t)) t = t.replace(/,/g, '');
+  else if (t.indexOf(',') >= 0) t = t.replace(/\./g, '').replace(',', '.');
+  else if (/^\d{1,3}(\.\d{3})+$/.test(t)) t = t.replace(/\./g, '');
+  return /^\d+(\.\d+)?$/.test(t) ? parseFloat(t) : NaN;
+}
+
+var api = { COST: COST, FEL: FEL, SEMNE: SEMNE, intoarce: intoarce, binomial: binomial, dinTotaluri: dinTotaluri, dinBilete: dinBilete, semne: semne, verdict: verdict, marja: marja, bilet: bilet, cifre: cifre, numar: numar };
 if (typeof module === 'object' && module.exports) module.exports = api; else g.RGCalcul = api;
 })(typeof window === 'undefined' ? globalThis : window);

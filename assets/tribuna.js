@@ -25,7 +25,7 @@ const aprinde = (n, durata) => { ORD.forEach((o, i) => { spre[o] = i < n ? 1 : 0
 
 const nf = x => (x < 0 ? '−' : '') + String(Math.abs(x)).replace(/\B(?=(\d{3})+$)/g, '.'), de = n => n % 100 === 0 || n % 100 > 19 ? ' de ' : ' ';
 const [b1, b2] = cifre.querySelectorAll('b'), [s1] = cifre.querySelectorAll('span');
-const scrie = i => { const [n, plus, med] = TREPTE[i]; b1.textContent = nf(plus); s1.textContent = `din 1.000 ${plus === 1 ? 'este' : 'sunt'} pe plus după ${nf(n)}${de(n)}pariuri`; b2.textContent = nf(med); cursor.setAttribute('aria-valuetext', nf(n) + de(n) + 'pariuri'); };
+const scrie = i => { const [n, plus, med] = TREPTE[i]; b1.textContent = nf(plus); s1.textContent = `din 1.000 de jucători ${plus === 1 ? 'este' : 'sunt'} pe plus după ${nf(n)}${de(n)}pariuri`; b2.textContent = nf(med); cursor.setAttribute('aria-valuetext', nf(n) + de(n) + 'pariuri'); };
 comanda.hidden = false; scrie(+cursor.value);
 cursor.addEventListener('input', () => { scrie(+cursor.value); aprinde(TREPTE[+cursor.value][1], 420); });
 

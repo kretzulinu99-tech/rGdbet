@@ -12,8 +12,8 @@ const bani = x => { const n = Math.round(Math.abs(x)); return n === 1 && unitate
 const semnat = x => (Math.round(x) < 0 ? '−' : Math.round(x) > 0 ? '+' : '') + nf(Math.round(x)) + ' ' + unitate;
 const bilete = n => n === 1 ? 'un bilet' : nf(n) + de(n) + 'bilete';
 const pro = x => nf(100 * x, Math.abs(100 * x) < 10 ? 1 : 0) + '%';
-/* „1.250,50”, „1250.5”, „1 250” → număr; gol → NaN */
-const numar = t => { t = String(t).replace(/[\s\u00a0]|lei|ron/gi, ''); if (!t) return NaN; if (t.includes(',')) t = t.replace(/\./g, '').replace(',', '.'); else if (/^\d{1,3}(\.\d{3})+$/.test(t)) t = t.replace(/\./g, ''); return /^\d+(\.\d+)?$/.test(t) ? parseFloat(t) : NaN; };
+/* în varianta tradusă, cifrele se scriu ca în limba paginii (traducere.js) */
+const numar = t => C.numar(t, (window.RGLimba || {}).punct);
 
 /* ── biletele din aplicația web, dacă există pe acest dispozitiv ── */
 const dinCont = (() => {
@@ -110,14 +110,16 @@ function arata(v) {
   out.replaceChildren(h, ul); if (r.axa) out.append(axa(v));
   const u = el('div', '', { class: 'urmeaza' }), baza = f.dataset.baza;
   if (r.ajutor) {
-    u.append(el('h3', 'Ce faci în următoarele zece minute'), el('p', 'Sună gratuit, de luni până vineri, între 09:00 și 17:00. În restul timpului, scrie pe chatul de la jocresponsabil.ro, unde răspund psihologi zi și noapte.'));
+    const chat = el('p', 'Sună gratuit, de luni până vineri, între 09:00 și 17:00. În restul timpului, scrie pe chatul de la '); chat.append(el('a', 'jocresponsabil.ro', { href: 'https://jocresponsabil.ro', target: '_blank', rel: 'noopener', translate: 'no' }), ', unde răspund psihologi zi și noapte.');
+    u.append(el('h3', 'Ce faci în următoarele zece minute'), chat);
     const p = el('p'); const nr = el('a', '', { class: 'telefon', href: 'tel:0800800099' }); nr.append(iconita('telefon'), '0800 800 099'); p.append(nr); u.append(p);
     const q = el('p', 'Apoi închide-ți accesul. '); q.append(el('a', 'Pașii pentru autoexcludere și primele 24 de ore', { href: baza + 'cand-te-opresti.html' }), '.'); u.append(q);
   } else {
     u.append(el('h3', 'Ce poți face cu răspunsul')); const l = el('ul'); r.pasi.forEach(x => l.append(el('li', x))); u.append(l);
     const q = el('p'); q.append(el('a', v.cod === 'rar' ? 'Cum îți pui limite pe care să le respecți' : 'Cum te oprești, pas cu pas', { href: baza + (v.cod === 'rar' ? 'bani-si-miza.html' : 'cand-te-opresti.html') }), '.'); u.append(q);
   }
-  out.append(u); out.dataset.fel = v.cod; out.hidden = false;   // culoarea panoului, din site.css h.focus({ preventScroll: true }); out.scrollIntoView();
+  out.append(u); out.dataset.fel = v.cod;   // culoarea panoului, din site.css
+  out.hidden = false; h.focus({ preventScroll: true }); out.scrollIntoView();
 }
 
 f.addEventListener('submit', e => { e.preventDefault(); const d = citeste(); if (d) arata(C.verdict(d)); });
@@ -125,7 +127,7 @@ f.addEventListener('reset', () => { out.hidden = true; out.replaceChildren(); Ob
 
 /* cifrele venite de pe prima pagină: le punem în câmpuri și le ștergem din adresă */
 if (location.hash.includes('=')) {
-  const q = new URLSearchParams(location.hash.slice(1)); history.replaceState(null, '', location.pathname);
+  const q = new URLSearchParams(location.hash.slice(1)); history.replaceState(null, '', location.href.split('#')[0]);
   if (dinCont) { camp('sursa').value = 'manual'; arataSursa(); }
   let gata = true; for (const k of ['n', 'mizat', 'primit', 'luni', 'fel']) { const v = q.get(k); if (v === null) { if (k !== 'fel') gata = false; continue; } if (k !== 'fel' || C.FEL[v]) camp(k).value = v; }
   if (gata) { const d = citeste(); if (d) arata(C.verdict(d)); }

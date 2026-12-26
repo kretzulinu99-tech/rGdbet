@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>rGdbet</title>
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://rgdbet-rgd1495.web.app/">
+<noscript><meta http-equiv="refresh" content="0;url=../"></noscript>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#060b16;color:#dbe6f7;font:18px system-ui,sans-serif}a{color:#6fd3ff}</style>
+<script>
+/* scoate aplicația veche salvată în browser, apoi deschide site-ul */
+(async () => {
+  try {
+    if (navigator.serviceWorker) for (const r of await navigator.serviceWorker.getRegistrations()) if (new URL(r.scope).pathname.startsWith('/rGdbet/')) await r.unregister();
+    if (window.caches) for (const k of await caches.keys()) if (/^rgdbet-v/i.test(k)) await caches.delete(k);
+  } catch (e) { /* mergem mai departe */ }
+  location.replace('../');
+})();
+</script>
+</head>
+<body><a href="../">Deschide site-ul rGdbet</a></body>
+</html>

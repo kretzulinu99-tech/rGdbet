@@ -70,8 +70,8 @@
     D.xp = parseInt(localStorage.getItem('rgb_xp'), 10) || 0;
     D.lvl = typeof getUserLevelData === 'function' ? getUserLevelData(D.xp) : { level: 1, progressPct: 0, progressXP: 0, requiredXP: 0, isMax: false };
     D.capital = D.ports.reduce(function (a, p) { return a + Math.max(0, num(p.budget)); }, 0) || 1000;
-    D.ym = new Date().toISOString().slice(0, 7);
-    D.monthN = D.bets.filter(function (b) { return b.date && String(b.date).indexOf(D.ym) === 0; }).length + (typeof window.rgDeletedInMonth === 'function' ? window.rgDeletedInMonth(D.ym) : 0);   // biletele șterse contează la limită
+    D.ym = window.rgZiuaLocala().slice(0, 7);
+    D.monthN = D.bets.filter(function (b) { return window.rgLunaAdaugarii(b) === D.ym; }).length + (typeof window.rgDeletedInMonth === 'function' ? window.rgDeletedInMonth(D.ym) : 0);   // biletele șterse contează la limită
     D.settledN = D.bets.filter(isSettled).length;
     D.demo = D.settledN < MIN_BETS;
     D.src = D.demo ? demoBets() : D.bets;
@@ -246,7 +246,7 @@
       ['fa-dice-d20', t('Simulator Monte Carlo', 'Monte Carlo simulator'), t('scenarii din rata ta de câștig', 'scenarios from your win rate')],
       ['fa-crosshairs', t('Insight-uri personale', 'Personal insights'), t('sport, cote, disciplină, serii', 'sport, odds, discipline, streaks')],
       ['fa-calendar-week', t('Rezumat săptămânal', 'Weekly summary'), t('ultimele 7 zile, pe scurt', 'the last 7 days at a glance')],
-      ['fa-medal', t('Badge Pro în Social', 'Pro badge in Social'), t('te deosebești în clasament', 'stand out in the ranking')],
+      ['fa-medal', t('Badge Pro în Social', 'Pro badge in Social'), t('vizibilă lângă numele tău', 'shown next to your name')],
       ['fa-file-export', t('Export curat', 'Clean export'), t('bilete gata de partajat', 'tickets ready to share')]
     ];
     return '<div class="rg-feat">' + F.map(function (f) {

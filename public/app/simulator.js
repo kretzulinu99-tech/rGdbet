@@ -528,7 +528,7 @@ function buildLabUI() {
             <input id="sim-dispersion" type="number" step="0.5" min="1" max="20" class="lab-stat-input" value="5" />
           </div>
         </div>
-        <div class="sim-toggle-row" style="margin-top:10px;">
+        <div class="sim-toggle-row" style="margin-top:10px">
           <label class="sim-label">Model distribuție goluri:</label>
           <div class="sim-model-tabs">
             <button class="sim-tab active" id="tab-poisson" onclick="simSetModel('poisson')">Poisson</button>
@@ -559,7 +559,7 @@ function buildLabUI() {
             <input id="sim-odds-a" type="number" step="0.01" min="1" class="lab-stat-input" placeholder="3.60" value="3.60" />
           </div>
         </div>
-        <div class="lab-stat-grid" style="margin-top:8px;">
+        <div class="lab-stat-grid" style="margin-top:8px">
           <div class="lab-stat-cell">
             <label class="lab-stat-label">Over 2.5</label>
             <input id="sim-odds-o25" type="number" step="0.01" min="1" class="lab-stat-input" placeholder="1.85" value="1.85" />
@@ -569,7 +569,7 @@ function buildLabUI() {
             <input id="sim-odds-btts" type="number" step="0.01" min="1" class="lab-stat-input" placeholder="1.75" value="1.75" />
           </div>
         </div>
-        <div class="lab-stat-cell" style="margin-top:8px;">
+        <div class="lab-stat-cell" style="margin-top:8px">
           <label class="lab-stat-label"><i class="fa-solid fa-sack-dollar"></i> Miză analiză (RON)</label>
           <input id="sim-stake" type="number" step="1" min="1" class="lab-stat-input" value="50" />
         </div>
@@ -578,11 +578,11 @@ function buildLabUI() {
 
     <button class="sim-run-btn" id="simRunBtn" onclick="runSimulatorUI()">
       <span id="simRunLabel">🚀 RULEAZĂ SIMULAREA (10.000 iterații)</span>
-      <div class="sim-loader" id="simLoader" style="display:none;"></div>
+      <div class="sim-loader" id="simLoader" style="display:none"></div>
     </button>
 
     <!-- ── RESULTS PANEL (dashboard) ── -->
-    <div id="sim-results" style="display:none;">
+    <div id="sim-results" style="display:none">
 
       <!-- λ & xG Summary -->
       <div class="lab-card lab-results-card">
@@ -605,7 +605,7 @@ function buildLabUI() {
       <!-- Goals distribution chart -->
       <div class="lab-card lab-results-card">
         <div class="lab-results-head"><i class="fa-solid fa-chart-column"></i> DISTRIBUȚIE GOLURI (MONTE CARLO)</div>
-        <div style="height:180px; position:relative;">
+        <div style="height:180px;position:relative">
           <canvas id="simGoalChart"></canvas>
         </div>
       </div>
@@ -679,7 +679,7 @@ window.runStrategySim = function() {
   const curr = typeof getCurrency === 'function' ? getCurrency() : 'RON';
 
   if (isNaN(odds) || odds <= 1 || isNaN(bank) || bank <= 0) {
-    resultDiv.innerHTML = `<span style="color:var(--danger); font-family:Rajdhani;">Introdu date valide (Cotă > 1, Bancă > 0).</span>`;
+    resultDiv.innerHTML = `<span style="color:var(--danger);font-family:var(--f-t)">Introdu date valide (Cotă > 1, Bancă > 0).</span>`;
     return;
   }
 
@@ -708,10 +708,10 @@ window.runStrategySim = function() {
   }
 
   resultDiv.innerHTML = `
-    <div style="padding:14px; background:rgba(0, 224, 255, 0.08); border-radius:16px; border:1px solid rgba(0, 224, 255, 0.3); color:#fff; animation: popIn 0.3s ease;">
-      <div style="font-family:Syncopate; font-size:9px; color:var(--nb); margin-bottom:8px; letter-spacing:1px;">REZULTAT CALCUL</div>
-      <div style="font-family:Rajdhani; font-size:16px;">${desc}</div>
-      <p style="font-size:11px; color:var(--text2); margin-top:8px; opacity:0.8; font-family:Rajdhani;">
+    <div style="padding:14px;background:rgb(var(--a) / .08);border-radius:14px;border:1px solid rgb(var(--n) / .2);color:#fff;animation: popIn 0.3s ease">
+      <div style="font-family:var(--f-t);font-size:13px;color:var(--nb);margin-bottom:8px;letter-spacing:normal">REZULTAT CALCUL</div>
+      <div style="font-family:var(--f-t);font-size:15px">${desc}</div>
+      <p style="font-size:13px;color:var(--text2);margin-top:8px;opacity:0.8;font-family:var(--f-t)">
         *Calculat profesional pentru prezervarea bankroll-ului.
       </p>
     </div>`;
@@ -890,7 +890,7 @@ function renderResults(res, params) {
     ${make1x2Card('1', homeName, blend.pHW, analytic.pH, mc.pHW, homeOdds, maxP1x2 === blend.pHW, fairImp[0])}
     ${make1x2Card('X', 'Egal', blend.pD, analytic.pD, mc.pD, drawOdds, maxP1x2 === blend.pD, fairImp[1])}
     ${make1x2Card('2', awayName, blend.pAW, analytic.pA, mc.pAW, awayOdds, maxP1x2 === blend.pAW, fairImp[2])}
-    ${overround > 0 ? `<div class="matrix-note" style="grid-column:1/-1;">Marja pieței: ${(overround * 100).toFixed(1)}% · Edge calculat față de probabilitățile implicite FĂRĂ marjă</div>` : ''}
+    ${overround > 0 ? `<div class="matrix-note" style="grid-column:1/-1">Marja pieței: ${(overround * 100).toFixed(1)}% · Edge calculat față de probabilitățile implicite FĂRĂ marjă</div>` : ''}
   `;
 
   // ── Markets ──
@@ -968,10 +968,10 @@ function mktRow(label, analytic, mc, blend) {
     <div class="mkt-bar-row">
       <div class="mkt-bar-top">
         <span class="mkt-bar-label">${label}</span>
-        <span class="mkt-bar-pct" style="color:${barColor};">${pct(blend)}</span>
+        <span class="mkt-bar-pct" style="color:${barColor}">${pct(blend)}</span>
       </div>
       <div class="mkt-bar-track">
-        <div class="mkt-bar-fill" style="width:${widthPct}%; background:${barColor};"></div>
+        <div class="mkt-bar-fill" style="width:${widthPct}%; background:${barColor}"></div>
       </div>
       <div class="mkt-bar-sub">Model ${pct(analytic)} · MC ${pct(mc)} · Cotă fair <span class="c-gold">${fair}</span></div>
     </div>
@@ -1011,9 +1011,9 @@ function formBar(name, results, index) {
       <div class="form-bar-name">${name}</div>
       <div class="form-pills-display">${pills}</div>
       <div class="form-index-bar">
-        <div class="form-index-fill" style="width:${width}%; background:${color};"></div>
+        <div class="form-index-fill" style="width:${width}%; background:${color}"></div>
       </div>
-      <div class="form-index-val" style="color:${color};">${pct(index)} formă</div>
+      <div class="form-index-val" style="color:${color}">${pct(index)} formă</div>
     </div>
   `;
 }
@@ -1025,9 +1025,8 @@ function renderGoalsChart(dist) {
 
   const labels = ['0', '1', '2', '3', '4', '5', '6+'];
   const colors = dist.map((v, i) => {
-    if (i <= 1) return 'rgba(255,51,102,0.7)';
-    if (i === 2) return 'rgba(255,204,0,0.7)';
-    return 'rgba(0,200,255,0.7)';
+    var ac = getComputedStyle(document.documentElement).getPropertyValue('--a').trim().split(/\s+/).join(',');
+    return 'rgba(' + ac + (v === Math.max.apply(null, dist) ? ',0.95)' : ',0.4)');
   });
 
   window._simGoalChartInst = new Chart(canvas, {
@@ -1038,8 +1037,7 @@ function renderGoalsChart(dist) {
         label: 'Probabilitate goluri totale',
         data: dist.map(v => (v*100).toFixed(2)),
         backgroundColor: colors,
-        borderColor: colors.map(c => c.replace('0.7','1')),
-        borderWidth: 1,
+        borderWidth: 0,
         borderRadius: 6,
       }]
     },
@@ -1049,8 +1047,8 @@ function renderGoalsChart(dist) {
         callbacks: { label: ctx => ctx.parsed.y + '%' }
       }},
       scales: {
-        x: { ticks: { color: '#aabbcc', font: { family: 'Rajdhani', size: 12 } }, grid: { color: 'rgba(255,255,255,0.05)' } },
-        y: { ticks: { color: '#aabbcc', font: { family: 'Rajdhani', size: 11 }, callback: v => v + '%' }, grid: { color: 'rgba(255,255,255,0.05)' } }
+        x: { ticks: { color: '#aabbcc', font: { family: 'Rajdhani', size: 14, weight: 600 } }, grid: { display: false } },
+        y: { ticks: { color: '#aabbcc', font: { family: 'Rajdhani', size: 13, weight: 600 }, maxTicksLimit: 5, callback: v => v + '%' }, grid: { color: 'rgba(255,255,255,0.05)' } }
       }
     }
   });
@@ -1070,9 +1068,9 @@ function renderScoreMatrix(matrix, scoreCounts, homeName, awayName) {
   const cells = top.map(s => {
     const intensity = Math.round((s.p / maxP) * 100);
     const alpha = 0.1 + (s.p / maxP) * 0.55;
-    const color = s.h > s.a ? `rgba(0,200,255,${alpha})` : s.h < s.a ? `rgba(255,51,102,${alpha})` : `rgba(255,204,0,${alpha})`;
+    const color = s.h > s.a ? `rgb(var(--a) / ${alpha})` : s.h < s.a ? `rgb(255 138 82 / ${alpha})` : `rgb(169 187 226 / ${alpha})`;
     return `
-      <div class="matrix-cell" style="background:${color}; border-color:${color.replace(alpha.toFixed(2), '0.6')};">
+      <div class="matrix-cell" style="background:${color}; border-color:${color.replace(alpha.toFixed(2), '0.6')}">
         <div class="mc-score">${s.h} - ${s.a}</div>
         <div class="mc-prob">${pct(s.p)}</div>
         <div class="mc-mc">${pct(s.mc)}</div>
@@ -1152,7 +1150,7 @@ function buildMatchUI() {
     <!-- ── ECHIPA B CARD ── -->
     <div class="lab-card">
       <div class="lab-card-head" onclick="labToggleSection('dssTeamB')">
-        <div class="lab-card-head-left"><i class="fa-solid fa-plane lab-head-ico" style="background:rgba(255,51,102,0.12); color:var(--danger);"></i><span>ECHIPA B (DEPLASARE)</span></div>
+        <div class="lab-card-head-left"><i class="fa-solid fa-plane lab-head-ico" style="background:rgb(var(--l) / .12);color:var(--danger)"></i><span>ECHIPA B (DEPLASARE)</span></div>
         <i class="fa-solid fa-chevron-down lab-chevron" id="lab-chev-dssTeamB"></i>
       </div>
       <div class="lab-card-body" id="lab-body-dssTeamB">
@@ -1207,16 +1205,16 @@ function buildMatchUI() {
         </div>
       </div>
       <button class="dss-btn dss-btn-r1" id="dss_btn_h1" onclick="dssRunHalf(1)">▶ RULEAZĂ REPRIZA 1</button>
-      <button class="dss-btn dss-btn-r2" id="dss_btn_h2" onclick="dssRunHalf(2)" style="display:none;">▶ RULEAZĂ REPRIZA 2</button>
-      <button class="dss-btn dss-btn-rst" id="dss_btn_rst" onclick="dssReset()" style="display:none;">↺ SIMULARE NOUĂ</button>
+      <button class="dss-btn dss-btn-r2" id="dss_btn_h2" onclick="dssRunHalf(2)" style="display:none">▶ RULEAZĂ REPRIZA 2</button>
+      <button class="dss-btn dss-btn-rst" id="dss_btn_rst" onclick="dssReset()" style="display:none">↺ SIMULARE NOUĂ</button>
     </div>
 
     <!-- ── RAPORT CARD ── -->
-    <div class="lab-card lab-results-card" id="dss_report" style="display:none;">
+    <div class="lab-card lab-results-card" id="dss_report" style="display:none">
       <div class="lab-results-head"><i class="fa-solid fa-chart-pie"></i> RAPORT DE ANALIZĂ</div>
       <div class="dss-report-grid">
         <div>
-          <h3 style="font-family:'Syncopate';font-size:9px;color:var(--text2);letter-spacing:1px;margin-bottom:8px;">STATISTICI MECI</h3>
+          <h3 style="font-family:var(--f-t);font-size:13px;color:var(--text2);letter-spacing:normal;margin-bottom:8px">STATISTICI MECI</h3>
           <table class="dss-stat-table">
             <tr><th>Stat</th><th>R1 (A-B)</th><th>R2 (A-B)</th><th>TOT</th></tr>
             <tr><td>⚽ Goluri</td>      <td id="dss_g_h1">-</td><td id="dss_g_h2">-</td><td id="dss_g_tot" class="dss-goal-val">-</td></tr>
@@ -1228,7 +1226,7 @@ function buildMatchUI() {
           </table>
         </div>
         <div>
-          <h3 style="font-family:'Syncopate';font-size:9px;color:var(--text2);letter-spacing:1px;margin-bottom:8px;">PROBABILITĂȚI (COTE)</h3>
+          <h3 style="font-family:var(--f-t);font-size:13px;color:var(--text2);letter-spacing:normal;margin-bottom:8px">PROBABILITĂȚI (COTE)</h3>
           <table class="dss-odds-table">
             <tr><th>Piață</th><th>Prob.</th><th>Cotă</th></tr>
             <tr><td>Victorie A</td><td id="dss_p1">-</td><td class="dss-odds-val" id="dss_o1">-</td></tr>
@@ -1249,7 +1247,7 @@ function buildMatchUI() {
         <div class="dss-modal-title">⏸ PAUZĂ — REPRIZA 1 ÎNCHEIATĂ</div>
         <div class="dss-modal-score" id="dss_modal_score">0 - 0</div>
         <div class="dss-modal-text" id="dss_modal_text"></div>
-        <button class="dss-btn dss-btn-r2" style="margin-top:0;" onclick="dssCloseModal()">▶ CONTINUĂ REPRIZA 2</button>
+        <button class="dss-btn dss-btn-r2" style="margin-top:0" onclick="dssCloseModal()">▶ CONTINUĂ REPRIZA 2</button>
       </div>
     </div>
   `;

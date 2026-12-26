@@ -52,8 +52,6 @@
 .pf2-hud-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; }
 .pf2-xp { font: 700 26px Rajdhani, sans-serif; color: #fff; font-variant-numeric: tabular-nums; text-shadow: 0 0 14px rgba(0,200,255,0.50); text-shadow: 0 0 14px color-mix(in srgb, var(--nb) 50%, transparent);}
 .pf2-xp small { font: 700 9px Syncopate, sans-serif; letter-spacing: 2px; color: var(--nb); margin-left: 5px; }
-.pf2-rank { font: 700 11px Syncopate, sans-serif; letter-spacing: 1px; color: var(--gold); white-space: nowrap; }
-.pf2-rank i { margin-right: 5px; }
 .pf2-seg { display: flex; gap: 3px; }
 .pf2-seg span { flex: 1; height: 10px; border-radius: 2px; background: rgba(255,255,255,.07); transform: skewX(-18deg); }
 .pf2-seg span.on { background: linear-gradient(180deg, var(--nb), rgb(0,204,109)); background: linear-gradient(180deg, var(--nb), color-mix(in srgb, var(--ng) 80%, #000)); box-shadow: 0 0 6px rgba(0,200,255,0.60); box-shadow: 0 0 6px color-mix(in srgb, var(--nb) 60%, transparent);}
@@ -325,16 +323,16 @@ body.app-hidden .pf2-scan, body.app-hidden .pf2-glint, body.app-hidden .pf2-set-
 #page-profile .pf2-toggle > i { display: none; }
 
 /* rândul de verificare: culoare după stare + aură */
+#page-profile .prof-row[hidden] { display: none !important; }      /* „Schimbă parola” nu apare la un cont făcut numai cu Google */
 #page-profile .pf2-srow[data-st="verified"] { --c: #2dffa6; }
-#page-profile .pf2-srow[data-st="self"] { --c: #ffcc00; }
-#page-profile .pf2-srow[data-st="unverified"] { --c: #ff3366; }
+#page-profile .pf2-srow[data-st="unverified"] { --c: #ffcc00; }
 #page-profile .pf2-srow[data-st="local"] { --c: #36e6f2; }
 #page-profile .pf2-srow[data-st="none"] { --c: #8899aa; }
 #page-profile .pf2-srow[data-st="verified"] > div:first-child > i { animation: pf2Aura 2.6s ease-in-out infinite; }
-#page-profile .pf2-srow[data-st="self"] > div:first-child > i, #page-profile .pf2-srow[data-st="unverified"] > div:first-child > i { animation: pf2Warn 1.6s steps(2, end) infinite; }
+#page-profile .pf2-srow[data-st="unverified"] > div:first-child > i { animation: pf2Warn 1.6s steps(2, end) infinite; }
 @keyframes pf2Aura { 0%, 100% { box-shadow: 0 0 10px rgba(45,255,166,.35), inset 0 1px 0 rgba(255,255,255,.18); } 50% { box-shadow: 0 0 24px rgba(45,255,166,.85), inset 0 1px 0 rgba(255,255,255,.18); } }
 @keyframes pf2Warn { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
-#page-profile .pf2-srow[data-st="self"], #page-profile .pf2-srow[data-st="unverified"] { border-color: color-mix(in srgb, var(--c) 55%, transparent) !important; }
+#page-profile .pf2-srow[data-st="unverified"] { border-color: color-mix(in srgb, var(--c) 55%, transparent) !important; }
 
 /* rândul de deconectare */
 #page-profile .pf2-srow.danger { margin-top: 2px !important; background: linear-gradient(100deg, rgba(255,51,102,.16), rgba(255,51,102,.04)) !important; }

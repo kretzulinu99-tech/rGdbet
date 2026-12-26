@@ -6,9 +6,9 @@
 
   window.rgEntitlements = {
     limits: { freeTicketsPerMonth: FREE_TICKETS_PER_MONTH },
-    /* true cât timp premium.js deblochează totul pentru test */
+    /* true numai când totul e deblocat FĂRĂ abonament (build de debug); un abonat primește false */
     isTestUnlock: function () {
-      return typeof window.premiumGetTier === 'function' && window.premiumGetTier() === 'premium';
+      try { return !!(window.Android && typeof window.Android.isTestUnlock === 'function' && window.Android.isTestUnlock()); } catch (e) { return false; }
     },
     can: function (feature) {
       return typeof window.isPremium === 'function' ? window.isPremium() : false;

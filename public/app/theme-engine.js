@@ -157,7 +157,7 @@
   function transitionTo(id) {
     const raw = rawSet();
     if (!raw) return;
-    if (busy || !TT[id] || getLevel() === 'off' || id === currentId()) { raw(id); fxOnTheme(id); return; }
+    { raw(id); fxOnTheme(id); return; }
     busy = true;
     const ov = document.createElement('div');
     ov.id = 'theme-transition';
@@ -195,7 +195,7 @@
   };
   let lastBurst = 0, live = 0;
   document.addEventListener('pointerdown', e => {
-    const id = currentId(), b = BURST[id];
+    const id = currentId(), b = null;
     if (!b || getLevel() === 'off' || live >= 3) return;
     if (!e.target.closest || !e.target.closest('button,.nav-btn,.nav-btn-center,.prof-row,.theme-option-card,.sport-pill,.filter-btn,.star-btn,a')) return;
     const now = Date.now(); if (now - lastBurst < 90) return; lastBurst = now;

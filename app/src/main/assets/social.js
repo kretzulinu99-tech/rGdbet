@@ -121,7 +121,7 @@ function calcUserStats() {
     const s = parseFloat(b.stake || 0), o = parseFloat(b.odds || 1);
     if (b.status === 'win') { wins++; profit += (s * o) - s; }
     else if (b.status === 'loss') { profit -= s; }
-    else if (b.status === 'cashout') { profit += ((b.cashoutAmount || 0) - s); wins++; }
+    else if (b.status === 'cashout') { profit += ((b.cashoutAmount || 0) - s); if (rgCastig(b)) wins++; }
   });
   let portfolios = [];
   try { portfolios = JSON.parse(localStorage.getItem('rgb_portfolios') || '[]'); } catch(e) {}
@@ -137,17 +137,6 @@ window.updateProfileStatsUI = function() {
   if (wEl) wEl.textContent = stats.wr + '%';
   if (tEl) tEl.textContent = stats.total;
 };
-
-function calcGlobalRank(currentUsername, currentXP) {
-  try {
-    const users = typeof rgPublicUsers === 'function' ? rgPublicUsers() : getUsers();
-    const leaderboard = Object.values(users).map(u => ({ username: u.username, xp: u.xp || 0 }));
-    leaderboard.sort((a, b) => b.xp - a.xp);
-    const rankIndex = leaderboard.findIndex(u => u.username && u.username.toLowerCase() === currentUsername.toLowerCase());
-    return { rank: rankIndex !== -1 ? rankIndex + 1 : leaderboard.length + 1, total: Math.max(leaderboard.length, 1) };
-  } catch(e) { return { rank: '?', total: '?' }; }
-}
-
 
 window.buildProfilePage = function() {
   const page = document.getElementById('page-profile'); if (!page) return;
@@ -173,7 +162,6 @@ window.buildProfilePage = function() {
     }
     const joinDate = new Date(userCreated || Date.now()).toLocaleDateString((window.I18N?I18N.locale():'ro-RO'), { year:'numeric', month:'long', day:'numeric' });
 
-    const rankData = calcGlobalRank(user.username, savedXp);
     const currentThemeId = localStorage.getItem('rgb_theme') || 'neon';
 
     // Ensure THEMES is handled correctly
@@ -206,7 +194,6 @@ window.buildProfilePage = function() {
           </div>
           <div style="display:flex; justify-content:space-between; margin-top:15px; font-family:'Syncopate'; font-size:9px; color:rgba(255,255,255,0.6); letter-spacing:1px; font-weight:700;">
             <span>${lvl.isMax ? 'PROGRES: LEVEL MAXIM' : 'PROGRES: ' + lvl.progressXP + ' / ' + lvl.requiredXP + ' XP'}</span>
-            <span style="color:var(--gold); text-shadow: 0 0 10px rgba(255,204,0,0.3);">RANK GLOBAL: #${rankData.rank} / ${rankData.total}</span>
           </div>
         </div>
       </div>
@@ -271,7 +258,7 @@ window.socOpenPostPicker = function() {
   if (!modal || !list) return;
   const bets = JSON.parse(localStorage.getItem('rgb_bets') || '[]').reverse();
   if (bets.length === 0) list.innerHTML = `<div class="soc-empty">Nu ai bilete în istoric.</div>`;
-  else list.innerHTML = bets.map(b => `<label class="soc-pick-item" id="picker-item-${b.id}"><input type="checkbox" class="soc-pick-check" value="${b.id}" onchange="this.parentElement.classList.toggle('selected', this.checked)" /><div class="soc-pick-info"><span class="soc-pick-name">${b.name || 'Bilet'}</span><div class="soc-pick-meta"><span style="color:var(--nb); font-weight:700;">@${parseFloat(b.odds).toFixed(2)}</span></div></div></label>`).join('');
+  else list.innerHTML = bets.map(b => `<label class="soc-pick-item" id="picker-item-${b.id}"><input type="checkbox" class="soc-pick-check" value="${b.id}" onchange="this.parentElement.classList.toggle('selected', this.checked)" /><div class="soc-pick-info"><span class="soc-pick-name">${rgEsc(b.name || 'Bilet')}</span><div class="soc-pick-meta"><span style="color:var(--nb); font-weight:700;">@${parseFloat(b.odds).toFixed(2)}</span></div></div></label>`).join('');
   modal.classList.add('open');
 };
 
@@ -551,86 +538,7 @@ window.socSwitchTab = function(tab) {
   document.getElementById('soc-tab-' + tab)?.classList.add('active');
   document.getElementById('soc-panel-' + tab)?.classList.add('active');
   if (tab === 'feed') socRenderFeed();
-  if (tab === 'rank') socRenderRank();
   if (tab === 'search') socRenderSearch();
-};
-
-window.socRenderRank = async function() {
-  const container = document.getElementById('soc-panel-rank'); if (!container) return;
-  container.innerHTML = `<div style="text-align:center; padding:40px; color:var(--text2); font-family:'Rajdhani';">Se încarcă clasamentul global...</div>`;
-
-  const currentUser = getCurrentUser();
-  let posts = getPosts();
-
-  /* Cloud: top după XP (profiluri publice) + ultimele postări din feed */
-  let cloudUsers = [];
-  if (typeof fbDb !== 'undefined' && fbReady) {
-    try {
-      cloudUsers = typeof rgTopUsers === 'function' ? await rgTopUsers(40) : [];
-      const feedSnap = await fbDb.collection('shared_feed').orderBy('postedAt', 'desc').limit(100).get();
-      const cloudPosts = [];
-      feedSnap.forEach(doc => cloudPosts.push(doc.data()));
-      if (cloudPosts.length > 0) posts = cloudPosts;
-    } catch (e) {
-      log("Cloud rank sync error:", e);
-    }
-  }
-
-  const pub = typeof rgPublicUsers === 'function' ? rgPublicUsers() : {};
-  const leaderData = {};
-  const touch = (name) => {
-    const clean = rgSafeUser(name); if (!clean) return null;
-    const k = clean.toLowerCase();
-    if (!leaderData[k]) { const u = pub[k] || {}; leaderData[k] = { username: clean, avatar: u.avatar || '👤', xp: u.xp || 0, total: 0, wins: 0, wr: 0 }; }
-    return leaderData[k];
-  };
-  Object.keys(pub).forEach(k => touch(pub[k].username));
-  cloudUsers.forEach(u => { const d = touch(u.username); if (d) { d.xp = Math.max(d.xp, u.xp || 0); if (u.avatar && u.avatar !== '👤') d.avatar = u.avatar; } });
-
-  posts.forEach(p => {
-    const d = touch(p.author); if (!d) return;
-    (p.tickets || []).forEach(t => {
-      d.total++;
-      if (t.status === 'win' || t.status === 'cashout') d.wins++;
-    });
-  });
-
-  const ranking = Object.values(leaderData).map(u => {
-    u.wr = u.total > 0 ? Math.round((u.wins / u.total) * 100) : 0;
-    /* câștigurile contează cel mai mult; volumul și XP-ul doar ca departajare (anti-spam de bilete) */
-    u.score = (u.wins * 12) + (Math.min(u.total, 50) * 2) + (u.wr * 2) + (u.xp * 0.05);
-    return u;
-  }).filter(u => u.total > 0 || u.xp > 0);
-
-  ranking.sort((a, b) => b.score - a.score);
-  const top10 = ranking.slice(0, 10);
-
-  if (top10.length === 0) {
-    container.innerHTML = `<div class="soc-empty" style="padding:40px; text-align:center; opacity:0.5;">Niciun date în clasament momentan. Fii primul care postează un bilet în feed!</div>`;
-    return;
-  }
-
-  let html = `<div class="rank-list" style="padding:10px 16px 80px;"><div style="margin-bottom:20px; font-size:18px; color:#fff; text-shadow: 0 0 15px var(--nb), 0 0 30px var(--nb); text-align:center; font-family:'Syncopate'; font-weight:800; letter-spacing:2px;">TOP 10 ELITE ANALYSTS</div>`;
-
-  top10.forEach((u, idx) => {
-    const isMe = currentUser && rgSafeUser(u.username).toLowerCase() === rgSafeUser(currentUser.username).toLowerCase();
-    const medal = idx === 0 ? '👑' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx+1}`;
-    html += `
-      <div class="rank-card" style="display:flex; align-items:center; gap:12px; background:rgba(255,255,255,0.03); border:1px solid ${isMe ? 'var(--nb)' : 'rgba(255,255,255,0.07)'}; border-radius:18px; padding:12px; margin-bottom:10px; cursor:pointer;" onclick="viewUserProfile('${u.username}')">
-        <div style="width:30px; font-weight:800; text-align:center; color:var(--gold);">${medal}</div>
-        <div class="rank-avatar" style="width:40px; height:40px;">${renderAvatarContent(u.avatar)}</div>
-        <div style="flex:1;">
-          <div style="font-weight:700; font-size:14px; color:#fff;">@${rgEsc(u.username)} ${getVerificationBadge(u.username)}</div>
-          <div style="font-size:10px; opacity:0.5; font-family:'Syncopate';">${u.total} BILETE · ${u.xp} XP</div>
-        </div>
-        <div style="text-align:right;">
-          <div style="font-size:16px; font-weight:800; color:var(--ng);">${u.wr}%</div>
-          <div style="font-size:8px; opacity:0.4; font-family:'Syncopate';">WIN RATE</div>
-        </div>
-      </div>`;
-  });
-
-  container.innerHTML = html + `</div>`;
 };
 
 function socRenderSearch() {
@@ -663,7 +571,7 @@ window.socPerformSearch = function(query) {
 window.buildSocialPage = function() {
   const page = document.getElementById('page-social'); if (!page) return;
   const user = getCurrentUser();
-  page.innerHTML = `<div class="soc-action-bar"><button class="soc-tab active" id="soc-tab-feed" onclick="socSwitchTab('feed')"><i class="fa-solid fa-fire"></i> FEED</button><button class="soc-tab" id="soc-tab-rank" onclick="socSwitchTab('rank')"><i class="fa-solid fa-trophy"></i> RANK</button><button class="soc-tab" id="soc-tab-search" onclick="socSwitchTab('search')"><i class="fa-solid fa-magnifying-glass"></i> CAUTĂ</button></div><div id="soc-panel-feed" class="soc-panel active">${user ? `<div style="padding:12px 16px 5px;"><button class="soc-post-btn" onclick="socOpenPostPicker()" style="width:100%; height:46px; background:linear-gradient(90deg, var(--nb), #fff); color:#000; border-radius:14px; font-weight:800; font-family:'Syncopate'; font-size:10px; letter-spacing:1px; border:none; box-shadow: 0 4px 15px rgba(0, 200, 255, 0.3);"><i class="fa-solid fa-plus-circle"></i> CREAZĂ O POSTARE</button></div>` : ''}<div id="soc-feed-list"></div></div><div id="soc-panel-rank" class="soc-panel"></div><div id="soc-panel-search" class="soc-panel"></div><div class="prof-avatar-modal" id="socPickModal"><div class="prof-avatar-box"><div class="prof-edit-title">ALEGE BILETELE</div><div id="socPickList"></div><div class="prof-edit-actions"><button onclick="document.getElementById('socPickModal').classList.remove('open')">ANULEAZĂ</button><button onclick="socConfirmPost()">POSTEAZĂ</button></div></div></div>`;
+  page.innerHTML = `<div class="soc-action-bar"><button class="soc-tab active" id="soc-tab-feed" onclick="socSwitchTab('feed')"><i class="fa-solid fa-fire"></i> FEED</button><button class="soc-tab" id="soc-tab-search" onclick="socSwitchTab('search')"><i class="fa-solid fa-magnifying-glass"></i> CAUTĂ</button></div><div id="soc-panel-feed" class="soc-panel active">${user ? `<div style="padding:12px 16px 5px;"><button class="soc-post-btn" onclick="socOpenPostPicker()" style="width:100%; height:46px; background:linear-gradient(90deg, var(--nb), #fff); color:#000; border-radius:14px; font-weight:800; font-family:'Syncopate'; font-size:10px; letter-spacing:1px; border:none; box-shadow: 0 4px 15px rgba(0, 200, 255, 0.3);"><i class="fa-solid fa-plus-circle"></i> CREAZĂ O POSTARE</button></div>` : ''}<div id="soc-feed-list"></div></div><div id="soc-panel-search" class="soc-panel"></div><div class="prof-avatar-modal" id="socPickModal"><div class="prof-avatar-box"><div class="prof-edit-title">ALEGE BILETELE</div><div id="socPickList"></div><div class="prof-edit-actions"><button onclick="document.getElementById('socPickModal').classList.remove('open')">ANULEAZĂ</button><button onclick="socConfirmPost()">POSTEAZĂ</button></div></div></div>`;
   socRenderFeed();
 };
 

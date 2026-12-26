@@ -16,6 +16,8 @@ class SplashActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // „Deschide aplicația” de pe pagina de cont a site-ului: dacă aplicația e deja deschisă, revine exact unde era
+        if (intent?.action == Intent.ACTION_VIEW && !isTaskRoot) { finish(); return }
         // vârsta și termenii, înainte de orice autentificare
         if (!Consent.isGiven(this)) { startActivity(Intent(this, ConsentActivity::class.java)); finish(); return }
         val authManager = (application as RgdbetApplication).authManager
@@ -27,7 +29,7 @@ class SplashActivity : AppCompatActivity() {
                 authManager.authState.first { it !is AuthState.Loading }
             }
 
-            Log.d("SplashActivity", "State received: $state")
+            Log.d("SplashActivity", "State received: ${state?.javaClass?.simpleName}")     // fără adresa de email în jurnal
 
             val next = if (state is AuthState.SignedIn) {
                 authManager.homeIntent(this@SplashActivity)

@@ -5,8 +5,8 @@
 'use strict';
 
 const NOTIF_CONFIG = {
-  icon: 'https://cdn-icons-png.flaticon.com/512/5971/5971593.png',
-  badge: 'https://cdn-icons-png.flaticon.com/512/5971/5971593.png'
+  icon: '../assets/icon-192.png?v=0dee1c4778',
+  badge: '../assets/icon-192.png?v=0dee1c4778'
 };
 
 /* În aplicația Android pagina rulează din file:///android_asset: acolo nu există Notification API

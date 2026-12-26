@@ -355,46 +355,46 @@ window.authOpenEditModal = function(type) {
   const user    = session ? users[session.username.toLowerCase()] : null;
   if (!user) return;
 
-  const inputStyle = `style="width:100%;background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:12px;padding:11px 14px;font-family:'Rajdhani',sans-serif;font-size:15px;color:var(--text);outline:none;box-sizing:border-box;"`;
+  const inputStyle = `style="width:100%;background:rgb(var(--n) / .05);border:1px solid var(--border);border-radius:10px;padding:11px 14px;font-family:var(--f-t);font-size:15px;color:var(--text);outline:none;box-sizing:border-box"`;
 
   if (type === 'username') {
     titleEl.textContent = 'SCHIMBĂ USERNAME';
     bodyEl.innerHTML = `
       <div class="auth-field">
-        <label style="font-family:'Syncopate',sans-serif;font-size:8px;color:var(--text2);letter-spacing:1.5px;display:block;margin-bottom:6px;">NOU USERNAME</label>
+        <label style="font-family:var(--f-t);font-size:13px;color:var(--text2);letter-spacing:normal;display:block;margin-bottom:6px">NOU USERNAME</label>
         <input id="edit-input-1" type="text" value="${user.username}" ${inputStyle} placeholder="min. 3 caractere"/>
       </div>`;
   } else if (type === 'email') {
     titleEl.textContent = 'SCHIMBĂ EMAIL';
     bodyEl.innerHTML = `
       <div class="auth-field">
-        <label style="font-family:'Syncopate',sans-serif;font-size:8px;color:var(--text2);letter-spacing:1.5px;display:block;margin-bottom:6px;">NOU EMAIL</label>
+        <label style="font-family:var(--f-t);font-size:13px;color:var(--text2);letter-spacing:normal;display:block;margin-bottom:6px">NOU EMAIL</label>
         <input id="edit-input-1" type="email" value="${user.email}" ${inputStyle} placeholder="adresa@email.com"/>
       </div>`;
   } else if (type === 'password') {
     titleEl.textContent = 'SCHIMBĂ PAROLA';
     bodyEl.innerHTML = `
-      <div class="auth-field" style="margin-bottom:10px;">
-        <label style="font-family:'Syncopate',sans-serif;font-size:8px;color:var(--text2);letter-spacing:1.5px;display:block;margin-bottom:6px;">PAROLA ACTUALĂ</label>
+      <div class="auth-field" style="margin-bottom:10px">
+        <label style="font-family:var(--f-t);font-size:13px;color:var(--text2);letter-spacing:normal;display:block;margin-bottom:6px">PAROLA ACTUALĂ</label>
         <input id="edit-input-0" type="password" ${inputStyle} placeholder="••••••••"/>
       </div>
-      <div class="auth-field" style="margin-bottom:10px;">
-        <label style="font-family:'Syncopate',sans-serif;font-size:8px;color:var(--text2);letter-spacing:1.5px;display:block;margin-bottom:6px;">PAROLA NOUĂ</label>
+      <div class="auth-field" style="margin-bottom:10px">
+        <label style="font-family:var(--f-t);font-size:13px;color:var(--text2);letter-spacing:normal;display:block;margin-bottom:6px">PAROLA NOUĂ</label>
         <input id="edit-input-1" type="password" ${inputStyle} placeholder="min. 6 caractere"/>
       </div>
       <div class="auth-field">
-        <label style="font-family:'Syncopate',sans-serif;font-size:8px;color:var(--text2);letter-spacing:1.5px;display:block;margin-bottom:6px;">CONFIRMĂ PAROLA NOUĂ</label>
+        <label style="font-family:var(--f-t);font-size:13px;color:var(--text2);letter-spacing:normal;display:block;margin-bottom:6px">CONFIRMĂ PAROLA NOUĂ</label>
         <input id="edit-input-2" type="password" ${inputStyle} placeholder="repetă parola"/>
       </div>`;
   } else if (type === 'avatar') {
     titleEl.textContent = 'AVATAR';
     bodyEl.innerHTML = `
-      <p style="font-family:'Rajdhani',sans-serif;color:var(--text2);font-size:13px;text-align:center;margin-bottom:14px;">
+      <p style="font-family:var(--f-t);color:var(--text2);font-size:13px;text-align:center;margin-bottom:14px">
         Avatarul este generat automat din inițialele numelui tău.<br>
-        <span style="color:var(--text2);font-size:11px;">Suport pentru avatare personalizate — în curând.</span>
+        <span style="color:var(--text2);font-size:13px">Suport pentru avatare personalizate — în curând.</span>
       </p>
-      <div style="display:flex;justify-content:center;">
-        <div style="width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,var(--nb),var(--np));display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:700;color:#fff;font-family:'Syncopate',sans-serif;">
+      <div style="display:flex;justify-content:center">
+        <div style="width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,var(--nb),var(--np));display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:700;color:#fff;font-family:var(--f-t)">
           ${user.username.substring(0,2).toUpperCase()}
         </div>
       </div>`;

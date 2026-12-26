@@ -1,0 +1,77 @@
+/* calendar.css — calendarul profitului, în stilul graficului: sticlă semi-transparentă, muchii de lumină, podea în perspectivă.
+   Cifra zilei e verde la profit și roșie la pierdere; perdeaua de raze din zi e cu atât mai înaltă cu cât suma e mai mare.
+   Luminile care se mișcă sunt în js/calendar-neon.js (numai transform și opacitate).
+   Atenție: în plăcile zilelor, --n e numărul de ordine pus de aplicație, nu culoarea din tokens.css. */
+#profit-calendar-section{padding-bottom:18px}
+#profit-calendar-section.lum{background:var(--m1),var(--podea) 50% 100%/100% 190px no-repeat,radial-gradient(70% 44% at 50% 100%,rgb(var(--alba) / .22),transparent),var(--sticla)}
+
+/* ── totalul lunii, luna și săgețile ── */
+.cal-total{margin-left:auto;padding:5px 12px;border:1px solid rgb(var(--w) / .6);border-radius:10px;background:linear-gradient(180deg,rgb(var(--alb) / .12),transparent 70%),rgb(var(--k2) / .9);box-shadow:0 0 18px rgb(var(--w) / .34),inset 0 0 10px rgb(var(--w) / .18);color:var(--w-hex);font:700 22px/1.1 var(--f-t);font-variant-numeric:tabular-nums;text-shadow:0 0 12px rgb(var(--w) / .75)}
+.cal-total.neg{border-color:rgb(var(--l) / .6);box-shadow:0 0 18px rgb(var(--l) / .34),inset 0 0 10px rgb(var(--l) / .18);color:var(--l-hex);text-shadow:0 0 12px rgb(var(--l) / .75)}
+.cal-total:empty{display:none}
+.cal-header{display:flex;align-items:center;justify-content:space-between;margin:0 0 12px;padding:6px;border:1px solid rgb(var(--alba) / .28);border-radius:14px;background:rgb(var(--k) / .45);box-shadow:inset 0 0 14px rgb(var(--alba) / .14)}
+@layer fort{#cal-month-year{color:#fff!important;font:600 18px/1 var(--f-t)!important}}
+#profit-calendar-section #cal-month-year{text-shadow:0 0 14px rgb(var(--alba) / .95),0 0 3px rgb(var(--alb) / .5)}
+#profit-calendar-section .cal-nav-btn{display:grid;place-items:center;width:36px;height:36px;padding:0;border:1px solid rgb(var(--alba) / .65);border-radius:50%;background:radial-gradient(closest-side,rgb(var(--alba) / .32),rgb(var(--k2) / .85));box-shadow:0 0 12px rgb(var(--alba) / .38),inset 0 0 8px rgb(var(--alba) / .34);color:#fff;font-size:14px}
+#profit-calendar-section .cal-nav-btn:hover{border-color:rgb(var(--alb) / .95);box-shadow:0 0 20px rgb(var(--alba) / .65),inset 0 0 10px rgb(var(--alba) / .5)}
+#profit-calendar-section .cal-weekdays{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:9px;padding-bottom:7px;font:600 14px/1 var(--f-t);text-align:center;color:var(--sters);background:linear-gradient(90deg,transparent,rgb(var(--alba) / .75) 22%,rgb(var(--alb) / .95) 50%,rgb(var(--alba) / .75) 78%,transparent) 0 100%/100% 1px no-repeat}
+
+/* ── zilele ── */
+.cal-scena{position:relative}
+.cal-grid{position:relative;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none}
+:is(.cal-grid,#profit-calendar-section)::before,:is(.cal-grid,#profit-calendar-section)::after{content:none}
+.cal-cell{position:relative;isolation:isolate;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;height:52px;margin:0;padding:0;border:1px solid rgb(var(--alba) / .22);border-radius:10px;background:linear-gradient(160deg,rgb(var(--alb) / .09),rgb(var(--alba) / .035) 45%,transparent),rgb(var(--k) / .4);color:rgb(var(--alb) / .7);font:700 17px/1 var(--f-t);font-variant-numeric:tabular-nums;transition:transform .22s var(--iese),box-shadow .18s,border-color .18s}
+#profit-calendar-section .cal-cell.empty{border-color:transparent;background:none;box-shadow:none}
+/* zi cu rezultat: tub de lumină jos și perdea de raze */
+#profit-calendar-section .cal-cell:is(.cal-profit,.cal-loss){--cz:var(--w);--h:calc(38% + var(--i,.5) * 56%);border-color:rgb(var(--cz) / .78);color:rgb(var(--cz));text-shadow:0 1px 2px rgb(var(--k)),0 0 10px rgb(var(--cz) / .9);box-shadow:inset 0 0 11px rgb(var(--cz) / .3),0 0 12px rgb(var(--cz) / .4);
+  background:linear-gradient(90deg,transparent,rgb(var(--cz)) 22%,rgb(var(--alb)) 50%,rgb(var(--cz)) 78%,transparent) 50% 100%/100% 2px no-repeat,linear-gradient(transparent,rgb(var(--k) / .25) 62%,transparent) 0 100%/100% var(--h) no-repeat,repeating-linear-gradient(90deg,rgb(var(--cz) / .2) 0 1.5px,transparent 1.5px 5px) 50% 100%/calc(100% - 6px) var(--h) no-repeat,linear-gradient(transparent,rgb(var(--cz) / .1) 40%,rgb(var(--cz) / .36)) 0 100%/100% var(--h) no-repeat,rgb(var(--k) / .58)}
+#profit-calendar-section .cal-cell.cal-loss{--cz:var(--l)}
+#profit-calendar-section .cal-cell.cal-neutral{border-color:rgb(var(--alba) / .6);color:#fff;box-shadow:inset 0 0 10px rgb(var(--alba) / .28)}
+.cal-cell .cal-val{margin:0;font:700 13px/1 var(--f-t);color:inherit;opacity:1}
+/* cea mai bună zi are inel auriu, cea mai slabă inel roșu */
+#profit-calendar-section .cal-cell.cal-best{border-color:rgb(var(--g) / .9)}
+#profit-calendar-section .cal-cell:is(.cal-best,.cal-worst)::before{content:"";position:absolute;inset:-4px;border:1.5px solid rgb(var(--g));border-radius:13px;box-shadow:0 0 12px rgb(var(--g) / .75);pointer-events:none;animation:cal-inel 1.8s ease-in-out infinite alternate}
+#profit-calendar-section .cal-cell.cal-worst::before{border-color:rgb(var(--l));box-shadow:0 0 12px rgb(var(--l) / .75)}
+#profit-calendar-section .cal-cell.cal-best::after{content:"★";position:absolute;top:-8px;right:-4px;font-size:12px;color:rgb(var(--g));text-shadow:0 0 8px rgb(var(--g))}
+/* azi: farul de la capătul curbei */
+#profit-calendar-section .cal-cell.cal-today{z-index:1;border-color:rgb(var(--alb));outline:1.5px solid rgb(var(--alb) / .85);outline-offset:2px}
+#profit-calendar-section .cal-cell.cal-today:not(.cal-best,.cal-worst)::before{content:none}
+#profit-calendar-section .cal-cell.cal-today:not(.cal-profit,.cal-loss){color:#fff;text-shadow:0 0 10px rgb(var(--alb))}
+.cal-far{position:absolute;left:50%;top:50%;z-index:-1;width:116px;height:116px;margin:-58px 0 0 -58px;border-radius:50%;pointer-events:none;background:linear-gradient(90deg,transparent,rgb(var(--alb) / .8) 50%,transparent) 50% 50%/100% 1.5px no-repeat,linear-gradient(transparent,rgb(var(--alb) / .65) 50%,transparent) 50% 50%/1.5px 74% no-repeat,radial-gradient(closest-side,rgb(var(--alb) / .42),rgb(var(--alba) / .26) 34%,rgb(var(--alba) / .06) 62%,transparent);animation:cal-far 2s ease-in-out infinite alternate}
+/* sub mouse și la tastatură */
+#profit-calendar-section .cal-cell:not(.empty):hover{border-color:rgb(var(--alb) / .6)}
+#profit-calendar-section .cal-cell.cal-are{cursor:pointer;outline-offset:2px}
+#profit-calendar-section .cal-cell.cal-are:is(:hover,:focus-visible){z-index:3;border-color:rgb(var(--alb));box-shadow:inset 0 0 14px rgb(var(--cz,var(--alba)) / .55),0 0 22px rgb(var(--cz,var(--alba)) / .85)}
+#profit-calendar-section .cal-cell.cal-are:focus-visible{outline:2px solid rgb(var(--alb))}
+
+/* ── luminile care se mișcă ── */
+.cal-fx{position:absolute;inset:0;z-index:2;pointer-events:none}
+.cal-fx>i{position:absolute;left:0;top:0;display:block;border-radius:50%;opacity:0}
+.cal-fx>.cal-cometa{width:calc(78px * var(--m,1));height:calc(78px * var(--m,1));margin:calc(-39px * var(--m,1)) 0 0 calc(-39px * var(--m,1));background:linear-gradient(90deg,transparent,rgb(var(--alb) / .85) 50%,transparent) 50% 50%/100% 1.5px no-repeat,radial-gradient(closest-side,rgb(255 255 255 / .92),rgb(var(--alb) / .62) 13%,rgb(var(--alba) / .4) 36%,rgb(var(--alba) / .1) 66%,transparent)}
+.cal-fx>.cal-unda{width:150px;height:58px;margin:-29px 0 0 -75px;border:1.5px solid rgb(var(--alb) / .95);box-shadow:0 0 14px rgb(var(--alba) / .85),inset 0 0 14px rgb(var(--alba) / .5)}
+.cal-fulger{position:absolute;inset:-5px;z-index:-1;border-radius:14px;opacity:0;pointer-events:none;background:radial-gradient(closest-side,rgb(var(--alb) / .7),rgb(var(--cz,var(--alba)) / .55) 55%,transparent)}
+
+/* ── intrarea: zilele se aprind în ordine, cum se scrie curba ── */
+.cal-intra .cal-cell:not(.empty){animation:cal-aprinde .55s var(--iese) both;animation-delay:calc(var(--n,0) * 24ms)}
+@keyframes cal-aprinde{from{opacity:0;translate:0 10px;scale:.72}to{opacity:1;translate:0 0;scale:1}}
+@keyframes cal-far{from{opacity:.45;transform:scale(.72)}to{opacity:1;transform:scale(1.06)}}
+@keyframes cal-inel{from{opacity:.45}to{opacity:1}}
+
+/* ── firul de lumină și caseta cu valorile zilei ── */
+.cal-mira{position:absolute;left:0;top:0;z-index:2;display:block;border-radius:10px;pointer-events:none;opacity:0;background:linear-gradient(90deg,transparent,rgb(var(--alb) / .9) 50%,transparent) 50% 0/1.5px 100% no-repeat,linear-gradient(transparent,rgb(var(--alba) / .28))}
+.cal-info{position:absolute;left:0;top:0;z-index:5;display:grid;gap:5px;min-width:170px;padding:11px 14px 12px;border:1px solid rgb(var(--alba) / .55);border-radius:12px;pointer-events:none;opacity:0;background:linear-gradient(90deg,rgb(var(--alb) / .95),rgb(var(--alba) / .5) 60%,transparent) 0 0/100% 1.5px no-repeat,linear-gradient(155deg,rgb(var(--alb) / .14),rgb(var(--alba) / .06) 42%,transparent 72%),rgb(var(--k2) / .96);box-shadow:0 0 28px rgb(var(--alba) / .34),0 12px 28px rgb(0 0 0 / .5);transition:opacity .15s}
+.cal-info p{display:flex;justify-content:space-between;align-items:baseline;gap:20px;margin:0;white-space:nowrap}
+.cal-info span{font:500 14px/1.35 var(--f-x);color:var(--sters)}
+.cal-info b{font:700 18px/1.2 var(--f-t);font-variant-numeric:tabular-nums;color:#fff}
+.cal-info.sus .cal-suma b{color:var(--w-hex);text-shadow:0 0 10px rgb(var(--w) / .7)}
+.cal-info.jos .cal-suma b{color:var(--l-hex);text-shadow:0 0 10px rgb(var(--l) / .7)}
+.cal-arata :is(.cal-mira,.cal-info){opacity:1}
+
+/* înclinarea cardului după mouse: straturile de deasupra urcă odată cu zilele */
+#profit-calendar-section.in-miscare .cal-scena{transform-style:preserve-3d}
+#profit-calendar-section.in-miscare :is(.cal-fx,.cal-mira){transform:translateZ(22px)}
+#profit-calendar-section.in-miscare .cal-info{transform:translateZ(44px)}
+
+:root[data-fara-efecte] #profit-calendar-section .cal-far,:root[data-fara-efecte] #profit-calendar-section .cal-cell::before{animation:none}
+@media (prefers-reduced-motion:reduce){#profit-calendar-section .cal-cell,#profit-calendar-section .cal-far,#profit-calendar-section .cal-cell::before{animation:none!important}}
+@media (max-width:640px){.cal-cell{height:48px;font-size:16px}.cal-grid,#profit-calendar-section .cal-weekdays{gap:5px}.cal-cell .cal-val{font-size:12px}.cal-total{font-size:19px}}

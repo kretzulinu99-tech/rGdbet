@@ -1,0 +1,160 @@
+/* ferestre.css — dialoguri, foi, mesaje scurte, verificarea vârstei: același panou de sticlă, un singur loc de închidere */
+.modal-overlay,.share-modal-overlay,.sf-sheet,.dss-modal,.prof-avatar-modal,.soc-pick-modal,.msg-actions,#msg-actions,#rg-verify-modal,#rg-id-modal,.age-gate-overlay,.streak-overlay{position:fixed;inset:0;align-items:center;justify-content:center;padding:20px;border:0;background:rgb(3 7 18 / .78);transition:none}
+@layer fort{
+  :is(#rg-verify-modal,#rg-id-modal,.modal-overlay,.share-modal-overlay,.sf-sheet,.dss-modal){background:rgb(3 7 18 / .78)!important;backdrop-filter:none!important}
+  :is(#rg-verify-modal,#rg-id-modal)>div{width:100%!important;max-width:430px!important;padding:26px 28px 24px!important;border:1px solid var(--muchie)!important;border-radius:20px!important;background:linear-gradient(180deg,rgb(var(--n) / .10),rgb(var(--n) / .02) 42%),rgb(var(--k2))!important;box-shadow:inset 0 1px 0 var(--lumina),0 34px 90px rgb(0 0 0 / .6)!important;font:500 15px/1.55 var(--f-x)!important;text-align:left!important}
+  :is(#rg-verify-modal,#rg-id-modal)>div>i:first-child,#rg-id-modal>div>div:first-child{display:none!important}
+  #rg-verify-modal>div>div:nth-child(2),#rg-id-modal>div>div:nth-child(2){margin:0 0 8px!important;font:700 26px/1.15 var(--f-t)!important;color:#fff!important}
+  :is(#rg-verify-modal,#rg-id-modal)>div>div,#rgv-f>div{opacity:1!important;font-size:15px!important;line-height:1.55!important}
+  :is(#rg-verify-modal,#rg-id-modal) button{min-height:46px!important;padding:0 16px!important;border-radius:12px!important;font:700 17px/1 var(--f-t)!important}
+  :is(.rgv-da,#rg-id-ok){border:0!important;background:var(--g-hex)!important;color:#0b1838!important}
+  :is(.rgv-b:not(.rgv-da),#rg-id-no){border:1px solid var(--muchie)!important;background:var(--ridicat)!important;color:#fff!important}
+  .rgv-da:disabled{opacity:1!important;background:rgb(var(--n) / .16)!important;color:rgb(var(--n) / .75)!important}
+  #share-modal-body{padding:0!important}
+  .modal-body.tc-body{max-height:calc(100dvh - 240px)!important;font-size:15px!important}
+}
+.modal-box,.confirm-ticket-box,.sf-sheet-box,.dss-modal-box,.prof-avatar-box,.prof-edit-box,.soc-pick-box,.msg-actions-box,.age-gate-box{position:relative;width:100%;max-width:520px;max-height:calc(100dvh - 40px);margin:0;padding:24px 26px 26px;overflow:hidden auto;border:1px solid var(--muchie);border-radius:20px;background:linear-gradient(180deg,rgb(var(--n) / .10),rgb(var(--n) / .02) 220px),rgb(var(--k2));box-shadow:inset 0 1px 0 var(--lumina),0 34px 90px rgb(0 0 0 / .6);color:var(--viu);font:500 15px/1.6 var(--f-x);text-align:left;scrollbar-width:thin;transform:none;animation:fereastra .34s var(--iese)}
+:is(.modal-box,.confirm-ticket-box,.sf-sheet-box,.dss-modal-box,.prof-avatar-box,.age-gate-box)::before,:is(.modal-box,.confirm-ticket-box,.sf-sheet-box,.dss-modal-box,.prof-avatar-box,.age-gate-box)::after{content:none}
+@keyframes fereastra{from{opacity:0;transform:perspective(900px) translate3d(0,18px,0) rotateX(-7deg)}}
+.modal-header{position:sticky;top:-24px;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:14px;margin:-24px -26px 14px;padding:20px 18px 12px 26px;border:0;background:linear-gradient(180deg,rgb(var(--k2)) 78%,transparent)}
+.modal-title,.sf-sheet-title,.confirm-ticket-title,.prof-edit-title,.dss-modal-title,.age-gate-title{margin:0;color:#fff;font:700 26px/1.15 var(--f-t);text-align:left}
+.modal-title i{display:none}
+.modal-close{display:grid;place-items:center;flex:none;width:42px;height:42px;padding:0;border:0;border-radius:12px;background:var(--ridicat);color:var(--viu);font-size:17px}
+.modal-close:hover{background:rgb(var(--n) / .16);color:#fff;transform:none}
+.modal-body{padding:0;color:var(--viu);font:500 15px/1.65 var(--f-x);text-align:left}
+.modal-body :is(h3,h4,strong,b){color:#fff}
+@layer fort{.modal-body *{text-align:left!important}.modal-body button{text-align:center!important}#sf-confirm>div>div:first-child{display:none!important}#sf-confirm>div{max-width:400px!important;padding:24px 26px!important;border-color:var(--muchie)!important;border-radius:20px!important;text-align:left!important}#sf-confirm>div>div:nth-child(2){font:600 20px/1.35 var(--f-t)!important}#sf-confirm button{min-height:46px!important;border-radius:12px!important;font:700 17px/1 var(--f-t)!important}#sf-confirm [data-r="1"]{color:#1c0208!important}}
+.modal-confirm-btn{margin-top:18px}
+
+/* confirmarea biletului: ce se salvează, pe rânduri */
+.confirm-ticket-icon{display:none}
+.confirm-ticket-box{max-width:440px}
+.confirm-ticket-summary{margin:14px 0 20px;padding:0;border:0;border-radius:0;background:none}
+.cts-row{display:flex;align-items:baseline;justify-content:space-between;gap:20px;padding:11px 0;border:0;border-top:1px solid rgb(var(--n) / .11)}
+.cts-row:first-child{border-top:0}
+.cts-label{flex:none;font:500 15px/1.3 var(--f-x);color:var(--sters)}
+.cts-val{min-width:0;font:600 18px/1.25 var(--f-t);color:#fff;text-align:right;overflow-wrap:anywhere}
+.cts-val.gold,.cts-val.green{font-size:22px;font-weight:700}.cts-val.gold{color:var(--g-hex)}.cts-val.green{color:var(--w-hex)}.cts-val.blue{color:#fff}
+.confirm-ticket-actions{display:grid;grid-template-columns:1fr 1.4fr;gap:10px}
+.cts-btn{display:flex;align-items:center;justify-content:center;gap:9px;min-height:48px;padding:0 14px;border:1px solid var(--muchie);border-radius:12px;background:var(--ridicat);color:#fff;font:700 18px/1 var(--f-t)}
+.cts-btn-confirm{border:0;background:var(--g-hex);color:#0b1838}.cts-btn-confirm:hover{background:#ffd94a}.cts-btn-cancel:hover{border-color:rgb(var(--n) / .4)}
+
+/* foi cu opțiuni */
+.sf-sheet-box{max-width:460px}.sf-sheet-title{margin:0 0 16px}
+.sf-sheet-box .sf-chip.sf-wide{justify-content:flex-start;min-height:48px;padding:0 16px;font-size:17px}
+.sf-sheet-box .sf-chip.sf-wide:last-child{justify-content:center;margin:0;background:none}
+.sf-pick-list{display:grid;gap:7px;max-height:46vh;margin:0 0 12px;overflow:auto}
+.soc-pick-item{display:flex;align-items:center;gap:12px;margin:0;padding:11px 14px;border:1px solid rgb(var(--n) / .12);border-radius:11px;background:rgb(var(--n) / .045);cursor:pointer}
+.soc-pick-item:hover{border-color:rgb(var(--n) / .3)}.soc-pick-item:has(:checked){border-color:rgb(var(--a));background:rgb(var(--a) / .12)}
+.soc-pick-item input{width:19px;height:19px;accent-color:rgb(var(--a))}
+.soc-pick-name{display:block;font:600 17px/1.25 var(--f-t);color:#fff}
+.msg-actions-box{max-width:380px;display:grid;gap:8px}.msg-actions-box button{min-height:46px;padding:0 16px;border:1px solid var(--muchie);border-radius:11px;background:var(--ridicat);color:#fff;font:600 17px/1 var(--f-t);text-align:left}.msg-actions-box button i{width:22px;color:var(--sters)}
+.msg-actions-emojis{display:flex;justify-content:space-between;margin:0 0 6px;font-size:28px}.msg-actions-emojis span{cursor:pointer;transition:transform .16s var(--iese)}.msg-actions-emojis span:hover{transform:scale(1.2)}
+.prof-avatar-box{max-width:400px}.prof-avatar-box>div:first-child{margin:0 0 16px!important;font:700 26px/1.15 var(--f-t)!important;text-align:left!important}
+.prof-avatar-box button:not(.main-btn){min-height:48px;border-color:var(--muchie)!important;background:var(--ridicat)!important}.prof-avatar-box button:not(.main-btn):hover{border-color:rgb(var(--n) / .45)!important}
+
+/* distribuirea */
+#share-status{margin:0 0 12px!important;padding:11px 14px!important;border-radius:11px!important;font:500 15px/1.4 var(--f-x)!important;text-align:left!important}
+#share-modal-body button{min-height:44px}
+.share-social-btn{flex:1 1 40%;display:inline-flex;align-items:center;justify-content:center;gap:9px;font:600 17px/1 var(--f-t)!important}
+
+/* insignele: medalii mari, progresul dedesubt */
+.badges-modal-box{max-width:920px}
+.badges-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(196px,1fr));gap:12px}
+.badge-card{position:relative;display:flex;flex-direction:column;align-items:center;margin:0;padding:18px 14px 15px;overflow:hidden;border:1px solid rgb(var(--n) / .13);border-radius:14px;background:linear-gradient(160deg,rgb(var(--n) / .11),rgb(var(--n) / .02) 60%);text-align:center;cursor:pointer;transition:transform .22s var(--iese),border-color .2s}
+.badge-card:hover{transform:perspective(700px) translate3d(0,-3px,0) rotateX(5deg);border-color:rgb(var(--g) / .6)}
+.badge-card::before,.badge-card::after{content:none}
+.badge-icon-wrap{position:relative;display:grid;place-items:center;width:76px;height:76px;margin:0 0 10px;border:2px solid rgb(var(--g) / .65);border-radius:50%;background:radial-gradient(circle at 35% 25%,rgb(var(--g) / .34),rgb(var(--g) / .06) 70%);animation:none}
+.badge-icon{font-size:38px;line-height:1;filter:none;animation:none}
+.badge-card.locked .badge-icon-wrap{border-color:rgb(var(--n) / .2);background:rgb(var(--n) / .05)}.badge-card.locked .badge-icon{filter:grayscale(1);opacity:.45}
+.badge-lock{position:absolute;right:-3px;bottom:-3px;display:grid;place-items:center;width:26px;height:26px;border:0;border-radius:50%;background:rgb(var(--k));color:var(--viu);font-size:12px}
+.badge-name{margin:0 0 3px;font:600 18px/1.2 var(--f-t);color:#fff}
+.badge-instructions{flex:1;margin:0 0 10px!important;font:500 14px/1.4 var(--f-x)!important;color:var(--sters)!important}
+.badge-progress-container{width:100%;height:7px;overflow:hidden;border-radius:4px;background:rgb(var(--n) / .14)}
+.badge-progress-bar{height:100%;border-radius:4px;background:var(--g-hex)!important;box-shadow:none}
+.badge-card.locked .badge-progress-bar{background:rgb(var(--a))!important}
+.badge-progress-text{margin-top:7px;font:600 15px/1 var(--f-t);color:var(--viu)}
+
+/* testul de joc responsabil */
+.gamb-question,.gamb-q-card{margin:0 0 10px;padding:14px 16px;border:1px solid rgb(var(--n) / .12);border-radius:12px;background:rgb(var(--n) / .045)}
+.gamb-ans-btn{min-width:78px;min-height:42px;border:1px solid var(--muchie);border-radius:10px;background:var(--ridicat);color:#fff;font:600 17px/1 var(--f-t)}
+.gamb-ans-btn:hover{border-color:rgb(var(--n) / .4)}.gamb-ans-btn:is(.active,.selected,.sel){border-color:transparent;background:#e9f1ff;color:#0b1838}
+
+/* profilul altui jucător */
+.pv-overlay{position:fixed;inset:0;z-index:5000;width:auto;max-width:none;margin:0;display:flex;align-items:flex-start;justify-content:center;padding:28px 20px;overflow:auto;background:rgb(3 7 18 / .84);transform:none;opacity:0;transition:opacity .22s}
+.pv-overlay.pv-visible{opacity:1}
+.pv-container{display:grid;gap:var(--gol);width:100%;max-width:720px;margin:auto;padding:22px 24px 24px;border:1px solid var(--muchie);border-radius:20px;background:rgb(var(--k2));box-shadow:0 34px 90px rgb(0 0 0 / .6);animation:fereastra .34s var(--iese)}
+.pv-container>*{margin:0!important;padding-inline:0}
+.pv-container .side-panel-close-btn{margin:0}
+.pv-container .side-panel-close-btn>button{display:grid}
+.pv-container .prof-hero-modern{grid-template-columns:auto minmax(0,1fr);padding:18px 20px}
+.pv-container .prof-stats-grid{overflow:hidden;border:1px solid var(--muchie);border-radius:var(--r);background:var(--sticla)}
+@layer fort{.pv-container .prof-stats-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:0!important;padding:0!important}}
+.pv-container :is(.pf2-hud,.xp-container){display:none}
+.pf2-ins{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pf2-in{display:flex;align-items:center;gap:12px;padding:0;border:0;background:none}.pf2-in .ic{display:grid;place-items:center;flex:none;width:38px;height:38px;border:0;border-radius:10px;background:rgb(var(--n) / .1);color:var(--viu);font-size:16px}
+.pf2-in .lb{display:block;font:500 14px/1.25 var(--f-x);color:var(--sters)}.pf2-in .vl{font:600 18px/1.2 var(--f-t);color:#fff}
+.rgb-bio-pub{grid-column:1/-1;margin:0;padding:14px 16px;border:1px solid rgb(var(--n) / .12);border-radius:12px;background:rgb(var(--n) / .05);font:500 15px/1.5 var(--f-x);color:#fff}
+.pv-frbar{display:flex;gap:10px;margin:0 0 10px;padding:0}
+.pv-frbtn,.pf2-msg,.ugc-pv{display:flex;align-items:center;justify-content:center;gap:10px;flex:1;width:100%;min-height:46px;margin:0;padding:0 16px;border:1px solid var(--muchie);border-radius:12px;background:var(--ridicat);color:#fff;font:600 17px/1 var(--f-t)}
+.pf2-msg{margin:0 0 10px;border:0;background:var(--g-hex);color:#0b1838;box-shadow:none}.pf2-msg :is(small,.ar){display:none}.pf2-msg .ic{all:unset}
+.ugc-pv{border-color:transparent;background:none;color:var(--sters)}
+
+/* mesaje scurte */
+#msg-toast{left:50%;right:auto;top:auto;bottom:28px;width:max-content;max-width:min(560px,calc(100vw - 32px));margin:0;padding:13px 20px;border:1px solid rgb(var(--n) / .24);border-radius:14px;background:rgb(var(--k2));color:#fff;font:600 16px/1.4 var(--f-x);text-align:left;box-shadow:0 18px 50px rgb(0 0 0 / .55);opacity:0;transform:translate3d(-50%,20px,0);transition:opacity .2s,transform .32s var(--iese)}
+#msg-toast.msg-toast-visible{opacity:1;transform:translate3d(-50%,0,0)}
+#msg-toast::before{content:"";display:inline-block;width:9px;height:9px;margin-right:11px;border-radius:50%;background:rgb(var(--a))}
+#msg-toast.msg-toast-success::before{background:var(--w-hex)}#msg-toast.msg-toast-error::before{background:var(--l-hex)}
+@media (max-width:999.98px){#msg-toast{bottom:92px}}
+#streak-toast{border:1px solid rgb(var(--g) / .5);border-radius:14px;background:rgb(var(--k2));box-shadow:0 18px 50px rgb(0 0 0 / .55)}
+.level-up-toast{border:1px solid rgb(var(--g) / .55);border-radius:16px;background:rgb(var(--k2));box-shadow:0 18px 50px rgb(0 0 0 / .55)}
+.level-up-title{font:500 14px/1.2 var(--f-x);color:var(--sters)}.level-up-name{font:700 24px/1.1 var(--f-t);color:var(--g-hex);text-shadow:none}
+@layer fort{#st-ambient,body.st-win::before,body.st-loss::before{display:none!important}}
+
+/* fereastra Premium a versiunii web */
+#web-premium{width:min(620px,calc(100vw - 28px));max-height:calc(100dvh - 32px);margin:auto;padding:30px 34px 32px;overflow:auto;border:1px solid var(--muchie);border-radius:22px;background:linear-gradient(180deg,rgb(var(--g) / .09),rgb(var(--n) / .02) 260px),rgb(var(--k2));box-shadow:inset 0 1px 0 var(--lumina),0 34px 90px rgb(0 0 0 / .6);color:#fff}
+#web-premium[open]{animation:fereastra .36s var(--iese)}
+#web-premium::backdrop{background:rgb(3 7 18 / .8)}
+#web-premium h2{margin:0;padding-right:52px;font:700 32px/1.1 var(--f-t)}
+#web-premium .wp-lead{margin:10px 0 0;font:500 16px/1.6 var(--f-x);color:var(--viu)}#web-premium .wp-lead b{color:var(--g-hex)}
+#web-premium ol{display:grid;gap:18px;margin:24px 0 0;padding:0;list-style:none;counter-reset:pas}
+#web-premium li{position:relative;min-height:36px;padding-left:52px;counter-increment:pas}
+#web-premium li::before{content:counter(pas);position:absolute;left:0;top:0;display:grid;place-items:center;width:36px;height:36px;border:1px solid rgb(var(--g) / .6);border-radius:10px;color:var(--g-hex);font:700 19px/1 var(--f-t)}
+#web-premium li.ok::before{content:"\2713";border-color:transparent;background:var(--w-hex);color:#062014}
+#web-premium li b{display:block;font:600 19px/1.25 var(--f-t)}#web-premium li span{display:block;margin-top:2px;font:500 15px/1.55 var(--f-x);color:var(--viu)}#web-premium li i{font-style:normal;color:#fff;overflow-wrap:anywhere}
+#web-premium .wp-stare{position:relative;margin:22px 0 0;padding:14px 18px;border-radius:12px;background:rgb(var(--n) / .07);font:500 15px/1.55 var(--f-x);color:var(--viu)}
+#web-premium .wp-act{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+#web-premium :is(.wp-pri,.wp-sec){display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:12px;font:700 18px/1 var(--f-t);text-decoration:none;cursor:pointer}
+#web-premium .wp-pri{flex:1 1 auto;border:0;background:var(--g-hex);color:#0b1838}#web-premium .wp-pri:hover{background:#ffd94a}
+#web-premium .wp-sec{border:1px solid var(--muchie);background:var(--ridicat);color:#fff}#web-premium .wp-sec:hover{border-color:rgb(var(--n) / .45)}
+#web-premium li .wp-sec{margin-top:10px;min-height:44px}
+#web-premium .wp-x{position:absolute;right:16px;top:16px;display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:12px;background:var(--ridicat);color:#fff;font-size:18px;cursor:pointer}#web-premium .wp-x:hover{background:rgb(var(--n) / .18)}
+.web-pro #upgradeBtn{display:none}
+
+/* anunțul de versiune nouă */
+#web-nou{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));z-index:30000;display:flex;align-items:center;gap:14px;width:max-content;max-width:calc(100vw - 32px);padding:10px 10px 10px 18px;border:1px solid rgb(var(--n) / .24);border-radius:14px;background:rgb(var(--k2));color:#fff;font:500 15px/1.35 var(--f-x);box-shadow:0 18px 50px rgb(0 0 0 / .55);transform:translateX(-50%)}
+#web-nou button{flex:none;min-height:42px;padding:0 18px;border:0;border-radius:10px;background:var(--g-hex);color:#0b1838;font:700 17px/1 var(--f-t);cursor:pointer}#web-nou button:hover{background:#ffd94a}
+@media (min-width:1000px){#web-nou{bottom:28px}}
+
+/* verificarea vârstei, la prima deschidere */
+.age-gate-overlay{background:linear-gradient(90deg,rgb(var(--k) / .94),rgb(var(--k) / .6)),url(../assets/scena/cont-d.webp) 74% 0/cover}
+.age-gate-box{max-width:470px;padding:30px 32px 28px}
+.age-gate-icon{display:none}
+.age-gate-sub{margin:12px 0 18px;font:500 16px/1.6 var(--f-x);color:var(--viu)}.age-gate-sub br{display:none}
+.age-gate-q{margin:0 0 14px;font:600 20px/1.2 var(--f-t);color:#fff}
+.age-gate-btns{display:grid;gap:10px}
+:is(.age-gate-yes,.age-gate-no){display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:50px;margin:0;padding:0 16px;border-radius:12px;font:700 18px/1 var(--f-t);box-shadow:none}
+.age-gate-yes{border:0;background:var(--g-hex);color:#0b1838}.age-gate-yes:hover{background:#ffd94a}
+.age-gate-no{border:1px solid var(--muchie);background:var(--ridicat);color:#fff}.age-gate-no:hover{border-color:rgb(var(--n) / .4)}
+.age-gate-disclaimer{margin:18px 0 0;padding:0;border:0;font:500 14px/1.6 var(--f-x);color:var(--sters);text-align:left}
+/* finalul simulării */
+.dss-modal-box{max-width:460px}.dss-modal-score{margin:14px 0;font:700 64px/1 var(--f-t);color:#fff;text-align:left;text-shadow:none}.dss-modal-text{font:500 16px/1.6 var(--f-x);color:var(--viu)}
+.pf2-rip{display:none}
+@media (max-width:600px){#web-premium{padding:24px 20px}#web-premium h2{font-size:27px}#web-premium .wp-act>*{flex:1 1 100%}.badges-grid{grid-template-columns:1fr 1fr}.pf2-ins{grid-template-columns:1fr}.modal-box,.confirm-ticket-box,.sf-sheet-box{padding-inline:20px}.modal-header{margin-inline:-20px;padding-left:20px}}
+
+/* testul de joc responsabil și alegerea avatarului: mărimile sunt scrise în paginile aplicației, direct pe elemente */
+@layer fort{
+#gamb-test-body p{font-size:15px!important;line-height:1.55!important;text-align:left!important;opacity:.85!important}
+#gamb-test-body>div p[style*="600"]{font:600 17px/1.4 var(--f-t)!important;opacity:1!important}
+#profAvatarModal .prof-avatar-box>button:last-child{min-height:44px;font:600 16px/1 var(--f-t)!important}
+}

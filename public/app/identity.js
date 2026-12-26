@@ -3,7 +3,8 @@
 
    Problema: conturile aplicației sunt locale (rgb_users_db), deci serverul nu putea ști
    cine este „Alice". Soluția:
-     • fiecare cont local are un cont Firebase (email sintetic <nume>@id.rgdbet.app + ACEEAȘI parolă)
+     • contul din aplicație este contul Firebase (email + parolă sau Google). Versiunile vechi creau conturi cu adresă inventată
+       (<nume>@id.rgdbet.app); ele încă funcționează, dar nu se mai creează: o astfel de adresă nu poate primi un link de parolă nouă
      • numele de utilizator se REVENDICĂ o singură dată, în Firestore:
          usernames/{nume}  = { uid, username }        (primul venit, imuabil)
          uids/{uid}        = { name, display }        (un cont = un nume)
@@ -15,7 +16,7 @@
    ═══════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
-  var DOMAIN = 'id.rgdbet.app';
+  var DOMAIN = 'id.rgdbet.app', SINTETIC = /@id\.rgdbet\.app$/;
   var S = { state: 'none', name: null, display: null, uid: null, err: '' };
   /* state: none (fără cont cloud activ) | busy | ok | conflict (nume ocupat / parolă cloud diferită) | offline */
   var chain = Promise.resolve();
@@ -75,6 +76,19 @@
     }
   }
 
+  /* Contul Firebase are deja un nume (ales pe site sau pe alt telefon): dispozitivul îl preia, nu invers.
+     Doar când emailul arată că e același cont; altfel ar amesteca datele a doi oameni. */
+  function adopt(user, username, display) {
+    var le = localEmailFor(username), ue = String((user && user.email) || '').toLowerCase();
+    if (!display || !le || le !== ue || !window.rgRenameSession) return false;
+    if (!window.rgRenameSession(username, display)) return false;
+    try { localStorage.setItem('rgd_cloud_name', JSON.stringify({ email: ue, display: display })); } catch (e) {}   // citit de MainActivity.syncUserToWebView
+    set({ state: 'ok', name: safe(display).toLowerCase(), display: display, uid: user.uid, err: '' });
+    try { var u = localUser(); if (typeof authUpdateTopBar === 'function') authUpdateTopBar(u); if (typeof render === 'function') render(); if (document.body.getAttribute('data-page') === 'profile' && typeof buildProfilePage === 'function') buildProfilePage(true); } catch (e) {}
+    return true;
+  }
+  async function claimedName(user) { var c = await readClaimOf(user.uid); return c ? (c.display || c.name) : ''; }
+
   async function doLogin(username, pass) {
     var name = safe(username), lower = name.toLowerCase();
     if (!name || name.length < 3 || !pass) { set({ state: 'none', err: 'missing' }); return false; }
@@ -85,7 +99,9 @@
       /* sesiune deja corectă? */
       if (cur && !cur.isAnonymous) {
         var c0 = await readClaimOf(cur.uid);
-        if (c0 && c0.name === lower) { set({ state: 'ok', name: lower, display: c0.display || name, uid: cur.uid, err: '' }); return true; }
+        /* adresa contului s-a schimbat între timp: sesiunea veche nu mai poate fi reînnoită, deci intrăm din nou cu cea nouă */
+        var alta = isNative(username) && !SINTETIC.test(cur.email) && String(cur.email).toLowerCase() !== localEmailFor(username);
+        if (c0 && c0.name === lower && !alta) { set({ state: 'ok', name: lower, display: c0.display || name, uid: cur.uid, err: '' }); return true; }
         await fbAuth.signOut();
       }
       var email = synthEmail(lower), cred = null;
@@ -97,6 +113,7 @@
         catch (en) { if (NF.indexOf(code(en)) >= 0) { set({ state: 'conflict', err: 'native-password' }); return false; } throw en; }
         var nu = cred.user || fbAuth.currentUser;
         var rn = await claim(nu, name, lower);
+        if (!rn.ok && rn.why === 'uid-has-other-name' && adopt(nu, username, await claimedName(nu))) return true;
         if (!rn.ok) { try { await fbAuth.signOut(); } catch (e5) {} set({ state: 'conflict', err: rn.why }); return false; }
         set({ state: 'ok', name: lower, display: rn.display, uid: nu.uid, err: '' });
         return true;
@@ -107,13 +124,7 @@
         /* migrare: contul „umbră" vechi folosea emailul real */
         var legacy = localEmailFor(username);
         if (legacy) { try { cred = await fbAuth.signInWithEmailAndPassword(legacy, pass); } catch (e2) { if (NF.indexOf(code(e2)) < 0) throw e2; } }
-        if (!cred) {
-          try { cred = await fbAuth.createUserWithEmailAndPassword(email, pass); }
-          catch (e3) {
-            if (code(e3) === 'auth/email-already-in-use') { set({ state: 'conflict', err: 'password' }); return false; }
-            throw e3;
-          }
-        }
+        if (!cred) { set({ state: 'conflict', err: 'local' }); return false; }
       }
       var user = cred.user || fbAuth.currentUser;
       var r = await claim(user, name, lower);
@@ -145,6 +156,13 @@
       var res = await fbAuth.signInWithCredential(firebase.auth.GoogleAuthProvider.credential(idToken || null, accessToken || null));
       var u = res.user || fbAuth.currentUser;
       var r = await claim(u, name, lower);
+      if (!r.ok && r.why === 'uid-has-other-name' && adopt(u, username, await claimedName(u))) return true;
+      /* numele din contul Google e al altcuiva: primește un număr la sfârșit, ca pe site */
+      for (var i = 0; !r.ok && r.why === 'name-taken' && i < 5; i++) {
+        var alt = name.slice(0, 27) + (100 + Math.floor(Math.random() * 99900));
+        r = await claim(u, alt, alt.toLowerCase());
+        if (r.ok && adopt(u, username, alt)) return true;
+      }
       if (!r.ok) { try { await fbAuth.signOut(); } catch (e) {} set({ state: 'conflict', err: r.why }); return false; }
       set({ state: 'ok', name: lower, display: r.display, uid: u.uid, err: '' });
       return true;
@@ -154,12 +172,21 @@
       return false;
     }
   }
-  function loginGoogle(username, idToken, accessToken) { var p = chain.then(function () { return doLoginGoogle(username, idToken, accessToken); }); chain = p.catch(function () {}); return p; }
+  /* fără internet la pornire sau la conectare: aceeași cerere se reia singură când revine (datele stau doar în memorie) */
+  var redo = null, redoT = 0;
+  function keep(p, again) {
+    return p.then(function (r) { clearTimeout(redoT); if (S.state === 'offline') { redo = again; redoT = setTimeout(retry, 30000); } else redo = null; return r; });
+  }
+  function retry() { if (!redo || S.state !== 'offline') return; if (navigator.onLine === false || document.hidden) return; var f = redo; redo = null; clearTimeout(redoT); f(); }
+  window.addEventListener('online', function () { setTimeout(retry, 1000); });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) setTimeout(retry, 500); });
 
-  function login(username, pass) { var p = chain.then(function () { return doLogin(username, pass); }); chain = p.catch(function () {}); return p; }
+  function loginGoogle(username, idToken, accessToken) { var p = keep(chain.then(function () { return doLoginGoogle(username, idToken, accessToken); }), function () { return loginGoogle(username, idToken, accessToken); }); chain = p.catch(function () {}); return p; }
+
+  function login(username, pass) { var p = keep(chain.then(function () { return doLogin(username, pass); }), function () { return login(username, pass); }); chain = p.catch(function () {}); return p; }
 
   /* Restaurare sesiune (fără parolă): contul Firebase persistă; verificăm că aparține utilizatorului local. */
-  function restore() { var p = chain.then(doRestore); chain = p.catch(function () {}); return p; }
+  function restore() { var p = keep(chain.then(doRestore), restore); chain = p.catch(function () {}); return p; }
   async function doRestore() {
     if (S.state === 'ok' && window.rgIdentityOk && window.rgIdentityOk()) return;
     var lu = localUser();
@@ -177,6 +204,7 @@
         if (r.ok) { set({ state: 'ok', name: lower, display: r.display, uid: cur.uid, err: '' }); return; }
         set({ state: 'conflict', err: r.why }); return;
       }
+      if (c && adopt(cur, lu.username, c.display || c.name)) return;
       try { await fbAuth.signOut(); } catch (e) {}
       set({ state: 'none', err: 'other-account' });
     } catch (e) { set({ state: 'offline', err: code(e) }); }
@@ -206,13 +234,13 @@
     } catch (e) { return { ok: false, why: code(e) }; }
   }
 
-  async function logout() { try { if (typeof fbAuth !== 'undefined' && fbAuth && fbAuth.currentUser && !fbAuth.currentUser.isAnonymous) await fbAuth.signOut(); } catch (e) {} set({ state: 'none', name: null, display: null, uid: null, err: '' }); }
+  async function logout() { redo = null; clearTimeout(redoT); try { if (typeof fbAuth !== 'undefined' && fbAuth && fbAuth.currentUser && !fbAuth.currentUser.isAnonymous) await fbAuth.signOut(); } catch (e) {} set({ state: 'none', name: null, display: null, uid: null, err: '' }); }
 
   /* Mesaj prietenos pentru utilizator, în funcție de stare. */
   function msg() {
     var lu = localUser(); var n = lu ? '@' + lu.username : '';
-    if (S.state === 'conflict' && S.err === 'native-password') return 'Parola contului nu este corectă. Dacă ai uitat-o, apasă „Ai uitat parola?” — primești un email de resetare.';
-    if (S.state === 'conflict') return S.err === 'password' ? 'Contul social ' + n + ' există deja cu altă parolă. Folosește parola cu care ai creat contul.' : 'Numele ' + n + ' este deja revendicat de alt cont. Alege alt nume (Profil → Șterge cont → înregistrează-te din nou).';
+    if (S.state === 'conflict' && S.err === 'native-password') return 'Parola nu este corectă. Dacă ți-ai schimbat adresa de email, ieși din cont și intră cu cea nouă.';
+    if (S.state === 'conflict') return S.err === 'local' ? 'Parola nu este corectă sau contul există doar pe acest dispozitiv. Creează un cont cu emailul tău ca să îl ai peste tot.' : 'Numele ' + n + ' este deja revendicat de alt cont. Alege alt nume (Profil → Șterge cont → înregistrează-te din nou).';
     if (S.state === 'offline') return 'Fără conexiune — contul social se activează când ești online.';
     if (S.state === 'busy') return 'Se activează contul social…';
     return 'Contul social nu este activ pe acest telefon. Introdu parola în fereastra care se deschide (o cerem o singură dată).';
@@ -236,7 +264,7 @@
     if (window.rgIdentityOk && window.rgIdentityOk()) return Promise.resolve(true);
     var lu = localUser(); if (!lu || !lu.username) return Promise.resolve(false);
     var lrec = localRec(lu.username);
-    if (lrec && lrec.provider === 'google.com') { toast('Contul tău este Google: deconectează-te și intră din nou cu Google ca să activezi mesageria.', 'info'); return Promise.resolve(false); }
+    var isGoogle = !!(lrec && lrec.provider === 'google.com');
     if (S.state === 'offline' && navigator.onLine === false) { toast(msg(), 'info'); return Promise.resolve(false); }
     if (unlockP) return unlockP;
     if (!opts.force && Date.now() - lastDismiss < 60000) return Promise.resolve(false);
@@ -245,34 +273,40 @@
       var d = document.createElement('div'); d.id = 'rg-id-modal';
       d.style.cssText = 'position:fixed;inset:0;z-index:100001;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.78);padding:22px';
       var esc = function (x) { return String(x).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); };
-      d.innerHTML = '<div style="width:100%;max-width:340px;padding:22px;border-radius:20px;background:#0b141b;border:1.5px solid rgba(0,229,160,.55);box-shadow:0 0 24px rgba(0,229,160,.18);color:#fff;text-align:center;font-family:Rajdhani,sans-serif">' +
-        '<div style="font-size:30px;color:#00e5a0;margin-bottom:6px"><i class="fa-solid fa-user-shield"></i></div>' +
-        '<div style="font-size:18px;font-weight:700;margin-bottom:6px">Activează contul social</div>' +
-        '<div style="font-size:13px;opacity:.8;margin-bottom:14px;line-height:1.35">Pentru mesaje, prieteni și feed, confirmă parola contului <b>@' + esc(lu.username) + '</b>. O cerem o singură dată pe acest telefon.</div>' +
-        '<input id="rg-id-pass" type="password" autocomplete="current-password" placeholder="Parola ta" style="width:100%;box-sizing:border-box;padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);color:#fff;font-size:16px;outline:none">' +
-        '<div id="rg-id-err" style="min-height:18px;margin:8px 0 4px;font-size:12.5px;color:#ff6b81"></div>' +
-        (localEmailFor(lu.username) ? '<div id="rg-id-forgot" style="margin:0 0 10px;font-size:13px;color:#00e5ff;text-decoration:underline;cursor:pointer">Ai uitat parola?</div>' : '') +
-        '<div style="display:flex;gap:10px"><button id="rg-id-no" style="flex:1;padding:11px;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:transparent;color:#fff;font-weight:700">Mai târziu</button>' +
-        '<button id="rg-id-ok" style="flex:1;padding:11px;border-radius:12px;border:0;background:#00e5a0;color:#04130d;font-weight:800">Activează</button></div></div>';
+      d.innerHTML = '<div style="width:100%;max-width:340px;padding:22px;border-radius:14px;background:rgb(var(--k2));border:1.5px solid rgb(var(--w) / .5);color:#fff;text-align:center;font-family:var(--f-t)">' +
+        '<div style="font-size:30px;color:rgb(var(--w));margin-bottom:6px"><i class="fa-solid fa-user-shield"></i></div>' +
+        '<div style="font-size:17px;font-weight:700;margin-bottom:6px">Reconectează contul</div>' +
+        '<div style="font-size:13px;opacity:.8;margin-bottom:14px;line-height:1.35">Ca biletele, statisticile și postările să fie la fel pe telefon și pe site, ' + (isGoogle ? 'intră din nou cu Google în contul' : 'confirmă parola contului') + ' <b>@' + esc(lu.username) + '</b>. O dată e destul pe acest dispozitiv.</div>' +
+        (localEmailFor(lu.username) ? '<div data-no-i18n style="font-size:14px;font-weight:700;margin-bottom:12px;overflow-wrap:anywhere">' + esc(localEmailFor(lu.username)) + '</div>' : '') +
+        '<input id="rg-id-pass" ' + (isGoogle ? 'hidden ' : '') + 'type="password" autocomplete="current-password" placeholder="Parola ta" style="width:100%;box-sizing:border-box;padding:12px;border-radius:10px;border:1px solid rgb(var(--n) / .2);background:rgb(var(--n) / .06);color:#fff;font-size:15px;outline:none">' +
+        '<div id="rg-id-err" style="min-height:18px;margin:8px 0 4px;font-size:13px;color:rgb(var(--l))"></div>' +
+        (localEmailFor(lu.username) && !isGoogle ? '<div id="rg-id-forgot" style="margin:0 0 10px;font-size:13px;color:rgb(var(--a));text-decoration:underline;cursor:pointer">Ai uitat parola?</div>' : '') +
+        '<div style="display:flex;gap:10px"><button id="rg-id-no" style="flex:1;padding:11px;border-radius:10px;border:1px solid rgb(var(--n) / .2);background:transparent;color:#fff;font-weight:700">Mai târziu</button>' +
+        '<button id="rg-id-ok" style="flex:1;padding:11px;border-radius:10px;border:0;background:rgb(var(--w) / .67);color:rgb(var(--k));font-weight:700">' + (isGoogle ? 'Continuă cu Google' : 'Conectează') + '</button></div></div>';
       document.body.appendChild(d);
       var inp = d.querySelector('#rg-id-pass'), err = d.querySelector('#rg-id-err'), okb = d.querySelector('#rg-id-ok');
       var done = function (v) { unlockP = null; d.remove(); if (!v) lastDismiss = Date.now(); resolve(v); };
       var go = async function () {
+        if (isGoogle) {                                            // telefon: conectarea Google nativă predă apoi sesiunea paginii; site: ecranul de conectare
+          done(false);
+          if (window.Android && typeof window.Android.reconnectGoogle === 'function') window.Android.reconnectGoogle(); else if (typeof authShowScreen === 'function') authShowScreen();
+          return;
+        }
         var pass = inp.value; if (!pass) { err.textContent = 'Introdu parola.'; return; }
         var rec = localRec(lu.username);
         if (rec && typeof hashStr === 'function' && rec.passwordHash && rec.passwordHash !== 'firebase_auth' && hashStr(pass) !== rec.passwordHash) { err.textContent = 'Parolă incorectă.'; return; }
-        okb.disabled = true; okb.textContent = 'Se activează…'; err.textContent = '';
+        okb.disabled = true; okb.textContent = 'Se conectează…'; err.textContent = '';
         var ok = await login(lu.username, pass);
-        okb.disabled = false; okb.textContent = 'Activează';
-        if (ok) { toast('Cont social activ ✓', 'success'); done(true); } else err.textContent = msg();
+        okb.disabled = false; okb.textContent = 'Conectează';
+        if (ok) { toast('Cont conectat ✓', 'success'); done(true); } else err.textContent = msg();
       };
       okb.addEventListener('click', go);
       inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') go(); });
       var fg = d.querySelector('#rg-id-forgot');
       if (fg) fg.addEventListener('click', async function () {
-        var em = localEmailFor(lu.username); err.style.color = '#8aa'; err.textContent = 'Se trimite emailul…';
-        try { await sdk(); await fbAuth.sendPasswordResetEmail(em); err.style.color = '#00ff88'; err.textContent = 'Email de resetare trimis la ' + em.replace(/^(.).*(@.*)$/, '$1***$2') + ' (verifică și Spam).'; }
-        catch (e) { err.style.color = '#ff6b81'; err.textContent = 'Emailul nu a putut fi trimis (' + code(e) + ').'; }
+        err.style.color = '#8aa'; err.textContent = 'Se trimite emailul…';
+        try { await window.rgMail.parola(localEmailFor(lu.username)); err.style.color = '#00ff88'; err.textContent = 'Linkul a plecat. Caută și în Spam.'; }
+        catch (e) { err.style.color = '#ff6b81'; err.textContent = window.rgAuthWhy(e); }
       });
       d.querySelector('#rg-id-no').addEventListener('click', function () { done(false); });
       setTimeout(function () { try { inp.focus(); } catch (e) {} }, 150);
@@ -375,7 +409,12 @@
   setTimeout(wrap, 1500);
 
   /* la pornire: verifică sesiunea cloud doar dacă există utilizator local */
-  function boot() { if (localUser()) restore(); }
+  function boot() {
+    if (!localUser()) return;
+    restore();
+    /* sesiunea din pagină s-a pierdut (telefonul e conectat, pagina nu): fără întrebare, sincronizarea ar rămâne oprită pe ascuns */
+    setTimeout(function () { var u = localUser(); if (window.Android && u && u.email && S.state === 'none' && S.err === 'no-session') unlock(); }, 9000);
+  }
   if (document.readyState === 'complete') setTimeout(boot, 300); else window.addEventListener('load', function () { setTimeout(boot, 300); });
   /* utilizator local nou (ex. altă conectare) fără sesiune cloud → reverificare */
   window.addEventListener('storage', function (e) { if (e.key === 'rgb_user') restore(); });

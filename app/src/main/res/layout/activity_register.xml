@@ -278,16 +278,6 @@
                         android:textSize="12sp"
                         android:buttonTint="#00D4FF" />
 
-                    <CheckBox
-                        android:id="@+id/cbConfirmEmail"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
-                        android:text="Confirm că adresa de email este a mea (sar peste emailul de verificare)"
-                        android:textColor="#E6FFFFFF"
-                        android:textSize="12sp"
-                        android:buttonTint="#00D4FF" />
-
                     <com.rgdbet.app.ui.NeonButton
                         android:id="@+id/btnRegister"
                         android:layout_width="match_parent"

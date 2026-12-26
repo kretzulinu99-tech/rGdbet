@@ -16,24 +16,23 @@ const SK = {
 /* ── DATA CORE (Migrated to utils.js v14.0) ── */
 // Using window.getUsers, window.getCurrentUser, window.getPosts, etc.
 
+/* Bifa albastră: doar conturile cu abonament Premium activ (starea vine din Google Play pentru contul meu,
+   iar pentru ceilalți din steagul `pro` din profilul lor public — vezi social-sync.js). */
 window.getVerificationBadge = function(username) {
   if (!username) return '';
-  const u = username.toLowerCase();
-  const verified = ['kretzulinu', 'admin', 'rgdbet', 'elite'];
-  if (verified.includes(u)) {
-    return `<span class="fb-verified-wrap" title="Elite Verified">
-              <i class="fa-solid fa-certificate fb-verified-bg"></i>
-              <i class="fa-solid fa-check fb-verified-check"></i>
-            </span>`;
-  }
-  return '';
+  const u = typeof window.rgPublicUser === 'function' ? window.rgPublicUser(username) : null;
+  if (!u || !u.pro) return '';
+  return `<span class="fb-verified-wrap" title="Abonat Premium">
+            <i class="fa-solid fa-certificate fb-verified-bg"></i>
+            <i class="fa-solid fa-check fb-verified-check"></i>
+          </span>`;
 };
 
 window.renderAvatarContent = function(av) {
   const kind = typeof rgAvatarKind === 'function' ? rgAvatarKind(av) : null;
   if (kind === 'img') return `<img src="${rgEsc(av)}" class="avatar-img" alt="" />`;
-  if (kind === 'emoji') return `<div class="avatar-emoji">${rgEsc(av)}</div>`;
-  return `<div class="avatar-placeholder">👤</div>`;
+  if (kind === 'emoji' && av !== '👤') return `<div class="avatar-emoji">${rgEsc(av)}</div>`;
+  return `<div class="avatar-placeholder"><i class="fa-solid fa-user"></i></div>`;
 };
 
 /* ── PROFIL ENGINE ── */
@@ -46,12 +45,12 @@ function _avEnsureModal() {
   m.id = 'profAvatarModal'; m.className = 'prof-avatar-modal';
   m.addEventListener('click', (e) => { if (e.target === m) profCloseAvatarPicker(); });
   m.innerHTML = `<div class="prof-avatar-box">
-    <div style="font-family:'Syncopate',sans-serif;font-size:12px;letter-spacing:2px;color:#fff;text-align:center;margin-bottom:16px;">AVATAR</div>
-    <button type="button" class="main-btn" onclick="profUploadPhoto()" style="width:100%;margin-bottom:14px;"><i class="fa-solid fa-image"></i> Încarcă din telefon</button>
-    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px;">
-      ${AVATARS.map(a => `<button type="button" onclick="profSelectAvatar('${a}')" style="font-size:26px;padding:10px 0;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.15);border-radius:14px;cursor:pointer;">${a}</button>`).join('')}
+    <div style="font-family:var(--f-t);font-size:13px;letter-spacing:normal;color:#fff;text-align:center;margin-bottom:16px">AVATAR</div>
+    <button type="button" class="main-btn" onclick="profUploadPhoto()" style="width:100%;margin-bottom:14px"><i class="fa-solid fa-image"></i> Încarcă din telefon</button>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px">
+      ${AVATARS.map(a => `<button type="button" onclick="profSelectAvatar('${a}')" style="font-size:24px;padding:10px 0;background:rgb(var(--n) / .06);border:1px solid rgb(var(--n) / .15);border-radius:14px;cursor:pointer">${a}</button>`).join('')}
     </div>
-    <button type="button" onclick="profCloseAvatarPicker()" style="background:none;border:1px solid rgba(255,255,255,0.2);color:#fff;border-radius:12px;padding:10px;cursor:pointer;">Anulează</button>
+    <button type="button" onclick="profCloseAvatarPicker()" style="background:none;border:1px solid rgb(var(--n) / .2);color:#fff;border-radius:10px;padding:10px;cursor:pointer">Anulează</button>
   </div>`;
   document.body.appendChild(m);
   return m;
@@ -122,7 +121,7 @@ function calcUserStats() {
     const s = parseFloat(b.stake || 0), o = parseFloat(b.odds || 1);
     if (b.status === 'win') { wins++; profit += (s * o) - s; }
     else if (b.status === 'loss') { profit -= s; }
-    else if (b.status === 'cashout') { profit += ((b.cashoutAmount || 0) - s); wins++; }
+    else if (b.status === 'cashout') { profit += ((b.cashoutAmount || 0) - s); if (rgCastig(b)) wins++; }
   });
   let portfolios = [];
   try { portfolios = JSON.parse(localStorage.getItem('rgb_portfolios') || '[]'); } catch(e) {}
@@ -139,22 +138,11 @@ window.updateProfileStatsUI = function() {
   if (tEl) tEl.textContent = stats.total;
 };
 
-function calcGlobalRank(currentUsername, currentXP) {
-  try {
-    const users = typeof rgPublicUsers === 'function' ? rgPublicUsers() : getUsers();
-    const leaderboard = Object.values(users).map(u => ({ username: u.username, xp: u.xp || 0 }));
-    leaderboard.sort((a, b) => b.xp - a.xp);
-    const rankIndex = leaderboard.findIndex(u => u.username && u.username.toLowerCase() === currentUsername.toLowerCase());
-    return { rank: rankIndex !== -1 ? rankIndex + 1 : leaderboard.length + 1, total: Math.max(leaderboard.length, 1) };
-  } catch(e) { return { rank: '?', total: '?' }; }
-}
-
-
 window.buildProfilePage = function() {
   const page = document.getElementById('page-profile'); if (!page) return;
   try {
     const user = getCurrentUser();
-    if (!user) { page.innerHTML = `<div style="padding:150px 20px; text-align:center;"><button class="main-btn" onclick="navigateTo('home',null)">REVENIRE ACASĂ</button></div>`; return; }
+    if (!user) { page.innerHTML = `<div style="padding:150px 20px;text-align:center"><button class="main-btn" onclick="navigateTo('home',null)">REVENIRE ACASĂ</button></div>`; return; }
 
     const stats = calcUserStats();
     const savedXp = parseInt(localStorage.getItem('rgb_xp')) || 0;
@@ -174,58 +162,56 @@ window.buildProfilePage = function() {
     }
     const joinDate = new Date(userCreated || Date.now()).toLocaleDateString((window.I18N?I18N.locale():'ro-RO'), { year:'numeric', month:'long', day:'numeric' });
 
-    const rankData = calcGlobalRank(user.username, savedXp);
     const currentThemeId = localStorage.getItem('rgb_theme') || 'neon';
 
     // Ensure THEMES is handled correctly
     const themesToRender = window.THEMES || [];
 
     page.innerHTML = `
-      <div class="side-panel-close-btn" style="background:rgba(2,4,8,0.7); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); border-bottom:1px solid rgba(255,255,255,0.05);">
+      <div class="side-panel-close-btn" style="background:rgb(var(--k2) / .7);border-bottom:1px solid rgb(var(--n) / .05)">
         <button onclick="navigateTo('home', null)"><i class="fa-solid fa-arrow-left"></i></button>
-        <span style="font-family:'Syncopate'; font-size:10px; letter-spacing:2px;">ELITE PROFILE</span>
+        <span style="font-family:var(--f-t);font-size:13px;letter-spacing:normal">ELITE PROFILE</span>
       </div>
 
       <div class="prof-hero-modern">
         <div class="prof-avatar-wrap">
           <div class="prof-avatar-modern" onclick="profOpenAvatarPicker()">${avDisplay}</div>
-          <div onclick="profOpenAvatarPicker()" style="position:absolute; bottom:5px; right:5px; background:var(--nb); color:#000; width:34px; height:34px; border-radius:50%; display:flex; align-items:center; justify-content:center; border:3px solid #020408; font-size:12px; z-index:10; cursor:pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.5);"><i class="fa-solid fa-camera"></i></div>
+          <div onclick="profOpenAvatarPicker()" style="position:absolute;bottom:5px;right:5px;background:var(--nb);color:rgb(var(--k));width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:3px solid rgb(var(--n) / .12);font-size:13px;z-index:10;cursor:pointer"><i class="fa-solid fa-camera"></i></div>
         </div>
         <div class="prof-name-container">
           <div class="prof-display-name">${user.username} ${getVerificationBadge(user.username)}</div>
           <div class="prof-user-tag">@${user.username}</div>
-          <div style="font-size:11px; color:var(--text2); margin-top:8px; opacity:0.6; font-family:'Rajdhani'; font-weight:600;">Membru din ${joinDate}</div>
+          <div style="font-size:13px;color:var(--text2);margin-top:8px;opacity:0.6;font-family:var(--f-t);font-weight:600">Membru din ${joinDate}</div>
         </div>
 
-        <div class="xp-container" style="max-width:100%; width:calc(100% - 32px); margin:25px auto 0; padding:20px; background:rgba(255,255,255,0.02); border-radius:24px; border:1px solid rgba(255,255,255,0.05);">
-          <div class="xp-header" style="display:flex; justify-content:space-between; font-family:'Syncopate'; font-size:12px; margin-bottom:12px;">
-            <span style="color:var(--nb); font-weight:800; text-shadow: 0 0 10px var(--nb);">LEVEL ${lvl.level}</span>
-            <span style="color:#fff; font-weight:800;">${savedXp.toLocaleString()} XP</span>
+        <div class="xp-container" style="max-width:100%;width:calc(100% - 32px);margin:25px auto 0;padding:20px;background:rgb(var(--n) / .02);border-radius:14px;border:1px solid rgb(var(--n) / .05)">
+          <div class="xp-header" style="display:flex;justify-content:space-between;font-family:var(--f-t);font-size:13px;margin-bottom:12px">
+            <span style="color:var(--nb);font-weight:700">LEVEL ${lvl.level}</span>
+            <span style="color:#fff;font-weight:700">${savedXp.toLocaleString()} XP</span>
           </div>
-          <div class="xp-bar-outer" style="height:18px; border-radius:9px; background:rgba(0,0,0,0.4); border:1px solid rgba(255,255,255,0.1);">
+          <div class="xp-bar-outer" style="height:18px;border-radius:8px;background:rgb(0 0 0 / .4);border:1px solid rgb(var(--n) / .1)">
             <div class="xp-bar-inner" style="width:${lvl.progressPct}%"></div>
           </div>
-          <div style="display:flex; justify-content:space-between; margin-top:15px; font-family:'Syncopate'; font-size:9px; color:rgba(255,255,255,0.6); letter-spacing:1px; font-weight:700;">
+          <div style="display:flex;justify-content:space-between;margin-top:15px;font-family:var(--f-t);font-size:13px;color:rgb(var(--n) / .7);letter-spacing:normal;font-weight:700">
             <span>${lvl.isMax ? 'PROGRES: LEVEL MAXIM' : 'PROGRES: ' + lvl.progressXP + ' / ' + lvl.requiredXP + ' XP'}</span>
-            <span style="color:var(--gold); text-shadow: 0 0 10px rgba(255,204,0,0.3);">RANK GLOBAL: #${rankData.rank} / ${rankData.total}</span>
           </div>
         </div>
       </div>
 
 
-      <div class="prof-stats-grid" style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; padding:0 16px; margin-bottom:25px;">
-        <div class="prof-stat-card"><div class="prof-stat-val ${stats.profit >= 0 ? 'pos' : 'neg'}" id="profStatProfitUI" style="font-size:20px; font-weight:800; font-family:'Rajdhani';">${(stats.profit >= 0 ? '+' : '') + stats.profit.toFixed(0)}</div><div class="prof-stat-lbl" style="font-size:8px; opacity:0.4; font-family:'Syncopate';">PROFIT</div></div>
-        <div class="prof-stat-card"><div class="prof-stat-val" style="color:var(--nb); font-size:20px; font-weight:800; font-family:'Rajdhani';" id="profStatWRUI">${stats.wr}%</div><div class="prof-stat-lbl" style="font-size:8px; opacity:0.4; font-family:'Syncopate';">WIN RATE</div></div>
-        <div class="prof-stat-card"><div class="prof-stat-val" style="font-size:20px; font-weight:800; font-family:'Rajdhani';" id="profStatTotalUI">${stats.total}</div><div class="prof-stat-lbl" style="font-size:8px; opacity:0.4; font-family:'Syncopate';">TICKETS</div></div>
+      <div class="prof-stats-grid" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;padding:0 16px;margin-bottom:25px">
+        <div class="prof-stat-card"><div class="prof-stat-val ${stats.profit >= 0 ? 'pos' : 'neg'}" id="profStatProfitUI" style="font-size:20px;font-weight:700;font-family:var(--f-t)">${(stats.profit >= 0 ? '+' : '') + stats.profit.toFixed(0)}</div><div class="prof-stat-lbl" style="font-size:13px;opacity:0.4;font-family:var(--f-t)">PROFIT</div></div>
+        <div class="prof-stat-card"><div class="prof-stat-val" style="color:var(--nb);font-size:20px;font-weight:700;font-family:var(--f-t)" id="profStatWRUI">${stats.wr}%</div><div class="prof-stat-lbl" style="font-size:13px;opacity:0.4;font-family:var(--f-t)">WIN RATE</div></div>
+        <div class="prof-stat-card"><div class="prof-stat-val" style="font-size:20px;font-weight:700;font-family:var(--f-t)" id="profStatTotalUI">${stats.total}</div><div class="prof-stat-lbl" style="font-size:13px;opacity:0.4;font-family:var(--f-t)">TICKETS</div></div>
       </div>
 
       <!-- VISUAL EXPERIENCE SECTION -->
       <div class="prof-section-card">
-        <div class="prof-row theme-section-toggle" id="theme-section-toggle" onclick="toggleThemeSection()" style="margin:0;">
-          <div style="display:flex; align-items:center; gap:12px;"><i class="fa-solid fa-palette" style="color:var(--nb);"></i><span>Temă</span><span class="theme-current-name" id="theme-current-name">${(themesToRender.find(t => t.id === currentThemeId) || {}).label || ''}</span></div>
+        <div class="prof-row theme-section-toggle" id="theme-section-toggle" onclick="toggleThemeSection()" style="margin:0">
+          <div style="display:flex;align-items:center;gap:12px"><i class="fa-solid fa-palette" style="color:var(--nb)"></i><span>Temă</span><span class="theme-current-name" id="theme-current-name">${(themesToRender.find(t => t.id === currentThemeId) || {}).label || ''}</span></div>
           <i class="fa-solid fa-chevron-down theme-chev" id="theme-chev"></i>
         </div>
-        <div class="theme-section-body" id="theme-section-body" style="display:none;">
+        <div class="theme-section-body" id="theme-section-body" style="display:none">
         <div class="theme-selector-grid">
           ${themesToRender.map(t => `
             <div class="theme-option-card ${t.id === currentThemeId ? 'active' : ''}" data-theme="${t.id}" onclick="setTheme('${t.id}');updateThemeName('${t.id}')" style="--tp-a:${t.vars['--nb']};--tp-b:${t.vars['--ng']};--tp-c:${t.vars['--gold']};--tp-g:${t.vars['--glow']};--tp-bg:${(t.bgGradient || '').replace(/"/g, '')};--tp-t:${t.vars['--text']}">
@@ -248,17 +234,17 @@ window.buildProfilePage = function() {
       </div>
 
       <div class="prof-section-card">
-        <div style="font-family:'Syncopate'; font-size:9px; color:rgba(255,255,255,0.3); margin-bottom:15px; letter-spacing:1px;">ACCOUNT SETTINGS</div>
+        <div style="font-family:var(--f-t);font-size:13px;color:rgb(var(--n) / .7);margin-bottom:15px;letter-spacing:normal">ACCOUNT SETTINGS</div>
         ${typeof rgVerifyRowHtml === 'function' ? rgVerifyRowHtml() : ''}
-        <div class="prof-row" onclick="this.querySelector('span').textContent=(rgbFx.toggle('sound')?'Sunete: pornite':'Sunete: oprite');this.querySelector('i').className='fa-solid '+(rgbFx.isSound()?'fa-volume-high':'fa-volume-xmark')"><div style="display:flex; align-items:center; gap:12px;"><i class="fa-solid ${(window.rgbFx && !rgbFx.isSound()) ? 'fa-volume-xmark' : 'fa-volume-high'}" style="color:var(--nb);"></i><span>${(window.rgbFx && !rgbFx.isSound()) ? 'Sunete: oprite' : 'Sunete: pornite'}</span></div><i class="fa-solid fa-chevron-right"></i></div>
-        <div class="prof-row" onclick="this.querySelector('span').textContent=(rgbFx.toggle('haptic')?'Vibrații: pornite':'Vibrații: oprite')"><div style="display:flex; align-items:center; gap:12px;"><i class="fa-solid fa-mobile-screen-button" style="color:var(--nb);"></i><span>${(window.rgbFx && !rgbFx.isHaptic()) ? 'Vibrații: oprite' : 'Vibrații: pornite'}</span></div><i class="fa-solid fa-chevron-right"></i></div>
-        <div class="prof-row" onclick="if(window.rgThemeEngine)this.querySelector('span').textContent=rgThemeEngine.cycleLevel()"><div style="display:flex; align-items:center; gap:12px;"><i class="fa-solid fa-wand-magic-sparkles" style="color:var(--nb);"></i><span>${window.rgThemeEngine ? rgThemeEngine.levelLabel() : 'Efecte: complete'}</span></div><i class="fa-solid fa-chevron-right"></i></div>
-        <div class="prof-row" onclick="showTerms()"><div style="display:flex; align-items:center; gap:12px;"><i class="fa-solid fa-file-contract" style="color:var(--nb);"></i><span>Termeni și Condiții</span></div><i class="fa-solid fa-chevron-right"></i></div>
-        <div class="prof-row" onclick="showPrivacy()"><div style="display:flex; align-items:center; gap:12px;"><i class="fa-solid fa-user-shield" style="color:var(--nb);"></i><span>Confidențialitate</span></div><i class="fa-solid fa-chevron-right"></i></div>
-        <div class="prof-row" onclick="openGamblingTest()"><div style="display:flex; align-items:center; gap:12px;"><i class="fa-solid fa-brain" style="color:var(--nb);"></i><span>Test Joc Responsabil</span></div><i class="fa-solid fa-chevron-right"></i></div>
-        <div class="prof-row" onclick="exportAccountData()"><div style="display:flex; align-items:center; gap:12px;"><i class="fa-solid fa-cloud-download" style="color:var(--ng);"></i><span>Export Date Cont</span></div><i class="fa-solid fa-chevron-right"></i></div>
-        <div class="prof-row" onclick="authLogout()" style="margin-top:20px; border-color:rgba(255,51,102,0.2);"><div style="display:flex; align-items:center; gap:12px;"><i class="fa-solid fa-power-off" style="color:var(--danger);"></i><span style="color:var(--danger);">Deconectare</span></div><i class="fa-solid fa-chevron-right"></i></div>
-        <div class="prof-row" onclick="authConfirmDeleteAccount()" style="border-color:rgba(255,51,102,0.2);"><div style="display:flex; align-items:center; gap:12px;"><i class="fa-solid fa-trash" style="color:var(--danger);"></i><span style="color:var(--danger);">Șterge contul</span></div><i class="fa-solid fa-chevron-right"></i></div>
+        <div class="prof-row" onclick="this.querySelector('span').textContent=(rgbFx.toggle('sound')?'Sunete: pornite':'Sunete: oprite');this.querySelector('i').className='fa-solid '+(rgbFx.isSound()?'fa-volume-high':'fa-volume-xmark')"><div style="display:flex;align-items:center;gap:12px"><i class="fa-solid ${(window.rgbFx && !rgbFx.isSound()) ? 'fa-volume-xmark' : 'fa-volume-high'}" style="color:var(--nb)"></i><span>${(window.rgbFx && !rgbFx.isSound()) ? 'Sunete: oprite' : 'Sunete: pornite'}</span></div><i class="fa-solid fa-chevron-right"></i></div>
+        <div class="prof-row" onclick="this.querySelector('span').textContent=(rgbFx.toggle('haptic')?'Vibrații: pornite':'Vibrații: oprite')"><div style="display:flex;align-items:center;gap:12px"><i class="fa-solid fa-mobile-screen-button" style="color:var(--nb)"></i><span>${(window.rgbFx && !rgbFx.isHaptic()) ? 'Vibrații: oprite' : 'Vibrații: pornite'}</span></div><i class="fa-solid fa-chevron-right"></i></div>
+        <div class="prof-row" onclick="if(window.rgThemeEngine)this.querySelector('span').textContent=rgThemeEngine.cycleLevel()"><div style="display:flex;align-items:center;gap:12px"><i class="fa-solid fa-wand-magic-sparkles" style="color:var(--nb)"></i><span>${window.rgThemeEngine ? rgThemeEngine.levelLabel() : 'Efecte: complete'}</span></div><i class="fa-solid fa-chevron-right"></i></div>
+        <div class="prof-row" onclick="showTerms()"><div style="display:flex;align-items:center;gap:12px"><i class="fa-solid fa-file-contract" style="color:var(--nb)"></i><span>Termeni și Condiții</span></div><i class="fa-solid fa-chevron-right"></i></div>
+        <div class="prof-row" onclick="showPrivacy()"><div style="display:flex;align-items:center;gap:12px"><i class="fa-solid fa-user-shield" style="color:var(--nb)"></i><span>Confidențialitate</span></div><i class="fa-solid fa-chevron-right"></i></div>
+        <div class="prof-row" onclick="openGamblingTest()"><div style="display:flex;align-items:center;gap:12px"><i class="fa-solid fa-brain" style="color:var(--nb)"></i><span>Test Joc Responsabil</span></div><i class="fa-solid fa-chevron-right"></i></div>
+        <div class="prof-row" onclick="exportAccountData()"><div style="display:flex;align-items:center;gap:12px"><i class="fa-solid fa-cloud-download" style="color:var(--ng)"></i><span>Export Date Cont</span></div><i class="fa-solid fa-chevron-right"></i></div>
+        <div class="prof-row" onclick="authLogout()" style="margin-top:20px;border-color:rgb(var(--l) / .2)"><div style="display:flex;align-items:center;gap:12px"><i class="fa-solid fa-power-off" style="color:var(--danger)"></i><span style="color:var(--danger)">Deconectare</span></div><i class="fa-solid fa-chevron-right"></i></div>
+        <div class="prof-row" onclick="authConfirmDeleteAccount()" style="border-color:rgb(var(--l) / .2)"><div style="display:flex;align-items:center;gap:12px"><i class="fa-solid fa-trash" style="color:var(--danger)"></i><span style="color:var(--danger)">Șterge contul</span></div><i class="fa-solid fa-chevron-right"></i></div>
       </div>
     `;
 
@@ -272,7 +258,7 @@ window.socOpenPostPicker = function() {
   if (!modal || !list) return;
   const bets = JSON.parse(localStorage.getItem('rgb_bets') || '[]').reverse();
   if (bets.length === 0) list.innerHTML = `<div class="soc-empty">Nu ai bilete în istoric.</div>`;
-  else list.innerHTML = bets.map(b => `<label class="soc-pick-item" id="picker-item-${b.id}"><input type="checkbox" class="soc-pick-check" value="${b.id}" onchange="this.parentElement.classList.toggle('selected', this.checked)" /><div class="soc-pick-info"><span class="soc-pick-name">${b.name || 'Bilet'}</span><div class="soc-pick-meta"><span style="color:var(--nb); font-weight:700;">@${parseFloat(b.odds).toFixed(2)}</span></div></div></label>`).join('');
+  else list.innerHTML = bets.map(b => `<label class="soc-pick-item" id="picker-item-${b.id}"><input type="checkbox" class="soc-pick-check" value="${b.id}" onchange="this.parentElement.classList.toggle('selected', this.checked)" /><div class="soc-pick-info"><span class="soc-pick-name">${rgEsc(b.name || 'Bilet')}</span><div class="soc-pick-meta"><span style="color:var(--nb);font-weight:700">@${parseFloat(b.odds).toFixed(2)}</span></div></div></label>`).join('');
   modal.classList.add('open');
 };
 
@@ -398,7 +384,7 @@ async function socRenderFeed() {
 
 function _renderFeedDom(posts) {
   const list = document.getElementById('soc-feed-list'); if (!list) return;
-  if (!posts.length) { list.innerHTML = `<div class="soc-empty" style="padding:40px; text-align:center; opacity:0.4;">Nu există postări globale.</div>`; return; }
+  if (!posts.length) { list.innerHTML = `<div class="soc-empty" style="padding:40px;text-align:center;opacity:0.4">Nu există postări globale.</div>`; return; }
   const allUsers = getUsers(); const user = getCurrentUser();
   const curr = typeof getCurrency === 'function' ? getCurrency() : 'RON';
 
@@ -433,12 +419,12 @@ function _renderFeedDom(posts) {
           const leagueName = matchEvents[0].league || "";
           eventsHtml += `
             <div class="soc-event-row">
-              ${leagueName ? `<div style="font-size:9px; color:#888; text-transform:uppercase; font-weight:700; margin-bottom:2px; letter-spacing:0.5px;">${leagueName}</div>` : ''}
-              <span class="soc-ev-match" style="color:#000;">⚽ ${matchName}</span>
+              ${leagueName ? `<div style="font-size:13px;color:rgb(var(--n) / .7);text-transform:none;font-weight:700;margin-bottom:2px;letter-spacing:normal">${leagueName}</div>` : ''}
+              <span class="soc-ev-match" style="color:rgb(var(--k))">⚽ ${matchName}</span>
               ${matchEvents.map(ev => `
                 <div class="soc-ev-market-line">
-                  <span class="soc-ev-market" style="color:#555;">${ev.market || (currentLang === 'ro' ? 'Pronostic' : 'Market')}</span>
-                  <span class="soc-ev-odds" style="color:#000;">@${(ev.odds || 0).toFixed(2)}</span>
+                  <span class="soc-ev-market" style="color:rgb(var(--n) / .7)">${ev.market || (currentLang === 'ro' ? 'Pronostic' : 'Market')}</span>
+                  <span class="soc-ev-odds" style="color:rgb(var(--k))">@${(ev.odds || 0).toFixed(2)}</span>
                 </div>
               `).join('')}
             </div>`;
@@ -450,10 +436,10 @@ function _renderFeedDom(posts) {
       const payoutColor = t.status === 'win' || t.status === 'pending' ? '#2e7d32' : t.status === 'loss' ? '#d32f2f' : '#b8860b';
 
       return `
-        <div class="soc-ticket-realistic" style="margin-bottom:15px; background:#fff !important; color:#000 !important;">
+        <div class="soc-ticket-realistic" style="margin-bottom:15px;background:#fff !important;color:rgb(var(--k)) !important">
           <div class="soc-ticket-header">
             <span class="soc-ticket-brand sb-logo"><i class="fa-solid fa-crown sb-crown"></i><span class="logo-rgd">rGd</span><span class="logo-bet">bet</span></span>
-            <div style="display:flex; align-items:center; gap:10px;">
+            <div style="display:flex;align-items:center;gap:10px">
                 <button class="ticket-share-btn" onclick="if(window.openShareModal) openShareModal('${p.id}'); else alert('Loading...');">
                   <i class="fa-solid fa-share-nodes"></i>
                 </button>
@@ -463,26 +449,26 @@ function _renderFeedDom(posts) {
           ${(() => { const n = Math.max(1, Math.min(5, parseInt(t.confidence) || 0)); return t.confidence ? `<div class="sb-conf"><span class="sb-conf-lbl">${currentLang === 'ro' ? 'NIVEL ÎNCREDERE' : 'CONFIDENCE'}</span><span class="sb-stars">${'★'.repeat(n)}<i>${'★'.repeat(5 - n)}</i></span></div>` : ''; })()}
           <div class="sb-ticket-type"><b>${(t.events && t.events.length > 1) ? (currentLang === 'ro' ? 'Bilet combinat' : 'Accumulator') : (currentLang === 'ro' ? 'Bilet simplu' : 'Single')}</b><span>${(t.events && t.events.length) ? t.events.length : 1} ${currentLang === 'ro' ? 'selecții' : 'selections'}</span></div>
           <div class="soc-ticket-body">${eventsHtml}</div>
-          <div class="soc-ticket-footer" style="border-top: 1px dashed #000; padding-top:15px; margin-top:15px;">
+          <div class="soc-ticket-footer" style="border-top:1px dashed rgb(var(--n) / .12);padding-top:15px;margin-top:15px">
             <div class="soc-total-odds-box">
               <div class="soc-total-lbl">COTĂ TOTALĂ</div>
-              <div class="soc-total-val" style="color:#000;">@${(t.odds || 0).toFixed(2)}</div>
+              <div class="soc-total-val" style="color:rgb(var(--k))">@${(t.odds || 0).toFixed(2)}</div>
             </div>
-            <div style="text-align:right;">
+            <div style="text-align:right">
               <div class="soc-total-lbl">${(currentLang === 'ro' ? 'Miză' : 'Stake').toUpperCase()}</div>
-              <div style="font-weight:900; font-size:18px; color:#000;">${t.stake || '-'} ${curr}</div>
+              <div style="font-weight:700;font-size:17px;color:rgb(var(--k))">${t.stake || '-'} ${curr}</div>
             </div>
           </div>
-          <div class="soc-ticket-footer" style="border:none; margin-top:5px; padding-top:0;">
+          <div class="soc-ticket-footer" style="border:none;margin-top:5px;padding-top:0">
              <div class="soc-total-odds-box">
                 <div class="soc-total-lbl">${currentLang === 'ro' ? 'CÂȘTIG POSIBIL' : 'POTENTIAL PAYOUT'}</div>
-                <div style="font-weight:900; font-size:20px; color:${payoutColor};">
+                <div style="font-weight:700;font-size:20px; color:${payoutColor}">
                   ${payoutVal} ${curr}
                 </div>
              </div>
-             <div style="text-align:right;">
+             <div style="text-align:right">
                 <div class="soc-total-lbl">DATA</div>
-                <div style="font-weight:700; font-size:12px; color:#666;">${dateStr}</div>
+                <div style="font-weight:700;font-size:13px;color:rgb(var(--n) / .7)">${dateStr}</div>
              </div>
           </div>
           <div class="soc-barcode-area">
@@ -505,14 +491,14 @@ function _renderFeedDom(posts) {
         </div>
       </div>
       <div class="soc-post-content">${ticketsHtml}</div>
-      <div class="soc-interactions" style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+      <div class="soc-interactions" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
         <button class="soc-int-btn like ${liked ? 'active' : ''}" onclick="socLikePost('${p.id}')"><i class="fa-${liked ? 'solid' : 'regular'} fa-thumbs-up"></i> ${p.likes?.length || 0}</button>
         <button class="soc-int-btn dislike ${disliked ? 'active' : ''}" onclick="socDislikePost('${p.id}')"><i class="fa-${disliked ? 'solid' : 'regular'} fa-thumbs-down"></i> ${p.dislikes?.length || 0}</button>
         <div class="soc-int-btn"><i class="fa-regular fa-comment"></i> ${p.comments?.length || 0}</div>
-        <div style="margin-left:auto; display:flex; gap:6px; background:rgba(255,255,255,0.03); padding:4px 8px; border-radius:12px; border:1px solid rgba(255,255,255,0.06);">
-           <span onclick="socReact('${p.id}', '🔥')" style="cursor:pointer; font-size:13px;" title="Fire">🔥 ${p.reactions?.['🔥'] || 0}</span>
-           <span onclick="socReact('${p.id}', '🚀')" style="cursor:pointer; font-size:13px;" title="Rocket">🚀 ${p.reactions?.['🚀'] || 0}</span>
-           <span onclick="socReact('${p.id}', '💰')" style="cursor:pointer; font-size:13px;" title="Money">💰 ${p.reactions?.['💰'] || 0}</span>
+        <div style="margin-left:auto;display:flex;gap:6px;background:rgb(var(--n) / .03);padding:4px 8px;border-radius:10px;border:1px solid rgb(var(--n) / .06)">
+           <span onclick="socReact('${p.id}', '🔥')" style="cursor:pointer;font-size:13px" title="Fire">🔥 ${p.reactions?.['🔥'] || 0}</span>
+           <span onclick="socReact('${p.id}', '🚀')" style="cursor:pointer;font-size:13px" title="Rocket">🚀 ${p.reactions?.['🚀'] || 0}</span>
+           <span onclick="socReact('${p.id}', '💰')" style="cursor:pointer;font-size:13px" title="Money">💰 ${p.reactions?.['💰'] || 0}</span>
         </div>
       </div>
       <div class="soc-comments-section">
@@ -527,10 +513,10 @@ function _renderFeedDom(posts) {
 
             if (rest.length > 0) {
               html += `
-                <div id="hidden-comms-${p.id}" style="display:none;">
+                <div id="hidden-comms-${p.id}" style="display:none">
                   ${rest.map(c => `<div class="soc-comment-item"><span class="soc-comment-author">@${c.author}</span><span class="soc-comment-text">${c.text}</span></div>`).join('')}
                 </div>
-                <div id="toggle-btn-${p.id}" style="font-size:11px; color:var(--nb); font-weight:700; cursor:pointer; margin-top:6px; margin-bottom:4px;" onclick="socToggleComments('${p.id}')">
+                <div id="toggle-btn-${p.id}" style="font-size:13px;color:var(--nb);font-weight:700;cursor:pointer;margin-top:6px;margin-bottom:4px" onclick="socToggleComments('${p.id}')">
                   💬 Vezi încă ${rest.length} comentarii...
                 </div>`;
             }
@@ -552,91 +538,12 @@ window.socSwitchTab = function(tab) {
   document.getElementById('soc-tab-' + tab)?.classList.add('active');
   document.getElementById('soc-panel-' + tab)?.classList.add('active');
   if (tab === 'feed') socRenderFeed();
-  if (tab === 'rank') socRenderRank();
   if (tab === 'search') socRenderSearch();
-};
-
-window.socRenderRank = async function() {
-  const container = document.getElementById('soc-panel-rank'); if (!container) return;
-  container.innerHTML = `<div style="text-align:center; padding:40px; color:var(--text2); font-family:'Rajdhani';">Se încarcă clasamentul global...</div>`;
-
-  const currentUser = getCurrentUser();
-  let posts = getPosts();
-
-  /* Cloud: top după XP (profiluri publice) + ultimele postări din feed */
-  let cloudUsers = [];
-  if (typeof fbDb !== 'undefined' && fbReady) {
-    try {
-      cloudUsers = typeof rgTopUsers === 'function' ? await rgTopUsers(40) : [];
-      const feedSnap = await fbDb.collection('shared_feed').orderBy('postedAt', 'desc').limit(100).get();
-      const cloudPosts = [];
-      feedSnap.forEach(doc => cloudPosts.push(doc.data()));
-      if (cloudPosts.length > 0) posts = cloudPosts;
-    } catch (e) {
-      log("Cloud rank sync error:", e);
-    }
-  }
-
-  const pub = typeof rgPublicUsers === 'function' ? rgPublicUsers() : {};
-  const leaderData = {};
-  const touch = (name) => {
-    const clean = rgSafeUser(name); if (!clean) return null;
-    const k = clean.toLowerCase();
-    if (!leaderData[k]) { const u = pub[k] || {}; leaderData[k] = { username: clean, avatar: u.avatar || '👤', xp: u.xp || 0, total: 0, wins: 0, wr: 0 }; }
-    return leaderData[k];
-  };
-  Object.keys(pub).forEach(k => touch(pub[k].username));
-  cloudUsers.forEach(u => { const d = touch(u.username); if (d) { d.xp = Math.max(d.xp, u.xp || 0); if (u.avatar && u.avatar !== '👤') d.avatar = u.avatar; } });
-
-  posts.forEach(p => {
-    const d = touch(p.author); if (!d) return;
-    (p.tickets || []).forEach(t => {
-      d.total++;
-      if (t.status === 'win' || t.status === 'cashout') d.wins++;
-    });
-  });
-
-  const ranking = Object.values(leaderData).map(u => {
-    u.wr = u.total > 0 ? Math.round((u.wins / u.total) * 100) : 0;
-    /* câștigurile contează cel mai mult; volumul și XP-ul doar ca departajare (anti-spam de bilete) */
-    u.score = (u.wins * 12) + (Math.min(u.total, 50) * 2) + (u.wr * 2) + (u.xp * 0.05);
-    return u;
-  }).filter(u => u.total > 0 || u.xp > 0);
-
-  ranking.sort((a, b) => b.score - a.score);
-  const top10 = ranking.slice(0, 10);
-
-  if (top10.length === 0) {
-    container.innerHTML = `<div class="soc-empty" style="padding:40px; text-align:center; opacity:0.5;">Niciun date în clasament momentan. Fii primul care postează un bilet în feed!</div>`;
-    return;
-  }
-
-  let html = `<div class="rank-list" style="padding:10px 16px 80px;"><div style="margin-bottom:20px; font-size:18px; color:#fff; text-shadow: 0 0 15px var(--nb), 0 0 30px var(--nb); text-align:center; font-family:'Syncopate'; font-weight:800; letter-spacing:2px;">TOP 10 ELITE ANALYSTS</div>`;
-
-  top10.forEach((u, idx) => {
-    const isMe = currentUser && rgSafeUser(u.username).toLowerCase() === rgSafeUser(currentUser.username).toLowerCase();
-    const medal = idx === 0 ? '👑' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx+1}`;
-    html += `
-      <div class="rank-card" style="display:flex; align-items:center; gap:12px; background:rgba(255,255,255,0.03); border:1px solid ${isMe ? 'var(--nb)' : 'rgba(255,255,255,0.07)'}; border-radius:18px; padding:12px; margin-bottom:10px; cursor:pointer;" onclick="viewUserProfile('${u.username}')">
-        <div style="width:30px; font-weight:800; text-align:center; color:var(--gold);">${medal}</div>
-        <div class="rank-avatar" style="width:40px; height:40px;">${renderAvatarContent(u.avatar)}</div>
-        <div style="flex:1;">
-          <div style="font-weight:700; font-size:14px; color:#fff;">@${rgEsc(u.username)} ${getVerificationBadge(u.username)}</div>
-          <div style="font-size:10px; opacity:0.5; font-family:'Syncopate';">${u.total} BILETE · ${u.xp} XP</div>
-        </div>
-        <div style="text-align:right;">
-          <div style="font-size:16px; font-weight:800; color:var(--ng);">${u.wr}%</div>
-          <div style="font-size:8px; opacity:0.4; font-family:'Syncopate';">WIN RATE</div>
-        </div>
-      </div>`;
-  });
-
-  container.innerHTML = html + `</div>`;
 };
 
 function socRenderSearch() {
   const container = document.getElementById('soc-panel-search'); if (!container) return;
-  container.innerHTML = `<div style="padding:15px 16px;"><div class="auth-input-wrap" style="margin-bottom:20px; background:rgba(255,255,255,0.05); border-radius:12px; border:1px solid rgba(0,200,255,0.2); padding:2px 10px;"><i class="fa-solid fa-magnifying-glass" style="color:var(--nb); margin-right:10px;"></i><input type="text" id="socSearchInput" placeholder="Caută analist..." style="background:none; border:none; color:#fff; padding:12px 0; width:100%; outline:none; font-family:'Rajdhani';" oninput="socPerformSearch(this.value)"></div><div id="socSearchResults"></div></div>`;
+  container.innerHTML = `<div style="padding:15px 16px"><div class="auth-input-wrap" style="margin-bottom:20px;background:rgb(var(--n) / .05);border-radius:10px;border:1px solid rgb(var(--n) / .2);padding:2px 10px"><i class="fa-solid fa-magnifying-glass" style="color:var(--nb);margin-right:10px"></i><input type="text" id="socSearchInput" placeholder="Caută analist..." style="background:none;border:none;color:#fff;padding:12px 0;width:100%;outline:none;font-family:var(--f-t)" oninput="socPerformSearch(this.value)"></div><div id="socSearchResults"></div></div>`;
 }
 
 let _socSearchT = null, _socSearchSeq = 0;
@@ -648,15 +555,15 @@ window.socPerformSearch = function(query) {
   _socSearchT = setTimeout(async () => {
     const box = document.getElementById('socSearchResults'); if (!box) return;
     const seq = ++_socSearchSeq;
-    box.innerHTML = `<div style="text-align:center; padding:20px; opacity:0.5; font-size:13px;">Se caută…</div>`;
+    box.innerHTML = `<div style="text-align:center;padding:20px;opacity:0.5;font-size:13px">Se caută…</div>`;
     const found = typeof rgSearchUsers === 'function' ? await rgSearchUsers(q) : [];
     if (seq !== _socSearchSeq) return;
     const me = getCurrentUser(), mk = me ? rgSafeUser(me.username).toLowerCase() : '';
     const matches = found.filter(u => u && u.username && u.username.toLowerCase() !== mk);
-    if (matches.length === 0) { box.innerHTML = `<div style="text-align:center; padding:20px; opacity:0.5; font-size:13px;">Niciun utilizator găsit.</div>`; return; }
+    if (matches.length === 0) { box.innerHTML = `<div style="text-align:center;padding:20px;opacity:0.5;font-size:13px">Niciun utilizator găsit.</div>`; return; }
     box.innerHTML = matches.map(u => {
       const n = rgSafeUser(u.username);
-      return `<div class="rank-card" style="display:flex; align-items:center; gap:12px; background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.07); border-radius:18px; padding:12px; margin-bottom:10px; cursor:pointer;" onclick="viewUserProfile('${n}')"><div class="rank-avatar" style="width:45px; height:45px;">${renderAvatarContent(u.avatar)}</div><div style="flex:1;"><div style="font-weight:700; font-size:15px; color:#fff;">@${rgEsc(n)} ${getVerificationBadge(n)}</div><div style="font-size:10px; opacity:0.5; font-family:'Syncopate';">${u.xp || 0} XP · VEZI PROFIL</div></div><i class="fa-solid fa-chevron-right"></i></div>`;
+      return `<div class="rank-card" style="display:flex;align-items:center;gap:12px;background:rgb(var(--n) / .03);border:1px solid rgb(var(--n) / .07);border-radius:14px;padding:12px;margin-bottom:10px;cursor:pointer" onclick="viewUserProfile('${n}')"><div class="rank-avatar" style="width:45px;height:45px">${renderAvatarContent(u.avatar)}</div><div style="flex:1"><div style="font-weight:700;font-size:15px;color:#fff">@${rgEsc(n)} ${getVerificationBadge(n)}</div><div style="font-size:13px;opacity:0.5;font-family:var(--f-t)">${u.xp || 0} XP · VEZI PROFIL</div></div><i class="fa-solid fa-chevron-right"></i></div>`;
     }).join('');
   }, 280);
 };
@@ -664,7 +571,7 @@ window.socPerformSearch = function(query) {
 window.buildSocialPage = function() {
   const page = document.getElementById('page-social'); if (!page) return;
   const user = getCurrentUser();
-  page.innerHTML = `<div class="soc-action-bar"><button class="soc-tab active" id="soc-tab-feed" onclick="socSwitchTab('feed')"><i class="fa-solid fa-fire"></i> FEED</button><button class="soc-tab" id="soc-tab-rank" onclick="socSwitchTab('rank')"><i class="fa-solid fa-trophy"></i> RANK</button><button class="soc-tab" id="soc-tab-search" onclick="socSwitchTab('search')"><i class="fa-solid fa-magnifying-glass"></i> CAUTĂ</button></div><div id="soc-panel-feed" class="soc-panel active">${user ? `<div style="padding:12px 16px 5px;"><button class="soc-post-btn" onclick="socOpenPostPicker()" style="width:100%; height:46px; background:linear-gradient(90deg, var(--nb), #fff); color:#000; border-radius:14px; font-weight:800; font-family:'Syncopate'; font-size:10px; letter-spacing:1px; border:none; box-shadow: 0 4px 15px rgba(0, 200, 255, 0.3);"><i class="fa-solid fa-plus-circle"></i> CREAZĂ O POSTARE</button></div>` : ''}<div id="soc-feed-list"></div></div><div id="soc-panel-rank" class="soc-panel"></div><div id="soc-panel-search" class="soc-panel"></div><div class="prof-avatar-modal" id="socPickModal"><div class="prof-avatar-box"><div class="prof-edit-title">ALEGE BILETELE</div><div id="socPickList"></div><div class="prof-edit-actions"><button onclick="document.getElementById('socPickModal').classList.remove('open')">ANULEAZĂ</button><button onclick="socConfirmPost()">POSTEAZĂ</button></div></div></div>`;
+  page.innerHTML = `<div class="soc-action-bar"><button class="soc-tab active" id="soc-tab-feed" onclick="socSwitchTab('feed')"><i class="fa-solid fa-fire"></i> FEED</button><button class="soc-tab" id="soc-tab-search" onclick="socSwitchTab('search')"><i class="fa-solid fa-magnifying-glass"></i> CAUTĂ</button></div><div id="soc-panel-feed" class="soc-panel active">${user ? `<div style="padding:12px 16px 5px"><button class="soc-post-btn" onclick="socOpenPostPicker()" style="width:100%;height:46px;background:linear-gradient(90deg, var(--nb), #fff);color:rgb(var(--k));border-radius:14px;font-weight:700;font-family:var(--f-t);font-size:13px;letter-spacing:normal;border:none"><i class="fa-solid fa-plus-circle"></i> CREAZĂ O POSTARE</button></div>` : ''}<div id="soc-feed-list"></div></div><div id="soc-panel-search" class="soc-panel"></div><div class="prof-avatar-modal" id="socPickModal"><div class="prof-avatar-box"><div class="prof-edit-title">ALEGE BILETELE</div><div id="socPickList"></div><div class="prof-edit-actions"><button onclick="document.getElementById('socPickModal').classList.remove('open')">ANULEAZĂ</button><button onclick="socConfirmPost()">POSTEAZĂ</button></div></div></div>`;
   socRenderFeed();
 };
 
@@ -730,9 +637,9 @@ function fbShowShareButtons(url, item) {
   const text = encodeURIComponent(`🎫 Verifică biletul meu pe rGdbet Apex!`);
 
   container.innerHTML = `
-    <a class="share-social-btn share-whatsapp" href="https://wa.me/?text=${text}%20${encoded}" target="_blank" style="background:#25D366; color:#fff; padding:10px; border-radius:8px; text-decoration:none; display:flex; align-items:center; gap:5px;"><i class="fa-brands fa-whatsapp"></i> WhatsApp</a>
-    <a class="share-social-btn share-facebook" href="https://www.facebook.com/sharer/sharer.php?u=${encoded}" target="_blank" style="background:#1877F2; color:#fff; padding:10px; border-radius:8px; text-decoration:none; display:flex; align-items:center; gap:5px;"><i class="fa-brands fa-facebook"></i> Facebook</a>
-    <button class="share-social-btn share-copy" onclick="fbCopyShareUrl()" style="background:var(--nb); color:#000; padding:10px; border:none; border-radius:8px; cursor:pointer;"><i class="fa-solid fa-copy"></i> Copiază</button>
+    <a class="share-social-btn share-whatsapp" href="https://wa.me/?text=${text}%20${encoded}" target="_blank" style="background:rgb(var(--w));color:#fff;padding:10px;border-radius:8px;text-decoration:none;display:flex;align-items:center;gap:5px"><i class="fa-brands fa-whatsapp"></i> WhatsApp</a>
+    <a class="share-social-btn share-facebook" href="https://www.facebook.com/sharer/sharer.php?u=${encoded}" target="_blank" style="background:rgb(var(--a));color:#fff;padding:10px;border-radius:8px;text-decoration:none;display:flex;align-items:center;gap:5px"><i class="fa-brands fa-facebook"></i> Facebook</a>
+    <button class="share-social-btn share-copy" onclick="fbCopyShareUrl()" style="background:var(--nb);color:rgb(var(--k));padding:10px;border:none;border-radius:8px;cursor:pointer"><i class="fa-solid fa-copy"></i> Copiază</button>
   `;
 }
 

@@ -1,7 +1,7 @@
 # Termeni și Condiții — Rgdbet
 
 **Data intrării în vigoare:** 2026-12-24
-**Ultima actualizare:** 2026-12-24
+**Ultima actualizare:** 2026-12-25
 
 ## 1. Identitatea și rolul aplicației
 
@@ -118,7 +118,7 @@ Termenii pot fi modificați. Versiunea actualizată se publică în Aplicație c
 
 14.2. Litigiile se rezolvă amiabil, iar în caz contrar de instanțele române competente.
 
-14.3. Consumatorii pot folosi platforma europeană de soluționare online a litigiilor (SOL) și pot apela la ANPC, conform legii.
+14.3. Consumatorii se pot adresa ANPC și pot folosi procedurile de soluționare alternativă a litigiilor (SAL), conform legii. Platforma europeană SOL a fost închisă la 20 iulie 2025.
 
 
 ## 15. Contact

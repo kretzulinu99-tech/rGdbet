@@ -1,0 +1,63 @@
+<!--
+titlu: Premium: bilete nelimitate, Laborator și Simulator – rGdbet
+nume: Premium
+descriere: Ce include abonamentul rGdbet Premium, cât costă, cum îl activezi și cum îl anulezi din Google Play. Compară contul gratuit cu Premium. Doar 18+.
+cale: /premium.html
+lumina: 255 204 0
+-->
+<section class="cap">
+ <div class="cap-text">
+  <h1><span class="marca" translate="no"><span>rGd</span>bet</span> Premium</h1>
+  <p class="intro">Bilete nelimitate, Laboratorul statistic și Simulatorul de meci, pentru {{pret}} pe lună. Nu îți arată pe ce să pariezi și nu îți crește șansele de câștig.</p>
+  <div class="act">{{#googlePlay}}<a class="btn" href="{{googlePlay}}" target="_blank" rel="noopener">Ia Premium din Google Play</a>{{/googlePlay}}{{^googlePlay}}<a class="btn" href="/app/#cont-nou">Creează cont gratuit</a>{{/googlePlay}}<a href="#activare">Cum îl activezi</a></div>
+  <p class="nota">Plata se face prin Google Play, care îți arată prețul final înainte să confirmi. Se reînnoiește lunar, până îl anulezi.</p>
+ </div>
+ <div class="holo" aria-hidden="true"><div class="placa pret"><p>Contul Premium</p><b>{{pret}} <small>pe lună</small></b><ul><li><svg class="ic" aria-hidden="true"><use href="/assets/icoane.svg#bilet"/></svg>Bilete nelimitate</li><li><svg class="ic" aria-hidden="true"><use href="/assets/icoane.svg#eprubeta"/></svg>Laboratorul statistic</li><li><svg class="ic" aria-hidden="true"><use href="/assets/icoane.svg#minge"/></svg>Simulatorul de meci</li></ul></div></div>
+</section>
+
+<section class="s" id="comparatie">
+ <h2 ic="balanta">Gratuit sau Premium</h2>
+ <div class="lat"><table>
+  <thead><tr><th scope="col">Funcție</th><th scope="col">Gratuit</th><th scope="col">Premium</th></tr></thead>
+  <tbody>
+   <tr><th scope="row">Bilete noi pe lună</th><td>20</td><td class="da">nelimitat</td></tr>
+   <tr><th scope="row">Laborator statistic</th><td class="nu">nu</td><td class="da">da</td></tr>
+   <tr><th scope="row">Simulator de meci</th><td class="nu">nu</td><td class="da">da</td></tr>
+   <tr><th scope="row">Statistici, grafic, calendar și portofolii</th><td class="da">da</td><td class="da">da</td></tr>
+   <tr><th scope="row">Sincronizare între telefon și calculator</th><td class="da">da</td><td class="da">da</td></tr>
+   <tr><th scope="row">Feed, mesaje și insigne</th><td class="da">da</td><td class="da">da</td></tr>
+   <tr><th scope="row">Reclame</th><td>fără</td><td>fără</td></tr>
+   <tr><th scope="row">Preț</th><td>0 €</td><td>{{pret}} pe&nbsp;lună</td></tr>
+  </tbody>
+ </table></div>
+ {{^premiumPeWeb}}<p class="nota">Premium funcționează deocamdată doar în aplicația Android. În versiunea web, Laboratorul și Simulatorul sunt încă blocate, iar limita de 20 de bilete se aplică și abonaților.</p>{{/premiumPeWeb}}
+</section>
+
+<section class="s">
+ <h2 ic="stea">Ce primești în plus</h2>
+ <h3>Laboratorul</h3>
+ <ul><li>Model Poisson cu corecția Dixon-Coles sau Binomială Negativă</li><li>Goluri reale și formă recentă, cu greutate mai mare pentru meciurile noi</li><li>10.000 de simulări Monte Carlo, puse lângă rezultatul modelului</li><li>Compararea cu o cotă introdusă de tine, ca valoare așteptată teoretică</li></ul>
+ <h3>Simulatorul</h3>
+ <ul><li>Ofensivă, defensivă, tranziție, agresivitate, disciplină și stamina, pentru fiecare echipă</li><li>Posesia și media de goluri a meciului</li><li>Raport la final: goluri, cornere, șuturi, cartonașe și faulturi</li></ul>
+</section>
+
+<section class="s verde" id="activare">
+ <h2 ic="bifa">Cum activezi Premium</h2>
+ <ol>
+  <li>Îți faci cont gratuit în <a href="/app/#cont-nou">aplicația web</a> sau direct pe telefon. Dacă ai deja cont, îl folosești pe acela.</li>
+  <li>{{#googlePlay}}Instalezi aplicația Android <a href="{{googlePlay}}" target="_blank" rel="noopener">din Google Play</a> și te conectezi cu același cont.{{/googlePlay}}{{^googlePlay}}Intri în aplicația Android cu același cont. Apare în curând pe Google Play.{{/googlePlay}}</li>
+  <li>Apeși „Fă-ți upgrade”. Google Play îți arată prețul final și îți cere confirmarea. Laboratorul și Simulatorul se deblochează imediat{{#premiumPeWeb}}, iar versiunea web se deblochează singură, cu același cont{{/premiumPeWeb}}.</li>
+ </ol>
+</section>
+
+<section class="s albastru" id="intrebari">
+ <h2 ic="card">Plată, anulare, rambursare</h2>
+ <p>Abonamentul e administrat de Google Play. Noi nu vedem datele cardului tău. <a href="https://play.google.com/store/account/subscriptions?sku=rgdbet_premium&amp;package=com.rgdbet.app" target="_blank" rel="noopener">Administrează abonamentul</a>.</p>
+ <div>
+  <details id="anulare" open><summary>Cum anulez?</summary><p>Deschizi Google Play, apeși pe poza de profil, apoi Plăți și abonamente, Abonamente, rGdbet și Anulează. Dezinstalarea aplicației nu oprește abonamentul.</p></details>
+  <details><summary>Ce se întâmplă după ce anulez?</summary><p>Păstrezi Premium până la finalul lunii plătite, apoi revii la contul gratuit. Biletele și statisticile rămân.</p></details>
+  <details><summary>Pot cere banii înapoi?</summary><p>Rambursările se cer la Google Play și urmează regulile Google Play și legislația aplicabilă. Dacă ai o problemă cu o plată, <a href="mailto:{{email}}">scrie-ne</a> și te ajutăm.</p></details>
+  <details><summary>Am plătit, dar funcțiile sunt blocate</summary><p>Verifică dacă în Google Play folosești contul cu care ai plătit și dacă în rGdbet ești în contul din care ai cumpărat. Închide aplicația și deschide-o din nou. Dacă nu se rezolvă, <a href="mailto:{{email}}">scrie-ne</a> numărul comenzii, care începe cu GPA.</p></details>
+  <details><summary>Îmi arată Premium pe ce să pariez?</summary><p>Nu. Laboratorul și Simulatorul arată probabilități teoretice, pe baza datelor introduse de tine. Nu sunt recomandări și nu garantează câștiguri.</p></details>
+ </div>
+</section>

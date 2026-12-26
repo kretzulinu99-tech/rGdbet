@@ -1,0 +1,114 @@
+/* cont.css — ecranul de conectare și trecerea lui în cont. Vizibilitatea depinde numai de data-stare pe <html>. */
+@layer fort{
+  :root[data-stare=login] #auth-screen{display:flex!important;opacity:1!important}
+  :root[data-stare=cont] #auth-screen{display:none!important}
+  :root[data-stare=login] body{overflow-x:hidden!important}
+}
+:root[data-stare=login] :is(.app-wrapper,.bottom-nav,.top-bar,#rg-ob){visibility:hidden}
+:root[data-stare=login] .app-wrapper{position:fixed;inset:0;height:100vh;min-height:0;overflow:hidden}      /* pagina din spate nu dă înălțime ecranului de conectare */
+
+#auth-screen{position:absolute;inset:0;z-index:20;display:none;flex-direction:column;align-items:center;justify-content:safe center;min-height:100vh;min-height:100dvh;padding:64px 20px 28px;overflow:visible;background:none;transform:none;transition:none}
+#auth-screen :is(.auth-bg-glow,.auth-logo-sub,.auth-tc-box){display:none}
+.auth-logo{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:12px;width:100%;max-width:460px;margin:0 0 16px;padding:0}
+.auth-logo-crown{margin:0;color:var(--g-hex);font-size:26px;transform:none}
+.auth-logo-text{font:700 38px/1 var(--f-t);letter-spacing:0}
+.auth-logo-text span{color:#fff}.auth-logo-text .logo-rgd{color:rgb(var(--a))}
+.auth-card{position:relative;width:100%;max-width:460px;margin:0;padding:20px 24px 22px;border:1px solid var(--muchie);border-radius:22px;background:linear-gradient(180deg,rgb(var(--n) / .10),rgb(var(--n) / .02) 40%),rgb(var(--k2) / .95);box-shadow:inset 0 1px 0 var(--lumina),0 30px 80px rgb(0 0 0 / .5)}
+.auth-motiv{margin:0 0 14px;font:500 15px/1.45 var(--f-x);color:var(--viu)}
+.auth-tabs{display:flex;gap:4px;margin:0 0 16px;padding:4px;border:0;border-radius:13px;background:var(--adanc)}
+.auth-tab{flex:1;min-height:42px;padding:0 10px;border:0;border-radius:10px;background:none;color:var(--viu);font:600 17px/1 var(--f-t)}
+.auth-tab:hover{color:#fff;background:rgb(var(--n) / .08)}
+.auth-tab.active{background:#e9f1ff;color:#0b1838;transform:none}
+.auth-oauth-btn{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:46px;margin:0;padding:0 16px;border:1px solid rgb(var(--n) / .26);border-radius:12px;background:var(--ridicat);color:#fff;font:600 17px/1 var(--f-t)}
+.auth-oauth-btn:hover{border-color:rgb(var(--n) / .5);background:rgb(var(--n) / .13)}
+.auth-divider{display:flex;align-items:center;gap:14px;margin:12px 0;font:500 14px/1 var(--f-x);color:var(--sters);text-transform:lowercase}
+.auth-divider::before,.auth-divider::after{content:"";flex:1;height:1px;background:var(--muchie)}
+.auth-field{margin:0 0 12px}
+.auth-field label{display:block;margin:0 0 6px;font:600 15px/1.2 var(--f-t);color:var(--viu)}
+.auth-input-wrap{position:relative;display:block}
+.auth-field-icon{position:absolute;left:15px;top:50%;z-index:1;color:var(--sters);font-size:15px;transform:translateY(-50%);pointer-events:none}
+.auth-input-wrap .auth-input{width:100%;height:46px;padding:0 46px 0 42px;border:1px solid rgb(var(--n) / .22);border-radius:12px;background:rgb(0 0 0 / .26);color:#fff;font:500 16px/1 var(--f-x)}
+.auth-input:-webkit-autofill{-webkit-text-fill-color:#fff;transition:background-color 99999s}
+.auth-pw-toggle{position:absolute;right:4px;top:50%;display:grid;place-items:center;width:40px;height:38px;padding:0;border:0;background:none;color:var(--sters);transform:translateY(-50%)}
+.auth-pw-toggle:hover{color:#fff}
+.pw-strength{height:4px;margin:8px 0 0;border-radius:2px;background:rgb(var(--n) / .14);overflow:hidden}
+.auth-tc-row{margin:4px 0 14px}
+.auth-tc-label{display:flex;align-items:flex-start;gap:10px;cursor:pointer}
+.auth-tc-check{position:static;flex:none;display:grid;place-items:center;width:21px;height:21px;margin:0;opacity:1;appearance:none;-webkit-appearance:none;border:1px solid rgb(var(--n) / .5);border-radius:6px;background:rgb(0 0 0 / .3);cursor:pointer;transition:background-color .16s,border-color .16s}
+.auth-tc-check:hover{border-color:#fff}
+.auth-tc-check:checked{border-color:transparent;background:rgb(var(--a))}
+.auth-tc-check:checked::after{content:"";width:11px;height:6px;margin-top:-3px;border:solid #071427;border-width:0 0 2.5px 2.5px;transform:rotate(-45deg)}
+.auth-tc-text{font:500 14px/1.45 var(--f-x);color:var(--viu)}
+.auth-tc-link{display:inline;padding:0;border:0;background:none;color:#fff;font:inherit;text-decoration:underline;text-underline-offset:3px}
+.auth-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:50px;margin:0;padding:0 16px;border:0;border-radius:12px;background:var(--g-hex);color:#0b1838;font:700 18px/1 var(--f-t);transition:background-color .16s,transform .16s var(--iese)}
+.auth-btn::before,.auth-btn::after{content:none}
+.auth-btn:hover{background:#ffd94a;transform:none}.auth-btn:active{transform:scale(.98)}
+.auth-btn:disabled{opacity:1;background:rgb(var(--n) / .16);color:rgb(var(--n) / .75)}
+.auth-error{display:none;margin:0 0 12px;padding:11px 14px;border:1px solid rgb(var(--l) / .45);border-radius:11px;background:rgb(var(--l) / .13);color:#ffd3d9;font:500 15px/1.4 var(--f-x);text-align:left}
+.auth-error.show{display:block}
+.auth-skip-btn{display:block;width:100%;min-height:42px;margin:2px 0 0;padding:8px;border:0;background:none;color:var(--viu);font:500 15px/1.2 var(--f-x);text-decoration:none}
+.auth-skip-btn:hover{color:#fff;text-decoration:underline;text-underline-offset:3px}
+/* „Ai uitat parola?”: același card, fără file și fără Google; răspunsul rămâne pe ecran */
+.auth-card:has(#panel-forgot.active) :is(.auth-tabs,.auth-social-row,.auth-divider,.auth-motiv){display:none}
+.auth-titlu{margin:0 0 8px;font:700 26px/1.15 var(--f-t);color:#fff}
+.auth-lamurire{margin:0 0 16px;font:500 15px/1.5 var(--f-x);color:var(--viu)}
+.auth-raspuns{margin:0 0 14px;padding:12px 14px;border:1px solid rgb(var(--w) / .4);border-radius:11px;background:rgb(var(--w) / .1);color:#fff;font:500 15px/1.5 var(--f-x)}
+.web-back{position:absolute;z-index:2;left:20px;top:12px;display:flex;align-items:center;gap:9px;min-height:42px;color:var(--viu);font:600 16px/1 var(--f-t);text-decoration:none}
+.web-back:hover{color:#fff;text-decoration:underline;text-underline-offset:3px}
+@media (display-mode:standalone){.web-back{display:none}}
+
+@media (min-width:1000px){
+  :root[data-stare=login] .app-wrapper{inset:0;margin:0;padding:0;max-width:none}
+  #auth-screen{align-items:flex-start;padding:24px 40px 24px max(40px,7vw)}
+  .auth-logo{justify-content:flex-start;width:max-content}
+  :is(.auth-logo,.auth-card){max-width:480px}
+  #panel-register.active{display:grid;grid-template-columns:1fr 1fr;column-gap:14px}
+  #panel-register>*{grid-column:1/-1;min-width:0}
+  #panel-register>.auth-field:has([id^="reg-pass"]){grid-column:auto}
+  .web-back{left:calc(max(40px,7vw) + 480px);top:20px;transform:translateX(-100%);padding:0 18px;border:1px solid var(--muchie);border-radius:12px;background:rgb(var(--k) / .7);color:#fff}
+}
+@media (min-width:1000px) and (max-height:740px){
+  #auth-screen{padding-block:16px}
+  .auth-logo{margin-bottom:12px}.auth-logo-text{font-size:32px}
+  .auth-card{padding:16px 24px 14px}.auth-tabs{margin-bottom:12px}.auth-tab{min-height:38px}
+  .auth-oauth-btn{min-height:42px}.auth-input-wrap .auth-input{height:42px}.auth-btn{min-height:46px}
+  .auth-divider{margin:9px 0}.auth-field{margin-bottom:9px}.auth-field label{margin-bottom:4px}.auth-tc-row{margin-bottom:10px}.auth-skip-btn{min-height:36px}
+}
+
+/* ── două stări ale aceleiași pagini: cardul de conectare se mută și devine cartela, scena se apropie, meniul intră din stânga ── */
+@view-transition{navigation:auto}
+:root[data-stare=login] .auth-card,:root[data-stare=cont] #cartela{view-transition-name:cartela;view-transition-class:sticla}
+/* cât ține trecerea, fiecare strat are numele lui: pagina întreagă, fotografiată cu fundalul ei, ar acoperi scena și fotbalistul */
+:root:is([data-trece=cont],[data-trece=login]){view-transition-name:none}
+:root[data-trece][data-stare=cont] .app-wrapper{view-transition-name:continut}
+:root[data-stare=login] .auth-logo,:root[data-stare=cont] .web-logo{view-transition-name:sigla}
+::view-transition{background:var(--k-hex)}
+#scena{view-transition-name:scena}
+:root[data-stare=cont] .bottom-nav{view-transition-name:sina}
+:root[data-trece] .spa-page.active{animation:none}
+::view-transition-group(*){animation-duration:.62s;animation-timing-function:cubic-bezier(.3,.05,.15,1)}
+::view-transition-group(scena){z-index:0}::view-transition-group(root),::view-transition-group(continut){z-index:2}::view-transition-group(sina){z-index:3}::view-transition-group(sigla){z-index:4}::view-transition-group(cartela){z-index:5}
+::view-transition-new(continut):only-child{animation:pag-vine .46s .16s cubic-bezier(.16,1,.3,1) both}
+::view-transition-old(continut):only-child{animation:pag-pleaca .2s ease-in both}
+@keyframes pag-vine{from{opacity:0;transform:translate3d(0,20px,0)}}
+@keyframes pag-pleaca{to{opacity:0}}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.4s;mix-blend-mode:normal}
+::view-transition-old(root){animation-duration:.18s}
+::view-transition-new(root){animation-delay:.2s;animation-fill-mode:both}
+::view-transition-old(scena){animation:sc-pleaca .62s cubic-bezier(.3,.05,.15,1) both;mix-blend-mode:normal}
+::view-transition-new(scena){animation:sc-vine .62s cubic-bezier(.3,.05,.15,1) both;mix-blend-mode:normal}
+@keyframes sc-pleaca{to{transform:scale(1.14) translate3d(-5%,0,0);opacity:0}}
+@keyframes sc-vine{from{transform:scale(1.07)}}
+:root[data-stare=login]::view-transition-old(scena){animation-name:sc-inapoi}
+@keyframes sc-inapoi{to{opacity:0}}
+::view-transition-new(sina):only-child{animation:sina-vine .55s cubic-bezier(.16,1,.3,1) both}
+::view-transition-old(sina):only-child{animation:sina-pleaca .3s ease-in both}
+@keyframes sina-vine{from{transform:translate3d(-100%,0,0)}}
+@keyframes sina-pleaca{to{transform:translate3d(-100%,0,0)}}
+::view-transition-image-pair(cartela){isolation:auto}
+::view-transition-old(cartela),::view-transition-new(cartela){height:100%;width:100%;object-fit:fill;mix-blend-mode:normal;border-radius:18px;overflow:clip}
+::view-transition-old(cartela){animation-duration:.26s}
+::view-transition-new(cartela){animation-delay:.16s;animation-duration:.4s;animation-fill-mode:both}
+/* deconectarea: pagina se liniștește cât se închide sesiunea */
+:root[data-trece=iesire] :is(.app-wrapper,.bottom-nav,.top-bar){pointer-events:none}
+:root[data-trece=iesire] :is(.spa-page,#cartela){opacity:.45;transition:opacity .25s}

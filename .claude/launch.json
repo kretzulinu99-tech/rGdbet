@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "rgdbet-web",
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": ["/c", "firebase.cmd", "serve", "--only", "hosting", "--port", "5055"],
+      "port": 5055
+    }
+  ]
+}

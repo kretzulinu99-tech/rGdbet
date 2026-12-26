@@ -1,0 +1,54 @@
+/* graficul „PROFIT STREAM” din Acasă — același desen ca pe site (profit-3d.js = grafic-profit.js).
+   Variabilele de mai jos sunt cele de pe site; aplicația nu le avea. */
+.gp{--alb:236 246 255;--alba:78 164 255;--w:57 217 138;--l:255 107 127;--n:190 212 255;--k:5 11 28;--k2:9 19 43;--sters:#a9bbe2;--viu:#dbe6ff;--f-t:Rajdhani,"Arial Narrow",sans-serif;--f-x:Quicksand,Rajdhani,system-ui,sans-serif;--r:16px;--iese:cubic-bezier(.16,1,.3,1)}
+.chart-wrap.pc-wrap .chart-container-inner{position:relative}
+/* grafic.css — graficul din „Profit net”: o singură curbă de lumină, desenată de js/grafic-profit.js.
+   Aici sunt textele, caseta cu valori și luminile care se mișcă (numai transform și opacitate).
+   --gp e lumina curbei: albastrul temei sau, când profitul e sub zero, roșul biletelor pierdute. */
+.gp{--gp:var(--alba);position:absolute;inset:2px;contain:layout;border-radius:calc(var(--r) - 3px);outline:0;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.gp:active{cursor:grabbing}
+.gp:focus-visible{outline:2px solid rgb(var(--alba));outline-offset:-3px}
+.gp>*{position:absolute;inset:0;pointer-events:none}
+.gp canvas{display:block}
+
+/* ── scara, datele, cel mai sus și cel mai jos ── */
+.gp-text>span{position:absolute;left:0;top:0;white-space:nowrap;font:600 14px/1 var(--f-t);font-variant-numeric:tabular-nums;color:var(--sters);text-shadow:0 1px 3px rgb(var(--k))}
+.gp-text>.v{translate:0 -50%;color:var(--viu)}
+.gp-text>.z{translate:-50% -50%}
+.gp-text>.e{--e:var(--alba);display:flex;align-items:center;gap:7px;height:24px;padding:0 10px 0 9px;border:1px solid rgb(var(--e) / .62);border-radius:8px;background:linear-gradient(180deg,rgb(var(--alb) / .13),transparent 70%),rgb(var(--k2) / .93);box-shadow:0 0 15px rgb(var(--e) / .32);color:#fff;transition:opacity .35s}
+.gp-text>.e.jos{--e:var(--l)}
+.gp-text>.e::before{content:"";width:7px;height:7px;border-radius:50%;background:radial-gradient(closest-side,#fff 24%,rgb(var(--e)));box-shadow:0 0 8px rgb(var(--e))}
+.gp-intra .gp-text>.e{opacity:0}
+.gp-indiciu{inset:0 auto auto 0;translate:-100% -50%;white-space:nowrap;font:500 14px/1 var(--f-x);color:var(--sters);opacity:0;transition:opacity .3s}
+@media (hover:hover) and (pointer:fine){.gp:hover:not(.gp-stie) .gp-indiciu{opacity:.95}}
+
+/* ── biletul de sub mouse: firul de lumină, becul aprins și caseta cu valori ── */
+.gp-mira{inset:0 auto auto 0;width:1.4px;height:100px;margin-left:-.7px;transform-origin:0 0;opacity:0;background:linear-gradient(transparent,rgb(var(--alb) / .8) 38%,rgb(var(--gp)))}
+.gp-nod{inset:0 auto auto 0;width:24px;height:24px;margin:-12px 0 0 -12px;border:1.5px solid rgb(var(--alb));border-radius:50%;opacity:0;background:radial-gradient(closest-side,#fff 24%,rgb(var(--gp) / .55) 34%,rgb(var(--gp) / .1) 80%);box-shadow:0 0 18px rgb(var(--gp) / .95),inset 0 0 8px rgb(var(--gp) / .7)}
+.gp-info{inset:0 auto auto 0;display:grid;gap:5px;min-width:168px;padding:11px 14px 12px;border:1px solid rgb(var(--alba) / .55);border-radius:12px;opacity:0;background:linear-gradient(90deg,rgb(var(--alb) / .95),rgb(var(--alba) / .5) 60%,transparent) 0 0/100% 1.5px no-repeat,linear-gradient(155deg,rgb(var(--alb) / .14),rgb(var(--alba) / .06) 42%,transparent 72%),rgb(var(--k2) / .95);box-shadow:0 0 28px rgb(var(--alba) / .32),0 12px 28px rgb(0 0 0 / .5);transition:opacity .15s}
+.gp-info p{display:flex;justify-content:space-between;align-items:baseline;gap:20px;margin:0;white-space:nowrap}
+.gp-info span{font:500 14px/1.35 var(--f-x);color:var(--sters)}
+.gp-info b{font:700 18px/1.2 var(--f-t);font-variant-numeric:tabular-nums;color:#fff}
+.gp-info .gp-bilet b{font-size:16px}
+.gp-info .gp-bilet b::before{content:"";display:inline-block;width:8px;height:8px;margin-right:8px;border-radius:50%;background:rgb(var(--w));box-shadow:0 0 9px rgb(var(--w))}
+.gp-info .gp-bilet.jos b::before{background:rgb(var(--l));box-shadow:0 0 9px rgb(var(--l))}
+.gp-arata :is(.gp-mira,.gp-nod,.gp-info){opacity:1}
+.gp-arata .gp-info{transition:opacity .15s,transform .2s var(--iese)}
+
+/* ── luminile care se mișcă ── */
+.gp-fx>i{position:absolute;left:0;top:0;display:block;border-radius:50%;opacity:0}
+.gp-cap{width:66px;height:66px;margin:-33px 0 0 -33px;background:radial-gradient(closest-side,#fff,rgb(255 255 255 / .88) 12%,rgb(var(--gp) / .56) 30%,rgb(var(--gp) / .15) 62%,transparent)}
+.gp-coada{width:calc(28px * var(--m,1));height:calc(28px * var(--m,1));margin:calc(-14px * var(--m,1)) 0 0 calc(-14px * var(--m,1));background:radial-gradient(closest-side,rgb(var(--alb) / .95),rgb(var(--gp) / .5) 42%,transparent)}
+.gp-fx>.gp-scan{width:36px;height:100px;margin-left:-18px;border-radius:0;transform-origin:50% 0;background:linear-gradient(90deg,transparent,rgb(var(--gp) / .28) 36%,rgb(var(--alb) / .8) 50%,rgb(var(--gp) / .28) 64%,transparent);-webkit-mask-image:linear-gradient(#000,rgb(0 0 0 / .3));mask-image:linear-gradient(#000,rgb(0 0 0 / .3))}
+.gp-podea{width:180px;height:36px;margin:-18px 0 0 -90px;background:radial-gradient(closest-side,rgb(var(--alb) / .8),rgb(var(--gp) / .4) 38%,transparent)}
+.gp-inima{width:56px;height:56px;margin:-28px 0 0 -28px;background:radial-gradient(closest-side,rgb(var(--alb) / .95),rgb(var(--gp) / .42) 36%,transparent);animation:gp-puls 1.9s ease-in-out infinite alternate}
+.gp-far{width:200px;height:200px;margin:-100px 0 0 -100px;background:linear-gradient(90deg,transparent,rgb(var(--alb) / .95) 50%,transparent) 50% 50%/100% 2px no-repeat,linear-gradient(transparent,rgb(var(--alb) / .85) 50%,transparent) 50% 50%/2px 54% no-repeat,radial-gradient(closest-side,rgb(255 255 255 / .92),rgb(var(--gp) / .46) 22%,rgb(var(--gp) / .12) 54%,transparent)}
+.gp-unda{width:160px;height:42px;margin:-21px 0 0 -80px;border:1.5px solid rgb(var(--alb) / .95);box-shadow:0 0 13px rgb(var(--gp) / .8),inset 0 0 13px rgb(var(--gp) / .45)}
+.gp-fir{width:calc(6px * var(--m,1));height:calc(6px * var(--m,1));margin:-3px 0 0 -3px;background:radial-gradient(closest-side,rgb(var(--alb)),rgb(var(--gp) / .55) 48%,transparent);animation:gp-urca var(--t,6s) linear var(--d,0s) infinite}
+@keyframes gp-puls{from{opacity:.25;transform:scale(.8)}to{opacity:.95;transform:scale(1.12)}}
+@keyframes gp-urca{0%{opacity:0;transform:translate3d(0,16px,0)}25%{opacity:.9}70%{opacity:.6}to{opacity:0;transform:translate3d(0,-62px,0)}}
+.gp-stop .gp-fx>i{animation-play-state:paused}
+.gp-tras :is(.gp-mira,.gp-nod,.gp-info){opacity:0;transition:none}
+.gp [hidden]{display:none!important}
+@media (max-width:640px){.gp-text>span{font-size:13px}.gp-text>.e{height:23px}.gp-info{min-width:150px;padding:9px 12px 10px}}
+#chartParticles{display:none}

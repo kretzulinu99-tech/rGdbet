@@ -1,0 +1,58 @@
+<!--
+titlu: Surse și metodă: de unde vin cifrele și cum se calculează verdictul – rGdbet
+nume: Surse și metodă
+descriere: Datele meciurilor, formulele din spatele verdictului, limitele lor și lista surselor folosite pe site.
+cale: /surse.html
+fel: ghid
+lumina: 132 200 255
+-->
+<section class="cap">
+ <div class="cap-text">
+  <h1>Surse și metodă</h1>
+  <p class="intro">Tot ce afirmăm aici se poate verifica. Mai jos sunt datele, formulele și lucrurile pe care calculul nu le poate ști.</p>
+ </div>
+ {{{h_surse}}}
+</section>
+
+<section class="s">
+ <h2 ic="minge">Meciurile</h2>
+ <p>Rezultatele și cotele vin de la <a href="https://www.football-data.co.uk" target="_blank" rel="noopener">football-data.co.uk</a>, o arhivă publică. Am folosit prima divizie din Anglia, Spania, Italia, Germania și Franța, sezoanele {{d_ani}}: {{d_meciuri}} de meciuri cu cote complete. Cotele sunt ale unei singure case mari, adunate înainte de meci.</p>
+ <p>Pentru România am folosit {{d_ro_meciuri}} de meciuri din 2012 până în decembrie 2026, cu media cotelor de închidere de la mai multe case. De aceea cele două seturi nu se compară la virgulă.</p>
+ <p>Rezultatul este profitul împărțit la suma mizată, cu aceeași miză la fiecare pariu. Eroarea este intervalul de 95%. Tabelul biletelor combinate înmulțește rezultatul mediu al favoritelor. Tabelul jucătorilor vine din 20.000 de istorice simulate, cu pariuri trase la întâmplare din meciurile reale.</p>
+</section>
+
+<section class="s" id="metoda">
+ <h2 ic="balanta">Verdictul</h2>
+ <p>Calculul pornește de la un cost mediu de 5% pentru fiecare selecție. Este între cât au costat favoritele ({{d_fav}}) și cât au costat toate rezultatele la un loc ({{d_rand}}) și foarte aproape de pariurile simple cu cote între 1,50 și 3,00 ({{d_simple}}).</p>
+ <ol>
+  <li>Din cotă și din numărul de selecții află cât de des ar câștiga cineva care alege la întâmplare.</li>
+  <li>Calculează toate rezultatele posibile pentru numărul tău de bilete. Dacă folosești biletele din cont, le joacă de mii de ori cu mizele și cotele lor reale.</li>
+  <li>Numără câți dintre acești jucători ajung cel puțin la fel de sus ca tine. Dacă sunt mai mulți de unul din 100 sau dacă ai sub 300 de bilete, rezultatul poate fi noroc.</li>
+  <li>Înmulțește miza ta lunară cu costul mediu și află cât te așteaptă în următoarele 12 luni.</li>
+ </ol>
+ <p>Obiceiurile au întâietate. Un singur răspuns „uneori” sau „des” la întrebările despre bani de trai, împrumuturi și încercări eșuate de oprire dă verdictul „oprește-te”. La celelalte cinci se adună un punct pentru „uneori” și două pentru „des”, iar pragul este de patru puncte. La fel, o pierdere de peste 10% din venit oprește calculul.</p>
+</section>
+
+<section class="s">
+ <h2 ic="ascuns">Ce nu știe calculul</h2>
+ <ul>
+  <li>Dacă ai trecut toate biletele. Cele uitate sunt de obicei pierdute.</li>
+  <li>Marja exactă a casei tale. Poate fi mai mare, mai ales la campionate mici, live și la cote speciale.</li>
+  <li>Impozitul de la retragere, care se adaugă la cost.</li>
+  <li>Ce simți. Pragurile sunt alese de noi, din semne cunoscute, și nu țin loc de o discuție cu un specialist.</li>
+ </ul>
+</section>
+
+<section class="s">
+ <h2 ic="carte">Sursele</h2>
+ <ul>
+  <li><a href="https://today.ucsd.edu/story/legalized-gambling-increases-irresponsible-betting-behavior-especially-among-low-income-populations" target="_blank" rel="noopener">Universitatea California, San Diego</a>: peste 700.000 de jucători online din SUA, 96% pe minus; tot de acolo, reperul canadian de sub 1% din venitul lunar.</li>
+  <li><a href="https://cepr.org/voxeu/columns/forecasting-soccer-matches-betting-odds-tale-two-markets" target="_blank" rel="noopener">CEPR, „A tale of two markets”</a>: la casele europene obișnuite, cotele mari pierd mai mult decât cele mici.</li>
+  <li><a href="https://onjn.gov.ro/relatii-publice/autoexcludere/" target="_blank" rel="noopener">ONJN, pagina de autoexcludere</a> și documentul ONJN despre procedura din Ordinul 79/2025.</li>
+  <li><a href="https://static.anaf.ro/static/10/Anaf/legislatie/L_141_2025.pdf" target="_blank" rel="noopener">Legea 141/2025, publicată de ANAF</a>: impozitul pe veniturile din jocuri de noroc.</li>
+  <li><a href="https://jocresponsabil.ro" target="_blank" rel="noopener">Joc Responsabil</a>: linia telefonică, programul și chatul.</li>
+  <li><a href="https://www.antisuicid.ro" target="_blank" rel="noopener">Alianța Română de Prevenție a Suicidului</a>: linia de criză și programul ei.</li>
+  <li><a href="https://csalb.ro" target="_blank" rel="noopener">CSALB</a>: negocierea gratuită cu banca sau IFN-ul.</li>
+ </ul>
+ <p class="nota">Verificate la 26 decembrie 2026. Ai găsit o greșeală? <a href="mailto:{{email}}">Scrie-ne</a> și o corectăm.</p>
+</section>

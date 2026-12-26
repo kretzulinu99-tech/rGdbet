@@ -23,6 +23,7 @@ import android.view.animation.DecelerateInterpolator
 import android.view.animation.LinearInterpolator
 import android.view.animation.OvershootInterpolator
 import android.widget.TextView
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.widget.doAfterTextChanged
 import androidx.lifecycle.lifecycleScope
@@ -73,6 +74,21 @@ class LoginActivity : AppCompatActivity() {
         }
         binding.etEmail.doAfterTextChanged { binding.tilEmail.error = null }
         binding.etPassword.doAfterTextChanged { binding.tilPassword.error = null }
+
+        // întors aici după o adresă sau o parolă schimbată prin email: spunem de ce și completăm adresa
+        intent.getStringExtra(EXTRA_EMAIL)?.let { binding.etEmail.setText(it) }
+        if (savedInstanceState == null) intent.getStringExtra(EXTRA_NOTICE)?.let {
+            AlertDialog.Builder(this).setTitle("Intră din nou în cont").setMessage(it).setPositiveButton("Am înțeles", null).show()
+        }
+    }
+
+    companion object {
+        private const val EXTRA_NOTICE = "notice"
+        private const val EXTRA_EMAIL = "email"
+        /** Ecranul de conectare, singur în aplicație, cu explicația și adresa deja completate. */
+        fun again(ctx: Context, notice: String?, email: String?): Intent = Intent(ctx, LoginActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+            .putExtra(EXTRA_NOTICE, notice).putExtra(EXTRA_EMAIL, email)
     }
 
     private fun applyHdEffect() {
@@ -319,7 +335,7 @@ class LoginActivity : AppCompatActivity() {
         val err = com.rgdbet.app.auth.AuthValidator.email(email)
         if (err != null) {
             binding.tilEmail.error = err
-            showError("Introdu emailul contului, apoi apasă „Ai uitat parola?”.")
+            showError("Scrie adresa contului în câmpul de email, apoi apasă din nou „Ai uitat parola?”.")
             return
         }
         setLoading(true)
@@ -328,27 +344,25 @@ class LoginActivity : AppCompatActivity() {
             val result = authManager.sendPasswordReset(email)
             setLoading(false)
             when (result) {
-                is AuthResult.Success -> {
-                    // Din motive de securitate Firebase răspunde „trimis” chiar dacă nu există cont cu adresa respectivă,
-                    // așa că explicăm clar ce trebuie verificat dacă emailul nu ajunge.
-                    val sug = com.rgdbet.app.auth.AuthValidator.suggestEmail(email)
-                    val msg = StringBuilder("Am cerut trimiterea emailului de resetare către:\n\n$email\n\n")
-                    if (sug != null) msg.append("⚠ Adresa pare scrisă greșit. Ai vrut $sug ?\n\n")
-                    msg.append("Dacă nu ajunge în 2–3 minute, verifică:\n")
-                        .append("• folderele Spam / Promoții;\n")
-                        .append("• că este EXACT adresa cu care ai creat contul (nu numele de utilizator);\n")
-                        .append("• dacă te-ai înregistrat cu Google, contul nu are parolă: apasă „Continuă cu Google”.\n\n")
-                        .append("Dacă adresa nu aparține niciunui cont, nu se trimite nimic.")
-                    androidx.appcompat.app.AlertDialog.Builder(this@LoginActivity)
-                        .setTitle("Email de resetare")
-                        .setMessage(msg.toString())
-                        .setPositiveButton("Am înțeles", null)
-                        .apply { if (sug != null) setNeutralButton("Folosește $sug") { _, _ -> binding.etEmail.setText(sug) } }
-                        .show()
-                }
+                is AuthResult.Success -> showResetSent(email)
                 is AuthResult.Error -> showError(result.message)
             }
         }
+    }
+
+    /** Același răspuns dacă adresa are sau nu cont (vezi AuthManager.sendPasswordReset), plus ce e de verificat dacă emailul nu ajunge. */
+    private fun showResetSent(email: String) {
+        val sug = com.rgdbet.app.auth.AuthValidator.suggestEmail(email)
+        val msg = StringBuilder("Dacă există un cont cu adresa\n\n$email\n\nprimești în câteva minute un link pentru parola nouă. Caută și în Spam sau Promoții.")
+        if (sug != null) msg.append("\n\n⚠ Adresa pare scrisă greșit. Ai vrut $sug ?")
+        msg.append("\n\nAi făcut contul cu Google? Nu ai parolă la noi: apasă „Continuă cu Google”.")
+        AlertDialog.Builder(this)
+            .setTitle("Caută în email")
+            .setMessage(msg.toString())
+            .setPositiveButton("Deschide emailul") { _, _ -> openEmailApp(this) }
+            .setNegativeButton("Închide", null)
+            .apply { if (sug != null) setNeutralButton("Folosește $sug") { _, _ -> binding.etEmail.setText(sug) } }
+            .show()
     }
 
     private fun doSocialLogin(providerId: String) {

@@ -55,16 +55,15 @@ function renderProfileViewerOverlay(target) {
   const lvl = typeof getUserLevelData === 'function' ? getUserLevelData(xp) : { level:1, progressPct:0 };
 
   const joinDate = new Date(target.createdAt || target.joinedAt || localStorage.getItem('rgb_user_created_' + (target.username||'').toLowerCase()) || Date.now()).toLocaleDateString((window.I18N?I18N.locale():'ro-RO'), {year:'numeric', month:'long', day:'numeric'});
-  const rk = typeof calcGlobalRank === 'function' ? calcGlobalRank(target.username, xp) : { rank:'?', total:'?' };
   const overlay = document.createElement('div');
   overlay.id = 'pv-overlay';
   overlay.className = 'pv-overlay';
   overlay.dataset.user = target.username.toLowerCase();
   overlay.innerHTML = `
     <div class="pv-container">
-      <div class="side-panel-close-btn" style="background:rgba(2,4,8,0.7); border-bottom:1px solid rgba(255,255,255,0.05);">
+      <div class="side-panel-close-btn" style="background:rgb(var(--k2) / .7);border-bottom:1px solid rgb(var(--n) / .05)">
         <button onclick="closeProfileViewer()"><i class="fa-solid fa-arrow-left"></i></button>
-        <span style="font-family:'Syncopate'; font-size:10px; letter-spacing:2px;">ELITE PROFILE</span>
+        <span style="font-family:var(--f-t);font-size:13px;letter-spacing:normal">Profil</span>
       </div>
 
       <div class="prof-hero-modern">
@@ -74,14 +73,14 @@ function renderProfileViewerOverlay(target) {
         <div class="prof-name-container">
           <div class="prof-display-name">${E(target.displayName || target.username)} ${typeof getVerificationBadge === 'function' ? getVerificationBadge(target.username) : ''}</div>
           <div class="prof-user-tag">@${target.username}</div>
-          <div style="font-size:11px; color:var(--text2); margin-top:8px; opacity:0.6; font-family:'Rajdhani'; font-weight:600;">Membru din ${joinDate}</div>
+          <div style="font-size:13px;color:var(--text2);margin-top:8px;opacity:0.6;font-family:var(--f-t);font-weight:600">Membru din ${joinDate}</div>
         </div>
       </div>
 
-      <div class="prof-stats-grid" style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; padding:0 16px; margin-bottom:25px;">
-        <div class="prof-stat-card"><div class="prof-stat-val ${stats.profit >= 0 ? 'pos' : 'neg'}" style="font-size:20px; font-weight:800; font-family:'Rajdhani';">${stats.profit >= 0 ? '+' : ''}${stats.profit.toFixed(0)}</div><div class="prof-stat-lbl" style="font-size:8px; opacity:0.4; font-family:'Syncopate';">PROFIT</div></div>
-        <div class="prof-stat-card"><div class="prof-stat-val" style="color:var(--nb); font-size:20px; font-weight:800; font-family:'Rajdhani';">${stats.wr}%</div><div class="prof-stat-lbl" style="font-size:8px; opacity:0.4; font-family:'Syncopate';">WIN RATE</div></div>
-        <div class="prof-stat-card"><div class="prof-stat-val" style="font-size:20px; font-weight:800; font-family:'Rajdhani';">${stats.total}</div><div class="prof-stat-lbl" style="font-size:8px; opacity:0.4; font-family:'Syncopate';">TICKETS</div></div>
+      <div class="prof-stats-grid" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;padding:0 16px;margin-bottom:25px">
+        <div class="prof-stat-card"><div class="prof-stat-val ${stats.profit >= 0 ? 'pos' : 'neg'}" style="font-size:20px;font-weight:700;font-family:var(--f-t)">${stats.profit >= 0 ? '+' : ''}${stats.profit.toFixed(0)}</div><div class="prof-stat-lbl" style="font-size:13px;opacity:0.4;font-family:var(--f-t)">PROFIT</div></div>
+        <div class="prof-stat-card"><div class="prof-stat-val" style="color:var(--nb);font-size:20px;font-weight:700;font-family:var(--f-t)">${stats.wr}%</div><div class="prof-stat-lbl" style="font-size:13px;opacity:0.4;font-family:var(--f-t)">WIN RATE</div></div>
+        <div class="prof-stat-card"><div class="prof-stat-val" style="font-size:20px;font-weight:700;font-family:var(--f-t)">${stats.total}</div><div class="prof-stat-lbl" style="font-size:13px;opacity:0.4;font-family:var(--f-t)">TICKETS</div></div>
       </div>
 
       <div class="pf2-card">
@@ -92,21 +91,21 @@ function renderProfileViewerOverlay(target) {
             <div class="tx"><span class="lb">Membru din</span><span class="vl">${joinDate}</span></div>
           </div>
           <div class="pf2-in" style="--c:var(--gold)">
-            <div class="ic"><i class="fa-solid fa-ranking-star"></i></div>
-            <div class="tx"><span class="lb">Rank Global</span><span class="vl">#${rk.rank}<small> / ${rk.total}</small></span></div>
+            <div class="ic"><i class="fa-solid fa-star"></i></div>
+            <div class="tx"><span class="lb">XP</span><span class="vl">${Number(xp).toLocaleString()}</span></div>
           </div>
           <div class="pf2-in" style="--c:var(--ng)">
             <div class="ic"><i class="fa-solid fa-bolt"></i></div>
             <div class="tx"><span class="lb">Nivel</span><span class="vl">LVL ${lvl.level}</span></div>
           </div>
-          <div class="pf2-in" style="--c:#bf5fff">
+          <div class="pf2-in" style="--c:rgb(var(--b))">
             <div class="ic"><i class="fa-solid fa-ticket"></i></div>
             <div class="tx"><span class="lb">Bilete postate</span><span class="vl">${stats.total}</span></div>
           </div>
         </div>
       </div>
 
-      <div style="padding:0 16px;">
+      <div style="padding:0 16px">
         <div id="pv-friend" class="pv-frbar" data-user="${target.username}"></div>
         <button class="pf2-msg" onclick="pvOpenChat('${target.username}')">
           <span class="ic"><i class="fa-solid fa-paper-plane"></i></span>

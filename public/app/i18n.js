@@ -126,6 +126,7 @@
     if (!st || cur !== st.out) st = { src: cur, out: cur }; // text nou sau modificat de aplicație
     let out = tr(st.src, lang);
     if (out === st.src && window.I18N_AUTO) out = I18N_AUTO.get(st.src, lang, el); /* text nou, fără rând în dicționar → traducere automată */
+    if (window.rgCase) out = rgCase(out, el);
     if (out !== cur) node.nodeValue = out;
     st.out = out; textState.set(node, st);
   }
@@ -140,6 +141,7 @@
       if (!st || cur !== st.out) st = { src: cur, out: cur };
       let out = tr(st.src, lang);
       if (out === st.src && window.I18N_AUTO) out = I18N_AUTO.get(st.src, lang, el);
+      if (window.rgCase) out = rgCase(out, el);
       if (out !== cur) el.setAttribute(a, out);
       st.out = out; map[a] = st;
     });
@@ -166,13 +168,13 @@
   function schedule(node) {
     pending.add(node);
     if (timer) return;
-    timer = setTimeout(() => {
+    timer = 1; queueMicrotask(() => {
       timer = null;
       const lang = curLang(); const list = Array.from(pending); pending = new Set();
       obs && obs.disconnect();
       try { list.forEach((n) => { if (n.isConnected !== false) walk(n, lang); }); } catch (e) { console.warn('[i18n]', e); }
       observe();
-    }, 30);
+    });
   }
 
   let obs = null;

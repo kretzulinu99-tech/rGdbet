@@ -4,7 +4,7 @@
    • păstrează un cache local SEPARAT cu profilele altor utilizatori (`rgb_cloud_users`);
      NU se amestecă cu `rgb_users_db` (acolo sunt conturile locale cu parole)
    • căutare după prefix în cloud, preîncărcare de profile pentru liste/feed
-   Folosit de: social.js (Rank/Căutare), social-feed.js (avatare), messages.js (chat),
+   Folosit de: social.js (Căutare), social-feed.js (avatare), messages.js (chat),
    profile-viewer.js (profil public).
 ═══════════════════════════════════════════════════════════════ */
 (function () {
@@ -34,6 +34,7 @@
       bio: String(d.bio || '').replace(/[\u0000-\u001f<>]/g, '').slice(0, 300),
       createdAt: d.createdAt || null,
       lastSeen: +d.lastSeen || 0,
+      pro: d.pro === true,                                  /* abonat Premium (bifa albastră) */
       _ts: Date.now()
     };
   }
@@ -46,6 +47,15 @@
   function meKey() { try { var m = getCurrentUser(); return m && m.username ? window.rgSafeUser(m.username).toLowerCase() : ''; } catch (e) { return ''; } }
 
   /* profil public = cont local (fără parole) îmbinat cu cache-ul din cloud */
+  /* Bifa de abonat: o scrie DOAR serverul (Cloud Function verifyPremium, după verificarea la Google Play) în users/{nume}.pro.
+     Pentru contul meu folosesc verdictul serverului primit prin pod; până răspunde (sau offline) rămâne ultima valoare cunoscută,
+     deci bifa nu clipește la pornire. Fără aplicația Android (web) nu există abonament → fără bifă. */
+  function myPro(k) {
+    var key = 'rgb_pro_' + k, v = '';
+    try { if (window.Android && typeof window.Android.getProVerified === 'function') v = window.Android.getProVerified(); } catch (e) {}
+    if (v === '1' || v === '0') { try { localStorage.setItem(key, v); } catch (e) {} return v === '1'; }
+    try { return localStorage.getItem(key) === '1'; } catch (e) { return false; }
+  }
   window.rgPublicUser = function (name) {
     var k = lowerKey(name); if (!k) return null;
     var loc = localUsers()[k], c = readC()[k];
@@ -60,7 +70,9 @@
       xp: Math.max(parseInt(loc && loc.xp, 10) || 0, (c && c.xp) || 0),
       bio: String((loc && loc.bio) || (c && c.bio) || '').replace(/[<>]/g, '').slice(0, 300),
       createdAt: (loc && loc.createdAt) || (c && c.createdAt) || null,
-      lastSeen: (c && c.lastSeen) || 0
+      lastSeen: (c && c.lastSeen) || 0,
+      /* bifa: contul meu — starea reală din Google Play; ceilalți — steagul publicat de ei */
+      pro: mine ? myPro(k) : !!(c && c.pro === true)
     };
   };
   window.rgPublicUsers = function () {
@@ -118,17 +130,6 @@
       });
     }).catch(function (e) { console.warn('[Social] căutare cloud:', e && (e.code || e.message)); })
       .then(function () { return Object.keys(out).map(function (k) { return out[k]; }).slice(0, 40); });
-  };
-
-  /* top după XP din cloud (pentru Rank) */
-  window.rgTopUsers = function (n) {
-    return ensure().then(function (ok) {
-      var d = cloud(); if (!ok || !d) return [];
-      return d.collection('users').orderBy('xp', 'desc').limit(n || 30).get().then(function (snap) {
-        var arr = []; snap.forEach(function (doc) { var u = norm(doc.id, doc.data()); if (u) arr.push(u); });
-        remember(arr); return arr;
-      });
-    }).catch(function (e) { console.warn('[Social] top cloud:', e && (e.code || e.message)); return []; });
   };
 
   /* ───────── publicarea profilului propriu ───────── */

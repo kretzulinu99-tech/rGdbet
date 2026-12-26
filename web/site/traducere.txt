@@ -1,0 +1,110 @@
+# Cuvinte și fraze pe care traducătorul automat (Google) le înțelege greșit, fiecare cu o formulare mai clară.
+# Cititorul român vede mereu textul din stânga; cel din dreapta ajunge numai la traducător, din varianta tradusă a site-ului.
+# Se schimbă un text din pagini? Se schimbă și aici: un text din stânga care nu mai există în nicio pagină oprește construcția.
+
+Meniu | Navigare
+Acasă | Pagina principală
+Dovada | Dovezile
+Cote | Cotele
+Capcane | Capcanele
+Când te oprești | Când să te oprești
+Ghiduri | Ghiduri utile
+Ajutor | Pagina de ajutor
+Confidențialitate | Politica de confidențialitate
+Merită să mai pariezi? | Merită să continui să pariezi?
+Din 100 de lei rămân | Cât rămâne din 100 de lei
+În câte luni | Numărul de luni
+Vezi când te oprești | Vezi când e timpul să te oprești
+Semnele care nu așteaptă | Semne care cer ajutor imediat
+Bilete | Biletele de pariuri
+Obiceiuri | Obiceiurile jucătorului
+Meciurile | Datele despre meciuri
+Gratuit | Cont gratuit
+Reclame | Publicitate
+fără | fără reclame
+da | Inclus
+nu | Nu este inclus
+Pe telefon și pe calculator | Merge pe telefon și pe calculator
+Strategia | Strategia folosită
+Pariuri | Numărul de pariuri
+Ieșite | Pariuri câștigate
+Bilete ieșite | Bilete câștigătoare
+Se întorc | Suma returnată
+Mereu egalul | Mereu rezultat egal
+Mereu gazdele | Mereu victoria gazdelor
+Mereu oaspeții | Mereu victoria oaspeților
+Pe plus, din 1.000 | Jucători în câștig, din 1.000
+Egal | Meci terminat la egalitate
+Goluri | Goluri marcate
+Marcatori | Jucătorii care înscriu goluri
+Ambele marchează (GG sau NGG) | Ambele echipe înscriu (GG sau NGG)
+Pauză sau final | Rezultatul la pauză și la final
+Scor corect | Scorul exact al meciului
+Rămâi cu | Suma cu care rămâi
+Simple, un pariu | Bilete simple, cu un singur pariu
+Simplu (solist) | Bilet simplu, cu un singur pariu
+Sistem | Bilet sistem
+Limitare | Limitarea contului de către casa de pariuri
+Antepost | Pariu antepost (ante-post)
+Rulaj | Rulajul: suma totală mizată
+Cota | Cota pariului
+Cotă | Cota pariului
+Cotă de închidere | Cota de închidere a pariului
+De ce se mișcă o cotă | De ce se schimbă cota unui pariu
+Ce ar însemna o cotă bună | Ce înseamnă o cotă bună la pariuri
+Cota la 1 | Cota pentru victoria gazdelor (1)
+Cota la X | Cota pentru X (egalitate)
+Cota la 2 | Cota pentru victoria oaspeților (2)
+Calculează marja unui meci | Calculează marja casei de pariuri la un meci
+Marja casei | Marja casei de pariuri
+marja casei | marja casei de pariuri
+Cote și șanse | Cote și probabilități
+Evidența care nu te minte | Registrul de pariuri care nu te minte
+Ține evidența, ca să nu te minți | Notează-ți pariurile, ca să nu te minți
+Limitele care se respectă singure | Limitele aplicate automat
+Arbitrajul, „câștig sigur” | Arbitrajul la pariuri (surebet), „câștig sigur”
+La fiecare casă online | La fiecare casă de pariuri online
+Dacă joacă cineva apropiat | Dacă o persoană apropiată pariază prea mult
+Cum o depui | Cum depui cererea
+„Era să iasă” | „Aproape am câștigat”
+Șirurile nu au memorie | Seriile de rezultate nu au memorie
+Memoria ține cu tine | Memoria ta înfrumusețează trecutul
+Goana după pierderi | Goana după recuperarea pierderilor
+
+# în varianta tradusă, textul verdictului ajunge la Google: promisiunea paginii trebuie să rămână adevărată
+Scrie cifrele aproximative. Primești un verdict calculat, cu explicația lui. Nimic nu se trimite și nu se salvează. | Scrie cifrele aproximative. Primești un verdict calculat, cu explicația lui. Calculul se face în browserul tău și nu se salvează, dar textul verdictului trece prin Google, care îl traduce.
+Completezi cifrele și răspunzi la opt întrebări despre obiceiuri. Calculul se face aici, în browser: nimic nu se trimite și nu se salvează. | Completezi cifrele și răspunzi la opt întrebări despre obiceiuri. Calculul se face în browserul tău și nu se salvează. Textul verdictului trece însă prin Google, care îl traduce.
+Gândește-te la ultimele 12 luni. Răspunsurile rămân doar pe ecranul tău. | Gândește-te la ultimele 12 luni. Răspunsurile nu se salvează, dar textul verdictului trece prin Google, care îl traduce.
+
+# din holograme
+Din 100 de lei pariați | Dintr-o sută de lei pariați
+se întorc | sumă returnată
+Șansele din cote, adunate | Probabilitățile din cote, adunate
+1 la 2,50 | 1 · 2,50
+X la 3,30 | X · 3,30
+2 la 2,75 | 2 · 2,75
+la sută | %
+peste 100% | > 100%
+1 din 100 | 1 / 100
+4 DIN 5 | 4 / 5
+Prețul ascuns în fiecare | Costul ascuns al fiecărui pariu
+Dublezi după fiecare pierdere | Dublezi miza după fiecare pierdere
+Cum pare că știe | De ce pare că știe rezultatul
+32 au văzut 5 din 5 | 32 de oameni: 5 din 5 corecte
+Era să iasă | Aproape câștigător
+primești pe bilet | suma primită pe bilet
+Dă cardul cuiva | Dă-i cuiva cardul tău bancar
+Câștig | Câștig net
+Șansă implicită | Probabilitate implicită
+1X2, marja | 1X2, marja casei de pariuri
+Handicap asiatic, marja | Handicap asiatic, marja casei de pariuri
+
+# nume care rămân scrise la fel în orice limbă
+ANPC | =
+CSALB | =
+ROI | =
+Cash-out | =
+Tilt | =
+Stop | =
+Premium | =
+Joc Responsabil | =

@@ -64,7 +64,7 @@
     var rows = Array.prototype.slice.call(card.querySelectorAll('.prof-row'));
     function pick(re) { for (var j = 0; j < rows.length; j++) { var o = rows[j].getAttribute('onclick') || '', id = rows[j].id || ''; if (re.test(o) || re.test(id)) return rows[j]; } return null; }
     var groups = [
-      ['CONT', '#2dffa6', [pick(/rg-verify-row|rgVerifyOpen/), pick(/exportAccountData/)]],
+      ['CONT', '#2dffa6', [pick(/rg-verify-row|rgVerifyOpen/), pick(/rgPassOpen/), pick(/exportAccountData/)]],
       ['PREFERINȚE', '#36e6f2', [pick(/toggle\('sound'\)/), pick(/toggle\('haptic'\)/)]],
       ['INFORMAȚII', '#bf5fff', [pick(/showTerms/), pick(/showPrivacy/), pick(/openGamblingTest/)]],
       ['SESIUNE', '#ff3366', [pick(/authLogout/), pick(/authConfirmDeleteAccount/)]]
@@ -117,7 +117,6 @@
     var user = pub ? { username: pub.username } : (typeof getCurrentUser === 'function' ? getCurrentUser() : null);
     var xp = pub ? (pub.xp | 0) : (parseInt(localStorage.getItem('rgb_xp'), 10) || 0);
     var lvl = typeof getUserLevelData === 'function' ? getUserLevelData(xp) : { level: 1, progressPct: 0, progressXP: 0, requiredXP: 100, isMax: false };
-    var rank = { rank: '?', total: '?' }; try { if (typeof calcGlobalRank === 'function' && user) rank = calcGlobalRank(user.username, xp); } catch (e) {}
 
     /* 1) inel de nivel + halou + chip nivel în jurul avatarului */
     var wrap = hero.querySelector('.prof-avatar-wrap');
@@ -139,8 +138,7 @@
     for (var i = 0; i < segs; i++) sh += '<span class="' + (i < on ? (i === on - 1 ? 'on head' : 'on') : '') + '" style="--i:' + i + '"></span>';
     var left = lvl.isMax ? 0 : Math.max(0, (lvl.requiredXP || 0) - (lvl.progressXP || 0));
     hero.insertAdjacentHTML('beforeend',
-      '<div class="pf2-hud"><div class="pf2-hud-top"><span class="pf2-xp"><em data-xp="' + xp + '">' + num(xp) + '</em><small>XP</small></span>' +
-      '<span class="pf2-rank" title="' + esc(T('Rank global')) + '"><i class="fa-solid fa-ranking-star"></i>#' + esc(rank.rank) + ' / ' + esc(rank.total) + '</span></div>' +
+      '<div class="pf2-hud"><div class="pf2-hud-top"><span class="pf2-xp"><em data-xp="' + xp + '">' + num(xp) + '</em><small>XP</small></span></div>' +
       '<div class="pf2-seg">' + sh + '<div class="pf2-clip" style="width:' + (on / segs * 100).toFixed(1) + '%"><i></i></div></div>' +
       '<div class="pf2-hud-bot"><span>LVL <b>' + lvl.level + '</b>' + (lvl.isMax ? ' · MAX' : ' → <b>' + (lvl.level + 1) + '</b>') + '</span>' +
       '<span>' + (lvl.isMax ? '' : '<b>' + num(left) + '</b> ' + esc(T('XP rămase'))) + '</span></div></div>');
@@ -183,7 +181,7 @@
         '<div class="pf2-tile" onclick="openBadgesModal()" style="--c:var(--gold)"><div class="ic"><i class="fa-solid fa-trophy"></i></div><span class="t">' + esc(T('REALIZĂRI')) + '</span></div>' +
         '<div class="pf2-tile" onclick="openUpgradeAction(\'general\')" style="--c:var(--ng)"><div class="ic"><i class="fa-solid fa-bolt"></i></div><span class="t">PRO</span></div>' +
         '<div class="pf2-tile" onclick="navigateTo(\'social\',document.querySelector(\'.nav-btn[data-page=social]\'))" style="--c:var(--nb)"><div class="ic"><i class="fa-solid fa-users"></i></div><span class="t">SOCIAL</span></div>' +
-        '<div class="pf2-tile" onclick="navigateTo(\'home\',null)" style="--c:#bf5fff"><div class="ic"><i class="fa-solid fa-chart-line"></i></div><span class="t">' + esc(T('STATISTICI')) + '</span></div>' +
+        '<div class="pf2-tile" onclick="navigateTo(\'home\',null)" style="--c:rgb(var(--b))"><div class="ic"><i class="fa-solid fa-chart-line"></i></div><span class="t">' + esc(T('STATISTICI')) + '</span></div>' +
       '</div>' +
       '<div class="pf2-card"><div class="pf2-h"><span>' + esc(T('SERIE DE ACTIVITATE')) + '</span></div>' +
         '<div class="pf2-days"><div class="pf2-flame"><i class="fa-solid fa-fire"></i><b>' + days + '</b></div>' +

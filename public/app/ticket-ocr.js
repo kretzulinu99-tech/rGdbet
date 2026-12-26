@@ -17,7 +17,7 @@
     btn.id = id;
     btn.className = 'icon-btn';
     btn.style.cssText = 'width:auto;padding:0 12px;gap:6px;margin-right:8px;';
-    btn.innerHTML = '<i class="' + icon + '"></i><span style="font-size:13px;font-weight:600;">' + label + '</span>';
+    btn.innerHTML = '<i class="' + icon + '"></i><span style="font-size:13px;font-weight:600">' + label + '</span>';
     btn.onclick = function () {
       setStatus(ro() ? 'Se citește biletul…' : 'Reading ticket…');
       try { fn(); } catch (e) { setStatus(ro() ? 'Scanarea nu este disponibilă.' : 'Scanning unavailable.'); }

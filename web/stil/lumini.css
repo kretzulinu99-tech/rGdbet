@@ -1,0 +1,51 @@
+/* lumini.css — containerele contului: sticlă semi-transparentă cu muchii alb-albastre.
+   Fără backdrop-filter (fundalul e deja estompat), deci derularea rămâne ușoară. Lumina care aleargă pe muchie merge pe un singur container odată (js/lumini.js). */
+:root{--alb:236 246 255;--alba:78 164 255;--geam:.5;
+  --sticla:linear-gradient(155deg,rgb(var(--alb) / .13),rgb(var(--alba) / .07) 28%,transparent 58%,rgb(var(--alba) / .08)),rgb(var(--k2) / var(--geam));
+  --sticla2:linear-gradient(155deg,rgb(var(--alb) / .15),rgb(var(--alba) / .08) 30%,transparent 60%,rgb(var(--alba) / .10)),rgb(var(--k2) / .72);
+  --umbra:inset 0 0 26px rgb(var(--alba) / .10),0 0 20px rgb(var(--alba) / .10),0 16px 36px rgb(0 0 0 / .32)}
+/* în celelalte teme lumina albă rămâne, iar albastrul ia culoarea temei alese */
+:root:is([data-tema=obsidian],[data-tema=emerald],[data-tema=inferno],[data-tema=vortex]){--alba:var(--a)}
+
+/* muchia de lumină: dungi desenate odată cu fundalul, fără măști, deci fără cost la derulare */
+.lum{--m1:linear-gradient(90deg,rgb(var(--alb) / .95),rgb(var(--alba) / .8) 26%,rgb(var(--alba) / .12) 72%,rgb(var(--alba) / .5)) 0 0/100% 1.5px no-repeat,linear-gradient(270deg,rgb(var(--alb) / .85),rgb(var(--alba) / .7) 24%,rgb(var(--alba) / .10) 70%,rgb(var(--alba) / .4)) 0 100%/100% 1.5px no-repeat;
+  position:relative;border-color:rgb(var(--alb) / .5) rgb(var(--alba) / .45) rgb(var(--alba) / .55) rgb(var(--alba) / .6);background:var(--m1),var(--strat-podea),var(--sticla)}
+#cartela.lum{background:var(--m1),var(--strat-podea),var(--sticla2)}
+/* graficul își desenează singur podeaua */
+.pc-wrap.lum{background:var(--m1),var(--sticla)}
+.lum:not(.lum-calm):hover{border-color:rgb(var(--alb) / .8) rgb(var(--alba) / .8) rgb(var(--alba) / .9);box-shadow:inset 0 0 34px rgb(var(--alba) / .18),0 0 30px rgb(var(--alba) / .28),0 16px 36px rgb(0 0 0 / .32)}
+/* lumina care aleargă: una pe muchia de sus, una pe cea de jos, în sens opus; numai transform și opacitate */
+@layer fort{.lum.lum-fuge::before,.lum.lum-fuge::after{content:""!important;display:block!important}}
+.lum.lum-fuge::before,.lum.lum-fuge::after{position:absolute;left:0;right:auto;top:-1px;bottom:auto;z-index:8;width:42%;height:15px;margin:-6px 0 0;padding:0;border:0;border-radius:0;box-shadow:none;filter:none;pointer-events:none;background:radial-gradient(closest-side,rgb(var(--alb)),rgb(var(--alba) / .65) 42%,transparent) 100% 50%/34px 15px no-repeat,linear-gradient(90deg,transparent,rgb(var(--alba)) 60%,rgb(var(--alb))) 0 50%/calc(100% - 17px) 2.5px no-repeat;animation:lum-fuge 1.25s cubic-bezier(.4,0,.3,1) both}
+.lum.lum-fuge::after{top:auto;bottom:-1px;margin:0 0 -6px;animation:lum-fuge 1.25s cubic-bezier(.4,0,.3,1) .95s reverse both}
+@keyframes lum-fuge{0%{opacity:0;transform:translate3d(-60%,0,0)}12%,85%{opacity:1}to{opacity:0;transform:translate3d(200%,0,0)}}
+/* intrarea: containerul urcă și lumina lui se aprinde ca o nocturnă */
+.lum.lum-vine{animation:lum-vine .62s var(--iese) both;animation-delay:var(--rand,0ms)}
+@keyframes lum-vine{0%{opacity:0;translate:0 22px}30%{opacity:.75}42%{opacity:.45}60%,to{opacity:1;translate:0 0}}
+
+/* misiunile și jocul responsabil: aceeași sticlă, fără mișcare */
+.rg-banner{background:var(--strat-podea),var(--sticla)}.rg-banner.lum{background:var(--m1),var(--strat-podea),var(--sticla)}
+/* plăcuțele din interiorul containerelor */
+:is(.quest-card,.kelly-box,.prof-row,.gamb-question,.gamb-q-card){border-color:rgb(var(--alba) / .20);background:linear-gradient(155deg,rgb(var(--alb) / .08),rgb(var(--alba) / .05))}
+.luciu>i{background:radial-gradient(closest-side,rgb(var(--alb) / .20),rgb(var(--alba) / .11) 45%,transparent)}
+/* coloana din dreapta stă peste minge: sticlă ceva mai groasă, ca textul să se citească */
+#cartela{--geam:.72}
+@media (min-width:1200px){body[data-page=addbet] #add-ticket-card{background:var(--strat-podea),linear-gradient(155deg,rgb(var(--alb) / .13),rgb(var(--alba) / .07) 30%,transparent 60%),rgb(var(--k2) / .87);border-color:rgb(var(--alba) / .5);box-shadow:inset 0 0 26px rgb(var(--alba) / .12),0 0 24px rgb(var(--alba) / .2)}}
+@media (min-width:1000px){.bottom-nav{border-right-color:rgb(var(--alba) / .4);background:linear-gradient(180deg,rgb(var(--alb) / .09),rgb(var(--alba) / .04) 30%,transparent),rgb(var(--k2) / .66);box-shadow:0 0 28px rgb(var(--alba) / .14)}}
+/* ferestrele deschise deasupra paginii */
+:is(.modal-box,.confirm-ticket-box,.sf-sheet-box,.dss-modal-box,.prof-avatar-box,.prof-edit-box,.soc-pick-box,.msg-actions-box,.pv-container,.rg-dlg,.auth-card){border-color:rgb(var(--alba) / .45);background:var(--strat-podea),linear-gradient(155deg,rgb(var(--alb) / .12),rgb(var(--alba) / .06) 30%,transparent 60%),rgb(var(--k2) / .88);box-shadow:inset 0 0 34px rgb(var(--alba) / .12),0 0 44px rgb(var(--alba) / .22),0 34px 90px rgb(0 0 0 / .6)}
+
+/* fascicule care trec încet prin spatele sticlei: două straturi, doar transform */
+.sc-raze{opacity:0;transition:opacity .8s}
+:root[data-stare=cont] .sc-raze{opacity:1}
+.sc-raze>i{position:absolute;left:0;top:-20%;width:34vw;height:140%;background:linear-gradient(90deg,transparent,rgb(var(--alba) / .20) 36%,rgb(150 205 255 / .30) 50%,rgb(var(--alba) / .20) 64%,transparent);transform:translate3d(-60vw,0,0) skewX(-18deg);animation:lum-raza 17s linear infinite}
+.sc-raze>i+i{width:18vw;animation-duration:25s;animation-delay:-11s;animation-direction:reverse}
+@keyframes lum-raza{to{transform:translate3d(130vw,0,0) skewX(-18deg)}}
+:root[data-ascuns] .sc-raze>i{animation-play-state:paused}
+:root[data-fara-efecte] .sc-raze{display:none}
+@media (prefers-reduced-motion:reduce){.sc-raze{display:none}.lum,.lum::before,.lum::after{animation:none!important}}
+/* dunga din stânga a biletului își păstrează culoarea stării */
+.rg-bilet.lum{border-left-color:rgb(var(--c) / .9);background:linear-gradient(rgb(var(--c) / .9),rgb(var(--c) / .9)) 0 0/4px 100% no-repeat,var(--m1),var(--strat-podea),var(--sticla)}
+.premium-lock-overlay{background:linear-gradient(155deg,rgb(var(--alb) / .12),rgb(var(--alba) / .06) 30%,transparent 60%),rgb(var(--k2) / .86);box-shadow:0 0 40px rgb(var(--alba) / .24),0 30px 70px rgb(0 0 0 / .5)}
+/* pe ecranele înguste mingea stă chiar sub text: sticlă mai groasă */
+@media (max-width:999.98px){:root{--geam:.7}}

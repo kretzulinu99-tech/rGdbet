@@ -219,7 +219,7 @@ class RegisterActivity : AppCompatActivity() {
         val confirm = binding.etConfirmPassword.text.toString()
 
         val nameErr = AuthValidator.displayName(name)
-        val emailErr = AuthValidator.email(email)
+        val emailErr = AuthValidator.newEmail(email)
         val passErr = AuthValidator.password(password)
         val confirmErr = AuthValidator.confirmPassword(password, confirm)
 
@@ -251,7 +251,7 @@ class RegisterActivity : AppCompatActivity() {
         val authManager = (application as RgdbetApplication).authManager
 
         lifecycleScope.launch {
-            when (val result = authManager.register(email, password, name, selfConfirmEmail = binding.cbConfirmEmail.isChecked)) {
+            when (val result = authManager.register(email, password, name)) {
                 is AuthResult.Success -> {
                     startActivity(authManager.homeIntent(this@RegisterActivity))
                     finish()

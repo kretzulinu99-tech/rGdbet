@@ -22,8 +22,8 @@ android {
         applicationId = "com.rgdbet.app"
         minSdk = 24
         targetSdk = 36
-        versionCode = 50
-        versionName = "49.1"
+        versionCode = 51
+        versionName = "49.2"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

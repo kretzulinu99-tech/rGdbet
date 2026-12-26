@@ -1,0 +1,41 @@
+/* tokens.css — culorile, fonturile și măsurile comune ale versiunii web. Restul stilurilor folosesc numai variabilele de aici.
+   Temele sunt lumini diferite ale aceleiași scene: schimbă accentul și reflectoarele, nu forma paginii. */
+@font-face{font-family:Rajdhani;font-weight:600;font-display:swap;src:url(../assets/rajdhani-600-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+1E00-1EFF,U+20A0-20AB,U+20AD-20C4}
+@font-face{font-family:Rajdhani;font-weight:600;font-display:swap;src:url(../assets/rajdhani-600-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2212}
+@font-face{font-family:Rajdhani;font-weight:700;font-display:swap;src:url(../assets/rajdhani-700-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+1E00-1EFF,U+20A0-20AB,U+20AD-20C4}
+@font-face{font-family:Rajdhani;font-weight:700;font-display:swap;src:url(../assets/rajdhani-700-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2212}
+@font-face{font-family:Rajdhani;font-weight:600;font-display:swap;src:url(../assets/rajdhani-600-ro.woff2) format("woff2");unicode-range:U+021A-021B}
+@font-face{font-family:Rajdhani;font-weight:700;font-display:swap;src:url(../assets/rajdhani-700-ro.woff2) format("woff2");unicode-range:U+021A-021B}
+@font-face{font-family:Quicksand;font-weight:500 700;font-display:swap;src:url(../assets/quicksand-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+1E00-1EFF,U+20A0-20AB,U+20AD-20C4}
+@font-face{font-family:Quicksand;font-weight:500 700;font-display:swap;src:url(../assets/quicksand-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2212}
+
+:root{
+  color-scheme:dark;
+  /* lumina temei: accentul (--a, și în hexazecimal pentru graficele desenate din cod) și al doilea accent */
+  --a:34 211 255;--a-hex:#22d3ff;--b:139 156 255;--b-hex:#8b9cff;
+  /* stările unui bilet, aceleași în toate temele */
+  --w:57 217 138;--w-hex:#39d98a;--l:255 107 127;--l-hex:#ff6b7f;--p:255 184 77;--p-hex:#ffb84d;--g:255 204 0;--g-hex:#ffcc00;
+  /* noaptea stadionului */
+  --n:190 212 255;--k:5 11 28;--k-hex:#050b1c;--k2:9 19 43;--k2-hex:#09132b;
+  --sters:#a9bbe2;--viu:#dbe6ff;
+  /* suprafețe: sticlă groasă, cu muchia de sus luminată; opace, ca derularea să rămână ușoară */
+  --sticla:linear-gradient(180deg,rgb(var(--n) / .085),rgb(var(--n) / .02) 44%),rgb(var(--k2) / .9);
+  --sticla2:linear-gradient(180deg,rgb(var(--n) / .10),rgb(var(--n) / .02) 42%),rgb(var(--k2) / .95);
+  --adanc:rgb(0 0 0 / .28);--ridicat:rgb(var(--n) / .07);--muchie:rgb(var(--n) / .15);--lumina:rgb(var(--n) / .34);
+  --carbon:repeating-linear-gradient(45deg,rgb(255 255 255 / .022) 0 2px,transparent 2px 4px),repeating-linear-gradient(-45deg,rgb(0 0 0 / .3) 0 2px,transparent 2px 4px);
+  --umbra:inset 0 1px 0 var(--lumina),0 18px 40px rgb(0 0 0 / .35);
+  --f-t:Rajdhani,"Arial Narrow",sans-serif;--f-x:Quicksand,system-ui,sans-serif;
+  --r:16px;--r2:10px;--gol:14px;--sina:208px;--lat:308px;--marg:20px;
+  --iese:cubic-bezier(.16,1,.3,1)
+}
+:root[data-tema=obsidian]{--a:221 196 132;--a-hex:#ddc484;--b:176 186 206;--b-hex:#b0bace;--k:7 9 14;--k-hex:#07090e;--k2:15 18 26;--k2-hex:#0f121a;--n:214 220 232;--sters:#b3bccd;--viu:#e8ecf5}
+:root[data-tema=emerald]{--a:52 222 196;--a-hex:#34dec4;--b:122 200 255;--b-hex:#7ac8ff;--k:4 15 19;--k-hex:#040f13;--k2:8 26 31;--k2-hex:#081a1f;--n:186 226 226;--sters:#a2c6c6;--viu:#d8f3f0}
+:root[data-tema=inferno]{--a:255 138 92;--a-hex:#ff8a5c;--b:255 190 110;--b-hex:#ffbe6e;--k:17 8 10;--k-hex:#11080a;--k2:31 14 17;--k2-hex:#1f0e11;--n:255 214 200;--sters:#dcb4a8;--viu:#ffe7df}
+:root[data-tema=vortex]{--a:168 152 255;--a-hex:#a898ff;--b:236 132 214;--b-hex:#ec84d6;--k:11 8 26;--k-hex:#0b081a;--k2:21 16 46;--k2-hex:#15102e;--n:212 204 255;--sters:#bbb2e6;--viu:#ebe7ff}
+
+/* variabilele aplicației arată toate spre cele de mai sus, orice temă ar fi scris scriptul ei direct pe pagină */
+@layer fort{
+  :root,body{--bg:var(--k-hex)!important;--bg2:var(--k2-hex)!important;--card:rgb(var(--k2) / .9)!important;--border:var(--muchie)!important;--ng:var(--w-hex)!important;--nb:var(--a-hex)!important;--np:var(--b-hex)!important;
+    --gold:var(--g-hex)!important;--danger:var(--l-hex)!important;--text:#fff!important;--text2:var(--sters)!important;--text3:var(--viu)!important;--glow:transparent!important;--theme-gradient:none!important;
+    --card-radius:var(--r)!important;--card-blur:0px!important;--card-shadow:none!important;--border-weight:1px!important;--border-style:solid!important;--font-ls:normal!important;--font-up:none!important}
+}

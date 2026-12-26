@@ -45,7 +45,7 @@ let _renderPending = false;
 function scheduleRender() {
   // Asigurăm vizibilitatea profilului dacă suntem logați (prin Firebase)
   const topUserBtn = document.getElementById('topUserBtn');
-  if (topUserBtn) topUserBtn.style.display = 'flex';
+  if (topUserBtn && typeof getCurrentUser === 'function' && getCurrentUser()) topUserBtn.style.display = 'flex';
 
   if (_renderPending) return;
   _renderPending = true;
@@ -69,7 +69,7 @@ function scheduleRender() {
       let base64Photo = "";
       let calDate = new Date();
       let currentPagPage = 1;
-      const itemsPerPage = 5;
+      const itemsPerPage = 8;
 
       /* --- LANGUAGE & CURRENCY LOGIC --- */
       let currentLang = localStorage.getItem('rgb_lang') || 'en';
@@ -105,7 +105,7 @@ function scheduleRender() {
 
       function setManualCurrency(curr) {
         if (curr === 'auto') {
-          localStorage.removeItem('rgb_manual_currency');
+          localStorage.setItem('rgb_manual_currency', '');   // gol, nu șters: așa ajunge și pe celelalte dispozitive
         } else {
           localStorage.setItem('rgb_manual_currency', curr);
         }
@@ -127,7 +127,7 @@ function scheduleRender() {
       }
 
       /* ── 3D TILT EFFECT FOR OBSIDIAN CARDS ── */
-      document.addEventListener('mousemove', (e) => {
+      (() => {})((e) => {
         const cards = document.querySelectorAll('.stat-card, .form-card, .bet-item, .bankroll-health-card, .target-card');
         cards.forEach(card => {
           if (card.id === 'add-ticket-card' || card.id === 'daily-quests-container') {
@@ -155,7 +155,7 @@ function scheduleRender() {
       });
 
       /* Pentru mobil - atingere */
-      document.addEventListener('touchmove', (e) => {
+      (() => {})((e) => {
         const touch = e.touches[0];
         const cards = document.querySelectorAll('.stat-card, .form-card, .bet-item, .bankroll-health-card, .target-card');
         cards.forEach(card => {
@@ -331,7 +331,7 @@ function scheduleRender() {
           else icon.className = 'fa-solid fa-moon';
         }
 
-        const today = new Date().toISOString().split('T')[0];
+        const today = rgZiuaLocala();
 
         const dateInput = document.getElementById('ticket-date');
         if (dateInput) {
@@ -487,9 +487,9 @@ function scheduleRender() {
           const eventTime = events[0].time || "";
           let groupHtml = `<div class="event-group">
             <div class="event-group-header">
-              <div style="display:flex; justify-content:space-between; align-items:center;">
-                <span>${eventTime ? `<span style="color:var(--nb); margin-right:6px;">${eventTime}</span>` : ''}<b style="opacity:.6;margin-right:4px;">#${gi + 1}</b>⚽ ${matchName}</span>
-                ${leagueName ? `<span style="font-size:8px; opacity:0.6; text-transform:uppercase;">${leagueName}</span>` : ''}
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <span>${eventTime ? `<span style="color:var(--nb);margin-right:6px">${eventTime}</span>` : ''}<b style="opacity:.6;margin-right:4px">#${gi + 1}</b>⚽ ${rgEsc(matchName)}</span>
+                ${leagueName ? `<span style="font-size:13px;opacity:0.6;text-transform:none">${rgEsc(leagueName)}</span>` : ''}
               </div>
             </div>`;
 
@@ -497,7 +497,7 @@ function scheduleRender() {
             totalOdds *= ev.odds;
             groupHtml += `
               <div class="event-item bb-item">
-                <span class="event-item-name">🔸 ${ev.market}</span>
+                <span class="event-item-name">🔸 ${rgEsc(ev.market)}</span>
                 <span class="event-item-odds">@${ev.odds.toFixed(2)}</span>
                 <button class="event-del" onclick="removeEvent(${ev.originalIndex})"><i class="fa-solid fa-trash"></i></button>
               </div>
@@ -589,7 +589,7 @@ function scheduleRender() {
           else if (b.status === 'loss') netProfit -= b.stake;
           else if (b.status === 'cashout') netProfit += (b.cashoutAmount - b.stake);
         });
-        let displayedProfit = netProfit - profitOffset;
+        let displayedProfit = netProfit - rgRetragere(p, getCurrentBets()).suma;
         return initialBudget + displayedProfit;
       }
 
@@ -633,7 +633,7 @@ function scheduleRender() {
         }
         const amount = bank > 0 ? Math.round(bank * (k.reco / 100) * 100) / 100 : 0;
         txtSpan.innerHTML = `Cota totală <b>${totalOdds.toFixed(2)}</b> · Kelly complet <b>${k.full.toFixed(1)}%</b><br>` +
-          `Recomandat (½ Kelly): <strong id="kellyRecoPct">${k.reco.toFixed(1)}%</strong> din bancă <span style="opacity:.75;font-weight:600;">(~${amount.toFixed(0)} RON)</span> ` +
+          `Recomandat (½ Kelly): <strong id="kellyRecoPct">${k.reco.toFixed(1)}%</strong> din bancă <span style="opacity:.75;font-weight:600">(~${amount.toFixed(0)} ${getCurrency()})</span> ` +
           `<button type="button" class="kelly-apply" onclick="kellyApplyStake(${amount})">FOLOSEȘTE</button>`;
       }
 
@@ -743,9 +743,11 @@ function scheduleRender() {
         /* ─── FREEMIUM LIMIT CHECK (v15.0) ─── */
         if (typeof isPremium === 'function' && !isPremium()) {
           const now = new Date();
-          const currentMonth = now.toISOString().slice(0, 7); // "YYYY-MM"
-          const monthlyBets = bets.filter(b => b.date && b.date.startsWith(currentMonth));
-          const usedThisMonth = monthlyBets.length + deletedInMonth(currentMonth);   // biletele șterse contează în continuare
+          const currentMonth = rgZiuaLocala(now).slice(0, 7); // "YYYY-MM"
+          const monthlyBets = bets.filter(b => rgLunaAdaugarii(b) === currentMonth);
+          const usedLocal = monthlyBets.length + deletedInMonth(currentMonth);   // biletele șterse contează în continuare
+          /* contorul verificat de server (toate dispozitivele contului); limita reală o impun regulile Firestore */
+          const usedThisMonth = Math.max(usedLocal, typeof window.rgServerTicketsUsed === 'function' ? window.rgServerTicketsUsed() : 0);
 
           if (usedThisMonth >= 20) {
             if (typeof showMsgToast === 'function') {
@@ -777,7 +779,7 @@ function scheduleRender() {
           confidence: currentConfidence,
           stake: stake,
           odds: totalOdds,
-          date: dateVal || new Date().toISOString().split('T')[0],
+          date: dateVal || rgZiuaLocala(),
           events: [...ticketEvents],
           status: 'pending',
           photo: base64Photo,
@@ -802,7 +804,7 @@ function scheduleRender() {
         document.getElementById('event-league').value = '';
         document.getElementById('stake').value = '';
         document.getElementById('ticket-photo').value = '';
-        document.getElementById('ticket-date').value = new Date().toISOString().split('T')[0];
+        document.getElementById('ticket-date').value = rgZiuaLocala();
 
         // Resetare câmpuri eveniment
         document.getElementById('event-name').value = '';
@@ -892,6 +894,8 @@ function scheduleRender() {
         if (amount !== null && !isNaN(parseFloat(amount)) && parseFloat(amount) > 0) {
           const bet = bets.find(b => b.id === id);
           if (bet) {
+            const max = bet.stake * bet.odds;
+            if (parseFloat(amount) > max + 0.005) { alert((currentLang === 'ro' ? 'Suma încasată nu poate depăși câștigul posibil: ' : 'Cashout cannot exceed the possible payout: ') + max.toFixed(2) + ' ' + getCurrency()); return; }
             syncTicketXP(bet, 'cashout');
             bet.status = 'cashout';
             bet.cashoutAmount = parseFloat(amount);
@@ -912,7 +916,7 @@ function scheduleRender() {
       }
       function deletedInMonth(ym) {
         const d = deletedBets();
-        return Object.keys(d).filter(id => d[id] === ym && !bets.some(b => String(b.id) === id)).length;
+        return Object.keys(d).filter(id => rgLunaAdaugarii({ id: id, date: d[id] }) === ym && !bets.some(b => String(b.id) === id)).length;
       }
       window.rgDeletedInMonth = deletedInMonth;
 
@@ -947,7 +951,7 @@ function scheduleRender() {
 
       function viewFullImage(base64Str) {
         const win = window.open();
-        win.document.write(`<iframe src="${base64Str}" frameborder="0" style="border:0; top:0px; left:0px; bottom:0px; right:0px; width:100%; height:100%; background-color: #080b10;" allowfullscreen></iframe>`);
+        win.document.write(`<iframe src="${base64Str}" frameborder="0" style="border:0;top:0px;left:0px;bottom:0px;right:0px;width:100%;height:100%;background-color:rgb(var(--k2))" allowfullscreen></iframe>`);
       }
 
       function globalCashoutReset() {
@@ -965,6 +969,8 @@ function scheduleRender() {
         let p = portfolios.find(x => x.id === currentPortfolioId);
         if(p) {
           p.offset = netProfit;
+          p.retrase = getCurrentBets().filter(b => b.status !== 'pending').map(b => b.id);
+          p.retraseLa = netProfit;
           p.budget = 0;
           localStorage.setItem('rgb_portfolios', JSON.stringify(portfolios));
         }
@@ -1001,6 +1007,7 @@ function scheduleRender() {
           return;
         }
 
+        if (startDateVal > endDateVal) { document.getElementById('calc-start').value = endDateVal; document.getElementById('calc-end').value = startDateVal; return calculatePeriodIncome(); }
         const start = new Date(startDateVal);
         const end = new Date(endDateVal);
         start.setHours(0, 0, 0, 0);
@@ -1027,13 +1034,13 @@ function scheduleRender() {
         resultBar.style.display = 'flex';
         if (periodProfit > 0) {
           resultVal.style.color = 'var(--ng)';
-          resultVal.textContent = '+' + periodProfit.toFixed(2) + ' RON';
+          resultVal.textContent = '+' + periodProfit.toFixed(2) + ' ' + getCurrency();
         } else if (periodProfit < 0) {
           resultVal.style.color = 'var(--danger)';
-          resultVal.textContent = periodProfit.toFixed(2) + ' RON';
+          resultVal.textContent = periodProfit.toFixed(2) + ' ' + getCurrency();
         } else {
           resultVal.style.color = 'var(--text)';
-          resultVal.textContent = '0.00 RON';
+          resultVal.textContent = '0.00 ' + getCurrency();
         }
       }
 
@@ -1106,7 +1113,7 @@ function scheduleRender() {
         if (!streakBar) return;
 
         const recentBets = getCurrentBets().filter(b => b.status === 'win' || b.status === 'loss' || b.status === 'cashout').slice(-5);
-        const wins = recentBets.filter(b => b.status === 'win' || b.status === 'cashout').length;
+        const wins = recentBets.filter(rgCastig).length;
         const percentage = recentBets.length > 0 ? (wins / recentBets.length) * 100 : 0;
 
         streakBar.innerHTML = `
@@ -1125,7 +1132,7 @@ function scheduleRender() {
       function handleDeposit(val) {
         let p = portfolios.find(x => x.id === currentPortfolioId);
         if(p) {
-          p.budget = parseFloat(val) || 0;
+          p.budget = Math.max(0, parseFloat(val) || 0);
           localStorage.setItem('rgb_portfolios', JSON.stringify(portfolios));
           renderStatsOnly();
           updateChart();
@@ -1248,13 +1255,13 @@ function scheduleRender() {
       /* --- ANIMATE COUNTER (NUMERIC PROGRESSION v22.2) --- */
       let _isWRRolling = false;
       function animateCounter(el, target, suffix = '') {
-        if (!el || _isWRRolling) return;
-        _isWRRolling = true;
-
-        const duration = 2000; // Crescut la 2 secunde pentru o animație mai lentă
+        if (!el || el._tinta === target) return;   // valoarea e deja pe ecran
+        el._tinta = target; const tok = el._tok = (el._tok || 0) + 1; if (matchMedia('(prefers-reduced-motion: reduce)').matches) { el.textContent = target + suffix; return; }
+        const duration = 900; // Crescut la 2 secunde pentru o animație mai lentă
         const startTime = performance.now();
 
         function update(currentTime) {
+          if (el._tok !== tok) return;
           const elapsed = currentTime - startTime;
           const progress = Math.min(elapsed / duration, 1);
 
@@ -1277,7 +1284,7 @@ function scheduleRender() {
       function animateWinRateRoll() {
         const totalWr = document.getElementById('total-wr');
         if (!totalWr) return;
-        const val = parseInt(totalWr.textContent) || 0;
+        const val = totalWr._tinta || 0; totalWr._tinta = null;
         animateCounter(totalWr, val, '%');
       }
 
@@ -1306,12 +1313,12 @@ function scheduleRender() {
             totalStaked += b.stake;
           } else if(b.status === 'cashout') {
             netProfit += (b.cashoutAmount - b.stake);
-            wins++;
+            if (rgCastig(b)) wins++;
             settledCount++;
             totalStaked += b.stake;
           }
         });
-        let displayedProfit = netProfit - profitOffset;
+        let displayedProfit = netProfit - rgRetragere(p, getCurrentBets()).suma;
 
         const totalP = document.getElementById('total-p');
         if(totalP) {
@@ -1328,7 +1335,7 @@ function scheduleRender() {
           if (len > 12) fs = 13;
           if (len > 14) fs = 11;
           if (len > 16) fs = 9;
-          totalP.style.fontSize = fs + 'px';
+          
           totalP.style.whiteSpace = 'nowrap';
           totalP.style.overflow = 'hidden';
           totalP.style.textOverflow = 'clip';
@@ -1380,7 +1387,7 @@ function scheduleRender() {
         yieldEl.className = 'bh-cell-val ' + (yieldPct >= 0 ? 'pos' : 'neg');
 
         // Total Mizat
-        stakedEl.innerHTML = Math.round(totalStaked) + ' <span class="bh-unit">RON</span>';
+        stakedEl.innerHTML = Math.round(totalStaked) + ' <span class="bh-unit">' + getCurrency() + '</span>';
 
         // Max Drawdown — calculat din seria cronologica de solduri
         const settledBets = getCurrentBets()
@@ -1400,7 +1407,7 @@ function scheduleRender() {
           if (drawdown < maxDrawdown) maxDrawdown = drawdown;
         });
 
-        drawdownEl.innerHTML = Math.round(maxDrawdown) + ' <span class="bh-unit">RON</span>';
+        drawdownEl.innerHTML = Math.round(maxDrawdown) + ' <span class="bh-unit">' + getCurrency() + '</span>';
         drawdownEl.className = 'bh-cell-val ' + (maxDrawdown < 0 ? 'neg' : 'pos');
       }
 
@@ -1442,8 +1449,9 @@ function scheduleRender() {
                          : (b.cashoutAmount - b.stake);
 
         // Serie cumulativa de profit (start = 0)
-        let cum = 0;
-        const full = settled.map((b, i) => {
+        const rt = rgRetragere(portfolios.find(x => x.id === currentPortfolioId), settled);
+        let cum = rt.start;
+        const full = settled.filter(b => !rt.scoase.has(b.id)).map((b, i) => {
           const pnl = pnlOf(b);
           cum += pnl;
           return { pnl, cum, label: b.date ? new Date(b.date).toLocaleDateString(locale, { day: '2-digit', month: 'short' }) : '#' + (i + 1) };
@@ -1454,7 +1462,7 @@ function scheduleRender() {
         const n = chartRange === '10' ? 10 : chartRange === '30' ? 30 : full.length;
         const slice = full.slice(-n);
         const base = slice.length && full.length > slice.length ? full[full.length - slice.length - 1].cum : 0;
-        const rangeProfit = slice.length ? slice[slice.length - 1].cum - base : 0;
+        const rangeProfit = slice.length ? slice[slice.length - 1].cum - base : rt.start;
 
         const points = [{ pnl: 0, cum: base, label: 'START' }].concat(slice);
         const data = points.map(p => +p.cum.toFixed(2));
@@ -1708,18 +1716,15 @@ function scheduleRender() {
           datasets: [{
             data: [sportStats.football, sportStats.tennis, sportStats.basketball, sportStats.other],
             backgroundColor: [
-              'rgba(0, 255, 136, 0.6)', // Green
-              'rgba(0, 200, 255, 0.6)', // Blue
-              'rgba(255, 204, 0, 0.6)',  // Gold
-              'rgba(191, 95, 255, 0.6)'  // Purple
+              '#39d98a', '#22c4f0', '#ffcc00', '#a898ff'
             ],
-            borderColor: ['#00ff88', '#00c8ff', '#ffcc00', '#bf5fff'],
+            borderColor: ['#39d98a', '#22c4f0', '#ffcc00', '#a898ff'],
             borderWidth: 1,
             hoverOffset: 10
           }]
         };
 
-        if (force2d !== true && updateSportChart3D(data.labels, data.datasets[0].data, ['#00ff88', '#00c8ff', '#ffcc00', '#bf5fff'])) return;
+        if (force2d !== true && updateSportChart3D(data.labels, data.datasets[0].data, ['#39d98a', '#22c4f0', '#ffcc00', '#a898ff'])) return;
         if (typeof Chart === 'undefined') return;
         if (sportChartInstance) sportChartInstance.destroy();
 
@@ -1779,6 +1784,7 @@ function scheduleRender() {
 
           currentPortfolioId = localStorage.getItem('rgb_current_portfolio') || 'default';
 
+          const camp = document.getElementById('stake'); if (camp) camp.placeholder = 'Miză (' + getCurrency() + ')';
           try { renderStatsOnly(); } catch(e) { console.error("Stats error", e); }
           try { renderStreakFlames(); } catch(e) { console.error("Streak error", e); }
           try { renderProfitCalendar(); } catch(e) { console.error("Calendar error", e); }
@@ -1797,30 +1803,30 @@ function scheduleRender() {
             let i = allSettled.length - 1;
             const lastStatus = allSettled[i].status;
 
-            if (lastStatus === 'win' || lastStatus === 'cashout') {
-              while (i >= 0 && (allSettled[i].status === 'win' || allSettled[i].status === 'cashout')) {
+            if (rgCastig(allSettled[i])) {
+              while (i >= 0 && rgCastig(allSettled[i])) {
                 winStreak++;
                 i--;
               }
-            } else if (lastStatus === 'loss') {
-              while (i >= 0 && allSettled[i].status === 'loss') {
+            } else if (rgPierdut(allSettled[i])) {
+              while (i >= 0 && rgPierdut(allSettled[i])) {
                 loseStreak++;
                 i--;
               }
             }
           }
 
-          let recentForm = allSettled.slice(-3);
+          let recentForm = allSettled.slice(-5);
           recentForm.forEach(b => {
-            if(b.status === 'win' || b.status === 'cashout') {
-              formCircles.innerHTML += `<span class="fs-badge fs-w">W</span>`;
-            } else if(b.status === 'loss') {
-              formCircles.innerHTML += `<span class="fs-badge fs-l">L</span>`;
+            if(rgCastig(b)) {
+              formCircles.innerHTML += `<span class="fs-badge fs-w">${currentLang === 'ro' ? 'C' : 'W'}</span>`;
+            } else if(rgPierdut(b)) {
+              formCircles.innerHTML += `<span class="fs-badge fs-l">${currentLang === 'ro' ? 'P' : 'L'}</span>`;
             }
           });
 
           if(allSettled.length === 0) {
-            formCircles.innerHTML = '<span style="color:var(--text3); font-size:11px;">-</span>';
+            formCircles.innerHTML = '<span style="color:var(--text3);font-size:13px">-</span>';
           } else if (winStreak > 0) {
              formCircles.innerHTML += `<div class="win-streak-badge"><i class="fa-solid fa-fire"></i> ${winStreak}</div>`;
           } else if (loseStreak > 0) {
@@ -1834,7 +1840,7 @@ function scheduleRender() {
 
         // Utilizăm toate biletele pentru listă (conform cerinței de a vedea și cele anterioare)
         let filteredBets = bets.filter(b => {
-          const matchesFilter = (currentFilter === 'all') || (b.status === currentFilter);
+          const matchesFilter = (currentFilter === 'all') || (b.status === currentFilter) || (currentFilter === 'win' && rgCastig(b)) || (currentFilter === 'loss' && rgPierdut(b));
           const matchesSport = (currentSportFilter === 'all') || (b.sport === currentSportFilter);
           return matchesFilter && matchesSport;
         });
@@ -1855,6 +1861,7 @@ function scheduleRender() {
         const paginatedBets = displayBets.slice(startIndex, startIndex + itemsPerPage);
 
         paginatedBets.forEach(b => {
+          if (window.rgTicketCard) { container.appendChild(rgTicketCard(b)); return; }
           let actionDockHtml = '';
           let statusClass = '';
 
@@ -1924,12 +1931,12 @@ function scheduleRender() {
               const eventTime = matchEvents[0].time || "";
               eventsRealisticHtml += `
                 <div class="soc-event-row">
-                  ${leagueName ? `<div style="font-size:9px; color:#888; text-transform:uppercase; font-weight:700; margin-bottom:2px; letter-spacing:0.5px;">${leagueName}</div>` : ''}
-                  <span class="soc-ev-match" style="color:#000;">${eventTime ? `<span style="color:#333; margin-right:6px; font-weight:800;">${eventTime}</span>` : ''}⚽ ${matchName}</span>
+                  ${leagueName ? `<div style="font-size:13px;color:rgb(var(--n) / .7);text-transform:none;font-weight:700;margin-bottom:2px;letter-spacing:normal">${leagueName}</div>` : ''}
+                  <span class="soc-ev-match" style="color:rgb(var(--k))">${eventTime ? `<span style="color:rgb(var(--k));margin-right:6px;font-weight:700">${eventTime}</span>` : ''}⚽ ${rgEsc(matchName)}</span>
                   ${matchEvents.map(ev => `
                     <div class="soc-ev-market-line">
-                      <span class="soc-ev-market" style="color:#555;">${ev.market || (currentLang === 'ro' ? 'Pronostic' : 'Market')}</span>
-                      <span class="soc-ev-odds" style="color:#000;">@${(ev.odds || 0).toFixed(2)}</span>
+                      <span class="soc-ev-market" style="color:rgb(var(--n) / .7)">${ev.market || (currentLang === 'ro' ? 'Pronostic' : 'Market')}</span>
+                      <span class="soc-ev-odds" style="color:rgb(var(--k))">@${(ev.odds || 0).toFixed(2)}</span>
                     </div>
                   `).join('')}
                 </div>`;
@@ -1938,10 +1945,10 @@ function scheduleRender() {
 
           container.innerHTML += `
             <div class="bet-item scroll-animate ${statusClass} bet-status-${b.status}">
-              <div class="soc-ticket-realistic" style="margin:0;">
+              <div class="soc-ticket-realistic" style="margin:0">
                 <div class="soc-ticket-header">
                   <span class="soc-ticket-brand sb-logo"><i class="fa-solid fa-crown sb-crown"></i><span class="logo-rgd">rGd</span><span class="logo-bet">bet</span></span>
-                  <div style="display:flex; align-items:center; gap:10px;">
+                  <div style="display:flex;align-items:center;gap:10px">
                     <button class="ticket-share-btn" onclick="if(window.openShareModal) openShareModal('${b.id}'); else alert('Loading...');">
                       <i class="fa-solid fa-share-nodes"></i>
                     </button>
@@ -1957,35 +1964,35 @@ function scheduleRender() {
                 <div class="soc-ticket-body">
                   ${eventsRealisticHtml || `
                     <div class="soc-event-row">
-                      <span class="soc-ev-match" style="color:#000;">⚽ ${b.name || t('ticket')}</span>
+                      <span class="soc-ev-match" style="color:rgb(var(--k))">⚽ ${b.name || t('ticket')}</span>
                       <div class="soc-ev-market-line">
-                        <span class="soc-ev-market" style="color:#555;">${currentLang === 'ro' ? 'Pronostic' : 'Prediction'}</span>
-                        <span class="soc-ev-odds" style="color:#000;">@${(b.odds || 0).toFixed(2)}</span>
+                        <span class="soc-ev-market" style="color:rgb(var(--n) / .7)">${currentLang === 'ro' ? 'Pronostic' : 'Prediction'}</span>
+                        <span class="soc-ev-odds" style="color:rgb(var(--k))">@${(b.odds || 0).toFixed(2)}</span>
                       </div>
                     </div>`}
                 </div>
 
-                <div class="soc-ticket-footer" style="border-top: 1px dashed #000; padding-top:15px; margin-top:15px;">
+                <div class="soc-ticket-footer" style="border-top:1px dashed rgb(var(--n) / .12);padding-top:15px;margin-top:15px">
                   <div class="soc-total-odds-box">
                     <div class="soc-total-lbl">COTĂ TOTALĂ</div>
-                    <div class="soc-total-val" style="color:#000;">@${(b.odds || 0).toFixed(2)}</div>
+                    <div class="soc-total-val" style="color:rgb(var(--k))">@${(b.odds || 0).toFixed(2)}</div>
                   </div>
-                  <div style="text-align:right;">
+                  <div style="text-align:right">
                     <div class="soc-total-lbl">${t('miza').toUpperCase()}</div>
-                    <div style="font-weight:900; font-size:18px; color:#000;">${b.stake} ${getCurrency()}</div>
+                    <div style="font-weight:700;font-size:17px;color:rgb(var(--k))">${b.stake} ${getCurrency()}</div>
                   </div>
                 </div>
 
-                <div class="soc-ticket-footer" style="border:none; margin-top:5px; padding-top:0;">
+                <div class="soc-ticket-footer" style="border:none;margin-top:5px;padding-top:0">
                    <div class="soc-total-odds-box">
                       <div class="soc-total-lbl">${currentLang === 'ro' ? 'CÂȘTIG POSIBIL' : 'POTENTIAL PAYOUT'}</div>
-                      <div style="font-weight:900; font-size:20px; color:${b.status === 'win' || b.status === 'pending' ? '#2e7d32' : b.status === 'loss' ? '#d32f2f' : '#b8860b'};">
+                      <div style="font-weight:700;font-size:20px; color:${b.status === 'win' || b.status === 'pending' ? '#2e7d32' : b.status === 'loss' ? '#d32f2f' : '#b8860b'}">
                         ${b.status === 'cashout' ? (b.cashoutAmount || 0).toFixed(2) : (b.status === 'loss' ? '0.00' : (b.stake * b.odds).toFixed(2))} ${getCurrency()}
                       </div>
                    </div>
-                   <div style="text-align:right;">
+                   <div style="text-align:right">
                       <div class="soc-total-lbl">DATA</div>
-                      <div style="font-weight:700; font-size:12px; color:#666;">${dateStr}</div>
+                      <div style="font-weight:700;font-size:13px;color:rgb(var(--n) / .7)">${dateStr}</div>
                    </div>
                 </div>
 
@@ -1995,7 +2002,7 @@ function scheduleRender() {
                 </div>
               </div>
 
-              ${b.photo ? `<div class="bet-photo-container" style="margin-top:10px; padding:0 10px 10px;"><img src="${b.photo}" class="bet-thumb" onclick="viewFullImage('${b.photo}')" style="width:100%; border-radius:15px; border:2px solid rgba(255,255,255,0.1);"></div>` : ''}
+              ${b.photo ? `<div class="bet-photo-container" style="margin-top:10px;padding:0 10px 10px"><img src="${b.photo}" class="bet-thumb" onclick="viewFullImage('${b.photo}')" style="width:100%;border-radius:14px;border:2px solid rgb(var(--n) / .1)"></div>` : ''}
 
               ${actionDockHtml}
             </div>
@@ -2035,7 +2042,7 @@ function scheduleRender() {
         currentPagPage = page;
         render();
         // Scroll lin înapoi la începutul listei de bilete
-        document.querySelector('[data-i18n="active_hist"]').scrollIntoView({ behavior: 'smooth' });
+        document.getElementById('betsContainer').scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
 
       window.openUpgradeAction = function(feature) {

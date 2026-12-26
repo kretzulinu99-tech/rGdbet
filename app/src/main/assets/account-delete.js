@@ -42,6 +42,7 @@
       if (name) await tryDel(db.collection('usernames').doc(name), warn, 'nume');
       await tryDel(db.collection('uids').doc(uid), warn, 'uids');
       await tryDel(db.collection('users').doc(uid), warn, 'cont');
+      await tryDel(db.collection('ticket_usage').doc(uid), warn, 'contor bilete');   /* după user_data și uids: așa cere regula */
       await c.u.delete();
       return { ok: true, warnings: warn };
     } catch (e) {

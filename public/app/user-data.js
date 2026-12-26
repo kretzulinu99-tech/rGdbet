@@ -14,7 +14,7 @@
     rgb_target: 1, rgb_slots_credits: 1, rgb_login_streak: 1, rgb_last_quest_reset: 1,
     rgb_daily_quests: 1, rgb_gamb_test: 1, rgb_streak_seen: 1, rgb_manual_currency: 1,
     rgb_currency: 1, rgb_deleted_bets: 1, rgb_chart_range: 1, rgb_profile_theme: 1,
-    rgb_friends: 1, rgb_friend_reqs: 1, rgb_messages: 1, rgb_unread: 1, rgb_follows: 1, rg_onboarded: 1, rgb_blocked_users: 1, rgb_blocked_synced: 1
+    rgb_friends: 1, rgb_friend_reqs: 1, rgb_messages: 1, rgb_unread: 1, rgb_follows: 1, rg_onboarded: 1, rgb_blocked_users: 1, rgb_blocked_synced: 1, rgb_kit: 1, rgb_weather: 1
   };
   var OWNER = 'rgd_data_owner', CLEARED = 'rgd_data_cleared';
   var blocked = false;
@@ -113,6 +113,21 @@
     return snapshot() !== before;
   };
 
+  /* Contul are alt nume în cloud decât pe acest dispozitiv (ex. cont Google creat pe site): sesiunea și datele trec pe numele din cloud. */
+  window.rgRenameSession = function (from, to) {
+    var o = String(from || '').toLowerCase(), n = String(to || '').toLowerCase();
+    if (!o || !n || blocked) return false;
+    if (o !== n && oGet(OWNER) === o && !oGet(CLEARED)) { flush(o); flush(n); oSet(OWNER, n); }
+    ['rgd_persistent_avatar_', 'rgd_bio_', 'rgb_user_created_'].forEach(function (p) { var v = oGet(p + o); if (v !== null && oGet(p + n) === null) oSet(p + n, v); });
+    var put = function (st, k) { try { var x = JSON.parse(st.getItem(k) || 'null'); if (x && x.username) { x.username = to; if (st === ls) oSet(k, JSON.stringify(x)); else st.setItem(k, JSON.stringify(x)); } } catch (e) {} };
+    ['rgd_session', 'rgb_session', 'rgb_user', 'rgd_user'].forEach(function (k) { put(ls, k); });
+    ['rgb_user', 'rgd_user'].forEach(function (k) { put(window.sessionStorage, k); });
+    ['rgb_users_db', 'rgd_users'].forEach(function (k) {
+      try { var d = JSON.parse(oGet(k) || '{}'); if (d[o]) { d[n] = Object.assign({}, d[n], d[o], { username: to }); if (o !== n) delete d[o]; oSet(k, JSON.stringify(d)); } } catch (e) {}
+    });
+    return true;
+  };
+
   function wrap() {
     if (typeof window.authStartSession !== 'function' || window.authStartSession._ud) return false;
     var orig = window.authStartSession;
@@ -120,7 +135,7 @@
       var changed = false;
       try { changed = switchTo(user, window.__rgNewUser === String(user.username).toLowerCase()); } catch (e) { console.error('user-data', e); blocked = false; }
       var r = orig.apply(this, arguments);
-      if (changed) setTimeout(function () { location.reload(); }, 60); /* reîncarcă starea aplicației pe datele noului cont */
+      if (changed) { blocked = false; window.rgWebHydrate(); flush(active()); }   // blocajul dintre conturi îl ridica reîncărcarea paginii /* reîncarcă starea aplicației pe datele noului cont */
       return r;
     };
     w._ud = true; window.authStartSession = w;

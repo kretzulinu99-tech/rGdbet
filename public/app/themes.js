@@ -128,7 +128,7 @@ function _faName(el) {
   return [...el.classList].find(c => c.indexOf('fa-') === 0 && c !== 'fa-solid' && c !== 'fa-regular' && c !== 'fa-brands');
 }
 function updateThemeIcons(theme) {
-  const map = (theme.deco && theme.deco.nav) || null;
+  const map = null;   // pe web pictogramele meniului sunt aceleași în toate temele
   Object.keys(THEME_ICON_TARGETS).forEach(key => {
     document.querySelectorAll(THEME_ICON_TARGETS[key]).forEach(el => {
       if (!el.dataset.ico0) { const n = _faName(el); if (n) el.dataset.ico0 = n; }

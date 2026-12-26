@@ -13,5 +13,6 @@ sealed class AuthState {
 
 sealed class AuthResult {
     object Success : AuthResult()
-    data class Error(val message: String) : AuthResult()
+    /** signedOut = sesiunea nu mai este valabilă (adresa sau parola s-au schimbat): urmează ecranul de conectare, cu adresa [email] completată. */
+    data class Error(val message: String, val signedOut: Boolean = false, val email: String? = null) : AuthResult()
 }

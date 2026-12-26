@@ -123,6 +123,7 @@ window.sendFriendRequest = async function (toUsername) {
   if (_isBl(to)) { showMsgToast('L-ai blocat pe @' + to + '. Deblochează-l ca să îi trimiți o cerere.', 'info'); return false; }
   if (!_idOk() && typeof window.rgIdentityUnlock === 'function') await window.rgIdentityUnlock({ force: true });
   if (!(await msgEnsureCloud())) { showMsgToast(_cloudErr(), 'error'); return false; }
+  if (!(await _adresaOk())) return false;
   try {
     const q = fbDb.collection('friend_requests'), myUid = _myUid();
     const toUid = await window.rgUidOf(to);
@@ -288,6 +289,7 @@ async function _sendMessage(toUsername, text, isSystem, extra) {
   if (msgCloudState() !== 'on' && navigator.onLine !== false) await msgEnsureCloud();
   if (!_idOk() && !isSystem && typeof window.rgIdentityUnlock === 'function') { await window.rgIdentityUnlock({ force: true }); await msgEnsureCloud(); }
   if (typeof fbDb !== 'undefined' && fbReady && msgCloudState() === 'on') {
+    if (!(await _adresaOk(isSystem))) return false;
     try {
       const toUid = await window.rgUidOf(to);
       msgData.uid = _myUid();                      /* după activarea contului social uid-ul s-a schimbat */
@@ -398,9 +400,9 @@ function updateChatUIWithFirestoreMessages(conv, myKey, forceBottom) {
     const other = _esc(_activeConv || 'utilizatorul');
     const friends = rgFriendState(_activeConv) === 'friends';
     list.innerHTML = `
-      <div class="msg-empty" style="margin-top:40px; text-align:center;">
-        <div style="font-family:Syncopate; font-size:14px; color:#fff;">@${other}</div>
-        <div style="font-family:Rajdhani; color:rgba(255,255,255,0.4); font-size:13px; margin-top:5px;">${friends ? 'Sunteți prieteni pe rGdbet. Spune-i salut!' : 'Începe conversația. Spune salut!'}</div>
+      <div class="msg-empty" style="margin-top:40px;text-align:center">
+        <div style="font-family:var(--f-t);font-size:14px;color:#fff">@${other}</div>
+        <div style="font-family:var(--f-t);color:rgb(var(--n) / .7);font-size:13px;margin-top:5px">${friends ? 'Sunteți prieteni pe rGdbet. Spune-i salut!' : 'Începe conversația. Spune salut!'}</div>
       </div>`;
   }
   list.dataset.painted = '1'; list.dataset.n = String(conv.length);
@@ -467,15 +469,15 @@ function renderInboxView(page, me) {
   const friendsList = (FR.ready ? FR.friends : (getFriends()[myKey] || [])).map(_safeName).filter(f => f && !_isBl(f));
 
   page.innerHTML = `
-    <div class="side-panel-close-btn" style="background:transparent;"><button onclick="closeMessagesPanel()"><i class="fa-solid fa-xmark"></i></button><span data-no-i18n>MESAJE</span></div>
+    <div class="side-panel-close-btn" style="background:transparent"><button onclick="closeMessagesPanel()"><i class="fa-solid fa-xmark"></i></button><span data-no-i18n>MESAJE</span></div>
 
     <div class="msg-sync-row"><div class="msg-cloud"></div><button class="msg-sync-btn" onclick="syncFriendsFromFirestore()"><i class="fa-solid fa-rotate"></i> SINCRONIZEAZĂ CONT</button></div>
 
     ${pending.length > 0 ? `<div class="msg-section"><div class="msg-section-title">CERERI PRIETENIE <span class="msg-badge-pill">${pending.length}</span></div>
       ${pending.map(r => { const f = _safeName(r.from); return `<div class="msg-friend-req-card">
         <div class="msg-req-info">
-          <div class="msg-av" onclick="viewUserProfile('${f}')" style="cursor:pointer;">${_avatarOf(f)}</div>
-          <div style="flex:1;"><strong>@${_disp(f)}</strong></div>
+          <div class="msg-av" onclick="viewUserProfile('${f}')" style="cursor:pointer">${_avatarOf(f)}</div>
+          <div style="flex:1"><strong>@${_disp(f)}</strong></div>
         </div>
         <div class="msg-req-btns">
           <button class="msg-req-accept" onclick="respondFriendRequest('${f}',true)">ACCEPTĂ</button>
@@ -484,11 +486,11 @@ function renderInboxView(page, me) {
       </div>`; }).join('')}</div>` : ''}
 
     <div class="msg-section"><div class="msg-section-title">PRIETENI ${friendsList.length ? `<span class="msg-badge-pill">${friendsList.length}</span>` : ''}</div>
-    ${friendsList.length === 0 ? `<div class="msg-empty" style="padding:10px 0;">Niciun prieten încă. Caută un parior mai jos și apasă „+ PRIETEN”.</div>` :
-      `<div style="display:flex; gap:12px; overflow-x:auto; padding:10px 0; scrollbar-width:none;">
-        ${friendsList.map(f => `<div onclick="openConversation('${f}')" style="text-align:center; flex-shrink:0; cursor:pointer;">
-          <div class="msg-av" style="width:50px; height:50px; border:2px solid var(--nb);">${_avatarOf(f)}</div>
-          <div style="font-size:10px; color:#fff; margin-top:5px; font-weight:600;">@${_disp(f)}</div>
+    ${friendsList.length === 0 ? `<div class="msg-empty" style="padding:10px 0">Niciun prieten încă. Caută un parior mai jos și apasă „+ PRIETEN”.</div>` :
+      `<div style="display:flex;gap:12px;overflow-x:auto;padding:10px 0;scrollbar-width:none">
+        ${friendsList.map(f => `<div onclick="openConversation('${f}')" style="text-align:center;flex-shrink:0;cursor:pointer">
+          <div class="msg-av" style="width:50px;height:50px;border:2px solid var(--nb)">${_avatarOf(f)}</div>
+          <div style="font-size:13px;color:#fff;margin-top:5px;font-weight:600">@${_disp(f)}</div>
         </div>`).join('')}
       </div>`
     }</div>
@@ -497,14 +499,14 @@ function renderInboxView(page, me) {
     ${list.length === 0 ? `<div class="msg-empty">Nicio discuție activă.</div>` : list.map(c => `
       <div class="msg-conv-row ${c.unread > 0 ? 'msg-conv-unread' : ''}" onclick="openConversation('${c.username}')">
         <div class="msg-av">${_avatarOf(c.username)}</div>
-        <div style="flex:1;"><div style="display:flex;justify-content:space-between;"><strong>@${_disp(c.username)}</strong><small>${c.last ? formatMsgTime(c.last.ts) : ''}</small></div>
+        <div style="flex:1"><div style="display:flex;justify-content:space-between"><strong>@${_disp(c.username)}</strong><small>${c.last ? formatMsgTime(c.last.ts) : ''}</small></div>
         <div class="msg-preview-text">${c.last ? (c.last.type === 'image' ? '📷 Imagine' : c.last.type === 'ticket' ? '🎫 Bilet partajat' : _esc(c.last.text || '')) : 'Mesaj nou'}</div></div>
         ${c.unread > 0 ? `<span class="msg-unread-dot">${c.unread}</span>` : ''}
       </div>`).join('')}</div>
 
     <div class="msg-section"><div class="msg-section-title">CAUTĂ PARIORI</div><input class="auth-input msg-search-in" oninput="msgSearchUsers(this.value)" placeholder="Introdu username..." autocomplete="off" autocapitalize="none" spellcheck="false">
-    <div id="msgSearchResults" style="margin-top:10px;"></div></div>
-    ${window.rgBlockedUsers && rgBlockedUsers.list().length ? `<button class="msg-sync-btn" data-ugc="blocked" style="margin:0 0 20px;"><i class="fa-solid fa-ban"></i> Utilizatori blocați (${rgBlockedUsers.list().length})</button>` : ''}
+    <div id="msgSearchResults" style="margin-top:10px"></div></div>
+    ${window.rgBlockedUsers && rgBlockedUsers.list().length ? `<button class="msg-sync-btn" data-ugc="blocked" style="margin:0 0 20px"><i class="fa-solid fa-ban"></i> Utilizatori blocați (${rgBlockedUsers.list().length})</button>` : ''}
   `;
 
   const ni = page.querySelector('.msg-search-in');
@@ -524,27 +526,27 @@ function renderChatView(page, me, other) {
   page.dataset.chat = o.toLowerCase();
   if (_isBl(o)) {                                          /* fără listă și fără câmp de scris cât timp e blocat */
     page.innerHTML = `
-    <div class="msg-chat-header" style="background: rgba(10,15,26,0.95); border-bottom: 1px solid rgba(255,255,255,0.05); padding: 12px 16px; position:sticky; top:0; z-index:1100;">
-      <button class="msg-back-btn" onclick="closeConversation()" aria-label="Înapoi" style="background:none; border:none; color:var(--nb); font-size:20px;"><i class="fa-solid fa-arrow-left"></i></button>
-      <div class="msg-username" style="flex:1; margin-left:10px; font-size:16px; font-weight:700; color:#fff;">@${_disp(o)}</div>
+    <div class="msg-chat-header" style="background:rgb(var(--k2) / .95);border-bottom:1px solid rgb(var(--n) / .05);padding: 12px 16px;position:sticky;top:0;z-index:1100">
+      <button class="msg-back-btn" onclick="closeConversation()" aria-label="Înapoi" style="background:none;border:none;color:var(--nb);font-size:20px"><i class="fa-solid fa-arrow-left"></i></button>
+      <div class="msg-username" style="flex:1;margin-left:10px;font-size:15px;font-weight:700;color:#fff">@${_disp(o)}</div>
       <button class="msg-hd-btn" data-ugc="menu" data-au="${o}" aria-label="Raportează sau blochează"><i class="fa-solid fa-ellipsis-vertical"></i></button>
     </div>
-    <div class="msg-empty" style="margin-top:60px; text-align:center;">Ai blocat acest utilizator. Nu îi vezi mesajele și nu îi poți scrie.
-      <button class="msg-req-accept" data-ugc="unblock" data-au="${o}" style="display:block; margin:18px auto 0; padding:10px 18px;">DEBLOCHEAZĂ</button></div>`;
+    <div class="msg-empty" style="margin-top:60px;text-align:center">Ai blocat acest utilizator. Nu îi vezi mesajele și nu îi poți scrie.
+      <button class="msg-req-accept" data-ugc="unblock" data-au="${o}" style="display:block;margin:18px auto 0;padding:10px 18px">DEBLOCHEAZĂ</button></div>`;
     return;
   }
 
   page.innerHTML = `
-    <div class="msg-chat-header" style="background: rgba(10,15,26,0.95); border-bottom: 1px solid rgba(255,255,255,0.05); padding: 12px 16px; position:sticky; top:0; z-index:1100;">
-      <button class="msg-back-btn" onclick="closeConversation()" style="background:none; border:none; color:var(--nb); font-size:20px;">
+    <div class="msg-chat-header" style="background:rgb(var(--k2) / .95);border-bottom:1px solid rgb(var(--n) / .05);padding: 12px 16px;position:sticky;top:0;z-index:1100">
+      <button class="msg-back-btn" onclick="closeConversation()" style="background:none;border:none;color:var(--nb);font-size:20px">
         <i class="fa-solid fa-arrow-left"></i>
       </button>
-      <div style="display:flex; align-items:center; gap:12px; cursor:pointer; flex:1; margin-left:10px;"
+      <div style="display:flex;align-items:center;gap:12px;cursor:pointer;flex:1;margin-left:10px"
            onclick="if(typeof viewUserProfile==='function') viewUserProfile('${o}')">
-        <div class="msg-av" style="width:38px;height:38px;border: 1px solid rgba(0,200,255,0.3);">${renderAvatarContent(u.avatar)}</div>
-        <div style="display:flex; flex-direction:column;">
-          <div class="msg-username" style="font-size:16px; font-weight:700; color:#fff;">@${_disp(o)}</div>
-          <div id="chat-user-status" style="font-size:11px; color:rgba(255,255,255,0.4); margin-top:-1px;">…</div>
+        <div class="msg-av" style="width:38px;height:38px;border:1px solid rgb(var(--n) / .2)">${renderAvatarContent(u.avatar)}</div>
+        <div style="display:flex;flex-direction:column">
+          <div class="msg-username" style="font-size:15px;font-weight:700;color:#fff">@${_disp(o)}</div>
+          <div id="chat-user-status" style="font-size:13px;color:rgb(var(--n) / .7);margin-top:-1px">…</div>
           <div class="msg-cloud msg-cloud-sm"></div>
         </div>
       </div>
@@ -553,22 +555,22 @@ function renderChatView(page, me, other) {
       <button class="msg-hd-btn" data-ugc="menu" data-au="${o}" aria-label="Raportează sau blochează"><i class="fa-solid fa-ellipsis-vertical"></i></button>
     </div>
 
-    <div class="msg-chat-list fb-messenger-style" id="msgChatList" style="padding: 20px 16px 160px; min-height:85vh; background:transparent;">
-      <div class="msg-empty" style="margin-top:40px; text-align:center;">
-        <div class="msg-av" style="width:80px;height:80px;margin:0 auto 15px;font-size:40px;">${renderAvatarContent(u.avatar)}</div>
-        <div style="font-family:Syncopate; font-size:14px; color:#fff;">@${_esc(o)}</div>
-        <div style="font-family:Rajdhani; color:rgba(255,255,255,0.4); font-size:13px; margin-top:5px;">${fs === 'friends' ? 'Sunteți prieteni pe rGdbet' : 'Se încarcă conversația…'}</div>
+    <div class="msg-chat-list fb-messenger-style" id="msgChatList" style="padding: 20px 16px 160px;min-height:85vh;background:transparent">
+      <div class="msg-empty" style="margin-top:40px;text-align:center">
+        <div class="msg-av" style="width:80px;height:80px;margin:0 auto 15px;font-size:38px">${renderAvatarContent(u.avatar)}</div>
+        <div style="font-family:var(--f-t);font-size:14px;color:#fff">@${_esc(o)}</div>
+        <div style="font-family:var(--f-t);color:rgb(var(--n) / .7);font-size:13px;margin-top:5px">${fs === 'friends' ? 'Sunteți prieteni pe rGdbet' : 'Se încarcă conversația…'}</div>
       </div>
     </div>
 
-    <div class="msg-input-container-fb" style="position:fixed; bottom:82px; left:0; right:0; max-width:500px; margin:0 auto; background:rgba(8,11,16,0.98); border-top:1px solid rgba(255,255,255,0.05); padding:10px 12px; z-index:10000; box-shadow: 0 -8px 30px rgba(0,0,0,0.6);">
-      <div class="msg-emoji-bar" style="display:flex; gap:12px; padding:5px 0 10px; overflow-x:auto; scrollbar-width:none;">
-        ${['👍', '❤️', '😂', '🔥', '⚽', '🏆', '💎', '🤝'].map(e => `<span onclick="msgAddEmoji('${e}')" style="font-size:22px; cursor:pointer;">${e}</span>`).join('')}
+    <div class="msg-input-container-fb" style="position:fixed;bottom:82px;left:0;right:0;max-width:500px;margin:0 auto;background:rgb(var(--k2) / .98);border-top:1px solid rgb(var(--n) / .05);padding:10px 12px;z-index:10000">
+      <div class="msg-emoji-bar" style="display:flex;gap:12px;padding:5px 0 10px;overflow-x:auto;scrollbar-width:none">
+        ${['👍', '❤️', '😂', '🔥', '⚽', '🏆', '💎', '🤝'].map(e => `<span onclick="msgAddEmoji('${e}')" style="font-size:20px;cursor:pointer">${e}</span>`).join('')}
       </div>
-      <div class="msg-input-row" style="display:flex; align-items:center; gap:10px;">
+      <div class="msg-input-row" style="display:flex;align-items:center;gap:10px">
         <button class="msg-tool-btn" onclick="msgShowTicketPicker()" aria-label="Partajează bilet"><i class="fa-solid fa-ticket"></i></button>
         <button class="msg-tool-btn" onclick="msgTriggerImageUpload()" aria-label="Trimite imagine"><i class="fa-solid fa-camera"></i></button>
-        <div style="flex:1; position:relative;">
+        <div style="flex:1;position:relative">
           <input class="msg-input" id="msgInputField" type="text" placeholder="Scrie un mesaj…" oninput="msgHandleTyping()"
                  onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();msgSendCurrent();}"
                  autocomplete="off" maxlength="500" enterkeyhint="send"/>
@@ -697,8 +699,8 @@ function renderMsgBubble(msg, myKey) {
 
   if (msg.isSystem) {
     return `
-      <div class="msg-bubble-row" style="justify-content:center;margin:10px 0;">
-        <div style="background:rgba(255,255,255,0.05);padding:6px 16px;border-radius:20px;border:1px dashed rgba(0,200,255,0.3);font-size:12px;color:rgba(255,255,255,0.6);font-family:Rajdhani,sans-serif;">
+      <div class="msg-bubble-row" style="justify-content:center;margin:10px 0">
+        <div style="background:rgb(var(--n) / .05);padding:6px 16px;border-radius:14px;border:1px dashed rgb(var(--n) / .2);font-size:13px;color:rgb(var(--n) / .7);font-family:var(--f-t)">
           ${_esc(msg.text)}
         </div>
       </div>`;
@@ -719,7 +721,7 @@ function renderMsgBubble(msg, myKey) {
     const ok = typeof msg.data === 'string' && /^(data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+\/=]+|https:\/\/[^\s"'<>]+)$/.test(msg.data);
     contentHtml = ok
       ? `<div class="chat-img-wrap"><img src="${_esc(msg.data)}" class="chat-img-msg" onclick="viewFullImage(this.src)"/></div>`
-      : `<div class="chat-img-wrap" style="opacity:.6;">📷 Imagine</div>`;
+      : `<div class="chat-img-wrap" style="opacity:.6">📷 Imagine</div>`;
   }
 
   const reactions = msg.reactions && typeof msg.reactions === 'object' ? msg.reactions : {};
@@ -736,10 +738,10 @@ function renderMsgBubble(msg, myKey) {
            onclick="msgToggleReactionMenu('${sid}')"
            oncontextmenu="event.preventDefault(); showMsgActions('${sid}', '${who}', '${otherName}')">
         ${contentHtml}
-        <div class="msg-bubble-time" style="font-size:9px; opacity:0.5; margin-top:4px;">${time} ${isMe && msg.read ? '<i class="fa-solid fa-check-double" style="color:var(--ng)"></i>' : ''}</div>
+        <div class="msg-bubble-time" style="font-size:13px;opacity:0.5;margin-top:4px">${time} ${isMe && msg.read ? '<i class="fa-solid fa-check-double" style="color:var(--ng)"></i>' : ''}</div>
         ${reactionHtml}
       </div>
-      <div id="react_menu_${sid}" class="reaction-menu" style="display:none;">
+      <div id="react_menu_${sid}" class="reaction-menu" style="display:none">
         ${['👍', '❤️', '😂', '🔥', '😢', '😡'].map(e => `<span onclick="msgSetReaction('${sid}', '${e}')">${e}</span>`).join('')}
       </div>
     </div>`;
@@ -766,7 +768,7 @@ window.closeConversation = function () {
 window.msgShowTicketPicker = function () {
   const bets = JSON.parse(localStorage.getItem('rgb_bets') || '[]');
   const modal = document.createElement('div'); modal.className = 'prof-edit-modal open'; modal.style.zIndex = '20000';
-  modal.innerHTML = `<div class="prof-edit-box" style="max-width:400px; max-height:80vh; overflow:hidden; display:flex; flex-direction:column;"><div class="prof-edit-title">ALEGE BILETUL</div><div style="flex:1; overflow-y:auto; margin-bottom:15px;">${bets.length ? bets.slice().reverse().map(b => `<div onclick="msgSendTicket('${_safeId(b.id)}')" style="padding:12px; border-bottom:1px solid rgba(255,255,255,0.1); cursor:pointer; background:rgba(255,255,255,0.02); margin-bottom:5px; border-radius:8px;"><div style="font-weight:700; color:var(--nb);">⚽ ${_esc(b.name || 'Bilet')}</div><div style="font-size:11px; color:#aaa;">@${(Number(b.odds) || 1).toFixed(2)} | ${Number(b.stake) || 0} RON</div></div>`).join('') : '<div class="msg-empty">Nu ai bilete în istoric.</div>'}</div><button class="prof-edit-cancel" onclick="this.closest('.prof-edit-modal').remove()" style="width:100%; padding:12px;">ÎNCHIDE</button></div>`;
+  modal.innerHTML = `<div class="prof-edit-box" style="max-width:400px;max-height:80vh;overflow:hidden;display:flex;flex-direction:column"><div class="prof-edit-title">ALEGE BILETUL</div><div style="flex:1;overflow-y:auto;margin-bottom:15px">${bets.length ? bets.slice().reverse().map(b => `<div onclick="msgSendTicket('${_safeId(b.id)}')" style="padding:12px;border-bottom:1px solid rgb(var(--n) / .1);cursor:pointer;background:rgb(var(--n) / .02);margin-bottom:5px;border-radius:8px"><div style="font-weight:700;color:var(--nb)">⚽ ${_esc(b.name || 'Bilet')}</div><div style="font-size:13px;color:rgb(var(--n) / .78)">@${(Number(b.odds) || 1).toFixed(2)} | ${Number(b.stake) || 0} RON</div></div>`).join('') : '<div class="msg-empty">Nu ai bilete în istoric.</div>'}</div><button class="prof-edit-cancel" onclick="this.closest('.prof-edit-modal').remove()" style="width:100%;padding:12px">ÎNCHIDE</button></div>`;
   document.body.appendChild(modal);
 };
 
@@ -843,11 +845,11 @@ window.msgSearchUsers = function (query, immediate) {
     if (!matches.length) { res.innerHTML = '<div class="msg-empty">Niciun utilizator găsit.</div>'; return; }
     res.innerHTML = matches.map(u => {
       const n = _safeName(u.username), st = rgFriendState(n);
-      const fr = st === 'none' ? `<button class="msg-req-accept" style="padding:6px 10px; font-size:11px; margin-right:6px;" onclick="event.stopPropagation(); sendFriendRequest('${n}')">+ PRIETEN</button>`
-        : st === 'friends' ? '<small style="color:var(--ng); margin-right:8px;">PRIETEN ✓</small>'
-        : st === 'sent' ? '<small style="opacity:.6; margin-right:8px;">CERERE TRIMISĂ</small>'
-        : st === 'received' ? `<button class="msg-req-accept" style="padding:6px 10px; font-size:11px; margin-right:6px;" onclick="event.stopPropagation(); respondFriendRequest('${n}',true)">ACCEPTĂ</button>` : '';
-      return `<div class="msg-conv-row" onclick="openConversation('${n}')"><div class="msg-av" onclick="event.stopPropagation(); viewUserProfile('${n}')">${renderAvatarContent(u.avatar)}</div><div style="flex:1;"><strong>@${_esc(n)}</strong><br/><small>Parior rGdbet</small></div>${fr}<button class="msg-req-accept" style="padding:6px 12px; font-size:11px;">CHAT</button></div>`;
+      const fr = st === 'none' ? `<button class="msg-req-accept" style="padding:6px 10px;font-size:13px;margin-right:6px" onclick="event.stopPropagation(); sendFriendRequest('${n}')">+ PRIETEN</button>`
+        : st === 'friends' ? '<small style="color:var(--ng);margin-right:8px">PRIETEN ✓</small>'
+        : st === 'sent' ? '<small style="opacity:.6;margin-right:8px">CERERE TRIMISĂ</small>'
+        : st === 'received' ? `<button class="msg-req-accept" style="padding:6px 10px;font-size:13px;margin-right:6px" onclick="event.stopPropagation(); respondFriendRequest('${n}',true)">ACCEPTĂ</button>` : '';
+      return `<div class="msg-conv-row" onclick="openConversation('${n}')"><div class="msg-av" onclick="event.stopPropagation(); viewUserProfile('${n}')">${renderAvatarContent(u.avatar)}</div><div style="flex:1"><strong>@${_esc(n)}</strong><br/><small>Parior rGdbet</small></div>${fr}<button class="msg-req-accept" style="padding:6px 12px;font-size:13px">CHAT</button></div>`;
     }).join('');
   };
   if (immediate === true) run(); else _searchT = setTimeout(run, 280);
@@ -858,6 +860,8 @@ let _cloudP = null;
 function _myUid() { return (typeof fbAuth !== 'undefined' && fbAuth && fbAuth.currentUser) ? fbAuth.currentUser.uid : null; }
 /* identitatea pe server (identity.js): fără ea regulile Firestore refuză orice scriere/citire privată */
 function _idOk() { return typeof window.rgIdentityOk !== 'function' || !_me() || window.rgIdentityOk(); }
+/* mesajele și cererile de prietenie cer adresa de email confirmată; altfel se deschide fereastra de confirmare (account-verify.js) */
+async function _adresaOk(tacut) { return typeof window.rgAdresaOk === 'function' ? window.rgAdresaOk(tacut) : true; }
 function _cloudErr() { return (typeof window.rgIdentityMsg === 'function' && !_idOk()) ? window.rgIdentityMsg() : 'Necesită conexiune la cloud'; }
 function msgCloudState() {
   if (typeof fbDb === 'undefined' || !fbDb || !fbReady) return 'off';
@@ -883,7 +887,7 @@ window.msgEnsureCloud = function () {
       if (typeof fbDb === 'undefined' || !fbDb || !fbReady) return false;
       if (typeof fbAuth !== 'undefined' && fbAuth && !fbAuth.currentUser) {
         await new Promise(res => { const un = fbAuth.onAuthStateChanged(() => { un(); res(); }); setTimeout(res, 4000); });
-        if (!fbAuth.currentUser) await Promise.race([fbAuth.signInAnonymously(), new Promise((_, rej) => setTimeout(() => rej(new Error('auth-timeout')), 10000))]);
+        if (!fbAuth.currentUser && getCurrentUser()) await Promise.race([fbAuth.signInAnonymously(), new Promise((_, rej) => setTimeout(() => rej(new Error('auth-timeout')), 10000))]);
       }
       return msgCloudState() === 'on';
     } catch (e) { window._msgLastErr = (e && (e.code || e.message)) || 'unknown'; console.warn('[Mesaje] cloud:', window._msgLastErr); return false; }

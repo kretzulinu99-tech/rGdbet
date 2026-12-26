@@ -159,5 +159,32 @@ exports.premiumRecheck = onSchedule({ region: 'europe-west1', schedule: 'every 6
 
 /* ștergerea contului: curăță și datele de abonament (clienții nu au acces la aceste colecții) */
 exports.cleanupPremiumOnDelete = functionsV1.region('europe-west1').auth.user().onDelete(async (user) => {
-  await Promise.all([db.collection('premium_status').doc(user.uid).delete(), db.collection('premium_tokens').doc(user.uid).delete()]);
+  await Promise.all(['premium_status', 'premium_tokens', 'ticket_usage'].map(c => db.collection(c).doc(user.uid).delete()));
+});
+
+/* ── rezultatele meciurilor pentru validarea automată a biletelor ──
+   O singură descărcare pentru toți utilizatorii: results/{AAAA-LL-ZZ} = { at, data: JSON [[id, ora, ligă, gazde, oaspeți, stare, pg, po, g, o]] }.
+   Nu se trimite nimic despre utilizatori. Planul gratuit API-Football: 100 de cereri/zi și doar ieri–mâine; aici se folosesc cel mult ~64.
+   Cheia: firebase functions:secrets:set API_FOOTBALL_KEY */
+const { onSchedule: programat } = require('firebase-functions/v2/scheduler');
+const { defineSecret } = require('firebase-functions/params');
+const API_FOOTBALL_KEY = defineSecret('API_FOOTBALL_KEY');
+
+const curat = s => String(s || '').replace(/[<>&"]/g, ' ').slice(0, 60);
+const scor = v => Number.isInteger(v) ? v : null;
+
+exports.fetchResults = programat({ region: 'europe-west1', schedule: 'every 30 minutes', retryCount: 0, secrets: [API_FOOTBALL_KEY] }, async () => {
+  for (const off of [0, -1, 1]) {
+    const day = new Date(Date.now() + off * 86400000).toISOString().slice(0, 10), ref = db.collection('results').doc(day);
+    if (off) { const old = await ref.get(); if (old.exists && Date.now() - old.data().at < 3 * 3600000) continue; }   // ieri și mâine: o dată la 3 ore
+    const res = await fetch(`https://v3.football.api-sports.io/fixtures?date=${day}`, { headers: { 'x-apisports-key': API_FOOTBALL_KEY.value() } });
+    const body = res.ok ? await res.json() : null;
+    const errors = body && body.errors && Object.keys(body.errors).length ? body.errors : null;
+    if (!body || errors || !Array.isArray(body.response)) { logger.warn('fetchResults', { day, status: res.status, errors }); continue; }   // păstrăm ce aveam
+    const list = body.response.map(m => [m.fixture.id, m.fixture.date, curat(`${m.league.country} · ${m.league.name}`), curat(m.teams.home.name), curat(m.teams.away.name), m.fixture.status.short,
+      scor(m.score.halftime.home), scor(m.score.halftime.away), scor(m.score.fulltime.home), scor(m.score.fulltime.away)]);
+    let data = JSON.stringify(list);
+    while (Buffer.byteLength(data) > 900000) { list.length = Math.floor(list.length * 0.9); data = JSON.stringify(list); }   // limita unui document
+    await ref.set({ at: Date.now(), data });
+  }
 });

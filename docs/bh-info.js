@@ -125,7 +125,7 @@
       shown = Math.round(v) + '%' + (tg > 0 ? ' (' + tg.toFixed(0) + ' ' + cur + ')' : '');
     } else if (key === 'total-wr') {
       var settled = 0, wins = 0;
-      try { (typeof getCurrentBets === 'function' ? getCurrentBets() : []).forEach(function (b) { if (b.status === 'win' || b.status === 'cashout') { wins++; settled++; } else if (b.status === 'loss') settled++; }); } catch (e) {}
+      try { (typeof getCurrentBets === 'function' ? getCurrentBets() : []).forEach(function (b) { if (rgCastig(b)) { wins++; settled++; } else if (b.status === 'loss' || b.status === 'cashout') settled++; }); } catch (e) {}
       ctx.settled = settled; v = settled ? wins / settled * 100 : 0; shown = Math.round(v) + '%';
     } else {
       v = num(key); var el = document.getElementById(key); shown = el ? (el.textContent || '').trim() : '';

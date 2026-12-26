@@ -48,12 +48,12 @@ function premiumInjectLock(pageId, featureName) {
     <div class="lock-title">FUNCȚIE PRO</div>
     <div class="lock-sub">
       ${featureName} este disponibil exclusiv utilizatorilor
-      cu abonament <strong style="color:var(--gold);">Pro</strong>.
+      cu abonament <strong style="color:var(--gold)">Pro</strong>.
     </div>
     <button class="lock-upgrade-btn" onclick="openUpgradeAction('${pageId === 'page-match' ? 'sim' : 'lab'}')">
       ⚡ FĂ-ȚI UPGRADE
     </button>
-    <div style="margin-top:12px;font-family:Rajdhani,sans-serif;font-size:12px;color:rgba(255,255,255,.3);">
+    <div style="margin-top:12px;font-family:var(--f-t);font-size:13px;color:rgb(var(--n) / .7)">
       5 €/lună
     </div>
   `;
@@ -135,7 +135,7 @@ function premiumHookBuilders() {
 /* ─── Injectare sectiune planuri in pagina Profil ─── */
 function premiumBuildPlansSection(tier) {
   return `
-    <div id="premium-plans-section" class="profile-section" style="margin-bottom:0;">
+    <div id="premium-plans-section" class="profile-section" style="margin-bottom:0">
       <div class="profile-section-title">ABONAMENT</div>
       <div class="premium-upgrade-card">
         <div class="premium-card-title">
@@ -144,18 +144,18 @@ function premiumBuildPlansSection(tier) {
         <div class="premium-card-sub">
           ${tier === 'premium'
             ? 'Ai acces complet la toate funcțiile avansate rGdbet.'
-            : 'Deblochează analizele avansate, simulatorul DSS și multe altele.'}
+            : 'Deblochează Laboratorul, Simulatorul de meci și biletele nelimitate.'}
         </div>
         <div class="premium-features">
           <div class="premium-feature"><i class="fa-solid fa-check-circle"></i> Laborator Statistic (Dixon-Coles + Monte Carlo)</div>
           <div class="premium-feature"><i class="fa-solid fa-check-circle"></i> Simulator de Meci DSS Avansat</div>
           <div class="premium-feature"><i class="fa-solid fa-check-circle"></i> Analiză EV + Kelly Fraction</div>
-          <div class="premium-feature"><i class="fa-solid fa-check-circle"></i> Share bilete cu link public</div>
-          <div class="premium-feature"><i class="fa-solid fa-check-circle"></i> Statistici nelimitate</div>
+          <div class="premium-feature"><i class="fa-solid fa-check-circle"></i> Bilete nelimitate</div>
+          <div class="premium-feature"><i class="fa-solid fa-check-circle"></i> Bifă de abonat în Social</div>
         </div>
         ${tier === 'premium' ? `
-          <div style="text-align:center;padding:8px 0;">
-            <span style="font-family:Syncopate,sans-serif;font-size:9px;color:var(--gold);letter-spacing:1px;">
+          <div style="text-align:center;padding:8px 0">
+            <span style="font-family:var(--f-t);font-size:13px;color:var(--gold);letter-spacing:normal">
               ✓ PRO ACTIV
             </span>
           </div>
@@ -167,7 +167,7 @@ function premiumBuildPlansSection(tier) {
               <div class="premium-plan-period">/ lună</div>
             </div>
           </div>
-          <div style="margin-top:10px;font-size:11px;line-height:1.4;color:rgba(255,255,255,.45);">
+          <div style="margin-top:10px;font-size:13px;line-height:1.4;color:rgb(var(--n) / .7)">
             Instrument de analiză și simulare — nu este joc de noroc și nu plasează pariuri. 18+. Plata se face prin Google Play; poți anula oricând.
           </div>
         `}
@@ -181,6 +181,7 @@ window.premiumBuildPlansSection = premiumBuildPlansSection;
 window.onPremiumStatusChanged = function(isPremium) {
   log("Premium status changed from Android:", isPremium);
   premiumApplyLocks();
+  if (typeof window.rgUpgradeRefresh === 'function') window.rgUpgradeRefresh();   // butonul și fereastra Premium arată starea nouă
 
   // Re-build profil dacă e necesar
   if (typeof buildProfilePage === 'function') {

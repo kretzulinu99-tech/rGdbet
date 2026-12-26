@@ -1,0 +1,77 @@
+<!--
+titlu: Merită să mai pariezi? – rGdbet
+descriere: Răspunsul calculat pe meciuri reale și pe cifrele tale. Cum funcționează cotele, tipurile de pariuri, mentalitatea și când e cazul să te oprești. Doar 18+.
+cale: /
+js: stadion.js tribuna.js
+scena: da
+lumina: 34 211 255
+-->
+<section class="hero">
+ <canvas id="teren" aria-hidden="true"></canvas>
+ <div id="gol" aria-hidden="true">Gol!</div>
+ <div class="copy">
+  <h1>Merită să mai pariezi?</h1>
+  <p class="intro"><span class="accent">Pentru aproape oricine, nu.</span> Am luat {{d_meciuri}} de meciuri din cele mai puternice cinci campionate și am pus aceeași sumă pe fiecare rezultat posibil. Din fiecare 100 de lei mizați s-au întors {{d_ramas}}.</p>
+  <div class="act"><a class="btn" href="#cazul-tau">Verifică și cazul tău</a><button id="sut" type="button" hidden><svg class="ic" aria-hidden="true"><use href="/assets/icoane.svg#minge"/></svg>Șutează la poartă</button></div>
+ </div>
+</section>
+
+<div class="toata">
+ <div class="led">
+  <p class="led-titlu" aria-hidden="true">Din 100 de lei rămân</p>
+  <ol class="suta" aria-label="Ce rămâne în medie din 100 de lei, după de câte ori pariezi toată suma">{{{h_suta}}}</ol>
+ </div>
+ <p class="nota">Ce rămâne în medie din 100 de lei dacă pariezi toată suma o dată, apoi din nou ce s-a întors, de 5, 10, 20, 30 și 50 de ori. După 10 ture mai ai {{d_dupa10}} de lei, după 50 mai ai {{d_dupa50}}.</p>
+</div>
+
+<section class="s d" id="cazul-tau">
+ <h2 ic="calcul">Și în cazul tău?</h2>
+ <p>Scrie cifrele aproximative. Primești un verdict calculat, cu explicația lui. Nimic nu se trimite și nu se salvează.</p>
+ <p><a href="/verdict.html">Varianta completă, cu întrebări despre obiceiuri</a></p>
+ <form id="scurt" class="consola" data-tinta="/verdict.html">
+  <div class="campuri">
+   <div class="camp"><label for="h-n">Câte bilete ai pus</label><input id="h-n" name="n" inputmode="numeric" autocomplete="off" placeholder="120" required></div>
+   <div class="camp"><label for="h-luni">În câte luni</label><input id="h-luni" name="luni" inputmode="decimal" autocomplete="off" placeholder="6" required></div>
+   <div class="camp"><label for="h-mizat">Cât ai mizat în total, în lei</label><input id="h-mizat" name="mizat" inputmode="decimal" autocomplete="off" placeholder="2400" required></div>
+   <div class="camp"><label for="h-primit">Cât ai primit înapoi, în lei</label><input id="h-primit" name="primit" inputmode="decimal" autocomplete="off" placeholder="1900" required></div>
+  </div>
+  <div class="act"><button class="btn" type="submit">Arată-mi verdictul</button></div>
+ </form>
+</section>
+
+<section class="s larg">
+ <h2 ic="oameni">De ce știi pe cineva care câștigă</h2>
+ <p>Pentru că pe termen scurt norocul e mai mare decât costul. Am simulat 1.000 de jucători care pun câte 10 lei pe pariuri simple, alese la întâmplare din aceleași meciuri reale. În tribuna de mai jos, fiecare om este un jucător și ține telefonul aprins cât timp e pe plus.</p>
+ {{{t_tribuna}}}
+ <p>După 100 de pariuri, {{d_plus100}} sunt încă pe plus și povestesc despre asta. După 1.000 au rămas {{d_plus1000}}. <a href="/dovada.html">Vezi toată demonstrația: pe cote, pe strategii și pe bilete combinate</a>.</p>
+</section>
+
+<section class="s rosu">
+ <h2 ic="stop">Când e cazul să te oprești</h2>
+ <p>Un singur semn din lista asta ajunge, chiar dacă ești pe plus:</p>
+ <ul class="semne">
+  <li><svg class="ic" aria-hidden="true"><use href="/assets/icoane.svg#portofel"/></svg>pariezi bani de care ai nevoie pentru mâncare, chirie sau facturi;</li>
+  <li><svg class="ic" aria-hidden="true"><use href="/assets/icoane.svg#mana"/></svg>te-ai împrumutat ori ai vândut ceva ca să pariezi;</li>
+  <li><svg class="ic" aria-hidden="true"><use href="/assets/icoane.svg#repeta"/></svg>ai încercat să te oprești și nu ai reușit.</li>
+ </ul>
+ <p>Poți vorbi gratuit cu un psiholog la <a href="tel:0800800099">0800 800 099</a>, de luni până vineri, între 09:00 și 17:00. <a href="/cand-te-opresti.html">Vezi și pașii pentru primele 24 de ore și pentru autoexcludere</a>.</p>
+</section>
+
+<section class="s larg" id="ghiduri">
+ <h2 ic="ghiduri">Înțelege înainte să pui bani</h2>
+ <div class="ghiduri">
+  <a class="ghid" style="--g:128 166 255" href="/tipuri-de-pariuri.html"><b><svg class="ic" aria-hidden="true"><use href="/assets/icoane.svg#bilet"/></svg>Tipuri de pariuri</b><strong aria-hidden="true">1 X 2</strong><span>Ce înseamnă fiecare, de la 1X2 la handicap asiatic și sistem, când se câștigă și cât costă.</span></a>
+  <a class="ghid" style="--g:34 211 255" href="/cote-si-sanse.html"><b><svg class="ic" aria-hidden="true"><use href="/assets/icoane.svg#procent"/></svg>Cote și șanse</b><strong aria-hidden="true">2,50 = 40%</strong><span>Cum citești o cotă, unde se ascunde marja casei și ce ar însemna o cotă bună. Cu două calculatoare.</span></a>
+  <a class="ghid" style="--g:255 186 58" href="/bani-si-miza.html"><b><svg class="ic" aria-hidden="true"><use href="/assets/icoane.svg#bani"/></svg>Bani și miză</b><strong aria-hidden="true">10 → 1.280</strong><span>Cât poți pierde fără să te doară, de ce dublarea mizei te golește și ce impozit plătești la retragere.</span></a>
+  <a class="ghid" style="--g:180 146 255" href="/mentalitate.html"><b><svg class="ic" aria-hidden="true"><use href="/assets/icoane.svg#minte"/></svg>Mentalitate</b><strong aria-hidden="true">4 DIN 5 = 0</strong><span>Goana după pierderi, „era să iasă”, șirurile norocoase și regulile pe care le stabilești înainte.</span></a>
+  <a class="ghid" style="--g:255 142 80" href="/capcane.html"><b><svg class="ic" aria-hidden="true"><use href="/assets/icoane.svg#atentie"/></svg>Capcane</b><strong aria-hidden="true">1.024 → 32</strong><span>Ponturi vândute, meciuri „aranjate”, bonusuri și sisteme „fără pierdere”: cum funcționează fiecare.</span></a>
+  <a class="ghid" style="--g:92 222 255" href="/dictionar.html"><b><svg class="ic" aria-hidden="true"><use href="/assets/icoane.svg#carte"/></svg>Dicționar</b><strong aria-hidden="true">A – Z</strong><span>Termenii folosiți de casele de pariuri, explicați pe scurt.</span></a>
+ </div>
+</section>
+
+<section class="s promo verde">
+ <h2 ic="ecran">Ține evidența, ca să nu te minți</h2>
+ <p>Memoria păstrează biletele câștigate și le uită pe celelalte. <a href="/aplicatia.html">Aplicația rGdbet</a> le notează pe toate, cu sume virtuale, și îți arată rezultatul adevărat. Dacă ai deja cont, verdictul poate folosi direct biletele tale.</p>
+ <div class="act"><a class="btn" href="/app/" data-cont>Intră în cont</a><a href="/aplicatia.html">Ce face aplicația</a></div>
+ <div class="scena-tel"><div class="tel"><img loading="lazy" src="/assets/ecran-acasa.webp" width="640" height="1385" alt="Ecranul Acasă din aplicație: profit net, rată de reușită și formă recentă"></div></div>
+</section>

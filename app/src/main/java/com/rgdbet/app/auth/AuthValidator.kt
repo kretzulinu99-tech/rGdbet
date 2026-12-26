@@ -90,6 +90,24 @@ object AuthValidator {
         return null
     }
 
+    /**
+     * Căsuțe de unică folosință. Cele mai multe se deschid fără parolă, deci oricine ar putea cere acolo o parolă nouă
+     * pentru cont. Aceeași listă este în utils.js (rgEmailNew); tools/test-cont.mjs verifică să rămână la fel.
+     */
+    private val DISPOSABLE = setOf(
+        "10minutemail.com", "10minutemail.net", "1secmail.com", "1secmail.net", "1secmail.org", "burnermail.io", "discard.email",
+        "dispostable.com", "dropmail.me", "emailondeck.com", "fakeinbox.com", "getnada.com", "grr.la", "guerrillamail.com",
+        "guerrillamail.net", "guerrillamail.org", "inboxkitten.com", "mailcatch.com", "maildrop.cc", "mailinator.com",
+        "mailnesia.com", "minuteinbox.com", "mintemail.com", "moakt.com", "mohmal.com", "mytemp.email", "nada.email",
+        "sharklasers.com", "spam4.me", "spamgourmet.com", "temp-mail.io", "temp-mail.org", "tempail.com", "tempinbox.com",
+        "tempmail.com", "tempmailo.com", "throwawaymail.com", "trashmail.com", "trashmail.de", "yopmail.com", "yopmail.fr", "yopmail.net"
+    )
+
+    /** Adresa unui cont nou sau o adresă nouă pentru cont: validă și permanentă. La conectare se folosește doar [email]. */
+    fun newEmail(v: String): String? = email(v) ?: normalizeEmail(v).substringAfter('@').let { d ->
+        if (DISPOSABLE.any { d == it || d.endsWith(".$it") }) "Folosește o adresă permanentă: pe ea îți recuperezi contul dacă uiți parola." else null
+    }
+
     private val COMMON_PASSWORDS = setOf(
         "123456", "1234567", "12345678", "123456789", "000000", "111111", "password", "parola", "parola1",
         "qwerty", "qwerty123", "abc123", "iloveyou", "football", "fotbal", "rgdbet"

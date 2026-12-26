@@ -1,0 +1,121 @@
+/* bilete.css — rândul de pe prima pagină, biletul cu cotor, filtrele și formularul de lângă listă */
+.rg-rand{position:relative;display:grid;grid-template-columns:32px minmax(0,1fr) 62px 92px auto;align-items:center;gap:0 14px;padding:11px 0;border-top:1px solid rgb(var(--n) / .09)}
+#lista-asteptare>.rg-rand:first-child{border-top:0}
+.rg-rand .sport{display:grid;place-items:center;width:32px;height:32px;border-radius:9px;background:rgb(var(--n) / .08);color:var(--viu);font-size:15px}
+.despre{min-width:0}
+.despre b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 18px/1.2 var(--f-t);color:#fff}
+.despre span{font:500 14px/1.35 var(--f-x);color:var(--sters)}
+.despre .cand::before{content:", "}
+.cota{font:700 20px/1 var(--f-t);font-variant-numeric:tabular-nums;color:var(--g-hex);text-align:right}
+.miza{font:600 16px/1 var(--f-t);font-variant-numeric:tabular-nums;color:var(--viu);text-align:right;white-space:nowrap}
+.decide{display:flex;gap:7px}
+.dec{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:38px;min-height:36px;padding:0 12px;border:1px solid transparent;border-radius:9px;font:600 15px/1 var(--f-t);transition:background-color .16s,transform .16s var(--iese)}
+.dec:active{transform:scale(.95)}
+.dec-w{border-color:rgb(var(--w) / .42);background:rgb(var(--w) / .12);color:#b4f3d4}.dec-w:hover{background:rgb(var(--w) / .26);color:#fff}
+.dec-l{border-color:rgb(var(--l) / .4);background:rgb(var(--l) / .1);color:#ffc9d1}.dec-l:hover{background:rgb(var(--l) / .24);color:#fff}
+.dec-g{border-color:rgb(var(--g) / .4);background:rgb(var(--g) / .09);color:#ffe58a}.dec-g:hover{background:rgb(var(--g) / .22);color:#fff}
+.rest{padding:9px 0 10px;border-top:1px solid rgb(var(--n) / .09);font:500 14px/1.2 var(--f-x);color:var(--sters)}
+
+/* ── biletul ── */
+.rg-bilet{--c:var(--p);position:relative;display:grid;grid-template-columns:minmax(0,1fr) 188px;margin:0 0 var(--gol);border:1px solid var(--muchie);border-radius:var(--r);background:linear-gradient(rgb(var(--c) / .9),rgb(var(--c) / .9)) 0 0/4px 100% no-repeat,var(--sticla);box-shadow:var(--umbra);overflow:hidden}
+.st-w{--c:var(--w)}.st-l{--c:var(--l)}.st-g{--c:var(--g)}
+.rg-bilet .corp{min-width:0;padding:15px 18px 14px 22px}
+.rg-bilet header{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-bottom:6px;font:500 14px/1.2 var(--f-x);color:var(--sters)}
+.rg-bilet .stare{padding:5px 9px;border-radius:7px;background:rgb(var(--c) / .16);color:rgb(var(--c));font:700 15px/1 var(--f-t)}
+.stele{margin-left:auto;font-size:12px;letter-spacing:2px;color:rgb(var(--n) / .22)}.stele .on{color:var(--g-hex)}
+.meciuri{margin:0;padding:0;list-style:none}
+.meciuri li{display:grid;grid-template-columns:minmax(0,1fr) auto 52px;align-items:center;gap:4px 16px;padding:8px 0;border-top:1px solid rgb(var(--n) / .08)}
+.meciuri li:first-child,.meciuri .acelasi{border-top:0}.meciuri .acelasi{padding-top:0}
+.prono{max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:500 15px/1.3 var(--f-x);color:var(--viu)}
+.meciuri .cota{font-size:18px}
+.fapte{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px}
+.unelte{display:flex;gap:6px;margin-left:auto}
+.fapta{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:36px;min-height:36px;padding:0 10px;border:0;border-radius:9px;background:none;color:var(--sters);font:600 15px/1 var(--f-t);transition:background-color .16s,color .16s}
+.fapta:hover{background:rgb(var(--n) / .11);color:#fff}
+.fapta.ticket-del-btn:hover{background:rgb(var(--l) / .18);color:#ffc9d1}
+.undo-btn{position:static;order:-1;width:auto;height:auto;margin-left:-10px;opacity:1}
+/* cotorul: perforația și cele două crestături */
+.cotor{position:relative;display:flex;flex-direction:column;justify-content:center;padding:15px 20px;border-left:2px dashed rgb(var(--n) / .2);background:rgb(var(--n) / .045)}
+.cotor::before,.cotor::after{content:"";position:absolute;left:-10px;width:18px;height:18px;border:1px solid var(--muchie);border-radius:50%;background:var(--k-hex)}
+.cotor::before{top:-10px}.cotor::after{bottom:-10px}
+.cota-mare{font:700 34px/1 var(--f-t);font-variant-numeric:tabular-nums;color:var(--g-hex)}
+.cotor .eticheta{margin-top:4px}
+.cotor dl{display:grid;gap:9px;margin:14px 0 0;padding:12px 0 0;border-top:1px solid rgb(var(--n) / .12)}
+.cotor dt{font:500 13px/1.2 var(--f-x);color:var(--sters)}
+.cotor dd{margin:-7px 0 0;font:700 19px/1.1 var(--f-t);font-variant-numeric:tabular-nums;color:#fff}
+.cotor dd.pos{color:var(--w-hex)}.cotor dd.neg{color:var(--l-hex)}
+
+/* ── filtre, serie, pagini ── */
+.filtre{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 var(--gol)}
+.filtre .filter-bar{flex:0 1 auto;margin:0}.filtre .filter-btn{padding:0 10px}
+.streak-bar{display:block;min-height:0;margin:0 0 var(--gol);padding:0}
+.momentum-container{display:flex;align-items:center;gap:16px;width:auto;max-width:none;margin:0;padding:0;border:0;background:none}
+.momentum-label{display:flex;flex-direction:row;align-items:center;gap:10px;margin:0;font:500 14px/1.2 var(--f-x);color:var(--sters)}
+.momentum-label span:last-child{font:700 17px/1 var(--f-t);color:#fff}
+.momentum-track{flex:1}
+.pagination-container{display:flex;align-items:center;justify-content:center;gap:8px;margin:4px 0 0;padding:0}
+.page-top-title .icon-btn{width:42px;padding:0;border:1px solid var(--muchie)!important;color:var(--viu)!important}
+
+/* ── formularul: șase coloane egale, pe calculator fixat în dreapta listei ── */
+#add-ticket-card{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px;align-content:start;padding:16px 18px 0;overflow:hidden auto}
+#add-ticket-card>*{grid-column:1/-1;margin:0;order:9}
+#add-ticket-card>.sec-title{margin:0;font-size:22px;color:#fff}
+.sport-pills{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:4px;border-radius:12px;background:var(--adanc)}
+.sport-pill{display:grid;place-items:center;min-height:34px;padding:0 4px;border:0;border-radius:9px;background:none;box-shadow:none;color:var(--viu);font:600 15px/1 var(--f-t);cursor:pointer;transform:none}
+.sport-pill:hover{background:rgb(var(--n) / .1);color:#fff}
+.sport-pill.sel{background:#e9f1ff;color:#0b1838}
+#add-ticket-card .row{display:flex;gap:9px;margin:0!important}
+#add-ticket-card>.sec-title:first-child,#add-ticket-card>.sport-pills,#add-ticket-card>.row{order:1}
+#add-ticket-card>.rand-ora{order:2;grid-column:span 3}
+#add-ticket-card .rand-ora label{display:none}
+#add-ticket-card>.same-match-toggle{order:2;grid-column:span 3}.same-match-toggle .smt-text small{display:none}
+#add-ticket-card>#add-match-btn{order:3;width:100%!important;margin:0!important;border:1px solid var(--muchie)!important;background:var(--ridicat)!important;color:#fff!important}
+#add-ticket-card>#add-match-btn:hover{border-color:rgb(var(--n) / .4)!important}
+#add-ticket-card>:is(.events-list,.odds-bar){order:4}
+#add-ticket-card>.odds-bar{padding:9px 14px}
+#add-ticket-card>#ticket-date{order:5;grid-column:span 3}#add-ticket-card>#stake{order:5;grid-column:span 3}
+#add-ticket-card>.kelly-box{order:6}
+#add-ticket-card>.et-incredere{order:7;grid-column:span 2;align-self:center;font:500 14px/1.2 var(--f-x);color:var(--sters)}
+#add-ticket-card>.stars-row{order:7;grid-column:span 4}
+#add-ticket-card>.photo-upload-zone{order:8;grid-column:span 3}#add-ticket-card>.risk-container{order:8;grid-column:span 3;align-self:center}
+#add-ticket-card input{color-scheme:dark}
+#add-ticket-card>#pune-bilet{position:sticky;bottom:0;order:10;margin:2px 0 16px;box-shadow:0 14px 0 14px rgb(var(--k2))}
+.stars-row{display:flex;justify-content:flex-end;gap:2px;padding:0;border:0;background:none}
+.star-btn{display:grid;place-items:center;width:34px;height:34px;padding:0;border:0;border-radius:8px;background:none;color:rgb(var(--n) / .28);font-size:17px;filter:none;opacity:1;transform:none;transition:color .16s,transform .16s var(--iese)}
+.star-btn.active{color:var(--g-hex)}.star-btn:hover{transform:scale(1.14)}
+.same-match-toggle{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 12px;border:1px solid var(--muchie);border-radius:var(--r2);background:none;cursor:pointer}
+.same-match-toggle input{position:absolute;opacity:0;width:1px;height:1px}
+.smt-switch{flex:none;position:relative;width:36px;height:20px;border-radius:10px;border:0;background:rgb(var(--n) / .2);transition:background-color .18s}
+.smt-switch i{position:absolute;left:3px;top:3px;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:none;transform:none;transition:transform .2s var(--iese)}
+.same-match-toggle input:checked+.smt-switch{background:rgb(var(--a))}.same-match-toggle input:checked+.smt-switch i{transform:translateX(16px)}
+.same-match-toggle input:focus-visible+.smt-switch{outline:2px solid rgb(var(--a));outline-offset:3px}
+.smt-text{min-width:0}.smt-text b{display:block;font:600 15px/1.1 var(--f-t);color:#fff}.smt-text small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:500 13px/1.2 var(--f-x);color:var(--sters)}
+.events-list:empty{display:none}
+.event-item{display:flex;align-items:center;gap:10px;margin:0 0 6px;padding:9px 12px;border:1px solid rgb(var(--n) / .12);border-radius:10px;background:var(--adanc);font:500 14px/1.35 var(--f-x);color:var(--viu)}
+.photo-upload-zone{display:flex;align-items:center;gap:12px;padding:0;border:0;background:none}
+.photo-upload-zone .icon-btn{flex:none}
+.photo-upload-zone #photo-status:not([style*="--ng"],[style*="--w"]){display:none}
+.photo-upload-zone #photo-status{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:500 14px/1.2 var(--f-x)!important;color:var(--sters)!important}
+.risk-container{padding:0;border:0;background:none}
+.risk-container>div:first-child{font:600 14px/1.2 var(--f-x)!important;margin-bottom:7px;color:var(--sters)}
+.risk-bar-bg{height:6px}
+.kelly-box{padding:11px 13px;border:1px solid var(--muchie);border-radius:var(--r2);background:var(--adanc)}
+@media (min-width:1200px){
+  body[data-page=addbet] #add-ticket-card{position:fixed;z-index:4;right:var(--marg);top:var(--marg);width:var(--lat);max-height:calc(100vh - 2 * var(--marg));margin:0;background:linear-gradient(180deg,rgb(var(--n) / .08),rgb(var(--n) / .02) 40%),rgb(var(--k2) / .97);scrollbar-width:thin}
+}
+@media (max-width:480px){.fapte .dec-g{padding:0 13px}.fapte .dec-g>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+@media (max-width:760px){
+  .rg-bilet{grid-template-columns:1fr}.cotor dl{padding:0;border:0}
+  .cotor{flex-direction:row;align-items:center;justify-content:space-between;gap:14px;padding:12px 18px 12px 22px;border-left:0;border-top:2px dashed rgb(var(--n) / .2)}
+  .cotor::before,.cotor::after{top:-10px;bottom:auto}.cotor::before{left:-10px}.cotor::after{left:auto;right:-10px}
+  .cotor .eticheta{display:none}.cotor dl{display:grid;grid-template:auto auto/auto auto;grid-auto-flow:column;gap:3px 22px;margin:0;text-align:right}.cotor dd{margin:0;white-space:nowrap}
+  .rg-bilet .corp{padding:14px 14px 12px 18px}.stele{margin-left:auto}
+  .meciuri li{grid-template-columns:minmax(0,1fr) 52px}.prono{grid-column:1;grid-row:2}.meciuri .cota{grid-column:2;grid-row:1}.acelasi .prono{grid-row:1}.acelasi .despre{display:none}
+}
+@media (max-width:820px){
+  .rg-rand{grid-template-columns:32px minmax(0,1fr) auto;gap:4px 12px}
+  .rg-rand .cota{grid-column:3;grid-row:1}.rg-rand .miza{display:none}.rg-rand .decide{grid-column:2/-1;margin-top:6px}
+}
+
+/* la schimbarea paginii, lista urcă sub bara de sus, nu în spatele ei */
+#betsContainer{scroll-margin-top:90px}

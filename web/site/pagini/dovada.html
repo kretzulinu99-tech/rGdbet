@@ -1,0 +1,76 @@
+<!--
+titlu: Dovada: ce se întâmplă cu banii pariați, pe {{d_meciuri}} de meciuri reale – rGdbet
+nume: Dovada, pe meciuri reale
+descriere: Am verificat ce s-ar fi întâmplat dacă pariai pe fiecare rezultat din cinci campionate, timp de șapte sezoane: pe cote, pe strategii și pe bilete combinate.
+cale: /dovada.html
+js: tribuna.js
+fel: ghid
+continua: cote-si-sanse.html
+lumina: 34 211 255
+-->
+<section class="cap">
+ <div class="cap-text">
+  <h1>Dovada, pe meciuri reale</h1>
+  <p class="intro">Am luat toate meciurile din Anglia, Spania, Italia, Germania și Franța din ultimele {{d_sezoane}} sezoane ({{d_ani}}), cu cotele afișate înainte de meci de o casă mare și cu rezultatele finale. Apoi am verificat ce se întâmpla cu banii.</p>
+ </div>
+ {{{h_dovada}}}
+</section>
+
+<section class="s auriu">
+ <h2 ic="bani">Orice ai fi ales, costul era acolo</h2>
+ <p>Cu aceeași miză pe fiecare dintre cele {{d_pariuri}} de pariuri posibile la 1, X și 2 pierdeai {{d_rand}} din tot ce puneai. Nu contează că unele au ieșit: cotele sunt făcute în așa fel încât câștigurile să nu acopere pierderile.</p>
+ <p>Motivul se vede înainte de meci. Dacă aduni șansele ascunse în cele trei cote, nu dau 100%, ci în medie cu {{d_marja}} mai mult. Diferența este <a href="/cote-si-sanse.html#marja-casei">marja casei</a>.</p>
+</section>
+
+<section class="s larg">
+ <h2 ic="stea">„Dar eu joc mereu favorita”</h2>
+ <p>Regulile simple pierd toate. Favoritele costă mai puțin, dar tot costă.</p>
+ <div class="lat"><table>
+  <caption>Aceeași miză la fiecare meci.<span class="doar-lat"> Bara arată pierderea.</span></caption>
+  <thead><tr><th scope="col">Strategia</th><th scope="col" class="nr doar-lat">Pariuri</th><th scope="col" class="nr">Ieșite</th><th scope="col" class="nr">Rezultat</th><th scope="col" class="nr">Eroare</th><th scope="col" class="cu-bara"><span class="ascuns">Grafic</span></th></tr></thead>
+  <tbody>{{{t_strategii}}}</tbody>
+ </table></div>
+ <p class="nota">Eroarea arată cât poate varia rezultatul din pură întâmplare, cu o încredere de 95%.</p>
+</section>
+
+<section class="s d">
+ <h2 ic="procent">Cota mică nu e sigură, cota mare nu e chilipir</h2>
+ <p>Echipele cu cote sub 1,30 au câștigat {{d_mica_reusita}} din meciuri. Pare mult, dar la o cotă medie de {{d_mica_cota}} îți trebuie {{d_mica_prag}} doar ca să ieși pe zero.</p>
+ <div class="lat"><table>
+  <caption>Toate pariurile pe 1, X și 2, împărțite după cotă.</caption>
+  <thead><tr><th scope="col">Cota</th><th scope="col" class="nr doar-lat">Pariuri</th><th scope="col" class="nr">Ieșite</th><th scope="col" class="nr">Rezultat</th><th scope="col" class="nr">Eroare</th></tr></thead>
+  <tbody>{{{t_trepte}}}</tbody>
+ </table></div>
+ <p>Două rânduri cer atenție. Între 1,30 și 1,50 pierderea e aproape de zero, iar peste 10,00 apare chiar un plus. În ambele cazuri eroarea este mai mare decât rezultatul, deci nu poți spune că acolo se câștigă. Exact așa arată și un șir personal de câteva zeci de bilete: pare o rețetă, dar e zgomot.</p>
+</section>
+
+<section class="s d rosu">
+ <h2 ic="lant">Biletul combinat înmulțește costul</h2>
+ <p>Fiecare selecție adăugată plătește marja încă o dată. Aici am pus pe bilet doar favorite, cea mai ieftină dintre strategiile de mai sus.</p>
+ <div class="lat"><table>
+  <caption>Din 100 de lei jucați pe bilete formate numai din favorite.</caption>
+  <thead><tr><th scope="col">Selecții</th><th scope="col" class="nr">Bilete ieșite</th><th scope="col" class="nr">Se întorc</th><th scope="col" class="nr">Rezultat</th><th scope="col" class="cu-bara"><span class="ascuns">Grafic</span></th></tr></thead>
+  <tbody>{{{t_combinate}}}</tbody>
+ </table></div>
+ <p>La zece favorite iese cam un bilet din 500. Câștigul mare de pe afiș este real, dar îl plătesc celelalte 499.</p>
+</section>
+
+<section class="s larg">
+ <h2 ic="ceas">Timpul lucrează împotriva ta</h2>
+ <p>Am simulat 1.000 de jucători cu miza de 10 lei, pe pariuri simple cu cote între 1,50 și 3,00, trase la întâmplare din aceleași meciuri.</p>
+ {{{t_tribuna}}}
+ <p>După 50 de pariuri, mai mult de o treime sunt pe plus și cred că au o metodă. Toți au ales la întâmplare.</p>
+</section>
+
+<div class="doi">
+<section class="s">
+ <h2 ic="steag">În Superligă costă mai mult</h2>
+ <p>Pe {{d_ro_meciuri}} de meciuri din campionatul României, din 2012 până în decembrie 2026, marja medie a fost {{d_ro_marja}}, iar pariul la întâmplare a pierdut {{d_ro_rand}}. Să cunoști mai bine echipele de acasă nu ajunge: trebuie să acoperi întâi o marjă mai mare.</p>
+</section>
+<section class="s">
+ <h2 ic="oameni">Ce arată conturile adevărate</h2>
+ <p>Cercetători de la Universitatea California din San Diego au urmărit plățile a peste 700.000 de americani care joacă online, la pariuri și cazinou. 96% au pierdut bani, 4% au câștigat. Unul dintre autori spune că platformele îi blochează sau îi limitează des pe cei care câștigă constant.</p>
+ <p>Există deci și excepții. Întrebarea corectă nu este „se poate?”, ci „am vreo dovadă că sunt eu excepția?”. La asta răspunde <a href="/verdict.html">verdictul</a>.</p>
+ <p class="nota">Sursele, datele și formulele sunt pe pagina <a href="/surse.html">Surse și metodă</a>.</p>
+</section>
+</div>

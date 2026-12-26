@@ -31,16 +31,16 @@ window.openGamblingTest = function() {
 
 function renderGamblingQuestions() {
     const body = document.getElementById('gamb-test-body');
-    let html = `<div style="max-height:60vh; overflow-y:auto; padding-right:10px; font-family:'Rajdhani';">
-        <p style="font-size:12px; opacity:0.7; margin-bottom:20px; text-align:justify;">
+    let html = `<div style="max-height:60vh;overflow-y:auto;padding-right:10px;font-family:var(--f-t)">
+        <p style="font-size:13px;opacity:0.7;margin-bottom:20px;text-align:justify">
             Acest test este un instrument de auto-evaluare anonim. Răspunde sincer pentru a înțelege mai bine relația ta cu activitatea de pariere.
         </p>`;
 
     GAMB_QUESTIONS.forEach((q, idx) => {
         html += `
-            <div style="margin-bottom:20px; border-bottom:1px solid rgba(255,255,255,0.05); padding-bottom:15px;">
-                <p style="font-size:14px; font-weight:600; color:#fff; margin-bottom:12px;">${idx + 1}. ${q}</p>
-                <div style="display:flex; gap:10px;">
+            <div style="margin-bottom:20px;border-bottom:1px solid rgb(var(--n) / .05);padding-bottom:15px">
+                <p style="font-size:14px;font-weight:600;color:#fff;margin-bottom:12px">${idx + 1}. ${q}</p>
+                <div style="display:flex;gap:10px">
                     <button class="gamb-ans-btn" onclick="setGambAnswer(${idx}, true)" id="gamb-btn-${idx}-yes">DA</button>
                     <button class="gamb-ans-btn" onclick="setGambAnswer(${idx}, false)" id="gamb-btn-${idx}-no">NU</button>
                 </div>
@@ -49,8 +49,8 @@ function renderGamblingQuestions() {
     });
 
     html += `
-        <button id="gamb-submit-btn" class="main-btn" style="margin-top:20px; opacity:0.5;" onclick="calculateGambResult()" disabled>VEZI REZULTATUL</button>
-        <p style="font-size:10px; margin-top:15px; opacity:0.5; text-align:center;">Analiza se bazează pe criterii clinice internaționale.</p>
+        <button id="gamb-submit-btn" class="main-btn" style="margin-top:20px;opacity:0.5" onclick="calculateGambResult()" disabled>VEZI REZULTATUL</button>
+        <p style="font-size:13px;margin-top:15px;opacity:0.5;text-align:center">Analiza se bazează pe criterii clinice internaționale.</p>
     </div>`;
 
     body.innerHTML = html;
@@ -100,20 +100,20 @@ window.calculateGambResult = function() {
         title = "RISC RIDICAT (Dependență)";
         color = "var(--danger)";
         desc = "Rezultatele indică un risc major de dependență. Parierea pare să îți afecteze viața personală sau financiară. Este esențial să cauți ajutor specializat.";
-        action = `<div style="margin-top:20px; padding:15px; background:rgba(255,51,102,0.1); border-radius:12px; border:1px solid var(--danger);">
-            <p style="font-weight:700; color:var(--danger); margin-bottom:10px;">RESURSE AJUTOR:</p>
-            <a href="https://jocresponsabil.ro" target="_blank" style="color:#fff; text-decoration:underline;">JocResponsabil.ro (Help-line gratuit)</a>
+        action = `<div style="margin-top:20px;padding:15px;background:rgb(var(--l) / .1);border-radius:10px;border:1px solid var(--danger)">
+            <p style="font-weight:700;color:var(--danger);margin-bottom:10px">RESURSE AJUTOR:</p>
+            <a href="https://jocresponsabil.ro" target="_blank" style="color:#fff;text-decoration:underline">JocResponsabil.ro (Help-line gratuit)</a>
         </div>`;
     }
 
     body.innerHTML = `
-        <div style="text-align:center; padding:20px 0; animation: popIn 0.5s ease-out;">
-            <div style="font-family:'Syncopate'; font-size:12px; color:rgba(255,255,255,0.5); margin-bottom:10px;">ANALIZA FINALIZATĂ</div>
-            <div style="font-family:'Syncopate'; font-size:18px; font-weight:900; color:${color}; margin-bottom:20px; text-shadow: 0 0 15px ${color};">${title}</div>
-            <p style="font-family:'Rajdhani'; font-size:16px; line-height:1.6; color:#fff; margin-bottom:30px;">${desc}</p>
+        <div style="text-align:center;padding:20px 0;animation: popIn 0.5s ease-out">
+            <div style="font-family:var(--f-t);font-size:13px;color:rgb(var(--n) / .7);margin-bottom:10px">ANALIZA FINALIZATĂ</div>
+            <div style="font-family:var(--f-t);font-size:17px;font-weight:700; color:${color};margin-bottom:20px">${title}</div>
+            <p style="font-family:var(--f-t);font-size:15px;line-height:1.6;color:#fff;margin-bottom:30px">${desc}</p>
             ${action}
-            <button class="main-btn" style="margin-top:30px;" onclick="closeModal('gamb-test-modal')">AM ÎNȚELES</button>
-            <p style="font-size:11px; margin-top:20px; opacity:0.4;">Scor: ${score} / ${GAMB_QUESTIONS.length}</p>
+            <button class="main-btn" style="margin-top:30px" onclick="closeModal('gamb-test-modal')">AM ÎNȚELES</button>
+            <p style="font-size:13px;margin-top:20px;opacity:0.4">Scor: ${score} / ${GAMB_QUESTIONS.length}</p>
         </div>
     `;
 };

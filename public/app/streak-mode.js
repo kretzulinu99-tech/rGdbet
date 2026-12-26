@@ -27,145 +27,7 @@ function injectCSS() {
   if (document.getElementById('sm-css')) return;
   const el = document.createElement('style');
   el.id = 'sm-css';
-  el.textContent = `
-
-  /* Toast */
-  #streak-toast {
-    position: fixed;
-    top: -100px;
-    left: 50%;
-    transform: translateX(-50%);
-    z-index: 99500;
-    pointer-events: none;
-    transition: top .45s cubic-bezier(.34,1.56,.64,1);
-    display: flex; align-items: center; gap: 10px;
-    padding: 12px 22px; border-radius: 50px;
-    font-family: 'Syncopate', sans-serif;
-    font-size: 10px; font-weight: 700; letter-spacing: 1.5px;
-    white-space: nowrap;
-  }
-  #streak-toast.sm-visible { top: 14px; }
-  #streak-toast.sm-win {
-    background: rgba(0,30,15,.96);
-    border: 1px solid rgba(0,255,136,.55);
-    color: #00ff88;
-    box-shadow: 0 4px 32px rgba(0,255,136,.4);
-  }
-  #streak-toast.sm-loss {
-    background: rgba(30,0,8,.96);
-    border: 1px solid rgba(255,51,102,.55);
-    color: #ff3366;
-    box-shadow: 0 4px 32px rgba(255,51,102,.4);
-  }
-  .sm-toast-icon { font-size: 18px; }
-  .sm-toast-main { display: block; font-size: 11px; }
-  .sm-toast-sub  { display: block; font-size: 7.5px; opacity: .7; letter-spacing: 1px; margin-top: 2px; }
-
-  /* Particle container — un singur div fix */
-  #sm-particles {
-    position: fixed; inset: 0;
-    pointer-events: none;
-    z-index: 9100;
-    overflow: hidden;
-    display: none;
-  }
-  #sm-particles.sm-active { display: block; }
-
-  /* Particule individuale — animate complet în CSS */
-  .sm-p {
-    position: absolute;
-    border-radius: 50%;
-    opacity: 0;
-    will-change: transform, opacity;
-  }
-  /* WIN particles — urcă din jos */
-  .sm-p.sm-p-win {
-    bottom: -12px;
-    animation: smRise var(--dur, 3s) var(--delay, 0s) ease-out infinite;
-  }
-  /* LOSS particles — cad din sus */
-  .sm-p.sm-p-loss {
-    top: -12px;
-    animation: smFall var(--dur, 3s) var(--delay, 0s) ease-out infinite;
-  }
-
-  @keyframes smRise {
-    0%   { opacity: 0;   transform: translateX(0) translateY(0)     scale(.4); }
-    12%  { opacity: .9; }
-    80%  { opacity: .4; }
-    100% { opacity: 0;   transform: translateX(var(--dx,0px)) translateY(-85vh) scale(.15); }
-  }
-  @keyframes smFall {
-    0%   { opacity: 0;   transform: translateX(0) translateY(0)    scale(.4); }
-    12%  { opacity: .9; }
-    80%  { opacity: .4; }
-    100% { opacity: 0;   transform: translateX(var(--dx,0px)) translateY(85vh) scale(.15); }
-  }
-
-  /* ── WIN STREAK: glow verde pe containere ── */
-  body.sm-win .form-card,
-  body.sm-win .stat-card,
-  body.sm-win .chart-wrap,
-  body.sm-win .target-card,
-  body.sm-win .dss-team-panel,
-  body.sm-win .dss-global,
-  body.sm-win .dss-sb-wrap,
-  body.sm-win .dss-report,
-  body.sm-win .bet-item {
-    border-color: rgba(0,255,136,.55) !important;
-    box-shadow: 0 0 16px rgba(0,255,136,.30), inset 0 0 18px rgba(0,255,136,.06) !important;
-    animation: smWinPulse 2.6s ease-in-out infinite !important;
-    will-change: box-shadow, border-color;
-  }
-  @keyframes smWinPulse {
-    0%,100% { box-shadow: 0 0 14px rgba(0,255,136,.28), inset 0 0 14px rgba(0,255,136,.05); border-color: rgba(0,255,136,.50) !important; }
-    50%     { box-shadow: 0 0 32px rgba(0,255,136,.60), inset 0 0 28px rgba(0,255,136,.12); border-color: rgba(0,255,180,.90) !important; }
-  }
-  body.sm-win .bottom-nav {
-    border-top-color: rgba(0,255,136,.40) !important;
-    box-shadow: 0 -3px 24px rgba(0,255,136,.35) !important;
-  }
-  body.sm-win::after {
-    content: '';
-    position: fixed; inset: 0; pointer-events: none; z-index: 0;
-    background: radial-gradient(ellipse at 50% 100%, rgba(0,255,136,.055) 0%, transparent 60%);
-    animation: smWinBg 3.5s ease-in-out infinite alternate;
-    will-change: opacity;
-  }
-  @keyframes smWinBg { from{opacity:.4} to{opacity:1} }
-
-  /* ── LOSS STREAK: glow roșu pe containere ── */
-  body.sm-loss .form-card,
-  body.sm-loss .stat-card,
-  body.sm-loss .chart-wrap,
-  body.sm-loss .target-card,
-  body.sm-loss .dss-team-panel,
-  body.sm-loss .dss-global,
-  body.sm-loss .dss-sb-wrap,
-  body.sm-loss .dss-report,
-  body.sm-loss .bet-item {
-    border-color: rgba(255,51,102,.55) !important;
-    box-shadow: 0 0 16px rgba(255,51,102,.28), inset 0 0 18px rgba(255,51,102,.06) !important;
-    animation: smLossPulse 2.4s ease-in-out infinite !important;
-    will-change: box-shadow, border-color;
-  }
-  @keyframes smLossPulse {
-    0%,100% { box-shadow: 0 0 14px rgba(255,51,102,.26), inset 0 0 14px rgba(255,51,102,.05); border-color: rgba(255,51,102,.50) !important; }
-    50%     { box-shadow: 0 0 32px rgba(255,51,102,.58), inset 0 0 28px rgba(255,51,102,.12); border-color: rgba(255,100,130,.90) !important; }
-  }
-  body.sm-loss .bottom-nav {
-    border-top-color: rgba(255,51,102,.40) !important;
-    box-shadow: 0 -3px 24px rgba(255,51,102,.35) !important;
-  }
-  body.sm-loss::after {
-    content: '';
-    position: fixed; inset: 0; pointer-events: none; z-index: 0;
-    background: radial-gradient(ellipse at 50% 0%, rgba(255,51,102,.055) 0%, transparent 60%);
-    animation: smLossBg 3s ease-in-out infinite alternate;
-    will-change: opacity;
-  }
-  @keyframes smLossBg { from{opacity:.4} to{opacity:1} }
-  `;
+  el.textContent = "@layer app{#streak-toast{position: fixed;top: -100px;left: 50%;transform: translateX(-50%);z-index: 99500;pointer-events: none;transition: top .45s cubic-bezier(.34,1.56,.64,1);display: flex;align-items: center;gap: 10px;padding: 12px 22px;border-radius:50px;font-family:var(--f-t);font-size:13px;font-weight:700;letter-spacing:normal;white-space: nowrap}\n#streak-toast.sm-visible{top: 14px}\n#streak-toast.sm-win{background:rgb(var(--k2) / .96);border:1px solid rgb(var(--w) / .5);color:rgb(var(--w))}\n#streak-toast.sm-loss{background:rgb(var(--k2) / .96);border:1px solid rgb(var(--l) / .5);color:rgb(var(--l))}\n.sm-toast-icon{font-size:17px}\n.sm-toast-main{display: block;font-size:13px}\n.sm-toast-sub{display: block;font-size:13px;opacity: .7;letter-spacing:normal;margin-top: 2px}\n#sm-particles{position: fixed;inset: 0;pointer-events: none;z-index: 9100;overflow: hidden;display: none}\n#sm-particles.sm-active{display: block}\n.sm-p{position: absolute;border-radius:50%;opacity: 0}\n.sm-p.sm-p-win{bottom: -12px}\n.sm-p.sm-p-loss{top: -12px}\n@keyframes smRise{0%{opacity: 0;transform: translateX(0) translateY(0)     scale(.4)}12%{opacity: .9}80%{opacity: .4}100%{opacity: 0;transform: translateX(var(--dx,0px)) translateY(-85vh) scale(.15)}}\n@keyframes smFall{0%{opacity: 0;transform: translateX(0) translateY(0)    scale(.4)}12%{opacity: .9}80%{opacity: .4}100%{opacity: 0;transform: translateX(var(--dx,0px)) translateY(85vh) scale(.15)}}\nbody.sm-win .form-card,body.sm-win .stat-card,body.sm-win .chart-wrap,body.sm-win .target-card,body.sm-win .dss-team-panel,body.sm-win .dss-global,body.sm-win .dss-sb-wrap,body.sm-win .dss-report,body.sm-win .bet-item{border-color:rgb(var(--w) / .5)}\n@keyframes smWinPulse{0%,100%{border-color:rgb(var(--w) / .5) !important}50%{border-color:rgb(var(--w) / .5) !important}}\nbody.sm-win .bottom-nav{border-top-color:rgb(var(--w) / .4)}\nbody.sm-win::after{display:none}\n@keyframes smWinBg{from{opacity:.4}to{opacity:1}}\nbody.sm-loss .form-card,body.sm-loss .stat-card,body.sm-loss .chart-wrap,body.sm-loss .target-card,body.sm-loss .dss-team-panel,body.sm-loss .dss-global,body.sm-loss .dss-sb-wrap,body.sm-loss .dss-report,body.sm-loss .bet-item{border-color:rgb(var(--l) / .5)}\n@keyframes smLossPulse{0%,100%{border-color:rgb(var(--l) / .5) !important}50%{border-color:rgb(var(--l) / .5) !important}}\nbody.sm-loss .bottom-nav{border-top-color:rgb(var(--l) / .4)}\nbody.sm-loss::after{display:none}\n@keyframes smLossBg{from{opacity:.4}to{opacity:1}}}";
   document.head.appendChild(el);
 }
 
@@ -268,7 +130,7 @@ function _doDetect() {
   let wins = 0, losses = 0;
   for (let i = settled.length - 1; i >= 0; i--) {
     const st = settled[i].status;
-    if (st === 'win' || st === 'cashout') {
+    if (rgCastig(settled[i])) {
       if (losses > 0) break;
       wins++;
     } else {

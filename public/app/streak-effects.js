@@ -108,7 +108,7 @@
     var wins = 0, losses = 0;
     for (var i = settled.length - 1; i >= 0; i--) {
       var st = settled[i].status;
-      if (st === 'win' || st === 'cashout') {
+      if (rgCastig(settled[i])) {
         if (losses > 0) break;
         wins++;
       } else {
@@ -435,8 +435,8 @@
     if (ntTimer) clearTimeout(ntTimer);
     notifyEl.innerHTML =
       '<span style="font-size:20px">' + icon + '</span>' +
-      '<span><span style="display:block;font-size:12px">' + title + '</span>' +
-      '<span style="font-size:8px;opacity:.75;letter-spacing:1px">' + sub + '</span></span>' +
+      '<span><span style="display:block;font-size:13px">' + title + '</span>' +
+      '<span style="font-size:13px;opacity:.75;letter-spacing:normal">' + sub + '</span></span>' +
       '<span style="font-size:20px">' + icon + '</span>';
     notifyEl.style.background = bg;
     notifyEl.style.boxShadow  = shadow;
@@ -496,7 +496,7 @@
 
     var st = document.createElement('style');
     st.id = 'sfx-css';
-    st.textContent = css;
+    st.textContent = '@layer app{' + css + '}';
     document.head.appendChild(st);
   }
 

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<!-- Pagina pe care se deschid linkurile din emailurile contului. Sursa: web/cont; tools/build-web.mjs o pune în public/cont. Antetele de siguranță sunt în firebase.json. -->
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Contul tău rGdbet</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="strict-origin">
+<meta name="theme-color" content="#060b16">
+<link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/cont/cont.css">
+<script src="/app/utils.js" defer></script>
+<script src="/app/account-mail.js" defer></script>
+<script src="/app/i18n-d12.js" defer></script>
+<script src="/cont/cont.js" defer></script>
+</head>
+<body>
+<svg hidden>{{SIMBOLURI}}</svg>
+<a class="logo" href="/" aria-label="rGdbet" translate="no"><svg viewBox="0 0 28 22" aria-hidden="true"><path fill="#ffcc00" d="M3 18 1 6l7 5 6-10 6 10 7-5-2 12z"/><path fill="#e0a800" d="M3 19.5h22V22H3z"/></svg><b><span>rGd</span>bet</b></a>
+
+<main class="card" id="card">
+ <span class="semn" aria-hidden="true"><svg><use id="semn" href="#plic"/></svg></span>
+ <h1 id="titlu" tabindex="-1">Un moment…</h1>
+ <p id="text">Verificăm linkul din email.</p>
+ <p id="adresa" translate="no" hidden></p>
+ <p id="stare" role="status" hidden></p>
+ <form id="f" novalidate hidden>
+  <div id="r-email" hidden>
+   <label for="email" data-t>Adresa contului</label>
+   <input id="email" name="email" type="email" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="adresa@email.com">
+  </div>
+  <div id="r-parola" hidden>
+   <label for="parola" data-t>Parola nouă</label>
+   <span class="cu-ochi"><input id="parola" name="parola" type="password" autocomplete="new-password" maxlength="128" aria-describedby="regula"><button type="button" id="ochi" data-t>Arată</button></span>
+   <small id="regula" data-t>Cel puțin 6 caractere.</small>
+  </div>
+  <p id="eroare" role="alert" hidden></p>
+  <button type="submit" id="da" class="btn">Trimite linkul</button>
+ </form>
+ <nav id="mai-departe" hidden>
+  <a class="btn" id="in-app" href="{{INTENT}}" hidden data-t>Deschide aplicația</a>
+  <a class="btn" id="in-web" href="/app/" data-t>Deschide versiunea web</a>
+ </nav>
+ <noscript><p>Pagina are nevoie de JavaScript ca să verifice linkul. Pornește-l și reîncarcă pagina.</p></noscript>
+</main>
+
+<p class="jos"><a href="/ajutor.html#cont" data-t>Ajutor</a></p>
+</body>
+</html>

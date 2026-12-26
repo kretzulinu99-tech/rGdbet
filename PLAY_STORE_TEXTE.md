@@ -30,7 +30,7 @@ CE POȚI FACE
 • Statistici clare: distribuție pe sporturi, evoluție, rata de reușită și istoric.
 • Laborator statistic (Premium): calculează probabilități cu modele recunoscute (Poisson, Dixon-Coles, Binomială Negativă, Monte Carlo) pornind de la datele introduse de tine.
 • Simulator (Premium): simulări de meci și scenarii, doar ca indicator teoretic. Nu sunt recomandări și nu garantează rezultate.
-• Comunitate: feed cu postări și comentarii, mesaje între utilizatori, clasamente și profiluri personalizabile.
+• Comunitate: feed cu postări și comentarii, mesaje între utilizatori și profiluri personalizabile.
 • Teme și personalizare: teme vizuale, avatar și profil.
 • Siguranță: poți raporta conținutul abuziv și poți bloca utilizatori.
 
@@ -93,7 +93,7 @@ Contact: rotarugabrieldanut@yahoo.com
 |---|---|
 | Politica de confidențialitate | URL-ul de mai sus |
 | Aplicația conține reclame? | **Nu** |
-| Acces la aplicație (login) | Aplicația cere cont. Dă instrucțiuni: „Creează un cont gratuit cu email și parolă (18+). Nu e nevoie de date speciale.” **Creează tu un cont de test** și introdu email + parolă dacă ți se cere accesul pentru recenzor. |
+| Acces la aplicație (login) | Aplicația cere cont. Dă instrucțiuni: „Creează un cont gratuit cu email și parolă (18+). Nu e nevoie de date speciale.” **Creează tu un cont de test** și confirmă-i adresa din emailul primit (fără asta recenzorul nu poate posta și nu poate trimite mesaje), apoi introdu email + parolă dacă ți se cere accesul pentru recenzor. |
 | Public țintă și conținut | Grupa de vârstă: **18+** (nu bifa grupe sub 18). Nu e destinată copiilor. |
 | Aplicație de știri | Nu |
 | COVID-19 | Nu |

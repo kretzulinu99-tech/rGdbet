@@ -1,7 +1,10 @@
 package com.rgdbet.app.auth
 
 import android.util.Log
+import com.google.android.gms.tasks.Task
+import com.google.firebase.auth.ActionCodeSettings
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.auth.FirebaseAuthException
 import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException
 import com.google.firebase.auth.FirebaseAuthInvalidUserException
 import com.google.firebase.auth.FirebaseAuthUserCollisionException
@@ -26,6 +29,7 @@ class AuthManager {
     val authState: StateFlow<AuthState> = _state.asStateFlow()
 
     init {
+        auth.setLanguageCode("ro")      // emailurile de confirmare și de parolă nouă, în limba acestor ecrane
         updateState()
         auth.addAuthStateListener {
             updateState()
@@ -108,8 +112,21 @@ class AuthManager {
         com.google.firebase.FirebaseApp.getInstance().applicationContext
             .getSharedPreferences("auth_prefs", android.content.Context.MODE_PRIVATE)
     }
-    private fun setSelfConfirmed(uid: String) { prefs.edit().putBoolean("selfConfirmed_$uid", true).apply() }
-    private fun isSelfConfirmed(uid: String) = prefs.getBoolean("selfConfirmed_$uid", false)
+
+    /**
+     * Trimite un email de cont. Linkul din el se întoarce pe pagina de cont a site-ului; dacă adresa ei nu este
+     * autorizată în consola Firebase, emailul pleacă fără ea: mai bine fără drum de întoarcere decât deloc.
+     */
+    private suspend fun sendMail(kind: String, send: (ActionCodeSettings?) -> Task<Void>) {
+        try {
+            send(ActionCodeSettings.newBuilder().setUrl("$ACCOUNT_PAGE?gata=$kind").build()).await()
+        } catch (e: FirebaseAuthException) {
+            val why = e.errorCode + " " + e.message
+            if (listOf("CONTINUE", "UNAUTHORIZED_DOMAIN", "whitelist", "allowlist").none { why.contains(it, true) }) throw e
+            Log.w(TAG, "continue URL refused: ${e.errorCode}")
+            send(null).await()
+        }
+    }
 
     /** Eroarea (dacă a existat) la trimiterea emailului de confirmare din timpul înregistrării. */
     @Volatile var lastVerificationError: String? = null
@@ -158,13 +175,11 @@ class AuthManager {
     suspend fun register(
         email: String,
         password: String,
-        displayName: String,
-        selfConfirmEmail: Boolean = false
+        displayName: String
     ): AuthResult {
         val cleanEmail = AuthValidator.normalizeEmail(email)
         val cleanName = displayName.trim()
         return try {
-            Log.d(TAG, "Attempting to register: $cleanEmail")
             if (!isNameAvailable(AuthValidator.cloudName(cleanName)))
                 return AuthResult.Error("Numele „$cleanName” este deja folosit. Alege alt nume de utilizator.")
 
@@ -192,12 +207,8 @@ class AuthManager {
             } catch (e: Exception) { Log.w(TAG, "Firestore user doc not written: ${e.message}") }
 
             lastVerificationError = null
-            if (selfConfirmEmail) {
-                setSelfConfirmed(user.uid)
-            } else try {
-                user.sendEmailVerification().await()
-                markVerificationSent()
-                Log.d(TAG, "Verification email request accepted by Firebase")
+            try {
+                sendVerification(user)
             } catch (e: Exception) {
                 Log.e(TAG, "Verification email not sent: ${e.javaClass.simpleName}: ${e.message}", e)
                 lastVerificationError = "Emailul de confirmare NU a putut fi trimis: ${verificationError(e)}"
@@ -280,11 +291,29 @@ class AuthManager {
         }
     }
 
-    suspend fun sendPasswordReset(email: String): AuthResult = try {
-        auth.sendPasswordResetEmail(AuthValidator.normalizeEmail(email)).await()
-        AuthResult.Success
-    } catch (e: Exception) {
-        AuthResult.Error(friendlyError(e))
+    private fun resetKey(email: String) = "resetSentAt_${AuthValidator.normalizeEmail(email).hashCode()}"
+    /** Milisecunde rămase până la următorul email de parolă nouă către aceeași adresă. */
+    fun resetCooldownMs(email: String): Long = cooldown(resetKey(email))
+
+    /**
+     * Linkul pentru o parolă nouă. Răspunsul este același dacă adresa are sau nu cont: altfel oricine ar putea
+     * afla cine este înscris. Între două emailuri către aceeași adresă trece un minut.
+     */
+    suspend fun sendPasswordReset(email: String): AuthResult {
+        val clean = AuthValidator.normalizeEmail(email)
+        val left = resetCooldownMs(clean)
+        if (left > 0) return AuthResult.Error("Linkul tocmai a plecat. Mai așteaptă ${(left + 999) / 1000} secunde înainte să ceri altul.")
+        return try {
+            sendMail("parola") { s -> auth.sendPasswordResetEmail(clean, s) }
+            markSent(resetKey(clean))
+            AuthResult.Success
+        } catch (e: FirebaseAuthInvalidUserException) {
+            markSent(resetKey(clean))
+            if (e.errorCode == "ERROR_USER_DISABLED") AuthResult.Error(friendlyError(e)) else AuthResult.Success
+        } catch (e: Exception) {
+            if (e is com.google.firebase.FirebaseTooManyRequestsException) markSent(resetKey(clean))
+            AuthResult.Error(friendlyError(e))
+        }
     }
 
     fun logout() {
@@ -302,55 +331,37 @@ class AuthManager {
 
     fun currentEmail(): String? = auth.currentUser?.email
 
-    /** True doar pentru conturile cu email+parolă a căror adresă nu a fost încă confirmată (Google confirmă automat). */
-    fun needsEmailVerification(): Boolean {
-        val u = auth.currentUser ?: return false
-        if (isSelfConfirmed(u.uid)) return false
-        return !u.isEmailVerified && u.providerData.any { it.providerId == "password" }
-    }
+    /** Contul are parolă la noi (nu doar conectare cu Google). */
+    fun hasPassword(): Boolean = auth.currentUser?.providerData.orEmpty().any { it.providerId == "password" }
 
-    /**
-     * Starea verificării contului, pentru ecranul de profil:
-     * "verified" (email confirmat prin link sau cont Google), "self" (adresă doar declarată de utilizator),
-     * "unverified" (neconfirmată), "none" (nu există utilizator).
-     */
+    /** "verified" (adresă confirmată prin link sau cont Google), "unverified" (neconfirmată), "none" (nimeni conectat). */
     fun verificationState(): String {
         val u = auth.currentUser ?: return "none"
-        val viaPassword = u.providerData.any { it.providerId == "password" }
-        if (u.isEmailVerified || !viaPassword) return "verified"
-        return if (isSelfConfirmed(u.uid)) "self" else "unverified"
+        return if (u.isEmailVerified || !hasPassword()) "verified" else "unverified"
     }
+
+    /** Ecranul de confirmare apare la pornire cât timp adresa nu este confirmată; „fără confirmare” îl amână o săptămână. */
+    fun needsEmailVerification(): Boolean {
+        val u = auth.currentUser ?: return false
+        return verificationState() == "unverified" && System.currentTimeMillis() - prefs.getLong("verifyLater_${u.uid}", 0L) > 7 * 86_400_000L
+    }
+    fun postponeVerification() { auth.currentUser?.let { markSent("verifyLater_${it.uid}") } }
 
     /** Ecranul următor după autentificare: aplicația, sau confirmarea emailului dacă lipsește. */
     fun homeIntent(ctx: android.content.Context): android.content.Intent =
         android.content.Intent(ctx, if (needsEmailVerification())
             com.rgdbet.app.ui.VerifyEmailActivity::class.java else com.rgdbet.app.ui.MainActivity::class.java)
 
-    /**
-     * Utilizatorul declară că adresa îi aparține și continuă fără linkul din email (același mecanism ca
-     * bifa „confirm eu adresa” de la înregistrare). Util când emailul de confirmare nu ajunge.
-     */
-    suspend fun confirmEmailManually(): AuthResult {
-        val u = auth.currentUser ?: return AuthResult.Error("Nu ești autentificat.")
-        setSelfConfirmed(u.uid)
-        try { db.collection("users").document(u.uid).set(hashMapOf("emailSelfConfirmed" to true), com.google.firebase.firestore.SetOptions.merge()).await() }
-        catch (e: Exception) { Log.w(TAG, "emailSelfConfirmed not written: ${e.message}") }
-        updateState()
-        return AuthResult.Success
-    }
+    private fun markSent(key: String) { prefs.edit().putLong(key, System.currentTimeMillis()).apply() }
+    /** Firebase refuză trimiterile dese, iar planul gratuit are un număr limitat de emailuri pe zi: un minut între ele. */
+    private fun cooldown(key: String): Long = (60_000L - (System.currentTimeMillis() - prefs.getLong(key, 0L))).coerceIn(0L, 60_000L)
+    private fun markVerificationSent() { auth.currentUser?.let { markSent("verifSentAt_${it.uid}") } }
+    /** Milisecunde rămase până la următoarea retrimitere permisă. */
+    fun verificationCooldownMs(): Long = auth.currentUser?.let { cooldown("verifSentAt_${it.uid}") } ?: 0L
 
-    private fun markVerificationSent() { auth.currentUser?.let { prefs.edit().putLong("verifSentAt_${it.uid}", System.currentTimeMillis()).apply() } }
-    /** Milisecunde rămase până la următoarea retrimitere permisă (Firebase refuză trimiteri repetate rapid). */
-    fun verificationCooldownMs(): Long {
-        val u = auth.currentUser ?: return 0
-        val left = 60_000L - (System.currentTimeMillis() - prefs.getLong("verifSentAt_${u.uid}", 0L))
-        return if (left > 0) left else 0
-    }
-    /** Cât timp a trecut de când a fost trimis ultimul email (pentru a oferi „nu primesc emailul” abia după un timp rezonabil). */
-    fun msSinceVerificationSent(): Long {
-        val u = auth.currentUser ?: return Long.MAX_VALUE
-        val at = prefs.getLong("verifSentAt_${u.uid}", 0L)
-        return if (at == 0L) Long.MAX_VALUE else System.currentTimeMillis() - at
+    private suspend fun sendVerification(user: com.google.firebase.auth.FirebaseUser) {
+        sendMail("email") { s -> if (s != null) user.sendEmailVerification(s) else user.sendEmailVerification() }
+        markVerificationSent()
     }
 
     private fun verificationError(e: Exception): String {
@@ -362,6 +373,7 @@ class AuthManager {
             m.contains("DYNAMIC_LINK_NOT_ACTIVATED", true) -> "Configurarea Firebase pentru linkuri nu este activă."
             m.contains("invalid-email-template", true) -> "Șablonul de email din Firebase este invalid."
             e is com.google.firebase.FirebaseNetworkException -> "Fără conexiune la internet."
+            e is com.google.firebase.auth.FirebaseAuthRecentLoginRequiredException -> "Pentru siguranță, apasă „Am greșit adresa” și scrie din nou adresa și parola."
             else -> friendlyError(e)
         }
     }
@@ -369,49 +381,79 @@ class AuthManager {
     suspend fun resendVerificationEmail(): AuthResult {
         val left = verificationCooldownMs()
         if (left > 0) return AuthResult.Error("Mai așteaptă ${(left + 999) / 1000} secunde înainte de a cere din nou emailul.")
+        pendingChange?.let { (email, password) -> return changeUnverifiedEmail(email, password) }     // adresa a fost schimbată: linkul merge la cea nouă
+        val user = auth.currentUser ?: return AuthResult.Error("Nu ești autentificat.")
+        val next = pendingEmail()
         return try {
-            Log.d(TAG, "Resending verification email")
-            auth.currentUser?.sendEmailVerification()?.await()
-            markVerificationSent()
+            if (next == null) sendVerification(user)
+            else { sendMail("adresa") { s -> user.verifyBeforeUpdateEmail(next, s) }; markVerificationSent() }
             AuthResult.Success
         } catch (e: Exception) {
             Log.e(TAG, "Resend verification error: ${e.message}", e)
             if (e is com.google.firebase.FirebaseTooManyRequestsException || e.message.orEmpty().contains("TOO_MANY", true))
-                prefs.edit().putLong("verifSentAt_${auth.currentUser?.uid}", System.currentTimeMillis()).apply()   // blocăm butonul încă 60 s
+                markVerificationSent()   // blocăm butonul încă 60 s
             AuthResult.Error(verificationError(e))
         }
     }
 
     /**
      * Adresa introdusă la înregistrare a fost greșită: o schimbăm. Firebase cere reconfirmarea parolei și trimite
-     * emailul de confirmare la ADRESA NOUĂ; adresa contului se schimbă după ce apeși linkul.
+     * emailul de confirmare la ADRESA NOUĂ; adresa contului se schimbă după ce apeși linkul. Dacă adresa nouă are deja
+     * alt cont, Firebase nu trimite nimic și nici nu spune (ar divulga cine este înscris).
      */
     suspend fun changeUnverifiedEmail(newEmailRaw: String, password: String): AuthResult {
         val user = auth.currentUser ?: return AuthResult.Error("Nu ești autentificat.")
         val newEmail = AuthValidator.normalizeEmail(newEmailRaw)
-        AuthValidator.email(newEmail)?.let { return AuthResult.Error(it) }
+        AuthValidator.newEmail(newEmail)?.let { return AuthResult.Error(it) }
         val oldEmail = user.email ?: return AuthResult.Error("Contul nu are adresă de email.")
-        if (newEmail == oldEmail) return AuthResult.Error("Aceasta este deja adresa contului.")
+        if (newEmail == oldEmail) {
+            if (pendingEmail() == null) return AuthResult.Error("Aceasta este deja adresa contului.")
+            prefs.edit().remove("pendingEmail_${user.uid}").apply(); pendingChange = null      // s-a răzgândit: rămâne adresa contului
+            return resendVerificationEmail()
+        }
+        if (newEmail == pendingEmail() && verificationCooldownMs() > 0) return AuthResult.Error("Mai așteaptă ${(verificationCooldownMs() + 999) / 1000} secunde înainte de a cere din nou emailul.")
         if (password.isBlank()) return AuthResult.Error("Introdu parola contului pentru a schimba adresa.")
         return try {
             user.reauthenticate(com.google.firebase.auth.EmailAuthProvider.getCredential(oldEmail, password)).await()
-            user.verifyBeforeUpdateEmail(newEmail).await()
+            sendMail("adresa") { s -> user.verifyBeforeUpdateEmail(newEmail, s) }
             markVerificationSent()
             prefs.edit().putString("pendingEmail_${user.uid}", newEmail).apply()
+            pendingChange = newEmail to password
             AuthResult.Success
+        } catch (e: FirebaseAuthInvalidCredentialsException) {
+            AuthResult.Error(if (e.errorCode == "ERROR_INVALID_EMAIL") verificationError(e) else "Parola nu este corectă.")
         } catch (e: Exception) {
             Log.e(TAG, "changeUnverifiedEmail: ${e.message}", e)
             AuthResult.Error(verificationError(e))
         }
     }
-    fun pendingEmail(): String? = auth.currentUser?.let { prefs.getString("pendingEmail_${it.uid}", null) }
+    /** Adresa nouă care își așteaptă confirmarea. */
+    fun pendingEmail(): String? = auth.currentUser?.let { u -> prefs.getString("pendingEmail_${u.uid}", null)?.takeIf { it != u.email } }
 
-    suspend fun reloadUser(): AuthResult = try {
-        auth.currentUser?.reload()?.await()
-        updateState()
-        AuthResult.Success
-    } catch (e: Exception) {
-        AuthResult.Error(friendlyError(e))
+    /** Adresa nouă și parola tocmai scrisă, DOAR în memorie: după confirmare intrăm singuri cu ele (Firebase închide sesiunile vechi). */
+    @Volatile private var pendingChange: Pair<String, String>? = null
+
+    suspend fun reloadUser(): AuthResult {
+        val next = pendingEmail()
+        return try {
+            auth.currentUser?.reload()?.await()
+            if (pendingChange?.first == auth.currentUser?.email) pendingChange = null
+            updateState()
+            AuthResult.Success
+        } catch (e: FirebaseAuthInvalidUserException) {
+            // adresa sau parola s-au schimbat prin linkul din email, deci sesiunea veche nu mai este valabilă
+            val change = pendingChange
+            pendingChange = null
+            if (change != null && login(change.first, change.second) is AuthResult.Success) return AuthResult.Success
+            logout()
+            AuthResult.Error(when {
+                e.errorCode == "ERROR_USER_DISABLED" -> friendlyError(e)
+                next != null -> "Adresa sau parola contului s-a schimbat. Dacă ai confirmat adresa $next, intră cu ea și cu parola ta."
+                else -> "Adresa sau parola contului s-a schimbat. Intră din nou în cont."
+            }, signedOut = true, email = next)
+        } catch (e: Exception) {
+            AuthResult.Error(friendlyError(e))
+        }
     }
 
     private fun friendlyError(e: Exception): String {
@@ -435,5 +477,10 @@ class AuthManager {
             code == "ERROR_OPERATION_NOT_ALLOWED" -> "Metoda de autentificare nu este activată în Firebase."
             else -> e.localizedMessage ?: "A apărut o eroare. Încearcă din nou."
         }
+    }
+
+    companion object {
+        /** Pagina de cont a site-ului: acolo duc linkurile din emailuri (sursa ei: web/cont). */
+        const val ACCOUNT_PAGE = "https://rgdbet-rgd1495.web.app/cont/"
     }
 }

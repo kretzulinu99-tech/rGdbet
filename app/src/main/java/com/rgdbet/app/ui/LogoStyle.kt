@@ -51,3 +51,11 @@ fun playWhistleSound(ctx: android.content.Context) {
         mp.prepareAsync()
     } catch (e: Exception) { e.printStackTrace() }
 }
+
+/** Aplicația de email a telefonului, la căsuța de primire. */
+fun openEmailApp(ctx: android.content.Context) {
+    val i = android.content.Intent.makeMainSelectorActivity(android.content.Intent.ACTION_MAIN, android.content.Intent.CATEGORY_APP_EMAIL)
+        .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+    try { ctx.startActivity(i) }
+    catch (_: android.content.ActivityNotFoundException) { android.widget.Toast.makeText(ctx, "Nu găsesc o aplicație de email. Deschide-ți emailul din browser.", android.widget.Toast.LENGTH_LONG).show() }
+}

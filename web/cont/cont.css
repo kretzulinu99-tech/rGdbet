@@ -1,0 +1,53 @@
+/* cont.css — pagina linkurilor din email. Aceleași culori, fonturi și sticlă ca site-ul (web/site/site.css), fără nimic de pe alte servere. */
+@font-face{font-family:Rajdhani;font-weight:500;font-display:swap;src:url(/assets/raj-500.woff2) format("woff2")}
+@font-face{font-family:Rajdhani;font-weight:700;font-display:swap;src:url(/assets/raj-700.woff2) format("woff2")}
+@font-face{font-family:Rajdhani;font-weight:500;font-display:swap;src:url(/assets/raj-ext-500.woff2) format("woff2");unicode-range:U+A1-A3,U+A5-A8,U+BF-C1,U+C3-CD,U+CF-D6,U+D8-E0,U+E3-E6,U+EA-ED,U+EF-F0,U+F2,U+F4-F5,U+F7-FB,U+FD-101,U+104-107,U+10A-123,U+125-137,U+139-148,U+14A-17E,U+1E9E}
+@font-face{font-family:Rajdhani;font-weight:700;font-display:swap;src:url(/assets/raj-ext-700.woff2) format("woff2");unicode-range:U+A1-A3,U+A5-A8,U+BF-C1,U+C3-CD,U+CF-D6,U+D8-E0,U+E3-E6,U+EA-ED,U+EF-F0,U+F2,U+F4-F5,U+F7-FB,U+FD-101,U+104-107,U+10A-123,U+125-137,U+139-148,U+14A-17E,U+1E9E}
+
+:root{color-scheme:dark;--h:34 211 255;--fond:#070f20;--adanc:#040812;--cerneala:#f1f8ff;--corp:#d5e4f4;--secundar:#a3bad3;--galben:#ffcc00}
+*,::before,::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:22px;min-height:100vh;min-height:100dvh;margin:0;padding:28px 16px max(20px,env(safe-area-inset-bottom));background:var(--adanc);color:var(--corp);font:500 19px/1.45 Rajdhani,"Segoe UI",system-ui,Roboto,sans-serif;overflow-wrap:break-word}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,rgb(4 9 20 / .5),rgb(4 8 18 / .8)),url(/assets/fundal.webp) 50% 40%/cover}
+h1,p,small,form,nav{margin:0}
+a{color:#86e8ff;text-underline-offset:.2em}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+h1:focus{outline:none}                                      /* titlul primește focalizarea doar ca să fie citit cu voce tare */
+
+.logo{display:inline-flex;align-items:center;gap:10px;color:#fff;font:700 34px/1 Rajdhani,"Segoe UI",sans-serif;text-decoration:none;text-shadow:0 0 18px rgb(34 211 255 / .45);border-radius:8px}
+.logo svg{width:34px;height:27px;filter:drop-shadow(0 0 7px rgb(255 204 0 / .6))}
+.logo span{color:#22d3ff}
+
+/* sticla: margine luminată de sus și linia de lumină a siglei; culoarea spune cum a mers */
+.card{position:relative;display:flex;flex-direction:column;align-items:center;gap:14px;width:100%;max-width:460px;padding:34px 28px 28px;border:1px solid rgb(130 190 255 / .24);border-radius:22px;background:linear-gradient(180deg,rgb(34 58 98 / .94),rgb(12 22 43 / .97) 46%,rgb(7 14 29 / .98));box-shadow:inset 0 1px 0 rgb(255 255 255 / .28),0 30px 80px rgb(0 0 0 / .6),0 0 70px -18px rgb(var(--h) / .5);text-align:center;animation:vine .4s cubic-bezier(.16,1,.3,1) both}
+.card::before{content:"";position:absolute;inset:-1px 14% auto;height:2px;background:linear-gradient(90deg,transparent,rgb(var(--h)),#fff,rgb(var(--h)),transparent);box-shadow:0 0 14px rgb(var(--h) / .8)}
+.bine{--h:75 227 165}
+.rau{--h:255 131 148}
+@keyframes vine{from{opacity:0;transform:translateY(14px)}}
+.semn{display:grid;place-items:center;width:68px;height:68px;border:1px solid rgb(var(--h) / .55);border-radius:20px;background:radial-gradient(circle at 50% 20%,rgb(var(--h) / .34),rgb(var(--h) / .07) 75%);box-shadow:inset 0 1px 0 rgb(255 255 255 / .3),0 0 26px -6px rgb(var(--h) / .8);color:rgb(var(--h))}
+.semn svg{width:30px;height:30px;fill:currentColor}
+h1{color:var(--cerneala);font-size:30px;line-height:1.15;text-wrap:balance}
+#text{text-wrap:pretty}
+#adresa{color:#fff;font-weight:700;font-size:20px;overflow-wrap:anywhere}
+#stare,#eroare{width:100%;padding:11px 14px;border:1px solid rgb(75 227 165 / .45);border-radius:12px;background:rgb(75 227 165 / .12);color:#fff;font-size:18px;text-align:left}
+#eroare{border-color:rgb(255 131 148 / .5);background:rgb(255 95 118 / .15)}
+
+form,nav{display:flex;flex-direction:column;gap:12px;width:100%;margin-top:6px}
+#r-email,#r-parola{text-align:left}
+label{display:block;margin:0 0 6px;color:var(--cerneala);font-weight:700}
+input{width:100%;height:52px;padding:0 16px;border:1px solid rgb(130 190 255 / .35);border-radius:12px;background:rgb(0 0 0 / .32);color:#fff;font:inherit;outline-offset:1px}
+input::placeholder{color:var(--secundar)}
+.cu-ochi{position:relative;display:block}
+.cu-ochi input{padding-right:104px}
+#ochi{position:absolute;right:5px;top:5px;min-width:84px;height:42px;padding:0 12px;border:0;border-radius:9px;background:rgb(130 190 255 / .14);color:#fff;font:inherit;cursor:pointer}
+small{display:block;margin-top:6px;color:var(--secundar);font-size:17px}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:54px;padding:10px 20px;border:0;border-radius:13px;background:linear-gradient(180deg,#d9fbff,#5be4ff 14%,#1fc3f3 56%,#0a93d6);box-shadow:inset 0 0 0 1px rgb(255 255 255 / .5),0 12px 34px -10px rgb(34 211 255 / .8);color:#02131f;font:700 21px/1.2 Rajdhani,"Segoe UI",sans-serif;text-decoration:none;cursor:pointer}
+.btn:hover{filter:brightness(1.08)}
+.btn:active{transform:translateY(2px)}
+.btn:disabled{background:rgb(130 190 255 / .16);box-shadow:none;color:var(--corp);cursor:default;filter:none;transform:none}
+/* pe telefon, versiunea web e a doua alegere */
+#in-app:not([hidden])+.btn{background:rgb(130 190 255 / .12);box-shadow:inset 0 0 0 1px rgb(130 190 255 / .35);color:#fff}
+.jos{font-size:18px}
+@media (max-width:380px){.card{padding:28px 18px 20px}h1{font-size:26px}}
+@media (prefers-reduced-motion:reduce){.card{animation:none}}

@@ -1,0 +1,181 @@
+{
+ "sursa": "football-data.co.uk",
+ "sezoane": [
+  "2019",
+  "2026"
+ ],
+ "meciuri": 12454,
+ "marja": 5.5,
+ "toate": {
+  "pariuri": 37362,
+  "cota": 3.69,
+  "reusita": 33.3,
+  "randament": -6.3,
+  "eroare": 1.6
+ },
+ "gazde": {
+  "pariuri": 12454,
+  "cota": 2.75,
+  "reusita": 43.1,
+  "randament": -8.2,
+  "eroare": 2.3
+ },
+ "egal": {
+  "pariuri": 12454,
+  "cota": 4.04,
+  "reusita": 25.2,
+  "randament": -3.9,
+  "eroare": 3
+ },
+ "oaspeti": {
+  "pariuri": 12454,
+  "cota": 4.26,
+  "reusita": 31.7,
+  "randament": -6.8,
+  "eroare": 3.1
+ },
+ "favorite": {
+  "pariuri": 12454,
+  "cota": 1.9,
+  "reusita": 53.6,
+  "randament": -3.4,
+  "eroare": 1.7
+ },
+ "peste": {
+  "pariuri": 12449,
+  "cota": 1.86,
+  "reusita": 53.2,
+  "randament": -4.2,
+  "eroare": 1.6
+ },
+ "sub": {
+  "pariuri": 12449,
+  "cota": 2.11,
+  "reusita": 46.8,
+  "randament": -6.2,
+  "eroare": 1.8
+ },
+ "trepte": [
+  {
+   "de": 1,
+   "la": 1.3,
+   "pariuri": 905,
+   "cota": 1.2,
+   "reusita": 79.9,
+   "randament": -4.2,
+   "eroare": 3.2
+  },
+  {
+   "de": 1.3,
+   "la": 1.5,
+   "pariuri": 1563,
+   "cota": 1.38,
+   "reusita": 72,
+   "randament": -0.4,
+   "eroare": 3.1
+  },
+  {
+   "de": 1.5,
+   "la": 2,
+   "pariuri": 4481,
+   "cota": 1.72,
+   "reusita": 56.1,
+   "randament": -3.9,
+   "eroare": 2.5
+  },
+  {
+   "de": 2,
+   "la": 3,
+   "pariuri": 7442,
+   "cota": 2.43,
+   "reusita": 39.5,
+   "randament": -5.6,
+   "eroare": 2.7
+  },
+  {
+   "de": 3,
+   "la": 5,
+   "pariuri": 16725,
+   "cota": 3.69,
+   "reusita": 25.9,
+   "randament": -6.3,
+   "eroare": 2.4
+  },
+  {
+   "de": 5,
+   "la": 10,
+   "pariuri": 5264,
+   "cota": 6.41,
+   "reusita": 14.1,
+   "randament": -13.6,
+   "eroare": 5.9
+  },
+  {
+   "de": 10,
+   "la": 1000,
+   "pariuri": 982,
+   "cota": 13.4,
+   "reusita": 8,
+   "randament": 3.8,
+   "eroare": 22.7
+  }
+ ],
+ "simple": {
+  "pariuri": 11923,
+  "cota": 2.17,
+  "reusita": 45.7,
+  "randament": -4.9,
+  "eroare": 1.9
+ },
+ "jucatori": [
+  {
+   "pariuri": 10,
+   "plus": 434,
+   "mediana": -6
+  },
+  {
+   "pariuri": 50,
+   "plus": 366,
+   "mediana": -26
+  },
+  {
+   "pariuri": 100,
+   "plus": 314,
+   "mediana": -51
+  },
+  {
+   "pariuri": 250,
+   "plus": 227,
+   "mediana": -126
+  },
+  {
+   "pariuri": 500,
+   "plus": 147,
+   "mediana": -252
+  },
+  {
+   "pariuri": 1000,
+   "plus": 71,
+   "mediana": -499
+  },
+  {
+   "pariuri": 2000,
+   "plus": 19,
+   "mediana": -986
+  },
+  {
+   "pariuri": 5000,
+   "plus": 1,
+   "mediana": -2471
+  }
+ ],
+ "romania": {
+  "meciuri": 4341,
+  "marja": 8.4,
+  "pariuri": 13023,
+  "cota": 3.36,
+  "reusita": 33.3,
+  "randament": -9.7,
+  "eroare": 2.5
+ }
+}

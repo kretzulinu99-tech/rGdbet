@@ -15,6 +15,15 @@ class AuthValidatorTest {
             "ion@-gmail.com", "ion@gmail..com", "ion@gmail.c", "ion@gmail.123")
             .forEach { assertNotNull("trebuia respins: $it", AuthValidator.email(it)) }
     }
+    /** Un cont nou cere o adresă permanentă; un cont vechi se poate conecta în continuare cu orice adresă validă. */
+    @Test fun disposableOnlyRefusedForNewAddresses() {
+        listOf("ion@mailinator.com", "ion@YOPMAIL.com", "ion@alt.guerrillamail.com").forEach {
+            assertNotNull("trebuia refuzată la cont nou: $it", AuthValidator.newEmail(it))
+            assertNull("trebuia acceptată la conectare: $it", AuthValidator.email(it))
+        }
+        listOf("ion@gmail.com", "ion@yahoo.ro", "ion@nomailinator.com", "ion@firma.ro").forEach { assertNull(it, AuthValidator.newEmail(it)) }
+        assertNotNull("adresele greșite rămân greșite", AuthValidator.newEmail("ion@"))
+    }
     @Test fun normalize() {
         assertEquals("ion@gmail.com", AuthValidator.normalizeEmail("  Ion@GMAIL.com \u200B"))
         assertEquals("ion@gmail.com", AuthValidator.normalizeEmail("ion@gmail.com."))

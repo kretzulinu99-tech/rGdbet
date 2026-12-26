@@ -9,6 +9,10 @@ service cloud.firestore {
     function authed() { return request.auth != null; }
     /* cont real (email+parolă sau Google) — exclude conturile anonime */
     function isPasswordAuth() { return authed() && request.auth.token.firebase.sign_in_provider in ['password', 'google.com']; }
+    /* adresa de email confirmată prin link (la conectarea cu Google o confirmă Google). Cerută pentru mesaje, cereri de prietenie,
+       postări, comentarii, aprecieri și linkuri publice. Fără ea merg biletele, statisticile, sincronizarea, profilul, citirea,
+       raportarea, blocarea și ștergerea propriului conținut. După confirmare, aplicația cere un jeton nou (account-verify.js). */
+    function isVerified() { return isPasswordAuth() && request.auth.token.get('email_verified', false) == true; }
     function myName() { return get(/databases/$(database)/documents/uids/$(request.auth.uid)).data.name; }
     function myDisplay() { return get(/databases/$(database)/documents/uids/$(request.auth.uid)).data.display; }
     /* n = nume cu litere mici */
@@ -129,15 +133,25 @@ service cloud.firestore {
           && d.ts is number
           && d.read == false
           && d.type in ['text', 'image', 'ticket']
+          /* mesajele „de sistem” arată altfel în conversație: pot fi doar cele două anunțuri de prietenie, cu numele meu, nu un text inventat */
+          && (d.get('isSystem', false) == false || (d.type == 'text' && d.data == null
+               && d.text.matches('^[^ ]{1,8} @[A-Za-z0-9_.-]{1,32} [^ ]{2,4}-a (trimis o cerere de prietenie|acceptat cererea)!$')
+               && d.text.split(' ')[1].lower() == '@' + d.from))
           && (d.data == null || d.data is map || (d.data is string && d.data.size() <= 950000))
           && (!('reactions' in d) || d.reactions is map);
       }
+      /* reacția la un mesaj: doar a mea și scurtă, cât un emoji */
+      function reactionOk() {
+        let n = request.resource.data.get('reactions', {});
+        return n.diff(resource.data.get('reactions', {})).affectedKeys().hasOnly([myName(), myDisplay()])
+          && sizeOk(n.get(myName(), null), 16) && sizeOk(n.get(myDisplay(), null), 16);
+      }
       allow read: if authed() && (request.auth.uid in resource.data.participantUids
         || (resource.data.get('pending', false) == true && isUser(resource.data.to)));
-      allow create: if isPasswordAuth() && msgOk(request.resource.data);
+      allow create: if isVerified() && msgOk(request.resource.data);
       /* „citit": doar destinatarul; reacții: oricare dintre cei doi */
       allow update: if authed() && request.auth.uid in resource.data.participantUids && resource.data.get('pending', false) == false
-        && ((changedOnly(['read']) && request.auth.uid == resource.data.participantUids[1]) || changedOnly(['reactions']));
+        && ((changedOnly(['read']) && request.auth.uid == resource.data.participantUids[1]) || (changedOnly(['reactions']) && reactionOk()));
       /* adoptare: destinatarul (după activare) se adaugă ca participant */
       allow update: if resource.data.get('pending', false) == true && isUser(resource.data.to)
         && changedOnly(['participantUids', 'pending'])
@@ -151,7 +165,7 @@ service cloud.firestore {
     /* ═════════════ CERERI DE PRIETENIE ═════════════ */
     match /friend_requests/{reqId} {
       allow read: if authed() && (resource.data.fromUid == request.auth.uid || resource.data.toUid == request.auth.uid);
-      allow create: if isPasswordAuth()
+      allow create: if isVerified()
         && request.resource.data.keys().hasOnly(['from', 'to', 'status', 'ts', 'fromName', 'fromUid', 'toUid'])
         && isUser(request.resource.data.from) && lowerName(request.resource.data.to)
         && request.resource.data.from != request.resource.data.to
@@ -168,7 +182,7 @@ service cloud.firestore {
     /* „scrie…" — doc id = {cid}_{nume}; scrie doar proprietarul numelui */
     match /typing_status/{docId} {
       allow read: if authed();
-      allow write: if isPasswordAuth()
+      allow write: if isVerified()
         && docId.size() > myName().size() + 1
         && docId[docId.size() - myName().size() - 1 : docId.size()] == '_' + myName()
         && request.resource.data.keys().hasOnly(['isTyping', 'ts'])
@@ -195,9 +209,22 @@ service cloud.firestore {
       function commentsOk() {
         let o = resource.data.get('comments', []);
         let n = request.resource.data.get('comments', []);
-        /* adăugare: exact un comentariu nou, la sfârșit, al meu; ștergere: un comentariu mai puțin */
-        return (n.size() == o.size() + 1 && o.toSet().difference(n.toSet()).size() == 0 && n[n.size() - 1].author.lower() == myName() && n[n.size() - 1].text is string && n[n.size() - 1].text.size() <= 500)
-          || (n.size() == o.size() - 1 && n.toSet().difference(o.toSet()).size() == 0);
+        /* adăugare: exact un comentariu nou, la sfârșit, al meu; ștergere: un comentariu mai puțin, al meu sau de la postarea mea */
+        return (n.size() == o.size() + 1 && o.toSet().difference(n.toSet()).size() == 0 && commentOk(n[n.size() - 1]))
+          || (n.size() == o.size() - 1 && n.toSet().difference(o.toSet()).size() == 0
+              && (isAuthor(resource.data.author) || o.removeAll(n)[0].author.lower() == myName()));
+      }
+      function commentOk(c) {
+        return c.keys().hasOnly(['id', 'author', 'text', 'date']) && c.author.lower() == myName()
+          && c.text is string && c.text.size() <= 500 && sizeOk(c.get('id', null), 80) && c.date is number;
+      }
+      /* o postare nouă pornește fără aprecieri și comentarii de la alții; ale mele pot veni de pe un telefon care nu avea internet */
+      function mineAt(l, i) { return l.size() <= i || commentOk(l[i]); }
+      function newPostOk(d) {
+        let c = d.get('comments', []);
+        return d.get('likes', []).hasOnly([myName(), myDisplay()]) && d.get('dislikes', []).hasOnly([myName(), myDisplay()])
+          && c.size() <= 3 && mineAt(c, 0) && mineAt(c, 1) && mineAt(c, 2)
+          && d.get('shareCount', 0) == 0 && d.get('reactions', {}).size() == 0;
       }
       function touched(k) { return request.resource.data.diff(resource.data).affectedKeys().hasAny([k]); }
       function interactionOk() {
@@ -209,16 +236,26 @@ service cloud.firestore {
           && (!touched('shareCount') || request.resource.data.shareCount == resource.data.get('shareCount', 0) + 1)
           && (!touched('reactions') || request.resource.data.reactions.diff(resource.data.get('reactions', {})).affectedKeys().hasOnly([myName(), myDisplay()]));
       }
+      /* fără adresă confirmată: doar îți retragi aprecierile și comentariile */
+      function onlyRemoves() {
+        return !touched('shareCount')
+          && resource.data.get('likes', []).hasAll(request.resource.data.get('likes', []))
+          && resource.data.get('dislikes', []).hasAll(request.resource.data.get('dislikes', []))
+          && request.resource.data.get('comments', []).size() <= resource.data.get('comments', []).size()
+          && request.resource.data.get('reactions', {}).diff(resource.data.get('reactions', {})).addedKeys().size() == 0
+          && request.resource.data.get('reactions', {}).diff(resource.data.get('reactions', {})).changedKeys().size() == 0;
+      }
       allow read: if authed();
-      allow create: if isAuthor(request.resource.data.author) && postOk(request.resource.data) && request.resource.data.get('uid', null) == request.auth.uid;
-      allow update: if postOk(request.resource.data)
-        && (interactionOk() || (isAuthor(resource.data.author) && request.resource.data.author == resource.data.author));
+      allow create: if isVerified() && isAuthor(request.resource.data.author) && postOk(request.resource.data) && newPostOk(request.resource.data)
+        && request.resource.data.get('uid', null) == request.auth.uid;
+      /* o postare publicată nu se mai rescrie, nici de autor: altfel ar putea pune cuvinte și aprecieri în numele altora */
+      allow update: if postOk(request.resource.data) && interactionOk() && (isVerified() || onlyRemoves());
       allow delete: if isAuthor(resource.data.author);
     }
 
     match /social_shares/{id} {
       allow read: if authed();
-      allow create: if isAuthor(request.resource.data.user) && request.resource.data.keys().hasOnly(['postId', 'user', 'newPostId', 'at'])
+      allow create: if isVerified() && isAuthor(request.resource.data.user) && request.resource.data.keys().hasOnly(['postId', 'user', 'newPostId', 'at'])
         && request.resource.data.postId is string && request.resource.data.postId.size() <= 80
         && (!('newPostId' in request.resource.data) || (request.resource.data.newPostId is string && request.resource.data.newPostId.size() <= 80))
         && (!('at' in request.resource.data) || request.resource.data.at is number);
@@ -234,9 +271,9 @@ service cloud.firestore {
       }
       allow read: if authed();
       /* uid-ul din document (dacă există) trebuie să fie al contului curent și nu se poate schimba la actualizare */
-      allow create: if isAuthor(request.resource.data.author) && tkOk(request.resource.data)
+      allow create: if isVerified() && isAuthor(request.resource.data.author) && tkOk(request.resource.data)
         && request.resource.data.get('uid', request.auth.uid) == request.auth.uid;
-      allow update: if isAuthor(resource.data.author) && tkOk(request.resource.data) && request.resource.data.author == resource.data.author
+      allow update: if isVerified() && isAuthor(resource.data.author) && tkOk(request.resource.data) && request.resource.data.author == resource.data.author
         && request.resource.data.get('uid', null) == resource.data.get('uid', null);
       allow delete: if isAuthor(resource.data.author);
     }
@@ -264,13 +301,63 @@ service cloud.firestore {
         && request.resource.data.ts is number;
     }
 
-    /* Starea abonamentului și tokenurile de achiziție: doar Cloud Functions (Admin SDK); clienții nu au acces */
-    match /premium_status/{uid} { allow read, write: if false; }
+    /* Starea abonamentului și tokenurile de achiziție: le scriu doar Cloud Functions (Admin SDK).
+       Proprietarul își poate citi starea (cloud-sync.js află dacă limita lunară i se aplică); tokenul nu îl vede nimeni. */
+    match /premium_status/{uid} {
+      allow get: if authed() && request.auth.uid == uid;
+      allow list, write: if false;
+    }
     match /premium_tokens/{uid} { allow read, write: if false; }
+
+    /* Rezultatele meciurilor (validarea biletelor): le scrie doar Cloud Function; un cont conectat citește câte o zi */
+    match /results/{day} { allow get: if authed(); }
+
+    /* ═════════════ LIMITA LUNARĂ DE BILETE (cont Free) ═════════════
+       user_data/{uid}    = copia contului: rgb_bets (listă de bilete), rgb_deleted_bets ({ id: 'AAAA-LL' }), setări
+       ticket_usage/{uid} = { month: int AAAALL (UTC, ceasul serverului), used: int, total: int }
+         total = bilete + bilete șterse aflate în user_data; used = câte s-au adăugat în luna curentă.
+       Cele două documente se scriu în aceeași tranzacție (cloud-sync.js): user_data nu poate conține alt număr de bilete
+       decât cel contorizat, iar contorul nu poate crește peste limită fără abonament verificat de server.
+       FREE_TICKETS_PER_MONTH din entitlements.js trebuie să fie egal cu freeTickets(). */
+    function freeTickets() { return 20; }
+    function thisMonth() { return request.time.year() * 100 + request.time.month(); }
+    function ticketTotal(d) { return d.get('rgb_bets', []).size() + d.get('rgb_deleted_bets', {}).size(); }
+    function premiumActive(uid) {
+      let p = /databases/$(database)/documents/premium_status/$(uid);
+      return exists(p) && get(p).data.active == true && get(p).data.expiresAt > request.time.toMillis();
+    }
 
     /* Copia de siguranță a contului: doar proprietarul (după uid) */
     match /user_data/{uid} {
-      allow read, write: if authed() && request.auth.uid == uid;
+      function ticketsOk(d) {
+        return d.get('rgb_bets', []) is list && d.get('rgb_deleted_bets', {}) is map
+          && getAfter(/databases/$(database)/documents/ticket_usage/$(uid)).data.total == ticketTotal(d);
+      }
+      allow read, delete: if authed() && request.auth.uid == uid;
+      allow create: if authed() && request.auth.uid == uid && ticketsOk(request.resource.data);
+      /* un bilet șters rămâne trecut la șterse: altfel locul lui s-ar putea refolosi */
+      allow update: if authed() && request.auth.uid == uid && ticketsOk(request.resource.data)
+        && request.resource.data.get('rgb_deleted_bets', {}).keys().hasAll(resource.data.get('rgb_deleted_bets', {}).keys());
+    }
+
+    match /ticket_usage/{uid} {
+      function userData() { return /databases/$(database)/documents/user_data/$(uid); }
+      function usageOk(d, before, usedBefore) {
+        return d.keys().hasOnly(['month', 'used', 'total']) && d.keys().hasAll(['month', 'used', 'total'])
+          && d.month == thisMonth()
+          && d.total is int && d.total >= 0 && d.used is int
+          && d.used == usedBefore + (d.total > before ? d.total - before : 0)
+          && (d.total <= before || d.used <= freeTickets() || premiumActive(uid));
+      }
+      allow get: if authed() && request.auth.uid == uid;
+      /* conturile dinaintea acestei reguli: ce aveau deja în cloud nu se numără */
+      allow create: if authed() && request.auth.uid == uid
+        && usageOk(request.resource.data, exists(userData()) ? ticketTotal(get(userData()).data) : 0, 0);
+      allow update: if authed() && request.auth.uid == uid
+        && usageOk(request.resource.data, resource.data.total, resource.data.month == thisMonth() ? resource.data.used : 0);
+      /* doar la ștergerea contului: după ce au dispărut datele și numele */
+      allow delete: if authed() && request.auth.uid == uid && !existsAfter(userData())
+        && !existsAfter(/databases/$(database)/documents/uids/$(uid));
     }
   }
 }

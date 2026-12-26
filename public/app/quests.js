@@ -98,7 +98,7 @@ window.renderQuestsUI = function() {
                     <span class="quest-title">${m.title}</span>
                     <span class="quest-reward">+${m.reward} XP</span>
                 </div>
-                <div style="font-size:11px; color:var(--text2); margin-bottom:8px;">${m.desc}</div>
+                <div style="font-size:13px;color:var(--text2);margin-bottom:8px">${m.desc}</div>
                 <div class="quest-progress-track">
                     <div class="quest-progress-fill" style="width: ${pct}%"></div>
                 </div>
@@ -110,7 +110,7 @@ window.renderQuestsUI = function() {
 
     // Login Streak Calendar
     html += `
-        <div class="sec-title" style="margin-top:20px;">🔥 LOGIN STREAK: ${streakData.count} DAYS</div>
+        <div class="sec-title" style="margin-top:20px">🔥 LOGIN STREAK: ${streakData.count} DAYS</div>
         <div class="streak-calendar">
     `;
 
@@ -136,7 +136,7 @@ window.showRPGLevelUp = function(level) {
         <div class="lu-text-glitch" data-text="LEVEL UP!">LEVEL UP!</div>
         <div class="lu-new-rank">RANK REACHED: LEVEL ${level}</div>
 
-        <button class="main-btn" onclick="this.parentElement.remove()" style="width:200px;">CONTINUE JOURNEY</button>
+        <button class="main-btn" onclick="this.parentElement.remove()" style="width:200px">CONTINUE JOURNEY</button>
     `;
     document.body.appendChild(overlay);
 

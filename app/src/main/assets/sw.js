@@ -1,10 +1,11 @@
-const CACHE_NAME = 'rgdbet-v50.12-cache';
+const CACHE_NAME = 'rgdbet-v50.14-cache';
 /* Lista e generată din fișierele din assets (fără video/fonturi mari). Activ doar pe http(s) — nu pe file:///android_asset. */
 const ASSETS = [
   './',
   './index.html',
   './account-export.js',
   './account-verify.js',
+  './account-mail.js',
   './addbet_bg.webp',
   './age-gate.js',
   './auth-extras.js',
@@ -39,6 +40,7 @@ const ASSETS = [
   './i18n-d1.js',
   './i18n-d10.js',
   './i18n-d11.js',
+  './i18n-d12.js',
   './i18n-d2.js',
   './i18n-d3.js',
   './i18n-d4.js',
@@ -67,6 +69,7 @@ const ASSETS = [
   './calc-3d.js',
   './profit-3d.js',
   './goal-3d.js',
+  './grafic-profit.css',
   './goal-3d.css',
   './cal-3d.css',
   './fx-visibility.js',

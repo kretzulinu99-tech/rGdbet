@@ -1,0 +1,69 @@
+/* mesaje.css — lista de conversații și conversația, în aceeași coloană ca restul paginilor */
+.side-panel-close-btn{position:static;display:flex;align-items:center;gap:14px;min-height:40px;margin:0 0 var(--gol);padding:0;border:0!important;background:none!important}
+.side-panel-close-btn>button{display:grid;place-items:center;flex:none;width:42px;height:42px;border:1px solid var(--muchie);border-radius:12px;background:var(--ridicat);color:var(--viu);font-size:16px}
+.side-panel-close-btn>span{margin-right:auto;text-transform:lowercase;font:700 30px/1.1 var(--f-t)!important;color:#fff}
+.side-panel-close-btn>span::first-letter{text-transform:uppercase}
+@media (min-width:1000px){.side-panel-close-btn>button{display:none}}
+/* pe calculator: conversațiile în stânga, prietenii și căutarea în dreapta lor */
+@layer fort{body[data-page=messages] #page-messages:has(>.msg-section){display:grid!important}}
+#page-messages:has(>.msg-section){grid-template-columns:minmax(0,1fr);gap:var(--gol);align-items:start}
+#page-messages:has(>.msg-section)>*{margin:0;order:9}
+#page-messages>.side-panel-close-btn{order:0}#page-messages>.msg-sync-row{order:1}#page-messages>.msg-section:has(.msg-friend-req-card){order:2}#page-messages>.msg-section:has(.msg-search-in){order:4}#page-messages>.msg-section:has(+ .msg-section .msg-search-in){order:3}#page-messages>.msg-section:has(+ .msg-section + .msg-section .msg-search-in){order:5}
+@media (min-width:1000px){
+  #page-messages:has(>.msg-section){grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);grid-template-rows:auto auto auto auto 1fr}
+  #page-messages:has(>.msg-section)>:is(.side-panel-close-btn,.msg-sync-row,.msg-section:has(.msg-friend-req-card)){grid-column:1/-1}
+  #page-messages>.msg-section:has(+ .msg-section .msg-search-in){grid-column:1;grid-row:4/span 2;align-self:stretch;min-height:320px}
+  #page-messages>.msg-section:has(.msg-search-in){grid-column:2;grid-row:4}
+  #page-messages>.msg-section:has(+ .msg-section + .msg-section .msg-search-in){grid-column:2;grid-row:5}
+}
+.msg-sync-row{display:flex;align-items:center;gap:10px;margin:0 0 var(--gol);padding:0}
+.msg-cloud{display:inline-flex;align-items:center;gap:8px;margin:0;padding:0;border:0;background:none;font:500 14px/1.2 var(--f-x);color:var(--sters)}
+.msg-cloud-on{color:var(--w-hex)}
+.msg-sync-btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;width:auto;min-height:40px;margin:0 0 0 auto;padding:0 16px;border:1px solid var(--muchie);border-radius:var(--r2);background:var(--ridicat);color:#fff;font:600 16px/1 var(--f-t)}
+.msg-sync-btn:hover{border-color:rgb(var(--n) / .4)}
+.msg-section{margin:0 0 var(--gol);padding:16px 20px 18px;overflow:hidden;border:1px solid var(--muchie);border-radius:var(--r);background:var(--sticla);box-shadow:var(--umbra)}
+.msg-section::before,.msg-section::after{content:none}
+.msg-section-title{display:flex;align-items:center;gap:9px;margin:0 0 10px;padding:0;font:600 18px/1.2 var(--f-t);color:var(--viu)}
+.msg-badge-pill,.msg-unread-dot{display:inline-grid;place-items:center;min-width:24px;height:24px;padding:0 7px;border:0;border-radius:12px;background:rgb(var(--n) / .14);color:#fff;font:700 14px/1 var(--f-t)}
+.msg-unread-dot{position:static;transform:none;margin-left:8px;background:var(--l-hex);color:#1c0208}
+.msg-empty{display:block;margin:0;padding:6px 0!important;font:500 15px/1.5 var(--f-x);color:var(--sters);text-align:left;opacity:1}
+.msg-conv-row,.msg-friend-req-card{display:flex;align-items:center;gap:13px;margin:0;padding:10px 12px;border:0;border-radius:12px;background:none;cursor:pointer;transition:background-color .16s}
+.msg-conv-row:hover{background:rgb(var(--n) / .08)}
+.msg-conv-unread{background:rgb(var(--a) / .1)}
+.msg-av{display:grid;place-items:center;flex:none;width:46px;height:46px;overflow:hidden;border:0!important;border-radius:50%;background:rgb(var(--n) / .12);font-size:21px}
+.msg-av img{width:100%;height:100%;object-fit:cover}
+.msg-conv-row strong,.msg-username{font:600 18px/1.2 var(--f-t)!important;color:#fff}
+.msg-preview-text{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:500 15px/1.4 var(--f-x);color:var(--sters)}
+.msg-req-accept,.msg-req-reject{min-height:38px;padding:0 16px!important;border:0;border-radius:10px;font:600 15px/1 var(--f-t)!important}
+.msg-req-accept{background:rgb(var(--a));color:#071427}.msg-req-reject{border:1px solid var(--muchie);background:none;color:var(--viu)}
+.msg-req-btns{display:flex;gap:8px;margin-left:auto}
+.msg-search-in{padding-left:14px}
+
+/* conversația deschisă: antet, mesaje, câmpul de scris fixat sub ele */
+.msg-chat-header{position:sticky!important;top:0;z-index:20!important;display:flex;align-items:center;gap:12px;margin:0;padding:10px 14px!important;border:1px solid var(--muchie)!important;border-radius:var(--r);background:rgb(var(--k2) / .97)!important}
+.msg-back-btn,.msg-hd-btn{display:grid;place-items:center;flex:none;width:42px;height:42px;padding:0;border:0;border-radius:10px;background:none;color:var(--viu)!important;font-size:17px!important}
+:is(.msg-back-btn,.msg-hd-btn):hover{background:rgb(var(--n) / .11);color:#fff!important}
+.msg-chat-list{display:flex;flex-direction:column;min-height:calc(100vh - 260px)!important;padding:18px 4px 150px!important}
+.msg-day-sep{margin:14px 0;text-align:center;font:500 14px/1 var(--f-x);color:var(--sters)}.msg-day-sep span{padding:0;border:0;background:none}
+.msg-bubble-row{display:flex;margin:3px 0}
+.msg-bubble-row-me{justify-content:flex-end}
+.msg-bubble{max-width:min(72%,520px);margin:0;padding:10px 14px;border:0;border-radius:16px;font:500 16px/1.45 var(--f-x);overflow-wrap:anywhere;box-shadow:none}
+.msg-bubble-me{border-bottom-right-radius:5px;background:rgb(var(--a));color:#06152b}
+.msg-bubble-other{border-bottom-left-radius:5px;background:rgb(var(--n) / .13);color:#fff}
+.msg-bubble-time{font:500 13px/1 var(--f-x)!important;opacity:.75!important}
+.chat-ticket-mini{min-width:220px;padding:12px 14px;border:0;border-radius:11px;background:rgb(var(--k2));color:#fff}
+.chat-ticket-mini .t-head{display:flex;justify-content:space-between;gap:12px;font:600 14px/1.2 var(--f-t);color:var(--sters)}.chat-ticket-mini .t-event{margin:7px 0;font:600 17px/1.25 var(--f-t)}.chat-ticket-mini .t-odds{display:flex;justify-content:space-between;gap:12px;font:600 15px/1.2 var(--f-t);color:var(--g-hex)}
+.chat-img-msg{max-width:100%;border-radius:11px}
+@layer fort{
+  .msg-input-container-fb{left:var(--marg)!important;right:var(--marg)!important;bottom:84px!important;max-width:none!important;margin:0!important;padding:10px 12px!important;border:1px solid var(--muchie)!important;border-radius:var(--r)!important;background:rgb(var(--k2) / .98)!important;z-index:30!important}
+}
+@media (min-width:1000px){@layer fort{.msg-input-container-fb{left:calc(var(--sina) + var(--marg))!important;bottom:var(--marg)!important}}}
+@media (min-width:1200px){@layer fort{.msg-input-container-fb{right:calc(var(--lat) + 2 * var(--marg))!important}}}
+@media (min-width:1680px){@layer fort{.msg-input-container-fb{left:50%!important;right:auto!important;width:1240px!important;margin-left:calc((var(--sina) - var(--lat) - var(--marg)) / 2 - 620px)!important}}}
+.msg-emoji-bar{gap:6px!important;padding:0 0 8px!important}.msg-emoji-bar span{font-size:20px;cursor:pointer;transition:transform .16s var(--iese)}.msg-emoji-bar span:hover{transform:scale(1.22)}
+.msg-input-row{gap:8px!important}
+.msg-tool-btn,.msg-send-btn{display:grid;place-items:center;flex:none;width:44px;height:44px;padding:0;border:0;border-radius:12px;background:var(--ridicat);color:var(--viu);font-size:17px}
+.msg-tool-btn:hover{color:#fff;background:rgb(var(--n) / .14)}
+.msg-send-btn{background:var(--g-hex);color:#0b1838}.msg-send-btn:hover{background:#ffd94a}
+/* fundalul conversației din aplicație nu intră în versiunea web (în spate stă scena) */
+.fb-messenger-style::before{background-image:none}

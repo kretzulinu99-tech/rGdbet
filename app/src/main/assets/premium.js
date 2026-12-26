@@ -144,14 +144,14 @@ function premiumBuildPlansSection(tier) {
         <div class="premium-card-sub">
           ${tier === 'premium'
             ? 'Ai acces complet la toate funcțiile avansate rGdbet.'
-            : 'Deblochează analizele avansate, simulatorul DSS și multe altele.'}
+            : 'Deblochează Laboratorul, Simulatorul de meci și biletele nelimitate.'}
         </div>
         <div class="premium-features">
           <div class="premium-feature"><i class="fa-solid fa-check-circle"></i> Laborator Statistic (Dixon-Coles + Monte Carlo)</div>
           <div class="premium-feature"><i class="fa-solid fa-check-circle"></i> Simulator de Meci DSS Avansat</div>
           <div class="premium-feature"><i class="fa-solid fa-check-circle"></i> Analiză EV + Kelly Fraction</div>
-          <div class="premium-feature"><i class="fa-solid fa-check-circle"></i> Share bilete cu link public</div>
-          <div class="premium-feature"><i class="fa-solid fa-check-circle"></i> Statistici nelimitate</div>
+          <div class="premium-feature"><i class="fa-solid fa-check-circle"></i> Bilete nelimitate</div>
+          <div class="premium-feature"><i class="fa-solid fa-check-circle"></i> Bifă de abonat în Social</div>
         </div>
         ${tier === 'premium' ? `
           <div style="text-align:center;padding:8px 0;">
@@ -181,6 +181,7 @@ window.premiumBuildPlansSection = premiumBuildPlansSection;
 window.onPremiumStatusChanged = function(isPremium) {
   log("Premium status changed from Android:", isPremium);
   premiumApplyLocks();
+  if (typeof window.rgUpgradeRefresh === 'function') window.rgUpgradeRefresh();   // butonul și fereastra Premium arată starea nouă
 
   // Re-build profil dacă e necesar
   if (typeof buildProfilePage === 'function') {

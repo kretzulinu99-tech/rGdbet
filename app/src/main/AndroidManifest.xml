@@ -30,6 +30,13 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <!-- butonul „Deschide aplicația” de pe pagina de cont a site-ului (web/cont): doar pornește aplicația, nu primește date -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="rgdbet" android:host="deschide" />
+            </intent-filter>
         </activity>
 
         <!-- Vârsta (18+) și termenii, înainte de autentificare; documentele legale incluse în aplicație -->

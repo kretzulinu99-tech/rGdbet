@@ -118,11 +118,11 @@ function renderBadgesGrid() {
           ${!isUnlocked ? '<div class="badge-lock"><i class="fa-solid fa-lock"></i></div>' : ''}
         </div>
         <div class="badge-name">${badge.name}</div>
-        <div class="badge-instructions" style="font-family:'Manrope',sans-serif;font-size:10px;color:rgba(255,255,255,0.45);margin-bottom:8px;line-height:1.3;min-height:26px;">
+        <div class="badge-instructions" style="font-family:var(--f-t);font-size:13px;color:rgb(var(--n) / .7);margin-bottom:8px;line-height:1.3;min-height:26px">
           ${badge.desc}
         </div>
         <div class="badge-progress-container">
-          <div class="badge-progress-bar" style="width:${progressPct}%;background:${badge.color};"></div>
+          <div class="badge-progress-bar" style="width:${progressPct}%;background:${badge.color}"></div>
         </div>
         <div class="badge-progress-text">${Math.floor(Math.min(currentProgress, badge.goal))} / ${badge.goal}</div>
       </div>

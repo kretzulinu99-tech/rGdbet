@@ -127,7 +127,7 @@
     var cost = performance.now() - t0; avg = avg * .95 + cost * .05; frames++;
     if (frames % 90 === 0 && avg > 5 && P.length > 14) { P.length = Math.round(P.length * .7); }   // auto-degradare dacă un cadru e scump
   }
-  function shouldRun() { return cur !== 'none' && !document.hidden && document.body.classList.contains('page-profile-active'); }
+  function shouldRun() { return false && cur !== 'none' && !document.hidden && document.body.classList.contains('page-profile-active'); }
   function sync() {
     var on = shouldRun();
     if (layer) layer.style.display = (cur !== 'none' && document.body.classList.contains('page-profile-active')) ? '' : 'none';
@@ -137,7 +137,8 @@
   }
 
   function ensureLayer() {
-    if (layer) return;
+    if (!layer) { layer = document.createElement('div'); cv = document.createElement('canvas'); ctx = cv.getContext('2d'); }
+    return;
     layer = document.createElement('div'); layer.id = 'pfs-layer'; layer.setAttribute('aria-hidden', 'true');
     cv = document.createElement('canvas'); layer.appendChild(cv); ctx = cv.getContext('2d');
     document.body.insertBefore(layer, document.body.firstChild);

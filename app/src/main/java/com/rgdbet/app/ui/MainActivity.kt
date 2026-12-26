@@ -310,17 +310,22 @@ class MainActivity : AppCompatActivity() {
             // Valori escape-uite JSON/JS, ca un nume cu ghilimele să nu spargă scriptul (injecție JS)
             val jsUser = JSONObject.quote(username)
             val jsEmail = JSONObject.quote(email)
-            val jsUserKey = JSONObject.quote(username.lowercase())
 
             val js = """
                 (function() {
-                    const existingUser = JSON.parse(localStorage.getItem('rgb_user') || '{}');
-                    const persistentKey = 'rgd_persistent_avatar_' + $jsUser.toLowerCase();
-                    const globalKey = 'rgb_global_persistent_avatar';
-                    const savedAvatar = localStorage.getItem(persistentKey) || localStorage.getItem(globalKey);
+                    const read = function (k) { try { return JSON.parse(localStorage.getItem(k) || '{}') || {}; } catch (e) { return {}; } };
+                    // numele revendicat în cloud (poate fi altul decât cel din Google; vezi identity.js → adopt)
+                    const cloud = read('rgd_cloud_name');
+                    const name = cloud.display && cloud.email === $jsEmail.toLowerCase() ? cloud.display : $jsUser;
+                    const key = name.toLowerCase();
+                    const users = read('rgb_users_db');
+                    const last = read('rgb_user');
+                    // profilul contului rămâne întreg (bio, avatar…): altfel lipsa lui s-ar sincroniza ca o ștergere
+                    const existingUser = String(last.username || '').toLowerCase() === key ? last : (users[key] || {});
+                    const savedAvatar = localStorage.getItem('rgd_persistent_avatar_' + key);
 
-                    const user = {
-                        username: $jsUser,
+                    const user = Object.assign({}, existingUser, {
+                        username: name,
                         email: $jsEmail,
                         passwordHash: "firebase_auth",
                         provider: ${JSONObject.quote(if (authManager.isGoogleOnlyUser()) "google.com" else "password")},
@@ -328,16 +333,15 @@ class MainActivity : AppCompatActivity() {
                         avatar: existingUser.avatar && existingUser.avatar !== '👤' ? existingUser.avatar : (savedAvatar || "👤"),
                         theme: existingUser.theme || "neon",
                         language: existingUser.language || "ro"
-                    };
+                    });
                     
                     // Salvăm în toate locațiile posibile folosite de scripturile web
-                    const users = JSON.parse(localStorage.getItem('rgb_users_db') || '{}');
-                    users[$jsUserKey] = user;
+                    users[key] = user;
                     localStorage.setItem('rgb_users_db', JSON.stringify(users));
                     localStorage.setItem('rgd_users', JSON.stringify(users));
                     
                     const session = {
-                        username: $jsUser,
+                        username: name,
                         email: $jsEmail,
                         loginAt: new Date().toISOString()
                     };
@@ -365,7 +369,7 @@ class MainActivity : AppCompatActivity() {
                     const topBtn = document.getElementById('topUserBtn');
                     if (topBtn) topBtn.style.display = 'flex';
                     const nameEl = document.getElementById('topUsername');
-                    if (nameEl) nameEl.textContent = $jsUser.toUpperCase().substring(0, 12);
+                    if (nameEl) nameEl.textContent = name.toUpperCase().substring(0, 12);
 
                     const topAv = document.getElementById('topAvatar');
                     if (topAv) topAv.innerHTML = typeof renderAvatarContent === 'function' ? renderAvatarContent(user.avatar) : "👤";
@@ -399,10 +403,12 @@ class MainActivity : AppCompatActivity() {
             // doar când pagina e încărcată (altfel scriptul s-ar pierde la navigare și parola ar fi consumată degeaba)
             val pw = if (pageLoaded) authManager.takeHandoffPassword() else null
             val g = if (pageLoaded) authManager.takeHandoffGoogle() else null
+            // numele din sesiunea paginii (poate fi cel din cloud), nu cel din contul Google
+            val who = "((window.getCurrentUser && getCurrentUser() || {}).username || $jsUser)"
             val call = when {
                 g != null && (g.first != null || g.second != null) ->
-                    "window.rgIdentityLoginGoogle($jsUser, ${JSONObject.quote(g.first ?: "")}, ${JSONObject.quote(g.second ?: "")})"
-                pw != null -> "window.rgIdentityLogin($jsUser, ${JSONObject.quote(pw)})"
+                    "window.rgIdentityLoginGoogle($who, ${JSONObject.quote(g.first ?: "")}, ${JSONObject.quote(g.second ?: "")})"
+                pw != null -> "window.rgIdentityLogin($who, ${JSONObject.quote(pw)})"
                 else -> null
             }
             if (call != null) {
@@ -485,6 +491,8 @@ class MainActivity : AppCompatActivity() {
             return JSONObject()
                 .put("state", am.verificationState())
                 .put("email", email)
+                .put("pending", am.pendingEmail().orEmpty())
+                .put("password", am.hasPassword())
                 .put("cooldown", (am.verificationCooldownMs() + 999) / 1000)
                 .put("note", note).put("ok", ok).toString()
         }
@@ -514,6 +522,19 @@ class MainActivity : AppCompatActivity() {
             return JSONObject().put("pending", true).toString()
         }
 
+        /** Sesiunea cloud din pagină s-a pierdut la un cont Google: conectarea se reia fără deconectare, iar tokenul se predă paginii. */
+        @JavascriptInterface
+        fun reconnectGoogle() {
+            val act = mContext as? MainActivity ?: return
+            act.lifecycleScope.launch {
+                val am = (act.application as RgdbetApplication).authManager
+                when (val r = am.signInWithProvider(act, "google.com")) {
+                    is com.rgdbet.app.auth.AuthResult.Success -> act.syncUserToWebView(pageLoaded = true)
+                    is com.rgdbet.app.auth.AuthResult.Error -> Toast.makeText(act, r.message, Toast.LENGTH_LONG).show()
+                }
+            }
+        }
+
         /** Starea verificării contului (sincron, din sesiunea Firebase curentă). */
         @JavascriptInterface
         fun getAccountStatus(): String = accountJson()
@@ -524,10 +545,24 @@ class MainActivity : AppCompatActivity() {
             val act = mContext as? MainActivity ?: return
             val am = (mContext.applicationContext as RgdbetApplication).authManager
             act.lifecycleScope.launch {
+                val before = am.currentEmail()
                 val r = am.reloadUser()
-                if (r is com.rgdbet.app.auth.AuthResult.Error) pushAccount(r.message, false)
-                else pushAccount(if (am.verificationState() == "verified") "Contul tău este verificat ✓" else "Adresa încă nu este confirmată. Apasă linkul din email.", am.verificationState() == "verified")
+                when {
+                    r is com.rgdbet.app.auth.AuthResult.Error && r.signedOut -> { act.startActivity(LoginActivity.again(act, r.message, r.email)); act.finish() }
+                    r is com.rgdbet.app.auth.AuthResult.Error -> pushAccount(r.message, false)
+                    else -> {
+                        if (before != am.currentEmail()) act.syncUserToWebView(pageLoaded = true)     // am intrat singuri cu adresa nouă: și sesiunea din pagină
+                        pushAccount("", true)                                                         // explicația o pune pagina (account-verify.js)
+                    }
+                }
             }
+        }
+
+        /** Ecranul nativ de confirmare, peste aplicație: acolo se schimbă și adresa scrisă greșit. */
+        @JavascriptInterface
+        fun openVerifyScreen() {
+            val act = mContext as? MainActivity ?: return
+            act.runOnUiThread { act.startActivity(Intent(act, VerifyEmailActivity::class.java).putExtra(VerifyEmailActivity.EXTRA_FROM_APP, true)) }
         }
 
         /** Trimite emailul de verificare (respectă pauza impusă de Firebase). */
@@ -537,7 +572,7 @@ class MainActivity : AppCompatActivity() {
             val am = (mContext.applicationContext as RgdbetApplication).authManager
             act.lifecycleScope.launch {
                 when (val r = am.resendVerificationEmail()) {
-                    is com.rgdbet.app.auth.AuthResult.Success -> pushAccount("Email trimis la ${am.currentEmail().orEmpty()}. Verifică și Spam / Promoții.", true)
+                    is com.rgdbet.app.auth.AuthResult.Success -> pushAccount("Linkul a plecat. Caută și în Spam.", true)
                     is com.rgdbet.app.auth.AuthResult.Error -> pushAccount(r.message, false)
                 }
             }
@@ -679,6 +714,13 @@ class MainActivity : AppCompatActivity() {
         fun isPremiumUser(): Boolean {
             val act = mContext as? MainActivity ?: return false
             return act.premiumNow || act.isDebuggableBuild
+        }
+
+        /** Deblocat doar fiindcă e build de debug, fără abonament: fereastra Premium scrie „Mod test”, nu „Premium este activ”. */
+        @JavascriptInterface
+        fun isTestUnlock(): Boolean {
+            val act = mContext as? MainActivity ?: return false
+            return act.isDebuggableBuild && !act.premiumNow
         }
 
         /** Notificările sistemului: pe Android 13+ cer permisiunea POST_NOTIFICATIONS. */

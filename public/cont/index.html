@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<!-- Pagina pe care se deschid linkurile din emailurile contului. Sursa: web/cont; tools/build-web.mjs o pune în public/cont. Antetele de siguranță sunt în firebase.json. -->
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Contul tău rGdbet</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="strict-origin">
+<meta name="theme-color" content="#060b16">
+<link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/cont/cont.css">
+<script src="/app/utils.js" defer></script>
+<script src="/app/account-mail.js" defer></script>
+<script src="/app/i18n-d12.js" defer></script>
+<script src="/cont/cont.js" defer></script>
+</head>
+<body>
+<svg hidden><symbol id="plic" viewBox="0 0 512 512"><path d="M48 64Q28 65 14 78Q1 92 0 112Q1 136 19 150L237 314Q256 326 275 314L493 150Q511 136 512 112Q511 92 498 78Q484 65 464 64H48ZM0 176V384V176V384Q1 411 19 429Q37 447 64 448H448Q475 447 493 429Q511 411 512 384V176L294 339Q277 352 256 352Q235 352 218 339L0 176Z"/></symbol><symbol id="lacat" viewBox="0 0 448 512"><path d="M144 144V192V144V192H304V144Q303 110 281 87Q258 65 224 64Q190 65 167 87Q145 110 144 144ZM80 192V144V192V144Q82 83 122 42Q163 2 224 0Q285 2 326 42Q366 83 368 144V192H384Q411 193 429 211Q447 229 448 256V448Q447 475 429 493Q411 511 384 512H64Q37 511 19 493Q1 475 0 448V256Q1 229 19 211Q37 193 64 192H80Z"/></symbol><symbol id="bifa" viewBox="0 0 448 512"><path d="M439 105Q448 115 448 128Q448 141 439 151L183 407Q173 416 160 416Q147 416 137 407L9 279Q0 269 0 256Q0 243 9 233Q19 224 32 224Q45 224 55 233L160 339L393 105Q403 96 416 96Q429 96 439 105Z"/></symbol><symbol id="atentie" viewBox="0 0 512 512"><path d="M256 32Q279 33 291 52L507 420Q517 440 507 460Q495 479 472 480H40Q17 479 5 460Q-5 440 5 420L222 52Q234 33 256 32ZM256 160Q234 162 232 184V296Q234 318 256 320Q278 318 280 296V184Q278 162 256 160ZM288 384Q288 370 279 361Q270 352 256 352Q242 352 233 361Q224 370 224 384Q224 398 233 407Q242 416 256 416Q270 416 279 407Q288 398 288 384Z"/></symbol><symbol id="clepsidra" viewBox="0 0 384 512"><path d="M32 0Q18 0 9 9Q0 18 0 32Q0 46 9 55Q18 64 32 64V75Q33 141 79 188L147 256L79 324Q33 371 32 437V448Q18 448 9 457Q0 466 0 480Q0 494 9 503Q18 512 32 512H64H352Q366 512 375 503Q384 494 384 480Q384 466 375 457Q366 448 352 448V437Q351 371 305 324L237 256L305 188Q351 141 352 75V64Q366 64 375 55Q384 46 384 32Q384 18 375 9Q366 0 352 0H320ZM96 75V64V75V64H288V75Q288 104 272 128H112Q96 104 96 75ZM112 384Q117 376 124 369L192 301L260 369Q267 376 272 384H112Z"/></symbol></svg>
+<a class="logo" href="/" aria-label="rGdbet" translate="no"><svg viewBox="0 0 28 22" aria-hidden="true"><path fill="#ffcc00" d="M3 18 1 6l7 5 6-10 6 10 7-5-2 12z"/><path fill="#e0a800" d="M3 19.5h22V22H3z"/></svg><b><span>rGd</span>bet</b></a>
+
+<main class="card" id="card">
+ <span class="semn" aria-hidden="true"><svg><use id="semn" href="#plic"/></svg></span>
+ <h1 id="titlu" tabindex="-1">Un moment…</h1>
+ <p id="text">Verificăm linkul din email.</p>
+ <p id="adresa" translate="no" hidden></p>
+ <p id="stare" role="status" hidden></p>
+ <form id="f" novalidate hidden>
+  <div id="r-email" hidden>
+   <label for="email" data-t>Adresa contului</label>
+   <input id="email" name="email" type="email" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="adresa@email.com">
+  </div>
+  <div id="r-parola" hidden>
+   <label for="parola" data-t>Parola nouă</label>
+   <span class="cu-ochi"><input id="parola" name="parola" type="password" autocomplete="new-password" maxlength="128" aria-describedby="regula"><button type="button" id="ochi" data-t>Arată</button></span>
+   <small id="regula" data-t>Cel puțin 6 caractere.</small>
+  </div>
+  <p id="eroare" role="alert" hidden></p>
+  <button type="submit" id="da" class="btn">Trimite linkul</button>
+ </form>
+ <nav id="mai-departe" hidden>
+  <a class="btn" id="in-app" href="intent://deschide#Intent;scheme=rgdbet;package=com.rgdbet.app;S.browser_fallback_url=https%3A%2F%2Frgdbet-rgd1495.web.app%2Fapp%2F;end" hidden data-t>Deschide aplicația</a>
+  <a class="btn" id="in-web" href="/app/" data-t>Deschide versiunea web</a>
+ </nav>
+ <noscript><p>Pagina are nevoie de JavaScript ca să verifice linkul. Pornește-l și reîncarcă pagina.</p></noscript>
+</main>
+
+<p class="jos"><a href="/ajutor.html#cont" data-t>Ajutor</a></p>
+</body>
+</html>

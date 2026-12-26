@@ -1,0 +1,89 @@
+/* profil.css — cine ești, cifrele tale, stadionul tău (lumină, vreme, tricou), realizările și setările */
+@layer fort{body[data-page=profile] #page-profile:has(.prof-hero-modern){display:grid!important}}
+#page-profile:has(.prof-hero-modern){grid-template-columns:minmax(0,1fr);gap:var(--gol)}
+#page-profile>*{margin:0}
+#page-profile>.pfs-card,.prof-section-card:has(#theme-section-toggle),#page-profile .xp-container,#page-profile .pf2-hud{display:none}
+#page-profile>.side-panel-close-btn{order:0}#page-profile>.prof-hero-modern{order:1}#page-profile>.prof-stats-grid{order:2}#stadionul-tau{order:3}#page-profile>.pf2-card{order:4}#page-profile>.pf2-tiles{order:5}#page-profile>.pf2-set,#page-profile>.prof-section-card{order:6}
+.prof-hero-modern{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,300px);align-items:center;gap:20px;padding:20px 22px;border:1px solid var(--muchie);border-radius:var(--r);background:var(--sticla);box-shadow:var(--umbra);text-align:left}
+.prof-hero-modern::before,.prof-hero-modern::after{content:none}
+.prof-avatar-wrap{position:relative;width:104px;height:104px;margin:0}
+.prof-avatar-wrap :is(.pf2-halo,.pf2-ring,.pf2-lvl){display:none}
+.prof-avatar-modern{position:static;display:grid;place-items:center;width:104px;height:104px;margin:0;overflow:hidden;border:3px solid rgb(var(--a));border-radius:50%;background:rgb(var(--n) / .08);font-size:50px;box-shadow:none;transform:none;cursor:pointer}
+.prof-avatar-modern img{width:100%;height:100%;object-fit:cover}
+.prof-avatar-wrap>div:nth-last-child(1):not(.prof-avatar-modern),.prof-avatar-wrap>[onclick]:not(.prof-avatar-modern){width:36px!important;height:36px!important;right:-3px!important;bottom:-1px!important;border:3px solid var(--k2-hex)!important;background:#e9f1ff!important;color:#0b1838!important}
+.prof-name-container{display:contents;margin:0;padding:0;text-align:left}
+.prof-nume{min-width:0}
+.prof-display-name{overflow:hidden;text-overflow:ellipsis;font:700 34px/1.1 var(--f-t);color:#fff;text-align:left}
+.prof-user-tag{display:block;margin:4px 0 0;padding:0;border:0;background:none;font:500 15px/1.3 var(--f-x);color:var(--sters)}
+.prof-nume>div:last-of-type{margin:2px 0 0!important;font:500 15px/1.3 var(--f-x)!important;color:var(--sters)!important;opacity:1!important}
+.rgb-bio{width:auto;max-width:none;margin:0}
+.rgb-bio-card{position:relative;margin:0;padding:14px 46px 14px 16px;border:1px solid rgb(var(--n) / .12);border-radius:12px;background:rgb(var(--n) / .05);font:500 15px/1.5 var(--f-x);font-style:normal;color:#fff;text-align:left}
+.rgb-bio-card .lbl{display:block;margin:0 0 3px;font:500 14px/1.2 var(--f-x);font-style:normal;color:var(--sters)}
+.rgb-bio-edit{position:absolute;right:8px;top:8px;display:grid;place-items:center;width:34px;height:34px;border:0;border-radius:9px;background:none;color:var(--viu)}
+.rgb-bio-edit:hover{background:rgb(var(--n) / .13);color:#fff}
+@layer fort{#page-profile .prof-stats-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:0!important;margin:0!important;padding:0!important}}
+#page-profile .prof-stats-grid{overflow:hidden;border:1px solid var(--muchie);border-radius:var(--r);background:var(--sticla);box-shadow:var(--umbra)}
+.prof-stat-card{position:relative;display:flex;flex-direction:column;align-items:flex-start;margin:0;padding:15px 20px 14px;overflow:hidden;border:0;border-left:1px solid var(--muchie);border-radius:0;background:none;box-shadow:none;text-align:left;transform:none}
+.prof-stat-card:first-child{border-left:0}
+.prof-stat-card::before,.prof-stat-card::after,.prof-stat-card .pf2-si{content:none;display:none}
+.prof-stat-val{font:700 30px/1 var(--f-t)!important;font-variant-numeric:tabular-nums;color:#fff!important}
+.prof-stat-val.pos{color:var(--w-hex)!important}.prof-stat-val.neg{color:var(--l-hex)!important}
+.prof-stat-lbl{margin:7px 0 0!important;font:500 14px/1.25 var(--f-x)!important;color:var(--sters)!important;opacity:1!important}
+
+/* stadionul tău */
+#stadionul-tau{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 28px}
+#stadionul-tau>.sec-title{grid-column:1/-1;margin:0}
+#stadionul-tau fieldset{min-width:0;margin:0;padding:0;border:0}
+#stadionul-tau legend,.st-eti{margin:0 0 9px;padding:0;font:500 14px/1.2 var(--f-x);color:var(--sters)}
+.optiuni{display:flex;flex-wrap:wrap;gap:8px}
+.opt{display:inline-flex;align-items:center;gap:9px;min-height:42px;padding:0 14px 0 10px;border:1px solid var(--muchie);border-radius:var(--r2);background:var(--ridicat);color:var(--viu);font:600 16px/1 var(--f-t);transition:border-color .16s,background-color .16s,transform .16s var(--iese)}
+.opt:hover{border-color:rgb(var(--n) / .42);color:#fff}.opt:active{transform:scale(.96)}
+.opt[aria-pressed=true]{border-color:rgb(var(--a));background:rgb(var(--a) / .16);color:#fff}
+.opt i.culoare{width:20px;height:20px;border-radius:6px;background:var(--c);box-shadow:inset 0 0 0 1px rgb(255 255 255 / .22)}
+.opt>i:not(.culoare){width:20px;text-align:center;font-size:15px;color:var(--sters)}.opt[aria-pressed=true]>i:not(.culoare){color:rgb(var(--a))}
+.optiuni:has(.doar){gap:6px}.opt.doar{padding:0;width:38px;justify-content:center}.opt.doar i.culoare{width:24px;height:24px;border-radius:7px}
+.numar{display:flex;align-items:center;gap:8px}
+.numar input{width:84px;height:42px;text-align:center;font:700 22px/1 var(--f-t)}
+.numar .opt{width:42px;padding:0;justify-content:center;font-size:20px}
+
+/* realizări, activitate, scurtături */
+#page-profile .pf2-card{position:relative;margin:0;padding:18px 20px 20px;border:1px solid var(--muchie);border-radius:var(--r);background:var(--sticla);box-shadow:var(--umbra)}
+#page-profile .pf2-card::before,#page-profile .pf2-card::after{content:none}
+.pf2-h{display:flex;align-items:center;justify-content:space-between;margin:0 0 14px;font:600 18px/1.2 var(--f-t);color:var(--viu)}
+.pf2-h a{font:500 14px/1.2 var(--f-x);color:var(--sters);text-decoration:underline;text-underline-offset:3px;cursor:pointer}.pf2-h a:hover{color:#fff}
+.pf2-days{display:flex;align-items:center;gap:16px}
+.pf2-flame{display:grid;place-content:center;justify-items:center;width:58px;height:58px;border:0;border-radius:14px;background:rgb(var(--g) / .14);color:var(--g-hex)}.pf2-flame b{font:700 22px/1 var(--f-t);color:#fff}
+.pf2-dtx{flex:1;min-width:0}.pf2-dtx .l1{font:600 18px/1.2 var(--f-t);color:#fff}.pf2-dtx .l2{font:500 14px/1.4 var(--f-x);color:var(--sters)}
+.pf2-pips{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:9px}.pf2-pips i{height:8px;border-radius:4px;background:rgb(var(--n) / .14)}.pf2-pips i.on{background:var(--g-hex)}
+.pf2-showcase{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:9px}
+.pf2-bd{position:relative;display:grid;place-items:center;aspect-ratio:1;height:auto;border:1px solid rgb(var(--n) / .16);border-radius:13px;background:linear-gradient(160deg,rgb(var(--n) / .16),rgb(var(--n) / .04));font-size:30px;box-shadow:none;transition:transform .2s var(--iese),border-color .2s;cursor:pointer}
+.pf2-bd::before,.pf2-bd::after{content:none}
+.pf2-bd:hover{transform:translate3d(0,-4px,0) scale(1.05);border-color:rgb(var(--g) / .7)}
+.pf2-bd.lk{filter:grayscale(1);opacity:.42}
+.pf2-next{margin:16px 0 0;padding:14px 16px;border:0;border-radius:12px;background:rgb(var(--n) / .05)}
+.pf2-next .nt{display:flex;align-items:center;gap:12px}.pf2-next .ic{font-size:26px}.pf2-next .nm{font:600 17px/1.2 var(--f-t);color:#fff}.pf2-next .ds{font:500 14px/1.4 var(--f-x);color:var(--sters)}
+.pf2-next .bar{height:8px;margin:11px 0 7px;overflow:hidden;border-radius:4px;background:rgb(var(--n) / .14)}.pf2-next .bar i{display:block;height:100%;border-radius:4px;background:var(--g-hex)}
+.pf2-next .pc{display:flex;justify-content:space-between;font:500 14px/1.2 var(--f-x);color:var(--sters)}
+#page-profile .pf2-tiles{display:none}
+
+/* setările: rânduri simple, două coloane */
+.pf2-set,.prof-section-card{position:relative;padding:18px 20px 20px;overflow:hidden;border:1px solid var(--muchie);border-radius:var(--r);background:var(--sticla);box-shadow:var(--umbra)}
+.pf2-set::before,.pf2-set::after{content:none}
+.pf2-set :is(.pf2-bg,.pf2-cn,.pf2-scan,.pf2-glint,.hex,.chip){display:none}
+.pf2-set-h{display:flex;margin:0 0 6px;padding:0;border:0;background:none}.pf2-set-h .tt{position:static;display:block;transform:none;text-align:left}.pf2-set-h .sub{display:none}.pf2-set-h .ttl{font:600 18px/1.2 var(--f-t);color:var(--viu);text-shadow:none}
+.pf2-body{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px;padding:0}
+.pf2-sec{grid-column:1/-1;display:block;margin:10px 0 0;text-indent:0;opacity:1;animation:none;padding:0;font:500 14px/1.2 var(--f-x);color:var(--sters)}.pf2-sec i{display:none}
+.prof-row{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;margin:0!important;padding:8px 14px;overflow:hidden;border:1px solid rgb(var(--n) / .1);border-radius:12px;background:rgb(var(--n) / .045);color:#fff;font:600 17px/1.25 var(--f-t);cursor:pointer;transform:none;box-shadow:none;transition:background-color .16s,border-color .16s}
+.prof-row:hover{border-color:rgb(var(--n) / .3);background:rgb(var(--n) / .09)}
+.prof-row::before,.prof-row::after{content:none}
+.prof-row>div:first-child{min-width:0}.prof-row>div>i{flex:none;display:grid;place-items:center;width:34px;height:34px;border:0!important;border-radius:9px;background:rgb(var(--n) / .1)!important;color:var(--rc,var(--viu))!important;font-size:15px;box-shadow:none!important}
+.prof-row span{font:inherit;color:var(--rc,inherit)!important}.prof-row small{font:500 14px/1.35 var(--f-x);color:var(--sters)}
+.prof-row>i{font-size:12px;color:var(--rc,var(--sters))!important}
+/* culoarea rândului roșu trece printr-o variabilă: o regulă [style] cu descendenți ar face browserul să reverifice toate textele la fiecare cadru de animație */
+.prof-row[style*="--l"]{--rc:#ffc9d1;border-color:rgb(var(--l) / .35)!important}
+.pf2-sw{flex:none;position:relative;width:42px;height:24px;margin:0;border:0;border-radius:12px;background:rgb(var(--a));box-shadow:none;transition:background-color .2s}.pf2-toggle.off .pf2-sw{background:rgb(var(--n) / .2)}.pf2-sw i{position:absolute;left:21px;right:auto;top:3px;transform:none;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:none;transition:left .2s var(--iese)}.pf2-toggle.off .pf2-sw i{left:3px}
+.pf2-srow{animation:none}.pf2-glint{display:none}
+@media (max-width:900px){.prof-hero-modern{grid-template-columns:auto minmax(0,1fr)}.rgb-bio{grid-column:1/-1}#stadionul-tau{grid-template-columns:1fr}.pf2-showcase{grid-template-columns:repeat(4,1fr)}}
+@media (max-width:640px){.pf2-body{grid-template-columns:1fr}.prof-avatar-wrap,.prof-avatar-modern{width:84px;height:84px}.prof-display-name{font-size:27px}.prof-hero-modern{gap:16px;padding:16px}.prof-stat-card{padding:14px}.prof-stat-val{font-size:25px!important}}
+.prof-nivel{display:none}
+@media (max-width:999.98px){.prof-nivel:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:10px}.prof-nivel .pn-xp{font:500 14px/1.3 var(--f-x);color:var(--viu)}}

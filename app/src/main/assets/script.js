@@ -105,7 +105,7 @@ function scheduleRender() {
 
       function setManualCurrency(curr) {
         if (curr === 'auto') {
-          localStorage.removeItem('rgb_manual_currency');
+          localStorage.setItem('rgb_manual_currency', '');   // gol, nu șters: așa ajunge și pe celelalte dispozitive
         } else {
           localStorage.setItem('rgb_manual_currency', curr);
         }
@@ -331,7 +331,7 @@ function scheduleRender() {
           else icon.className = 'fa-solid fa-moon';
         }
 
-        const today = new Date().toISOString().split('T')[0];
+        const today = rgZiuaLocala();
 
         const dateInput = document.getElementById('ticket-date');
         if (dateInput) {
@@ -488,8 +488,8 @@ function scheduleRender() {
           let groupHtml = `<div class="event-group">
             <div class="event-group-header">
               <div style="display:flex; justify-content:space-between; align-items:center;">
-                <span>${eventTime ? `<span style="color:var(--nb); margin-right:6px;">${eventTime}</span>` : ''}<b style="opacity:.6;margin-right:4px;">#${gi + 1}</b>⚽ ${matchName}</span>
-                ${leagueName ? `<span style="font-size:8px; opacity:0.6; text-transform:uppercase;">${leagueName}</span>` : ''}
+                <span>${eventTime ? `<span style="color:var(--nb); margin-right:6px;">${eventTime}</span>` : ''}<b style="opacity:.6;margin-right:4px;">#${gi + 1}</b>⚽ ${rgEsc(matchName)}</span>
+                ${leagueName ? `<span style="font-size:8px; opacity:0.6; text-transform:uppercase;">${rgEsc(leagueName)}</span>` : ''}
               </div>
             </div>`;
 
@@ -497,7 +497,7 @@ function scheduleRender() {
             totalOdds *= ev.odds;
             groupHtml += `
               <div class="event-item bb-item">
-                <span class="event-item-name">🔸 ${ev.market}</span>
+                <span class="event-item-name">🔸 ${rgEsc(ev.market)}</span>
                 <span class="event-item-odds">@${ev.odds.toFixed(2)}</span>
                 <button class="event-del" onclick="removeEvent(${ev.originalIndex})"><i class="fa-solid fa-trash"></i></button>
               </div>
@@ -589,7 +589,7 @@ function scheduleRender() {
           else if (b.status === 'loss') netProfit -= b.stake;
           else if (b.status === 'cashout') netProfit += (b.cashoutAmount - b.stake);
         });
-        let displayedProfit = netProfit - profitOffset;
+        let displayedProfit = netProfit - rgRetragere(p, getCurrentBets()).suma;
         return initialBudget + displayedProfit;
       }
 
@@ -633,7 +633,7 @@ function scheduleRender() {
         }
         const amount = bank > 0 ? Math.round(bank * (k.reco / 100) * 100) / 100 : 0;
         txtSpan.innerHTML = `Cota totală <b>${totalOdds.toFixed(2)}</b> · Kelly complet <b>${k.full.toFixed(1)}%</b><br>` +
-          `Recomandat (½ Kelly): <strong id="kellyRecoPct">${k.reco.toFixed(1)}%</strong> din bancă <span style="opacity:.75;font-weight:600;">(~${amount.toFixed(0)} RON)</span> ` +
+          `Recomandat (½ Kelly): <strong id="kellyRecoPct">${k.reco.toFixed(1)}%</strong> din bancă <span style="opacity:.75;font-weight:600;">(~${amount.toFixed(0)} ${getCurrency()})</span> ` +
           `<button type="button" class="kelly-apply" onclick="kellyApplyStake(${amount})">FOLOSEȘTE</button>`;
       }
 
@@ -743,9 +743,11 @@ function scheduleRender() {
         /* ─── FREEMIUM LIMIT CHECK (v15.0) ─── */
         if (typeof isPremium === 'function' && !isPremium()) {
           const now = new Date();
-          const currentMonth = now.toISOString().slice(0, 7); // "YYYY-MM"
-          const monthlyBets = bets.filter(b => b.date && b.date.startsWith(currentMonth));
-          const usedThisMonth = monthlyBets.length + deletedInMonth(currentMonth);   // biletele șterse contează în continuare
+          const currentMonth = rgZiuaLocala(now).slice(0, 7); // "YYYY-MM"
+          const monthlyBets = bets.filter(b => rgLunaAdaugarii(b) === currentMonth);
+          const usedLocal = monthlyBets.length + deletedInMonth(currentMonth);   // biletele șterse contează în continuare
+          /* contorul verificat de server (toate dispozitivele contului); limita reală o impun regulile Firestore */
+          const usedThisMonth = Math.max(usedLocal, typeof window.rgServerTicketsUsed === 'function' ? window.rgServerTicketsUsed() : 0);
 
           if (usedThisMonth >= 20) {
             if (typeof showMsgToast === 'function') {
@@ -777,7 +779,7 @@ function scheduleRender() {
           confidence: currentConfidence,
           stake: stake,
           odds: totalOdds,
-          date: dateVal || new Date().toISOString().split('T')[0],
+          date: dateVal || rgZiuaLocala(),
           events: [...ticketEvents],
           status: 'pending',
           photo: base64Photo,
@@ -802,7 +804,7 @@ function scheduleRender() {
         document.getElementById('event-league').value = '';
         document.getElementById('stake').value = '';
         document.getElementById('ticket-photo').value = '';
-        document.getElementById('ticket-date').value = new Date().toISOString().split('T')[0];
+        document.getElementById('ticket-date').value = rgZiuaLocala();
 
         // Resetare câmpuri eveniment
         document.getElementById('event-name').value = '';
@@ -892,6 +894,8 @@ function scheduleRender() {
         if (amount !== null && !isNaN(parseFloat(amount)) && parseFloat(amount) > 0) {
           const bet = bets.find(b => b.id === id);
           if (bet) {
+            const max = bet.stake * bet.odds;
+            if (parseFloat(amount) > max + 0.005) { alert((currentLang === 'ro' ? 'Suma încasată nu poate depăși câștigul posibil: ' : 'Cashout cannot exceed the possible payout: ') + max.toFixed(2) + ' ' + getCurrency()); return; }
             syncTicketXP(bet, 'cashout');
             bet.status = 'cashout';
             bet.cashoutAmount = parseFloat(amount);
@@ -912,7 +916,7 @@ function scheduleRender() {
       }
       function deletedInMonth(ym) {
         const d = deletedBets();
-        return Object.keys(d).filter(id => d[id] === ym && !bets.some(b => String(b.id) === id)).length;
+        return Object.keys(d).filter(id => rgLunaAdaugarii({ id: id, date: d[id] }) === ym && !bets.some(b => String(b.id) === id)).length;
       }
       window.rgDeletedInMonth = deletedInMonth;
 
@@ -965,6 +969,8 @@ function scheduleRender() {
         let p = portfolios.find(x => x.id === currentPortfolioId);
         if(p) {
           p.offset = netProfit;
+          p.retrase = getCurrentBets().filter(b => b.status !== 'pending').map(b => b.id);
+          p.retraseLa = netProfit;
           p.budget = 0;
           localStorage.setItem('rgb_portfolios', JSON.stringify(portfolios));
         }
@@ -1001,6 +1007,7 @@ function scheduleRender() {
           return;
         }
 
+        if (startDateVal > endDateVal) { document.getElementById('calc-start').value = endDateVal; document.getElementById('calc-end').value = startDateVal; return calculatePeriodIncome(); }
         const start = new Date(startDateVal);
         const end = new Date(endDateVal);
         start.setHours(0, 0, 0, 0);
@@ -1027,13 +1034,13 @@ function scheduleRender() {
         resultBar.style.display = 'flex';
         if (periodProfit > 0) {
           resultVal.style.color = 'var(--ng)';
-          resultVal.textContent = '+' + periodProfit.toFixed(2) + ' RON';
+          resultVal.textContent = '+' + periodProfit.toFixed(2) + ' ' + getCurrency();
         } else if (periodProfit < 0) {
           resultVal.style.color = 'var(--danger)';
-          resultVal.textContent = periodProfit.toFixed(2) + ' RON';
+          resultVal.textContent = periodProfit.toFixed(2) + ' ' + getCurrency();
         } else {
           resultVal.style.color = 'var(--text)';
-          resultVal.textContent = '0.00 RON';
+          resultVal.textContent = '0.00 ' + getCurrency();
         }
       }
 
@@ -1106,7 +1113,7 @@ function scheduleRender() {
         if (!streakBar) return;
 
         const recentBets = getCurrentBets().filter(b => b.status === 'win' || b.status === 'loss' || b.status === 'cashout').slice(-5);
-        const wins = recentBets.filter(b => b.status === 'win' || b.status === 'cashout').length;
+        const wins = recentBets.filter(rgCastig).length;
         const percentage = recentBets.length > 0 ? (wins / recentBets.length) * 100 : 0;
 
         streakBar.innerHTML = `
@@ -1125,7 +1132,7 @@ function scheduleRender() {
       function handleDeposit(val) {
         let p = portfolios.find(x => x.id === currentPortfolioId);
         if(p) {
-          p.budget = parseFloat(val) || 0;
+          p.budget = Math.max(0, parseFloat(val) || 0);
           localStorage.setItem('rgb_portfolios', JSON.stringify(portfolios));
           renderStatsOnly();
           updateChart();
@@ -1306,12 +1313,12 @@ function scheduleRender() {
             totalStaked += b.stake;
           } else if(b.status === 'cashout') {
             netProfit += (b.cashoutAmount - b.stake);
-            wins++;
+            if (rgCastig(b)) wins++;
             settledCount++;
             totalStaked += b.stake;
           }
         });
-        let displayedProfit = netProfit - profitOffset;
+        let displayedProfit = netProfit - rgRetragere(p, getCurrentBets()).suma;
 
         const totalP = document.getElementById('total-p');
         if(totalP) {
@@ -1380,7 +1387,7 @@ function scheduleRender() {
         yieldEl.className = 'bh-cell-val ' + (yieldPct >= 0 ? 'pos' : 'neg');
 
         // Total Mizat
-        stakedEl.innerHTML = Math.round(totalStaked) + ' <span class="bh-unit">RON</span>';
+        stakedEl.innerHTML = Math.round(totalStaked) + ' <span class="bh-unit">' + getCurrency() + '</span>';
 
         // Max Drawdown — calculat din seria cronologica de solduri
         const settledBets = getCurrentBets()
@@ -1400,7 +1407,7 @@ function scheduleRender() {
           if (drawdown < maxDrawdown) maxDrawdown = drawdown;
         });
 
-        drawdownEl.innerHTML = Math.round(maxDrawdown) + ' <span class="bh-unit">RON</span>';
+        drawdownEl.innerHTML = Math.round(maxDrawdown) + ' <span class="bh-unit">' + getCurrency() + '</span>';
         drawdownEl.className = 'bh-cell-val ' + (maxDrawdown < 0 ? 'neg' : 'pos');
       }
 
@@ -1442,8 +1449,9 @@ function scheduleRender() {
                          : (b.cashoutAmount - b.stake);
 
         // Serie cumulativa de profit (start = 0)
-        let cum = 0;
-        const full = settled.map((b, i) => {
+        const rt = rgRetragere(portfolios.find(x => x.id === currentPortfolioId), settled);
+        let cum = rt.start;
+        const full = settled.filter(b => !rt.scoase.has(b.id)).map((b, i) => {
           const pnl = pnlOf(b);
           cum += pnl;
           return { pnl, cum, label: b.date ? new Date(b.date).toLocaleDateString(locale, { day: '2-digit', month: 'short' }) : '#' + (i + 1) };
@@ -1454,7 +1462,7 @@ function scheduleRender() {
         const n = chartRange === '10' ? 10 : chartRange === '30' ? 30 : full.length;
         const slice = full.slice(-n);
         const base = slice.length && full.length > slice.length ? full[full.length - slice.length - 1].cum : 0;
-        const rangeProfit = slice.length ? slice[slice.length - 1].cum - base : 0;
+        const rangeProfit = slice.length ? slice[slice.length - 1].cum - base : rt.start;
 
         const points = [{ pnl: 0, cum: base, label: 'START' }].concat(slice);
         const data = points.map(p => +p.cum.toFixed(2));
@@ -1797,24 +1805,24 @@ function scheduleRender() {
             let i = allSettled.length - 1;
             const lastStatus = allSettled[i].status;
 
-            if (lastStatus === 'win' || lastStatus === 'cashout') {
-              while (i >= 0 && (allSettled[i].status === 'win' || allSettled[i].status === 'cashout')) {
+            if (rgCastig(allSettled[i])) {
+              while (i >= 0 && rgCastig(allSettled[i])) {
                 winStreak++;
                 i--;
               }
-            } else if (lastStatus === 'loss') {
-              while (i >= 0 && allSettled[i].status === 'loss') {
+            } else if (rgPierdut(allSettled[i])) {
+              while (i >= 0 && rgPierdut(allSettled[i])) {
                 loseStreak++;
                 i--;
               }
             }
           }
 
-          let recentForm = allSettled.slice(-3);
+          let recentForm = allSettled.slice(-5);
           recentForm.forEach(b => {
-            if(b.status === 'win' || b.status === 'cashout') {
+            if(rgCastig(b)) {
               formCircles.innerHTML += `<span class="fs-badge fs-w">W</span>`;
-            } else if(b.status === 'loss') {
+            } else if(rgPierdut(b)) {
               formCircles.innerHTML += `<span class="fs-badge fs-l">L</span>`;
             }
           });
@@ -1834,7 +1842,7 @@ function scheduleRender() {
 
         // Utilizăm toate biletele pentru listă (conform cerinței de a vedea și cele anterioare)
         let filteredBets = bets.filter(b => {
-          const matchesFilter = (currentFilter === 'all') || (b.status === currentFilter);
+          const matchesFilter = (currentFilter === 'all') || (b.status === currentFilter) || (currentFilter === 'win' && rgCastig(b)) || (currentFilter === 'loss' && rgPierdut(b));
           const matchesSport = (currentSportFilter === 'all') || (b.sport === currentSportFilter);
           return matchesFilter && matchesSport;
         });
@@ -1925,7 +1933,7 @@ function scheduleRender() {
               eventsRealisticHtml += `
                 <div class="soc-event-row">
                   ${leagueName ? `<div style="font-size:9px; color:#888; text-transform:uppercase; font-weight:700; margin-bottom:2px; letter-spacing:0.5px;">${leagueName}</div>` : ''}
-                  <span class="soc-ev-match" style="color:#000;">${eventTime ? `<span style="color:#333; margin-right:6px; font-weight:800;">${eventTime}</span>` : ''}⚽ ${matchName}</span>
+                  <span class="soc-ev-match" style="color:#000;">${eventTime ? `<span style="color:#333; margin-right:6px; font-weight:800;">${eventTime}</span>` : ''}⚽ ${rgEsc(matchName)}</span>
                   ${matchEvents.map(ev => `
                     <div class="soc-ev-market-line">
                       <span class="soc-ev-market" style="color:#555;">${ev.market || (currentLang === 'ro' ? 'Pronostic' : 'Market')}</span>

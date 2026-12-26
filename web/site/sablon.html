@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<!-- Pagină generată din web/site/pagini/{{fisier}} de tools/build-web.mjs. Modificările se fac acolo, nu aici. -->
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+{{#ascuns}}<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+{{/ascuns}}{{^ascuns}}{{{clar}}}{{/ascuns}}<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>{{titlu}}</title>
+<meta name="description" content="{{descriere}}">
+{{#ascuns}}<meta name="robots" content="noindex">
+{{/ascuns}}{{^ascuns}}<link rel="canonical" href="{{adresa}}{{cale}}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="rGdbet">
+<meta property="og:locale" content="ro_RO">
+<meta property="og:url" content="{{adresa}}{{cale}}">
+<meta property="og:title" content="{{titlu}}">
+<meta property="og:description" content="{{descriere}}">
+<meta property="og:image" content="{{adresa}}/assets/og.jpg?v={{v}}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Minge de fotbal rGdbet pe gazonul unui stadion, seara, cu poarta și tribunele în fundal">
+<meta name="twitter:card" content="summary_large_image">
+{{/ascuns}}<meta name="theme-color" content="#060b16">
+<link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/assets/icon-180.png">
+<link rel="preload" href="/assets/titlu-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/raj-500.woff2" as="font" type="font/woff2" crossorigin>
+{{#scena}}<link rel="preload" href="/assets/cadru-d.avif" as="image" type="image/avif" media="(min-width:961px)">
+<link rel="preload" href="/assets/cadru-m.avif" as="image" type="image/avif" media="(max-width:960px)">
+{{/scena}}{{^scena}}<link rel="preload" href="/assets/holo-d.avif" as="image" type="image/avif" media="(min-width:981px)">
+<link rel="preload" href="/assets/holo-m.avif" as="image" type="image/avif" media="(max-width:980px)">
+{{/scena}}<link rel="stylesheet" href="/assets/site.css?v={{v}}">
+<script src="/assets/traducere.js?v={{v}}" defer></script>
+<script src="/assets/site.js?v={{v}}" defer></script>
+{{{js}}}{{{jsonld}}}</head>
+<body style="--h:{{lumina}}">
+<a class="sari" href="#continut">Sari la conținut</a>
+<header class="sus">
+ <a class="logo" href="/" aria-label="rGdbet, prima pagină" translate="no"><svg viewBox="0 0 28 22" aria-hidden="true"><path fill="#ffcc00" d="M3 18 1 6l7 5 6-10 6 10 7-5-2 12z"/><path fill="#e0a800" d="M3 19.5h22V22H3z"/></svg><b><span>rGd</span>bet</b></a>
+ <span class="varsta" title="Doar pentru persoane de peste 18 ani" translate="no">18+</span>
+ <button class="hamb" type="button" aria-controls="meniu" aria-expanded="false"><svg class="ic" aria-hidden="true"><use href="/assets/icoane.svg#meniu"/></svg><span>Meniu</span></button>
+ <nav id="meniu" aria-label="Meniu principal">
+  <a href="/verdict.html"><svg class="ic" aria-hidden="true"><use href="/assets/icoane.svg#bilet"/></svg>Verdict</a>
+  <a href="/dovada.html"><svg class="ic" aria-hidden="true"><use href="/assets/icoane.svg#dovada"/></svg>Dovada</a>
+  <a href="/tipuri-de-pariuri.html"><svg class="ic" aria-hidden="true"><use href="/assets/icoane.svg#straturi"/></svg>Tipuri de pariuri</a>
+  <a href="/cote-si-sanse.html"><svg class="ic" aria-hidden="true"><use href="/assets/icoane.svg#procent"/></svg>Cote</a>
+  <a href="/bani-si-miza.html"><svg class="ic" aria-hidden="true"><use href="/assets/icoane.svg#bani"/></svg>Bani</a>
+  <a href="/mentalitate.html"><svg class="ic" aria-hidden="true"><use href="/assets/icoane.svg#minte"/></svg>Mentalitate</a>
+  <a href="/capcane.html"><svg class="ic" aria-hidden="true"><use href="/assets/icoane.svg#atentie"/></svg>Capcane</a>
+  <a href="/cand-te-opresti.html"><svg class="ic" aria-hidden="true"><use href="/assets/icoane.svg#stop"/></svg>Când te oprești</a>
+  <a href="/app/" data-cont><svg class="ic" aria-hidden="true"><use href="/assets/icoane.svg#om"/></svg><span>Intră în cont</span></a>
+ </nav>
+ <a class="limba" href="{{traducere}}" data-prin="{{prin}}" rel="nofollow" title="Traduce pagina în altă limbă. Translate this page."><svg class="ic" aria-hidden="true"><use href="/assets/icoane.svg#glob"/></svg><b translate="no">RO</b></a>
+</header>
+
+<main id="continut">
+{{{corp}}}
+{{#continua}}<nav aria-label="Pagina următoare"><a class="continua" href="{{continua_cale}}"><span><span>Citește mai departe</span><b>{{continua}}</b></span><svg class="ic" aria-hidden="true"><use href="/assets/icoane.svg#sageata"/></svg></a></nav>
+{{/continua}}</main>
+
+<footer class="jos">
+ <div class="ajutor"><p>Pariurile ți-au scăpat de sub control sau îți faci griji pentru cineva? Sună gratuit, de luni până vineri, între 09:00 și 17:00.</p>
+  <p><a class="telefon" href="tel:0800800099"><svg class="ic" aria-hidden="true"><use href="/assets/icoane.svg#telefon"/></svg>0800 800 099</a></p>
+  <p>În restul timpului, psihologii răspund pe chat, zi și noapte: <a href="https://jocresponsabil.ro" target="_blank" rel="noopener">Joc Responsabil</a>.</p></div>
+ <div class="coloane">
+  <div><h2>Merită sau nu</h2><a href="/verdict.html">Verdictul tău</a><a href="/dovada.html">Dovada, pe meciuri reale</a><a href="/cand-te-opresti.html">Când te oprești</a><a href="/surse.html">Surse și metodă</a></div>
+  <div><h2>Cum funcționează</h2><a href="/tipuri-de-pariuri.html">Tipuri de pariuri</a><a href="/cote-si-sanse.html">Cote și șanse</a><a href="/bani-si-miza.html">Bani și miză</a><a href="/mentalitate.html">Mentalitate</a><a href="/capcane.html">Capcane</a><a href="/dictionar.html">Dicționar</a></div>
+  <div><h2>Aplicația <span class="marca" translate="no"><span>rGd</span>bet</span></h2><a href="/aplicatia.html">Ce face aplicația</a><a href="/app/">Aplicația web</a><a href="/premium.html">Premium</a><a href="/ajutor.html">Ajutor</a><a href="mailto:{{email}}">Scrie-ne</a></div>
+  <div><h2>Legal</h2><a href="/termeni.html">Termeni și condiții</a><a href="/privacy.html">Confidențialitate</a><a href="/data-deletion.html">Ștergerea datelor</a><a href="https://anpc.ro" target="_blank" rel="noopener">ANPC</a></div>
+ </div>
+ <div class="mic">
+  {{#firma_nume}}<p>{{firma_nume}}{{#firma_cui}}, CUI {{firma_cui}}{{/firma_cui}}{{#firma_regcom}}, {{firma_regcom}}{{/firma_regcom}}{{#firma_adresa}}, {{firma_adresa}}{{/firma_adresa}}</p>{{/firma_nume}}
+  <p><b>Interzis persoanelor sub 18 ani.</b> Jocurile de noroc pot crea dependență. rGdbet nu este casă de pariuri: nu primește mize, nu face depuneri și nu plătește câștiguri.</p>
+  <p>Informațiile sunt generale și educative. Nu sunt ponturi, sfaturi financiare sau diagnostic medical. Google Play este o marcă a Google LLC.</p>
+ </div>
+</footer>
+
+<nav class="bara" aria-label="Meniu rapid">
+ <a href="/"><span><svg class="ic" aria-hidden="true"><use href="/assets/icoane.svg#acasa"/></svg></span>Acasă</a>
+ <a href="/dovada.html"><span><svg class="ic" aria-hidden="true"><use href="/assets/icoane.svg#dovada"/></svg></span>Dovada</a>
+ <a class="tichet" href="/verdict.html"><span><svg class="ic" aria-hidden="true"><use href="/assets/icoane.svg#bilet"/></svg></span>Verdict</a>
+ <a href="/#ghiduri"><span><svg class="ic" aria-hidden="true"><use href="/assets/icoane.svg#ghiduri"/></svg></span>Ghiduri</a>
+ <a href="/cand-te-opresti.html"><span><svg class="ic" aria-hidden="true"><use href="/assets/icoane.svg#stop"/></svg></span>Stop</a>
+</nav>
+</body>
+</html>

@@ -1,0 +1,161 @@
+/* holo.css — fiecare container după rolul lui (js/holo.js pune data-holo): placă 3D, lumina lui, umbra luminii și desenul lui; apoi meniul.
+   Fundalurile și umbrele se desenează o singură dată; în mișcare sunt doar transform și opacitate. Calendarul nu are rol, deci rămâne cum e. */
+[data-holo]{--motiv:linear-gradient(transparent,transparent);--pod:initial;--loc:right -16px top -10px/136px 136px no-repeat;--semn:linear-gradient(transparent,transparent) 0 0/0 0 no-repeat}
+/* colțuri de ecran holografic */
+[data-holo]{--c1:linear-gradient(rgb(var(--alb) / .9),rgb(var(--alb) / .9))}
+[data-holo=setari],[data-holo=fereastra],[data-holo=intrare],[data-holo=formular]{--semn:var(--c1) 9px 9px/20px 2px no-repeat,var(--c1) 9px 9px/2px 20px no-repeat,var(--c1) right 9px top 9px/20px 2px no-repeat,var(--c1) right 9px top 9px/2px 20px no-repeat,var(--c1) left 9px bottom 9px/20px 2px no-repeat,var(--c1) left 9px bottom 9px/2px 20px no-repeat,var(--c1) right 9px bottom 9px/20px 2px no-repeat,var(--c1) right 9px bottom 9px/2px 20px no-repeat}
+
+/* ── placa 3D: grosime dedesubt, muchie colorată, lumina care cade sub ea și umbra ── */
+[data-holo]:is(.lum,#_){border-color:rgb(var(--alb) / .55) rgb(var(--alba) / .55) rgb(var(--alba) / .7);box-shadow:inset 0 1px 0 rgb(var(--alb) / .42),inset 0 0 30px rgb(var(--alba) / .14),0 5px 0 -1px rgb(var(--k) / .96),0 6px 0 -1px rgb(var(--alba) / .8),0 18px 26px -10px rgb(var(--alba) / .62),0 36px 52px -22px rgb(var(--alba) / .52),0 26px 44px -12px rgb(0 0 0 / .62)}
+[data-holo]:is(.lum,#_):not(.lum-calm):hover{border-color:rgb(var(--alb) / .85) rgb(var(--alba) / .85) rgb(var(--alba));box-shadow:inset 0 1px 0 rgb(var(--alb) / .6),inset 0 0 38px rgb(var(--alba) / .22),0 7px 0 -1px rgb(var(--k) / .96),0 8px 0 -1px rgb(var(--alba)),0 22px 32px -9px rgb(var(--alba) / .8),0 44px 62px -22px rgb(var(--alba) / .65),0 30px 52px -12px rgb(0 0 0 / .66)}
+[data-holo]:is(.lum,#_):not([data-holo=profit]){background:var(--semn),var(--m1),var(--motiv) var(--loc),radial-gradient(120% 96px at 50% 0,rgb(var(--alba) / .2),transparent 72%),var(--pod,var(--podea)) 50% 100%/100% min(58%,140px) no-repeat,linear-gradient(155deg,rgb(var(--alb) / .1),rgb(var(--alba) / .13) 30%,transparent 62%,rgb(var(--alba) / .15)),rgb(var(--k2) / var(--geam))}
+[data-holo=jucator]:is(.lum,#_){--geam:.74}
+
+/* ── prima pagină ── */
+/* tabela de marcaj: patru plăci LED separate, fiecare cu culoarea cifrei ei */
+[data-holo=tabela]{--semn:radial-gradient(rgb(var(--alba) / .3) 1px,transparent 1.7px) 0 0/9px 9px repeat}
+#page-home>[data-holo=tabela] .bh-grid.stats-grid{gap:10px;padding:10px}
+.bh-grid>[data-holo]:is(*,#_){border:1px solid rgb(var(--alba) / .6);border-radius:12px!important;background:linear-gradient(90deg,transparent,rgb(var(--alba)) 25%,rgb(var(--alb)),rgb(var(--alba)) 75%,transparent) 50% 0/80% 3px no-repeat,var(--motiv) right -4px bottom -6px/68px 68px no-repeat,radial-gradient(110% 80% at 50% 0,rgb(var(--alba) / .3),transparent 70%),linear-gradient(180deg,rgb(var(--alb) / .1),transparent 46%,rgb(0 0 0 / .32)),rgb(var(--k2) / .82);box-shadow:inset 0 1px 0 rgb(var(--alb) / .3),0 4px 0 -1px rgb(var(--k)),0 5px 0 -1px rgb(var(--alba) / .8),0 15px 20px -9px rgb(var(--alba) / .85)}
+.bh-grid>[data-holo] :is(.bh-cell-val,.stat-val){text-shadow:0 0 16px rgb(var(--alba) / .85)}
+/* în așteptare: ceasul și șina de chihlimbar */
+[data-holo=asteptare]{--semn:linear-gradient(180deg,rgb(var(--alb)),rgb(var(--alba)) 30%,rgb(var(--alba) / .25)) 0 0/5px 100% no-repeat}
+[data-holo=asteptare]:is(.lum,#_){border-radius:8px 24px 24px 8px}
+.rg-rand[data-holo]{margin:0 0 9px;padding:10px 12px 10px 14px;border:1px solid rgb(var(--alba) / .34);border-radius:12px;background:linear-gradient(rgb(var(--alba)),rgb(var(--alba))) 0 0/3px 100% no-repeat,linear-gradient(90deg,rgb(var(--alba) / .14),rgb(var(--alba) / .03) 55%),rgb(var(--k2) / .6);box-shadow:0 3px 0 -1px rgb(var(--k)),0 4px 0 -1px rgb(var(--alba) / .5),0 10px 14px -9px rgb(var(--alba) / .8)}
+/* obiectivul: poarta și ținta */
+[data-holo=obiectiv]{--semn:repeating-radial-gradient(circle at 50% 50%,rgb(var(--alba) / .14) 0 1.5px,transparent 1.5px 24px) 0 0/100% 100% no-repeat}
+[data-holo=obiectiv]:is(.lum,#_){border-radius:32px}
+/* banca: seif, metal periat și lingou */
+[data-holo=banca]{--semn:linear-gradient(90deg,#a97a22,#ffe39a 50%,#a97a22) 0 100%/100% 5px no-repeat,repeating-linear-gradient(90deg,rgb(255 255 255 / .04) 0 1px,transparent 1px 4px) 0 0/100% 100% no-repeat}
+[data-holo=banca]:is(.lum,#_){border-radius:8px}
+/* sporturi: gazonul tuns în benzi */
+[data-holo=sport]{--semn:repeating-linear-gradient(90deg,rgb(var(--alba) / .1) 0 36px,transparent 36px 72px) 0 0/100% 100% no-repeat}
+/* misiuni și card de misiune: jurnal de joc */
+[data-holo=misiuni]{--semn:linear-gradient(90deg,rgb(var(--alba)),rgb(var(--alba) / 0)) 0 0/62% 4px no-repeat}
+[data-holo=misiuni]:is(.lum,#_){border-radius:6px 26px}
+.quest-card[data-holo]{border-color:rgb(var(--alba) / .45);box-shadow:inset 0 1px 0 rgb(var(--alb) / .2),0 4px 0 -1px rgb(var(--k)),0 5px 0 -1px rgb(var(--alba) / .6),0 13px 17px -10px rgb(var(--alba) / .75);margin-bottom:11px}
+/* calculator: ecran cu puncte */
+[data-holo=calculator]{--semn:radial-gradient(rgb(var(--alba) / .24) 1.3px,transparent 2px) 0 0/17px 17px repeat}
+[data-holo=calculator]:is(.lum,#_){border-radius:22px}
+#income-calculator #calcResultVal{text-shadow:0 0 14px rgb(var(--alba) / .8)}
+/* joc responsabil: bandă de atenție, liniștit */
+[data-holo=responsabil]{--semn:repeating-linear-gradient(-45deg,rgb(var(--alba) / .9) 0 7px,transparent 7px 14px) 0 0/100% 5px no-repeat}
+
+/* ── jucătorul: card de colecție cu folie holografică ── */
+[data-holo=jucator]{--semn:linear-gradient(118deg,transparent 30%,rgb(120 220 255 / .16) 42%,rgb(255 120 220 / .13) 50%,rgb(255 214 90 / .15) 58%,transparent 70%) 0 0/100% 100% no-repeat}
+[data-holo=jucator]:is(.lum,#_){border-radius:30px 8px}
+[data-holo=forma]:is(.lum,#_){border-radius:10px}
+
+/* ── biletele ── */
+.streak-bar[data-holo]{border:1px solid rgb(var(--alba) / .55);border-radius:14px;background:var(--motiv) right -4px top -4px/62px 62px no-repeat,linear-gradient(0deg,rgb(var(--alba) / .34),transparent 75%),rgb(var(--k2) / .72);box-shadow:inset 0 1px 0 rgb(var(--alb) / .25),0 4px 0 -1px rgb(var(--k)),0 5px 0 -1px rgb(var(--alba) / .75),0 14px 20px -10px rgb(var(--alba) / .9)}
+/* biletul: folie holografică pe cotor, crestături la rupere, lumina stării dedesubt */
+.rg-bilet[data-holo]:is(.lum,#_){border-left-color:rgb(var(--alba) / .95);border-radius:18px;background:linear-gradient(rgb(var(--alba) / .95),rgb(var(--alba) / .95)) 0 0/5px 100% no-repeat,linear-gradient(115deg,transparent 28%,rgb(120 220 255 / .14) 42%,rgb(255 120 220 / .12) 52%,rgb(255 214 90 / .13) 62%,transparent 76%) 100% 0/188px 100% no-repeat,var(--m1),radial-gradient(70% 90px at 30% 0,rgb(var(--alba) / .24),transparent 72%),var(--podea) 50% 100%/100% min(58%,110px) no-repeat,linear-gradient(155deg,rgb(var(--alb) / .1),rgb(var(--alba) / .14) 30%,transparent 62%),rgb(var(--k2) / var(--geam))}
+.rg-bilet[data-holo] .cotor::before,.rg-bilet[data-holo] .cotor::after{border-color:rgb(var(--alba) / .9);box-shadow:0 0 10px rgb(var(--alba) / .7),inset 0 0 6px rgb(var(--alba) / .5)}
+.rg-bilet[data-holo] .cotor{border-left-color:rgb(var(--alba) / .6);border-top-color:rgb(var(--alba) / .6)}
+/* formularul: consolă de introducere */
+body #add-ticket-card[data-holo]:is(*,#_){border:1px solid rgb(var(--alba) / .6);background:var(--semn),var(--motiv) right -4px top -6px/58px 58px no-repeat,radial-gradient(120% 120px at 50% 0,rgb(var(--alba) / .22),transparent 72%),var(--pod,var(--podea)) 50% 100%/100% 150px no-repeat,linear-gradient(155deg,rgb(var(--alb) / .12),rgb(var(--alba) / .09) 30%,transparent 62%),rgb(var(--k2) / .87);box-shadow:inset 0 1px 0 rgb(var(--alb) / .4),inset 0 0 30px rgb(var(--alba) / .16),0 0 30px rgb(var(--alba) / .32),0 22px 44px -16px rgb(var(--alba) / .6)}
+#add-ticket-card[data-holo] :is(input,select):focus{box-shadow:0 0 0 1px rgb(var(--alba)),0 0 18px rgb(var(--alba) / .55),0 6px 14px -8px rgb(var(--alba))}
+
+/* ── laborator și simulator: hârtie de proiect, antet luminat în culoarea cardului ── */
+[data-holo=laborator],[data-holo=xg],[data-holo=goluri],[data-holo=formaechipe],[data-holo=model],[data-holo=cote],[data-holo=setari-meci],[data-holo=echipa-a],[data-holo=echipa-b],[data-holo=rezultate]{--grila:repeating-linear-gradient(90deg,rgb(var(--alba) / .075) 0 1px,transparent 1px 24px) 0 0/100% 100% no-repeat,repeating-linear-gradient(0deg,rgb(var(--alba) / .075) 0 1px,transparent 1px 24px) 0 0/100% 100% no-repeat;--semn:linear-gradient(180deg,rgb(var(--alba) / .3),transparent) 0 0/100% 56px no-repeat,var(--grila)}
+[data-holo=echipa-a]{--semn:linear-gradient(rgb(var(--alba)),rgb(var(--alba) / .25)) 0 0/6px 100% no-repeat,linear-gradient(90deg,rgb(var(--alba) / .28),transparent 70%) 0 0/100% 56px no-repeat,var(--grila)}
+[data-holo=echipa-b]{--semn:linear-gradient(rgb(var(--alba)),rgb(var(--alba) / .25)) 100% 0/6px 100% no-repeat,linear-gradient(270deg,rgb(var(--alba) / .28),transparent 70%) 0 0/100% 56px no-repeat,var(--grila)}
+:is([data-holo=laborator],[data-holo=xg],[data-holo=goluri],[data-holo=formaechipe],[data-holo=model],[data-holo=cote],[data-holo=setari-meci],[data-holo=echipa-a],[data-holo=echipa-b],[data-holo=rezultate]):is(.lum,#_){border-radius:20px}
+[data-holo] .lab-head-ico{filter:drop-shadow(0 0 7px rgb(var(--alba)));color:rgb(var(--alba))!important}
+.lab-stat-cell[data-holo]{border-radius:12px;box-shadow:inset 0 1px 0 rgb(var(--alb) / .18),0 3px 0 -1px rgb(var(--k)),0 4px 0 -1px rgb(var(--alba) / .45),0 10px 14px -10px rgb(var(--alba) / .8)}
+/* duelul: albastru contra roșu */
+[data-holo=duel]{--semn:radial-gradient(60% 130% at 0 50%,rgb(70 150 255 / .38),transparent 70%) 0 0/100% 100% no-repeat,radial-gradient(60% 130% at 100% 50%,rgb(255 95 115 / .38),transparent 70%) 0 0/100% 100% no-repeat}
+/* tabela meciului și „Stadionul tău”: două reflectoare din colțuri */
+[data-holo=tabela-meci],[data-holo=stadion]{--semn:conic-gradient(from 108deg at 0 0,transparent,rgb(var(--alb) / .2) 20deg,transparent 42deg) 0 0/100% 100% no-repeat,conic-gradient(from 210deg at 100% 0,transparent,rgb(var(--alb) / .2) 20deg,transparent 42deg) 0 0/100% 100% no-repeat}
+
+/* ── comunitate ── */
+[data-holo=postare]{--semn:radial-gradient(130px 90px at 34px 34px,rgb(var(--alba) / .34),transparent 72%) 0 0/100% 100% no-repeat}
+[data-holo=postare]:is(.lum,#_){border-radius:26px 26px 26px 6px}
+[data-holo=postare] .soc-post-avatar{box-shadow:0 0 0 2px rgb(var(--alba)),0 0 18px rgb(var(--alba) / .75)}
+[data-holo=mesaje]{--semn:repeating-radial-gradient(circle at 100% 100%,rgb(var(--alba) / .16) 0 2px,transparent 2px 24px) 100% 100%/220px 160px no-repeat}
+[data-holo=mesaje]:is(.lum,#_){border-radius:26px 26px 6px 26px}
+
+/* ── profil ── */
+[data-holo=identitate]{--semn:repeating-linear-gradient(90deg,rgb(var(--alb) / .55) 0 2px,transparent 2px 5px,rgb(var(--alb) / .55) 5px 6px,transparent 6px 11px) right 24px bottom 9px/132px 11px no-repeat}
+[data-holo=identitate] .prof-avatar-modern{box-shadow:0 0 0 5px rgb(var(--alba) / .22),0 0 30px rgb(var(--alba) / .8),0 12px 18px -6px rgb(0 0 0 / .7)}
+/* trei trepte de podium */
+.prof-stats-grid>.prof-stat-card[data-holo]:is(*,#_){background:linear-gradient(rgb(var(--alba)),rgb(var(--alba))) 0 100%/100% 5px no-repeat,radial-gradient(90% 80% at 50% 100%,rgb(var(--alba) / .34),transparent 72%),linear-gradient(180deg,rgb(var(--alb) / .08),transparent 50%)}
+.prof-stats-grid>[data-holo] .prof-stat-val{text-shadow:0 0 16px rgb(var(--alba) / .9)}
+[data-holo=vitrina]{--semn:radial-gradient(18% 74px at 18% 0,rgb(var(--alba) / .42),transparent 80%) 0 0/100% 100% no-repeat,radial-gradient(18% 74px at 50% 0,rgb(var(--alba) / .42),transparent 80%) 0 0/100% 100% no-repeat,radial-gradient(18% 74px at 82% 0,rgb(var(--alba) / .42),transparent 80%) 0 0/100% 100% no-repeat}
+[data-holo=activitate]{--semn:linear-gradient(0deg,rgb(var(--alba) / .3),transparent 55%) 0 0/100% 100% no-repeat}
+.pf2-tile[data-holo]{border-radius:16px;box-shadow:inset 0 1px 0 rgb(var(--alb) / .3),0 4px 0 -1px rgb(var(--k)),0 5px 0 -1px rgb(var(--alba) / .7),0 15px 20px -10px rgb(var(--alba) / .85)}
+.pf2-tile[data-holo]:nth-child(1){--alba:255 196 44}.pf2-tile[data-holo]:nth-child(2){--alba:57 217 138}.pf2-tile[data-holo]:nth-child(3){--alba:236 110 210}.pf2-tile[data-holo]:nth-child(4){--alba:139 156 255}
+.pf2-tile[data-holo] .ic{filter:drop-shadow(0 0 8px var(--c))}
+[data-holo=setari]:is(.lum,#_){border-radius:12px}
+[data-holo=stare]{--semn:radial-gradient(46% 34px at 50% 100%,rgb(var(--alba) / .62),transparent 75%) 0 0/100% 100% no-repeat}
+[data-holo=insigna]{box-shadow:inset 0 1px 0 rgb(var(--alb) / .2),0 4px 0 -1px rgb(var(--k)),0 5px 0 -1px rgb(var(--alba) / .5),0 12px 16px -10px rgb(var(--alba) / .8)}
+
+/* ── ferestre, intrare, abonament ── */
+[data-holo=fereastra]:is(*,#_),[data-holo=intrare]:is(*,#_){border:1px solid rgb(var(--alba) / .65);background:var(--semn),var(--motiv) var(--loc),radial-gradient(120% 110px at 50% 0,rgb(var(--alba) / .26),transparent 72%),var(--pod,var(--podea)) 50% 100%/100% min(58%,140px) no-repeat,linear-gradient(155deg,rgb(var(--alb) / .11),rgb(var(--alba) / .08) 30%,transparent 62%),rgb(var(--k2) / .93);box-shadow:inset 0 1px 0 rgb(var(--alb) / .4),0 6px 0 -1px rgb(var(--k)),0 7px 0 -1px rgb(var(--alba) / .8),0 24px 50px -14px rgb(var(--alba) / .7),0 36px 80px rgb(0 0 0 / .62)}
+[data-holo=premium]:is(*,#_){border-radius:18px;box-shadow:inset 0 1px 0 rgb(var(--alb) / .3),0 5px 0 -1px rgb(var(--k)),0 6px 0 -1px rgb(var(--alba) / .8),0 22px 34px -12px rgb(var(--alba) / .65),0 30px 50px -16px rgb(0 0 0 / .6)}
+
+/* ── lumina în mișcare, diferită după rol ── */
+:is([data-holo=laborator],[data-holo=xg],[data-holo=goluri],[data-holo=formaechipe],[data-holo=model],[data-holo=cote],[data-holo=rezultate])>.lum-viu>.scan{height:100%;background:linear-gradient(180deg,transparent 43%,rgb(var(--alba) / .2) 49%,rgb(var(--alb) / .3) 50%,rgb(var(--alba) / .2) 51%,transparent 57%);animation-name:holo-scanat}
+@keyframes holo-scanat{0%{transform:translate3d(0,-60%,0)}62%,to{transform:translate3d(0,60%,0)}}
+[data-holo=asteptare]>.lum-viu>.far{animation-duration:.9s}
+[data-holo=banca]>.lum-viu>.far{animation:holo-rotire 9s linear infinite}
+@keyframes holo-rotire{to{transform:rotate(1turn)}}
+:is([data-holo=obiectiv],[data-holo=sport])>.lum-viu>.unda{left:50%;bottom:34%;width:210px;margin-left:-105px;height:80px}
+:is([data-holo=banca],[data-holo=sport],[data-holo=calculator])>.lum-viu>.fir{display:none}
+
+/* ── valul de lumină de la atingere ── */
+.holo-val{position:absolute!important;inset:0;z-index:9;display:block!important;overflow:hidden;width:auto;height:auto;margin:0!important;padding:0!important;border:0;border-radius:inherit;pointer-events:none}
+.holo-val>i{position:absolute;display:block;width:440px;height:440px;margin:-220px 0 0 -220px;border-radius:50%;background:radial-gradient(closest-side,rgb(var(--alb) / .46),rgb(var(--alba) / .38) 32%,rgb(var(--alba) / .07) 62%,rgb(var(--alb) / .6) 70%,transparent 74%)}
+
+/* ══ meniul: taste 3D, fiecare cu lumina lui ══ */
+.holo-tub{display:none}
+.bottom-nav{--alba:34 211 255}
+.bottom-nav :is(.nav-btn,.nav-btn-center){border:1px solid rgb(var(--alba) / .38);border-radius:14px;color:#dbe7ff;background:linear-gradient(180deg,rgb(255 255 255 / .13),rgb(var(--alba) / .11) 46%,rgb(0 0 0 / .3)),rgb(var(--k2) / .86);box-shadow:inset 0 1px 0 rgb(255 255 255 / .2),0 3px 0 -1px rgb(var(--k)),0 4px 0 -1px rgb(var(--alba) / .65),0 9px 14px -7px rgb(var(--alba) / .85);transition:transform .18s var(--iese),box-shadow .18s,border-color .18s}
+.bottom-nav :is(.nav-icon-wrap,.nav-center-ico){width:28px;height:28px;border-radius:50%;background:radial-gradient(circle at 34% 28%,rgb(255 255 255 / .6),rgb(var(--alba) / .55) 36%,rgb(var(--alba) / .14) 74%);box-shadow:0 0 12px rgb(var(--alba) / .7),inset 0 -3px 5px rgb(0 0 0 / .42),inset 0 0 0 1px rgb(var(--alba) / .8);color:#fff;text-shadow:0 1px 3px rgb(0 0 0 / .7)}
+.bottom-nav .nav-center-ico{display:grid;place-items:center}
+.bottom-nav .nav-icon-wrap i{color:#fff}
+.bottom-nav :is(.nav-btn,.nav-btn-center):active{box-shadow:inset 0 2px 8px rgb(0 0 0 / .55),0 1px 0 -1px rgb(var(--alba)),0 4px 10px -6px rgb(var(--alba))}
+.bottom-nav :is(.nav-btn,.nav-btn-center).activ{color:#fff;border-color:rgb(var(--alba));background:linear-gradient(180deg,rgb(255 255 255 / .24),rgb(var(--alba) / .5) 48%,rgb(var(--alba) / .2)),rgb(var(--k2) / .9);box-shadow:inset 0 1px 0 rgb(255 255 255 / .55),inset 0 0 16px rgb(var(--alba) / .55),0 4px 0 -1px rgb(var(--k)),0 5px 0 -1px rgb(var(--alba)),0 0 22px rgb(var(--alba) / .7),0 14px 20px -8px rgb(var(--alba))}
+.bottom-nav .activ :is(.nav-icon-wrap,.nav-center-ico){color:#fff;background:radial-gradient(circle at 34% 28%,#fff,rgb(var(--alba)) 46%,rgb(var(--alba) / .45) 78%);box-shadow:0 0 18px rgb(var(--alba)),inset 0 -3px 6px rgb(0 0 0 / .35);animation:holo-puls 2.6s ease-in-out infinite}
+.bottom-nav .activ :is(.nav-label-text,.nav-center-lbl){text-shadow:0 0 12px rgb(var(--alba)),0 1px 2px rgb(0 0 0 / .8)}
+@keyframes holo-puls{50%{scale:1.12}}
+/* fiecare semn se mișcă în felul lui când e atins */
+.bottom-nav [data-holo]:is(:hover,:active) i[class*=fa-]{animation:holo-sare .6s ease}
+.bottom-nav [data-holo=m-lab]:is(:hover,:active) i[class*=fa-]{animation-name:holo-clatina}
+.bottom-nav [data-holo=m-sim]:is(:hover,:active) i[class*=fa-]{animation-name:holo-rotire}
+.bottom-nav [data-holo=m-bilete]:is(:hover,:active) i[class*=fa-]{animation-name:holo-iese}
+.bottom-nav [data-holo=m-profil]:is(:hover,:active) i[class*=fa-]{animation-name:holo-intoarce}
+.bottom-nav i[class*=fa-]{display:inline-block}
+.bottom-nav .nav-center-ico[class*=fa-]{display:grid}
+@keyframes holo-sare{35%{transform:translateY(-5px) scale(1.18)}65%{transform:translateY(1px) scale(.94)}}
+@keyframes holo-clatina{20%{transform:rotate(-22deg)}45%{transform:rotate(18deg)}70%{transform:rotate(-9deg)}}
+@keyframes holo-iese{30%{transform:translateY(-6px)}55%{transform:translateY(3px)}}
+@keyframes holo-intoarce{to{transform:rotateY(1turn)}}
+.top-bar-right>[data-holo]{border-color:rgb(var(--alba) / .5);box-shadow:inset 0 1px 0 rgb(255 255 255 / .18),0 3px 0 -1px rgb(var(--k)),0 4px 0 -1px rgb(var(--alba) / .7),0 9px 14px -7px rgb(var(--alba) / .85)}
+
+@media (max-width:999.98px){.bottom-nav{gap:4px}}
+@media (min-width:1000px){
+  .bottom-nav{padding-bottom:20px;border-right:1px solid rgb(var(--alba) / .6);background:linear-gradient(180deg,transparent,rgb(var(--alba) / .75) 30%,rgb(var(--alb) / .9) 50%,rgb(var(--alba) / .75) 70%,transparent) 100% 0/2px 100% no-repeat,radial-gradient(160px 120px at 30% 0,rgb(var(--alba) / .3),transparent 72%),var(--podea) 50% 100%/240% 210px no-repeat,var(--carbon),rgb(var(--k2) / .82);box-shadow:8px 0 26px -8px rgb(var(--alba) / .5),inset -14px 0 26px -18px rgb(var(--alba) / .7)}
+  .holo-tub{position:absolute;right:0;top:0;display:block;width:3px;height:26%;border-radius:3px;pointer-events:none;background:linear-gradient(transparent,rgb(var(--alb)),transparent);box-shadow:0 0 12px rgb(var(--alba));animation:holo-tub 5.5s linear infinite}
+  .web-logo{text-shadow:0 0 16px rgb(var(--alba) / .9),0 3px 0 rgb(var(--k))}
+  .web-logo i{filter:drop-shadow(0 0 9px var(--g-hex))}
+  .bottom-nav :is(.nav-btn,.nav-btn-center){height:45px;margin-bottom:5px;gap:11px;padding:0 10px}
+  .bottom-nav .nav-center-inner{gap:11px}
+  .bottom-nav :is(.nav-btn,.nav-btn-center):hover{color:#fff;border-color:rgb(var(--alba) / .9);background:linear-gradient(180deg,rgb(255 255 255 / .2),rgb(var(--alba) / .26) 46%,rgb(0 0 0 / .22)),rgb(var(--k2) / .9);transform:perspective(520px) translateY(-2px) rotateY(9deg);box-shadow:inset 0 1px 0 rgb(255 255 255 / .32),0 5px 0 -1px rgb(var(--k)),0 6px 0 -1px rgb(var(--alba)),0 15px 20px -8px rgb(var(--alba))}
+  .bottom-nav :is(.nav-btn,.nav-btn-center):active{transform:perspective(520px) translateY(3px);box-shadow:inset 0 2px 8px rgb(0 0 0 / .55),0 1px 0 -1px rgb(var(--alba)),0 4px 10px -6px rgb(var(--alba))}
+  .bottom-nav :is(.nav-btn,.nav-btn-center).activ{transform:translateX(6px);width:calc(100% - 4px);background:linear-gradient(180deg,rgb(255 255 255 / .24),rgb(var(--alba) / .5) 48%,rgb(var(--alba) / .2)),rgb(var(--k2) / .9);box-shadow:inset 0 1px 0 rgb(255 255 255 / .55),inset 0 0 16px rgb(var(--alba) / .55),0 4px 0 -1px rgb(var(--k)),0 5px 0 -1px rgb(var(--alba)),0 0 22px rgb(var(--alba) / .7),0 14px 20px -8px rgb(var(--alba))}
+  .bottom-nav .activ::before{content:""!important;display:block!important;position:absolute;left:-12px;top:18%;width:5px;height:64%;border-radius:0 6px 6px 0;background:rgb(var(--alb));box-shadow:0 0 14px 3px rgb(var(--alba))}
+  #sina-premium[data-holo]{box-shadow:inset 0 1px 0 rgb(255 255 255 / .25),0 4px 0 -1px rgb(var(--k)),0 5px 0 -1px rgb(var(--alba) / .7),0 14px 20px -8px rgb(var(--alba) / .9)}
+}
+@keyframes holo-tub{from{transform:translate3d(0,-100%,0)}to{transform:translate3d(0,280%,0)}}
+@media (min-width:1000px) and (max-height:700px){.bottom-nav :is(.nav-btn,.nav-btn-center){height:38px;margin-bottom:3px}.bottom-nav :is(.nav-icon-wrap,.nav-center-ico){width:25px;height:25px}}
+:root[data-ascuns] :is(.holo-tub,.bottom-nav .activ :is(.nav-icon-wrap,.nav-center-ico)){animation-play-state:paused}
+:root[data-fara-efecte] :is(.holo-tub,.holo-val){display:none!important}
+:root[data-fara-efecte] .bottom-nav [data-holo] :is(i,.nav-icon-wrap){animation:none!important}
+@media (prefers-reduced-motion:reduce){.holo-tub,.holo-val{display:none!important}.bottom-nav [data-holo] :is(i,.nav-icon-wrap),[data-holo]>.lum-viu>i{animation:none!important}}
+/* desenele din colț nu trec peste butoane și text */
+[data-holo=asteptare],[data-holo=intrare]{--loc:right -18px bottom -22px/120px 120px no-repeat}
+[data-holo=banca],[data-holo=stadion]{--loc:right -6px top -8px/58px 58px no-repeat}
+[data-holo=vitrina]{--loc:0 0/0 0 no-repeat}
+@media (min-width:1000px){[data-holo=vitrina]{--loc:right 104px top -8px/62px 62px no-repeat}}
+/* pagina Social pentru cine nu are cont */
+.soc-vizitator{display:flex;flex-direction:column;align-items:center;gap:12px;padding:26px 20px;text-align:center}

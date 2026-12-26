@@ -1,0 +1,50 @@
+/* baza.css — pagina, textul, câmpurile și butoanele. Regulile din :where() au prioritate minimă: orice regulă de pagină le poate schimba. */
+*,::before,::after{box-sizing:border-box}
+html{background:var(--k-hex);scrollbar-color:rgb(var(--n) / .3) transparent;scroll-padding-top:20px;-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;background:none;color:#fff;font:500 15px/1.5 var(--f-x);overflow-x:clip;-webkit-font-smoothing:antialiased}
+body::before,body::after{content:none}
+/* ornamentele desenate de foile aplicației în jurul cardurilor dispar toate; rămân numai pictogramele și cele definite aici */
+:where(.app-wrapper,.bottom-nav,.modal-overlay,.sf-sheet,.pv-overlay) :where(*:not([class*="fa-"]))::before,:where(.app-wrapper,.bottom-nav,.modal-overlay,.sf-sheet,.pv-overlay) :where(*:not([class*="fa-"]))::after{content:none}
+::selection{background:rgb(var(--a) / .35)}
+:where(h1,h2,h3,h4,p,ul,ol,dl,dd,figure){margin:0}
+:where(button){font-family:var(--f-t);cursor:pointer;color:inherit}
+:where(a){color:var(--viu)}
+:where(b,strong){font-weight:700}
+:is(button,a,input,select,textarea,summary,[tabindex]):focus-visible{outline:2px solid rgb(var(--a));outline-offset:2px}
+:where(#page-addbet,#page-home,#page-match,#page-lab,#page-social,#page-messages,#page-profile,.modal-box,#auth-screen,.dss-modal) :where(input:not([type=checkbox],[type=radio],[type=range],[type=file],[type=color]),select,textarea){
+  width:100%;min-width:0;height:44px;margin:0;padding:0 14px;border:1px solid var(--muchie);border-radius:var(--r2);background:var(--adanc);color:#fff;font:500 15px/1.2 var(--f-x);text-align:left;transition:border-color .18s,background-color .18s}
+:where(textarea){height:auto;padding:12px 14px;line-height:1.5;resize:vertical}
+:where(input,select,textarea):hover{border-color:rgb(var(--n) / .28)}
+:where(input,select,textarea):focus{border-color:rgb(var(--a) / .8);outline:0}
+::placeholder{color:rgb(var(--n) / .62);opacity:1}
+select option{background:var(--k2-hex);color:#fff}
+:where(input[type=date],input[type=time]){font-variant-numeric:tabular-nums}
+input::-webkit-calendar-picker-indicator{filter:none;opacity:.75;cursor:pointer}input::-webkit-calendar-picker-indicator:hover{opacity:1}
+input[type=number]{-moz-appearance:textfield;appearance:textfield}
+input[type=number]::-webkit-inner-spin-button{display:none}
+
+/* butoane: unul principal (auriu), restul din sticlă */
+.main-btn,.btn-plasma-blast,.modal-confirm-btn,.soc-post-btn,.sf-post-btn{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:46px;margin:0;padding:0 18px;border:0;border-radius:12px;background:var(--g-hex);color:#0b1838;font:700 18px/1 var(--f-t);cursor:pointer;transition:background-color .16s,transform .16s var(--iese)}
+.main-btn:hover,.btn-plasma-blast:hover,.modal-confirm-btn:hover{background:#ffd94a}
+:is(.main-btn,.btn-plasma-blast,.modal-confirm-btn,.icon-btn,.filter-btn,.buton):active{transform:scale(.97)}
+.buton,.icon-btn,#add-match-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 14px;border:1px solid var(--muchie);border-radius:var(--r2);background:var(--ridicat);color:var(--viu);font:600 16px/1 var(--f-t);text-decoration:none;cursor:pointer;transition:background-color .16s,border-color .16s,color .16s,transform .16s var(--iese)}
+:is(.buton,.icon-btn,#add-match-btn):hover{border-color:rgb(var(--n) / .4);background:rgb(var(--n) / .13);color:#fff}
+button:disabled{cursor:not-allowed;opacity:.55}
+
+/* titluri de secțiune, segmente de filtrare, bare de progres */
+.sec-title{display:flex;align-items:center;gap:10px;margin:0 0 14px;padding:0;border:0;color:var(--viu);font:600 18px/1.2 var(--f-t);text-align:left}
+.sec-title::before,.sec-title::after{content:none}
+.segment,.pc-range,.filter-bar{display:flex;gap:4px;padding:4px;border:0;border-radius:12px;background:var(--adanc)}
+.pc-range button,.filter-btn{min-width:0;min-height:34px;padding:0 13px;border:0;border-radius:9px;background:none;color:var(--viu);font:600 15px/1 var(--f-t);cursor:pointer;transition:background-color .16s,color .16s}
+.pc-range button:hover,.filter-btn:hover{background:rgb(var(--n) / .1);color:#fff}
+.pc-range button.active,.filter-btn.active{background:#e9f1ff;color:#0b1838}
+.progress-bg,.quest-progress-track,.risk-bar-bg,.momentum-track,.bara{position:relative;height:8px;overflow:hidden;border:0;border-radius:4px;background:rgb(var(--n) / .14)}
+.progress-fill,.quest-progress-fill,.risk-bar-fill,.momentum-fill,.bara>i{display:block;height:100%;border-radius:4px;background:rgb(var(--a));transition:width .7s var(--iese),background-color .3s}
+
+/* lumina de reflector care urmărește mouse-ul pe sticlă (motion.js); se mută numai prin transform */
+.luciu{position:absolute;inset:0;z-index:9;overflow:hidden;border-radius:inherit;pointer-events:none;opacity:0;contain:strict}
+.luciu>i{position:absolute;left:0;top:0;width:420px;height:420px;will-change:transform;background:radial-gradient(closest-side,rgb(var(--n) / .15),rgb(var(--n) / .05) 45%,transparent)}
+#geam{position:fixed;inset:0;z-index:2147483000}#geam[hidden]{display:none}
+.strat{will-change:transform}.in-miscare{z-index:3}
+.avatar-placeholder i{font-size:.72em;color:rgb(var(--n) / .75)}
+@media (prefers-reduced-motion:reduce){*,::before,::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}

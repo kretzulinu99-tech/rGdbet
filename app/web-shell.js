@@ -115,22 +115,43 @@
     busy('btn-register', false);
   }
 
+  /* numele din contul Google poate fi deja al altcuiva: atunci primește un număr la sfârșit */
+  async function numeLiber(nm) {
+    for (var i = 0; i < 6; i++) {
+      var n = i ? nm.slice(0, 27) + (100 + Math.floor(Math.random() * 99900)) : nm;
+      if (!(await limit(fbDb.collection('usernames').doc(n.toLowerCase()).get())).exists) return n;
+    }
+    throw { code: 'unavailable' };
+  }
+  /* Google acceptă conectarea doar de pe adresele autorizate în Firebase; de pe copia de pe GitHub trimitem la adresa principală */
+  function peAdresaPrincipala() {
+    var u = 'https://' + FIREBASE_CONFIG.projectId + '.web.app/app/' + location.search;
+    if (location.hostname === FIREBASE_CONFIG.projectId + '.web.app') return authShowError(why({ code: 'auth/unauthorized-domain' }));
+    rgDialog({ titlu: 'Continuă pe adresa principală', text: 'Conectarea cu Google funcționează pe ' + FIREBASE_CONFIG.projectId + '.web.app. Te ducem acolo, apoi apasă din nou „Continuă cu Google”.\nBiletele adăugate aici fără cont rămân doar pe această adresă.', da: 'Continuă' })
+      .then(function (v) { if (v) location.href = u; });
+  }
+
   async function google() {
     var reg = $('panel-register'); if (!agreed(reg && reg.classList.contains('active') ? 'reg-tc' : 'login-tc')) return;
     try {
       await fbLoadSDK();
       var fu = (await fbAuth.signInWithPopup(new firebase.auth.GoogleAuthProvider())).user;
       accountDoc(fu, { provider: 'google.com', lastLogin: Date.now() });
-      var claimed = await fbDb.collection('uids').doc(fu.uid).get();
+      var claimed = await limit(fbDb.collection('uids').doc(fu.uid).get());
       if (!claimed.exists) {
         var nm = window.rgSafeUser(fu.displayName || ''); if (nm.length < 3) nm = window.rgSafeUser(String(fu.email).split('@')[0]);
+        if (nm.length < 3) nm = 'jucator';
+        nm = await numeLiber(nm);
         var b = fbDb.batch(), now = Date.now();
         b.set(fbDb.collection('usernames').doc(nm.toLowerCase()), { uid: fu.uid, username: nm, createdAt: now });
         b.set(fbDb.collection('uids').doc(fu.uid), { name: nm.toLowerCase(), display: nm, createdAt: now });
-        try { await b.commit(); } catch (e) { console.warn('[web] nume Google:', e.code); }
+        try { await limit(b.commit()); } catch (e) { console.warn('[web] nume Google:', e.code); }
       }
       await finish(fu);
-    } catch (e) { authShowError(why(e)); }
+    } catch (e) {
+      if (e && e.code === 'auth/unauthorized-domain') return peAdresaPrincipala();
+      console.warn('[web] Google:', (e && e.code) || e); authShowError(why(e));
+    }
   }
 
   async function forgot() {

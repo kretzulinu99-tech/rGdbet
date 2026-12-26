@@ -10,7 +10,8 @@ const prin = (gazda, cale, cod) => { const u = new URL(cale, gazda); for (const 
 
 /* adresa adevărată a unui link rescris de Google, după regulile de decodare publicate de Google */
 const adevarat = h => {
-  const u = new URL(h, location.href), p = u.searchParams;
+  let u = new URL(h, location.href); if (u.hostname === 'translate.google.com' && u.searchParams.has('u')) u = new URL(u.searchParams.get('u'));   // așa rescrie linkurile spre alte site-uri
+  const p = u.searchParams;
   if (u.hostname.endsWith(COADA)) {
     const fel = (p.get('_x_tr_enc') || '').split(','); let g = (p.get('_x_tr_hp') || '') + u.hostname.slice(0, -COADA.length), idn = false;
     if (fel.includes('1') && g.startsWith('1-')) g = g.slice(2);

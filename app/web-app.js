@@ -1,4 +1,4 @@
-window.RG_STADION = '../assets/stadion.js?v=1c92adfa7f';
+window.RG_STADION = '../assets/stadion.js?v=9036a39146';
 /* texte.js — textele versiunii web: litere mici în loc de MAJUSCULE, fără emoji la titluri și butoane, etichete clare în română.
    Se aplică peste traducerile aplicației (i18n.js cheamă rgCase chiar înainte să scrie textul), deci fișierele aplicației rămân neatinse. */
 (function () {

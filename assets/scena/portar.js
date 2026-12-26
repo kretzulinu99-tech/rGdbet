@@ -251,7 +251,7 @@ export async function creeaza(gl, url, loc) {
   const inalt = q => -Math.min(...puncte(schelet(rotire(q), [0, 0, 0])).map((p, i) => p[1] + cedeaza[i]));      // cât stă bazinul deasupra ierbii ca să o atingă
   const LBRAT = len(sub(B[12].a, B[10].a)) + len(sub(B[14].a, B[12].a)) + .17;
 
-  const st = { mod: 'garda', T: 0, t: 0, x: KX, y: .9, z: KZ, q: cadre[0].slice(), sens: 1, d: null, din: null, amestec: 0, atent: 0, bate: intre(4, 8), bataie: -1, mb: [0, 0], ecran: null, S: null, yaw: 0, pit: 0, h: null, merge: false, clip: 0, och: [0, 0], cl: 2, murd: [0, 0], vant: [0, 0, 0], vit: [0, 0, 0] }, fire = [];
+  const st = { mod: 'garda', T: 0, t: 0, x: KX, y: .9, z: KZ, q: cadre[0].slice(), sens: 1, d: null, din: null, amestec: 0, bate: intre(4, 8), bataie: -1, mb: [0, 0], ecran: null, S: null, yaw: 0, pit: 0, h: null, merge: false, clip: 0, och: [0, 0], cl: 2, murd: [0, 0], vant: [0, 0, 0], vit: [0, 0, 0] }, fire = [];
 
   /* privirea urmează mingea, lin: când trece prin spate, capul rămâne întors pe partea pe care era */
   const priveste = (q, tinta, cat, dt) => { if (cat <= 0) return; const T = trunchi(q), d = ap(tr(T), norm(sub(tinta, add([st.x, st.y, st.z], ap(T, [0, .64, .03]))))), lat = Math.hypot(d[0], d[2]);
@@ -308,11 +308,10 @@ export async function creeaza(gl, url, loc) {
         y = S.y;
       }
       if (u >= d.uE + 1.66 * d.ritm) { st.mod = 'garda'; st.d = null; st.din = q.slice(); st.amestec = 0; st.bate = T + intre(3, 7); }
-    } else { // gardă: salturi pe vârfuri, pași într-o parte și în alta, din când în când bate din palme; când mingea e sub mouse se ghemuiește atent
-      st.atent = mix(st.atent, o.atent && !o.calm ? 1 : 0, Math.min(1, dt * 6)); const a = st.atent, ritm = mix(.74, .5, a);
+    } else { // gardă: salturi pe vârfuri, pași într-o parte și în alta, din când în când bate din palme. Mouse-ul nu-l influențează: ritmul trebuie să rămână constant, altfel T / ritm sare și portarul tremură
+      const ritm = .74;
       q = o.calm ? cadre[0].slice() : ciclu([cadre[0], cadre[1], cadre[2], cadre[3]], T / ritm);
-      q[1] += 7 * a; for (const i of [6, 10]) { q[i] += 10 * a; q[i + 2] += 18 * a; }
-      if (!o.calm && st.bataie < 0 && T > st.bate && a < .1) st.bataie = 0;
+      if (!o.calm && st.bataie < 0 && T > st.bate) st.bataie = 0;
       if (st.bataie >= 0) { st.bataie += dt; const w = ss(0, .22, st.bataie) * (1 - ss(.78, 1.05, st.bataie)); q = amesteca(q, palme(.5 + .5 * Math.cos(st.bataie * 15)), w); if (st.bataie > 1.05) { st.bataie = -1; st.bate = T + intre(6, 11); } }
       x = st.x + clamp((casa - st.x) * 3.2, -1.6, 1.6) * dt; st.merge = Math.abs(casa - x) > .03 || !!st.din; if (!o.calm) { pasi(q, T * 2.6, clamp(Math.abs(x - st.x) / Math.max(dt, .001) / .3, 0, 1) * .7); priveste(q, o.minge, .85, dt || 1); }
       if (st.din) { st.amestec += dt / .35; q = amesteca(st.din, q, ss(0, 1, st.amestec)); if (st.amestec >= 1) st.din = null; }

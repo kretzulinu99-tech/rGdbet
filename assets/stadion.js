@@ -233,7 +233,7 @@ async function start() {
   const goal = p => { net = [p[0], p[1], 1, 0]; nextFlash = T; if (badge) { badge.classList.add('on'); clearTimeout(gt); gt = setTimeout(() => badge.classList.remove('on'), 1500); } };
   const bounce = k => { const n = 7.5625, d = 2.75; return k < 1 / d ? n * k * k : k < 2 / d ? n * (k -= 1.5 / d) * k + .75 : k < 2.5 / d ? n * (k -= 2.25 / d) * k + .9375 : n * (k -= 2.625 / d) * k + .984375; };
   const step = dt => {
-    T += dt; B0 = act ? project(B) : null; if (NP) NP.pas(dt, act && act.k === 'plasa' && far ? B : null); const f = r => Math.min(1, dt * r); if (KP) KP.pas(dt, { minge: B, atent: over && !act, calm });
+    T += dt; B0 = act ? project(B) : null; if (NP) NP.pas(dt, act && act.k === 'plasa' && far ? B : null); const f = r => Math.min(1, dt * r); if (KP) KP.pas(dt, { minge: B, calm });
     ex += (mx * .020 - ex) * f(3); ey += (-my * .010 - ey) * f(3); lum += (lumTo - lum) * f(5); push *= Math.exp(-dt * 2.2); foc += (focTo - foc) * f(5.5); if (foc < .004 && !focTo) foc = 0;
     if (net[2] > 0) { net[3] += dt; net[2] = Math.max(0, 1 - net[3] / 1.9); }
     if (!drag) { const k = Math.exp(-dt * 1.3); vx *= k; vy = .28 + (vy - .28) * k; turn(vx * dt, vy * dt); }

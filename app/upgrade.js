@@ -20,7 +20,6 @@
   function css() {
     if (document.getElementById('rg-up-css')) return;
     var l = document.createElement('link'); l.id = 'rg-up-css'; l.rel = 'stylesheet'; l.href = 'upgrade.css?v=8';
-    document.head.appendChild(l);
   }
 
   /* ───────── plata ───────── */

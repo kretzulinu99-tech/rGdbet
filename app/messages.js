@@ -883,7 +883,7 @@ window.msgEnsureCloud = function () {
       if (typeof fbDb === 'undefined' || !fbDb || !fbReady) return false;
       if (typeof fbAuth !== 'undefined' && fbAuth && !fbAuth.currentUser) {
         await new Promise(res => { const un = fbAuth.onAuthStateChanged(() => { un(); res(); }); setTimeout(res, 4000); });
-        if (!fbAuth.currentUser) await Promise.race([fbAuth.signInAnonymously(), new Promise((_, rej) => setTimeout(() => rej(new Error('auth-timeout')), 10000))]);
+        if (!fbAuth.currentUser && getCurrentUser()) await Promise.race([fbAuth.signInAnonymously(), new Promise((_, rej) => setTimeout(() => rej(new Error('auth-timeout')), 10000))]);
       }
       return msgCloudState() === 'on';
     } catch (e) { window._msgLastErr = (e && (e.code || e.message)) || 'unknown'; console.warn('[Mesaje] cloud:', window._msgLastErr); return false; }

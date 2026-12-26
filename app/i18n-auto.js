@@ -51,6 +51,7 @@
   function get(src, lang, el) {
     if (!lang || lang === 'ro') return src;
     if (el && blocked(el)) return src;
+    if (window.rgAcelasi && rgAcelasi(src, lang)) return src;
     var lead = src.match(/^\s*/)[0], trail = src.match(/\s*$/)[0];
     var core = src.replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim();
     if (!eligible(core)) return src;

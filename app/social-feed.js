@@ -84,7 +84,7 @@
     if (typeof fbAuth !== 'undefined' && fbAuth && !fbAuth.currentUser) {
       // așteptăm restaurarea sesiunii, apoi autentificare anonimă
       await new Promise(res => { const un = fbAuth.onAuthStateChanged(() => { un(); res(); }); setTimeout(res, 4000); });
-      if (!fbAuth.currentUser) {
+      if (!fbAuth.currentUser && (me() || /[?&]share=/.test(location.search))) {
         await Promise.race([fbAuth.signInAnonymously(), new Promise((_, rej) => setTimeout(() => rej(new Error('auth-timeout')), 10000))]);
       }
     }
@@ -713,6 +713,7 @@
   /* ───────── Integrare cu pagina Social ───────── */
   window.buildSocialPage = function () {
     const page = document.getElementById('page-social'); if (!page) return;
+    if (!me()) { page.innerHTML = '<div class="soc-action-bar"></div><div class="form-card soc-vizitator"><p>Intră în cont ca să vezi noutățile, clasamentul și ceilalți utilizatori.</p><button type="button" class="main-btn" onclick="authShowScreen()">Intră în cont</button></div>'; return; }
     page.innerHTML = `
       <div class="soc-action-bar">
         <button class="soc-tab active" id="soc-tab-feed" onclick="socSwitchTab('feed')"><i class="fa-solid fa-fire"></i> FEED</button>

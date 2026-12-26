@@ -121,7 +121,7 @@ function calcUserStats() {
     const s = parseFloat(b.stake || 0), o = parseFloat(b.odds || 1);
     if (b.status === 'win') { wins++; profit += (s * o) - s; }
     else if (b.status === 'loss') { profit -= s; }
-    else if (b.status === 'cashout') { profit += ((b.cashoutAmount || 0) - s); wins++; }
+    else if (b.status === 'cashout') { profit += ((b.cashoutAmount || 0) - s); if (rgCastig(b)) wins++; }
   });
   let portfolios = [];
   try { portfolios = JSON.parse(localStorage.getItem('rgb_portfolios') || '[]'); } catch(e) {}
@@ -271,7 +271,7 @@ window.socOpenPostPicker = function() {
   if (!modal || !list) return;
   const bets = JSON.parse(localStorage.getItem('rgb_bets') || '[]').reverse();
   if (bets.length === 0) list.innerHTML = `<div class="soc-empty">Nu ai bilete în istoric.</div>`;
-  else list.innerHTML = bets.map(b => `<label class="soc-pick-item" id="picker-item-${b.id}"><input type="checkbox" class="soc-pick-check" value="${b.id}" onchange="this.parentElement.classList.toggle('selected', this.checked)" /><div class="soc-pick-info"><span class="soc-pick-name">${b.name || 'Bilet'}</span><div class="soc-pick-meta"><span style="color:var(--nb);font-weight:700">@${parseFloat(b.odds).toFixed(2)}</span></div></div></label>`).join('');
+  else list.innerHTML = bets.map(b => `<label class="soc-pick-item" id="picker-item-${b.id}"><input type="checkbox" class="soc-pick-check" value="${b.id}" onchange="this.parentElement.classList.toggle('selected', this.checked)" /><div class="soc-pick-info"><span class="soc-pick-name">${rgEsc(b.name || 'Bilet')}</span><div class="soc-pick-meta"><span style="color:var(--nb);font-weight:700">@${parseFloat(b.odds).toFixed(2)}</span></div></div></label>`).join('');
   modal.classList.add('open');
 };
 
@@ -591,7 +591,7 @@ window.socRenderRank = async function() {
     const d = touch(p.author); if (!d) return;
     (p.tickets || []).forEach(t => {
       d.total++;
-      if (t.status === 'win' || t.status === 'cashout') d.wins++;
+      if (rgCastig(t)) d.wins++;
     });
   });
 

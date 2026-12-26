@@ -130,7 +130,7 @@ function _doDetect() {
   let wins = 0, losses = 0;
   for (let i = settled.length - 1; i >= 0; i--) {
     const st = settled[i].status;
-    if (st === 'win' || st === 'cashout') {
+    if (rgCastig(settled[i])) {
       if (losses > 0) break;
       wins++;
     } else {

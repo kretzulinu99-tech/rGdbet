@@ -45,7 +45,7 @@ let _renderPending = false;
 function scheduleRender() {
   // Asigurăm vizibilitatea profilului dacă suntem logați (prin Firebase)
   const topUserBtn = document.getElementById('topUserBtn');
-  if (topUserBtn) topUserBtn.style.display = 'flex';
+  if (topUserBtn && typeof getCurrentUser === 'function' && getCurrentUser()) topUserBtn.style.display = 'flex';
 
   if (_renderPending) return;
   _renderPending = true;
@@ -493,8 +493,8 @@ function scheduleRender() {
           let groupHtml = `<div class="event-group">
             <div class="event-group-header">
               <div style="display:flex;justify-content:space-between;align-items:center">
-                <span>${eventTime ? `<span style="color:var(--nb);margin-right:6px">${eventTime}</span>` : ''}<b style="opacity:.6;margin-right:4px">#${gi + 1}</b>⚽ ${matchName}</span>
-                ${leagueName ? `<span style="font-size:13px;opacity:0.6;text-transform:none">${leagueName}</span>` : ''}
+                <span>${eventTime ? `<span style="color:var(--nb);margin-right:6px">${eventTime}</span>` : ''}<b style="opacity:.6;margin-right:4px">#${gi + 1}</b>⚽ ${rgEsc(matchName)}</span>
+                ${leagueName ? `<span style="font-size:13px;opacity:0.6;text-transform:none">${rgEsc(leagueName)}</span>` : ''}
               </div>
             </div>`;
 
@@ -502,7 +502,7 @@ function scheduleRender() {
             totalOdds *= ev.odds;
             groupHtml += `
               <div class="event-item bb-item">
-                <span class="event-item-name">🔸 ${ev.market}</span>
+                <span class="event-item-name">🔸 ${rgEsc(ev.market)}</span>
                 <span class="event-item-odds">@${ev.odds.toFixed(2)}</span>
                 <button class="event-del" onclick="removeEvent(${ev.originalIndex})"><i class="fa-solid fa-trash"></i></button>
               </div>
@@ -594,7 +594,7 @@ function scheduleRender() {
           else if (b.status === 'loss') netProfit -= b.stake;
           else if (b.status === 'cashout') netProfit += (b.cashoutAmount - b.stake);
         });
-        let displayedProfit = netProfit - profitOffset;
+        let displayedProfit = netProfit - rgRetragere(p, getCurrentBets()).suma;
         return initialBudget + displayedProfit;
       }
 
@@ -970,6 +970,8 @@ function scheduleRender() {
         let p = portfolios.find(x => x.id === currentPortfolioId);
         if(p) {
           p.offset = netProfit;
+          p.retrase = getCurrentBets().filter(b => b.status !== 'pending').map(b => b.id);
+          p.retraseLa = netProfit;
           p.budget = 0;
           localStorage.setItem('rgb_portfolios', JSON.stringify(portfolios));
         }
@@ -1006,6 +1008,7 @@ function scheduleRender() {
           return;
         }
 
+        if (startDateVal > endDateVal) { document.getElementById('calc-start').value = endDateVal; document.getElementById('calc-end').value = startDateVal; return calculatePeriodIncome(); }
         const start = new Date(startDateVal);
         const end = new Date(endDateVal);
         start.setHours(0, 0, 0, 0);
@@ -1111,7 +1114,7 @@ function scheduleRender() {
         if (!streakBar) return;
 
         const recentBets = getCurrentBets().filter(b => b.status === 'win' || b.status === 'loss' || b.status === 'cashout').slice(-5);
-        const wins = recentBets.filter(b => b.status === 'win' || b.status === 'cashout').length;
+        const wins = recentBets.filter(rgCastig).length;
         const percentage = recentBets.length > 0 ? (wins / recentBets.length) * 100 : 0;
 
         streakBar.innerHTML = `
@@ -1130,7 +1133,7 @@ function scheduleRender() {
       function handleDeposit(val) {
         let p = portfolios.find(x => x.id === currentPortfolioId);
         if(p) {
-          p.budget = parseFloat(val) || 0;
+          p.budget = Math.max(0, parseFloat(val) || 0);
           localStorage.setItem('rgb_portfolios', JSON.stringify(portfolios));
           renderStatsOnly();
           updateChart();
@@ -1311,12 +1314,12 @@ function scheduleRender() {
             totalStaked += b.stake;
           } else if(b.status === 'cashout') {
             netProfit += (b.cashoutAmount - b.stake);
-            wins++;
+            if (rgCastig(b)) wins++;
             settledCount++;
             totalStaked += b.stake;
           }
         });
-        let displayedProfit = netProfit - profitOffset;
+        let displayedProfit = netProfit - rgRetragere(p, getCurrentBets()).suma;
 
         const totalP = document.getElementById('total-p');
         if(totalP) {
@@ -1447,8 +1450,9 @@ function scheduleRender() {
                          : (b.cashoutAmount - b.stake);
 
         // Serie cumulativa de profit (start = 0)
-        let cum = 0;
-        const full = settled.map((b, i) => {
+        const rt = rgRetragere(portfolios.find(x => x.id === currentPortfolioId), settled);
+        let cum = rt.start;
+        const full = settled.filter(b => !rt.scoase.has(b.id)).map((b, i) => {
           const pnl = pnlOf(b);
           cum += pnl;
           return { pnl, cum, label: b.date ? new Date(b.date).toLocaleDateString(locale, { day: '2-digit', month: 'short' }) : '#' + (i + 1) };
@@ -1459,7 +1463,7 @@ function scheduleRender() {
         const n = chartRange === '10' ? 10 : chartRange === '30' ? 30 : full.length;
         const slice = full.slice(-n);
         const base = slice.length && full.length > slice.length ? full[full.length - slice.length - 1].cum : 0;
-        const rangeProfit = slice.length ? slice[slice.length - 1].cum - base : 0;
+        const rangeProfit = slice.length ? slice[slice.length - 1].cum - base : rt.start;
 
         const points = [{ pnl: 0, cum: base, label: 'START' }].concat(slice);
         const data = points.map(p => +p.cum.toFixed(2));
@@ -1800,13 +1804,13 @@ function scheduleRender() {
             let i = allSettled.length - 1;
             const lastStatus = allSettled[i].status;
 
-            if (lastStatus === 'win' || lastStatus === 'cashout') {
-              while (i >= 0 && (allSettled[i].status === 'win' || allSettled[i].status === 'cashout')) {
+            if (rgCastig(allSettled[i])) {
+              while (i >= 0 && rgCastig(allSettled[i])) {
                 winStreak++;
                 i--;
               }
-            } else if (lastStatus === 'loss') {
-              while (i >= 0 && allSettled[i].status === 'loss') {
+            } else if (rgPierdut(allSettled[i])) {
+              while (i >= 0 && rgPierdut(allSettled[i])) {
                 loseStreak++;
                 i--;
               }
@@ -1815,9 +1819,9 @@ function scheduleRender() {
 
           let recentForm = allSettled.slice(-5);
           recentForm.forEach(b => {
-            if(b.status === 'win' || b.status === 'cashout') {
+            if(rgCastig(b)) {
               formCircles.innerHTML += `<span class="fs-badge fs-w">${currentLang === 'ro' ? 'C' : 'W'}</span>`;
-            } else if(b.status === 'loss') {
+            } else if(rgPierdut(b)) {
               formCircles.innerHTML += `<span class="fs-badge fs-l">${currentLang === 'ro' ? 'P' : 'L'}</span>`;
             }
           });
@@ -1837,7 +1841,7 @@ function scheduleRender() {
 
         // Utilizăm toate biletele pentru listă (conform cerinței de a vedea și cele anterioare)
         let filteredBets = bets.filter(b => {
-          const matchesFilter = (currentFilter === 'all') || (b.status === currentFilter);
+          const matchesFilter = (currentFilter === 'all') || (b.status === currentFilter) || (currentFilter === 'win' && rgCastig(b)) || (currentFilter === 'loss' && rgPierdut(b));
           const matchesSport = (currentSportFilter === 'all') || (b.sport === currentSportFilter);
           return matchesFilter && matchesSport;
         });
@@ -1929,7 +1933,7 @@ function scheduleRender() {
               eventsRealisticHtml += `
                 <div class="soc-event-row">
                   ${leagueName ? `<div style="font-size:13px;color:rgb(var(--n) / .7);text-transform:none;font-weight:700;margin-bottom:2px;letter-spacing:normal">${leagueName}</div>` : ''}
-                  <span class="soc-ev-match" style="color:rgb(var(--k))">${eventTime ? `<span style="color:rgb(var(--k));margin-right:6px;font-weight:700">${eventTime}</span>` : ''}⚽ ${matchName}</span>
+                  <span class="soc-ev-match" style="color:rgb(var(--k))">${eventTime ? `<span style="color:rgb(var(--k));margin-right:6px;font-weight:700">${eventTime}</span>` : ''}⚽ ${rgEsc(matchName)}</span>
                   ${matchEvents.map(ev => `
                     <div class="soc-ev-market-line">
                       <span class="soc-ev-market" style="color:rgb(var(--n) / .7)">${ev.market || (currentLang === 'ro' ? 'Pronostic' : 'Market')}</span>

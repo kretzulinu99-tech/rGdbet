@@ -55,7 +55,6 @@ function renderProfileViewerOverlay(target) {
   const lvl = typeof getUserLevelData === 'function' ? getUserLevelData(xp) : { level:1, progressPct:0 };
 
   const joinDate = new Date(target.createdAt || target.joinedAt || localStorage.getItem('rgb_user_created_' + (target.username||'').toLowerCase()) || Date.now()).toLocaleDateString((window.I18N?I18N.locale():'ro-RO'), {year:'numeric', month:'long', day:'numeric'});
-  const rk = typeof calcGlobalRank === 'function' ? calcGlobalRank(target.username, xp) : { rank:'?', total:'?' };
   const overlay = document.createElement('div');
   overlay.id = 'pv-overlay';
   overlay.className = 'pv-overlay';
@@ -92,8 +91,8 @@ function renderProfileViewerOverlay(target) {
             <div class="tx"><span class="lb">Membru din</span><span class="vl">${joinDate}</span></div>
           </div>
           <div class="pf2-in" style="--c:var(--gold)">
-            <div class="ic"><i class="fa-solid fa-ranking-star"></i></div>
-            <div class="tx"><span class="lb">Rank Global</span><span class="vl">#${rk.rank}<small> / ${rk.total}</small></span></div>
+            <div class="ic"><i class="fa-solid fa-star"></i></div>
+            <div class="tx"><span class="lb">XP</span><span class="vl">${Number(xp).toLocaleString()}</span></div>
           </div>
           <div class="pf2-in" style="--c:var(--ng)">
             <div class="ic"><i class="fa-solid fa-bolt"></i></div>

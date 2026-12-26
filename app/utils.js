@@ -168,6 +168,29 @@ window.rgNormEmail = function (v) { return String(v || '').replace(/[\s\u200B\u2
     if (!RE.test(e)) { var d = e.split('@')[1] || ''; return !d ? 'Lipsește domeniul (ex: gmail.com).' : d.indexOf('.') < 0 ? 'Domeniul pare incomplet (ex: ' + d + '.com).' : 'Adresă de email invalidă.'; }
     return null;
   };
+  /* căsuțe de unică folosință: cele mai multe se deschid fără parolă, deci oricine ar putea cere acolo o parolă nouă pentru cont */
+  var TEMPORARE = ['10minutemail.com', '10minutemail.net', '1secmail.com', '1secmail.net', '1secmail.org', 'burnermail.io', 'discard.email',
+    'dispostable.com', 'dropmail.me', 'emailondeck.com', 'fakeinbox.com', 'getnada.com', 'grr.la', 'guerrillamail.com',
+    'guerrillamail.net', 'guerrillamail.org', 'inboxkitten.com', 'mailcatch.com', 'maildrop.cc', 'mailinator.com',
+    'mailnesia.com', 'minuteinbox.com', 'mintemail.com', 'moakt.com', 'mohmal.com', 'mytemp.email', 'nada.email',
+    'sharklasers.com', 'spam4.me', 'spamgourmet.com', 'temp-mail.io', 'temp-mail.org', 'tempail.com', 'tempinbox.com',
+    'tempmail.com', 'tempmailo.com', 'throwawaymail.com', 'trashmail.com', 'trashmail.de', 'yopmail.com', 'yopmail.fr', 'yopmail.net'];
+  /* adresa unui cont nou sau o adresă nouă pentru cont: validă și permanentă */
+  window.rgEmailNew = function (v) {
+    var gresit = rgEmailCheck(v), d = '.' + rgNormEmail(v).split('@')[1]; if (gresit) return gresit;
+    return TEMPORARE.some(function (t) { return d.slice(-t.length - 1) === '.' + t; }) ? 'Folosește o adresă permanentă: pe ea îți recuperezi contul dacă uiți parola.' : null;
+  };
+  var COMUNE = ['123456', '1234567', '12345678', '123456789', '000000', '111111', 'password', 'parola', 'parola1',
+    'qwerty', 'qwerty123', 'abc123', 'iloveyou', 'football', 'fotbal', 'rgdbet'];
+  window.rgPassCheck = function (v) {
+    v = String(v || '');
+    if (!v.trim()) return 'Parola este obligatorie.';
+    if (v.length < 6) return 'Parola trebuie să aibă minim 6 caractere.';
+    if (v.length > 128) return 'Parola este prea lungă (maxim 128).';
+    if (v.trim().length !== v.length) return 'Parola nu poate începe sau se termina cu spațiu.';
+    if (COMUNE.indexOf(v.toLowerCase()) >= 0) return 'Parola este prea ușor de ghicit. Alege alta.';
+    return null;
+  };
   window.rgNameCheck = function (v) {
     var n = String(v || '').trim();
     if (!n) return 'Numele de utilizator este obligatoriu.';
@@ -178,4 +201,29 @@ window.rgNormEmail = function (v) { return String(v || '').replace(/[\s\u200B\u2
     if (['admin', 'administrator', 'support', 'rgdbet', 'moderator', 'root', 'system', 'null', 'undefined'].indexOf(n.toLowerCase()) >= 0) return 'Acest nume este rezervat.';
     return null;
   };
+})();
+
+/* ═══ Calcule comune: telefonul și site-ul trebuie să arate aceleași statistici ═══ */
+/* Rezultatul real al unui bilet și „Retrage profitul”, folosite de aplicație și de site.
+   La cashout contează suma încasată față de miză. */
+(function () {
+  'use strict';
+  window.rgPnl = function (b) { return b.status === 'win' ? b.stake * b.odds - b.stake : b.status === 'loss' ? -b.stake : b.status === 'cashout' ? b.cashoutAmount - b.stake : 0; };
+  window.rgCastig = function (b) { return b.status === 'win' || (b.status === 'cashout' && +b.cashoutAmount > +b.stake); };
+  window.rgPierdut = function (b) { return b.status === 'loss' || (b.status === 'cashout' && +b.cashoutAmount < +b.stake); };
+  /* scoase = biletele decise la retragere; suma = cât se scade din total; start = de unde pornește graficul.
+     Pentru o retragere făcută de o versiune veche rămâne regula veche: se scade offset-ul portofoliului. */
+  window.rgRetragere = function (p, bilete) {
+    var offset = (p && parseFloat(p.offset)) || 0;
+    if (!p || !p.retrase || p.retraseLa !== p.offset) return { scoase: new Set(), start: -offset, suma: offset };
+    var scoase = new Set(p.retrase);
+    return { scoase: scoase, start: 0, suma: bilete.reduce(function (s, b) { return scoase.has(b.id) ? s + window.rgPnl(b) : s; }, 0) };
+  };
+})();
+(function () {
+  'use strict';
+  /* zilele sunt cele locale, nu UTC */
+  window.rgZiuaLocala = function (d) { d = d || new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+  /* luna în care biletul a fost adăugat (id-ul lui e momentul adăugării); pentru alte id-uri rămâne data de pe bilet */
+  window.rgLunaAdaugarii = function (b) { var t = Number(b && b.id); return t > 1e12 ? rgZiuaLocala(new Date(t)).slice(0, 7) : String((b && b.date) || '').slice(0, 7); };
 })();

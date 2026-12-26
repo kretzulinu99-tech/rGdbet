@@ -245,7 +245,7 @@
       ['fa-dice-d20', t('Simulator Monte Carlo', 'Monte Carlo simulator'), t('scenarii din rata ta de câștig', 'scenarios from your win rate')],
       ['fa-crosshairs', t('Insight-uri personale', 'Personal insights'), t('sport, cote, disciplină, serii', 'sport, odds, discipline, streaks')],
       ['fa-calendar-week', t('Rezumat săptămânal', 'Weekly summary'), t('ultimele 7 zile, pe scurt', 'the last 7 days at a glance')],
-      ['fa-medal', t('Badge Pro în Social', 'Pro badge in Social'), t('te deosebești în clasament', 'stand out in the ranking')],
+      ['fa-medal', t('Badge Pro în Social', 'Pro badge in Social'), t('vizibilă lângă numele tău', 'shown next to your name')],
       ['fa-file-export', t('Export curat', 'Clean export'), t('bilete gata de partajat', 'tickets ready to share')]
     ];
     return '<div class="rg-feat">' + F.map(function (f) {

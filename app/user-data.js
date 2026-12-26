@@ -113,6 +113,21 @@
     return snapshot() !== before;
   };
 
+  /* Contul are alt nume în cloud decât pe acest dispozitiv (ex. cont Google creat pe site): sesiunea și datele trec pe numele din cloud. */
+  window.rgRenameSession = function (from, to) {
+    var o = String(from || '').toLowerCase(), n = String(to || '').toLowerCase();
+    if (!o || !n || blocked) return false;
+    if (o !== n && oGet(OWNER) === o && !oGet(CLEARED)) { flush(o); flush(n); oSet(OWNER, n); }
+    ['rgd_persistent_avatar_', 'rgd_bio_', 'rgb_user_created_'].forEach(function (p) { var v = oGet(p + o); if (v !== null && oGet(p + n) === null) oSet(p + n, v); });
+    var put = function (st, k) { try { var x = JSON.parse(st.getItem(k) || 'null'); if (x && x.username) { x.username = to; if (st === ls) oSet(k, JSON.stringify(x)); else st.setItem(k, JSON.stringify(x)); } } catch (e) {} };
+    ['rgd_session', 'rgb_session', 'rgb_user', 'rgd_user'].forEach(function (k) { put(ls, k); });
+    ['rgb_user', 'rgd_user'].forEach(function (k) { put(window.sessionStorage, k); });
+    ['rgb_users_db', 'rgd_users'].forEach(function (k) {
+      try { var d = JSON.parse(oGet(k) || '{}'); if (d[o]) { d[n] = Object.assign({}, d[n], d[o], { username: to }); if (o !== n) delete d[o]; oSet(k, JSON.stringify(d)); } } catch (e) {}
+    });
+    return true;
+  };
+
   function wrap() {
     if (typeof window.authStartSession !== 'function' || window.authStartSession._ud) return false;
     var orig = window.authStartSession;

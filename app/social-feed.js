@@ -55,9 +55,12 @@
     return { id: p.id, author: p.author, postedAt: p.postedAt, text: p.text, image: p.image, tickets: p.tickets, repostOf: p.repostOf, likes: p.likes, dislikes: p.dislikes, comments: p.comments, shareCount: p.shareCount };
   }
 
+  /* pending = scrisă aici și încă neconfirmată de server; restul copiei locale e doar pentru afișare fără internet */
+  const toLocal = (p) => (p.pending ? Object.assign(toRaw(p), { pending: true }) : toRaw(p));
+  const sent = (id) => (ok) => { const p = find(id); if (ok && p && p.pending) { delete p.pending; persist(); } };
   function persist() {
-    try { savePosts(S.posts.map(toRaw)); }
-    catch (e) { try { savePosts(S.posts.slice(0, 20).map(p => Object.assign(toRaw(p), { image: null }))); } catch (e2) {} }
+    try { savePosts(S.posts.map(toLocal)); }
+    catch (e) { try { savePosts(S.posts.filter((p, i) => p.pending || i < 20).map(p => (p.pending ? toLocal(p) : Object.assign(toRaw(p), { image: null })))); } catch (e2) {} }
   }
 
   function syncFields(p) { p.likeCount = p.likes.length; p.dislikeCount = p.dislikes.length; p.commentCount = p.comments.length; }
@@ -69,7 +72,7 @@
     CL.ok = ok; CL.err = err || '';
     const el = document.getElementById('sf-status'); if (!el) return;
     if (ok === false) {
-      el.innerHTML = `<div class="sf-banner sf-banner-warn"><i class="fa-solid fa-cloud-bolt"></i><div><b>${ro() ? 'Doar local' : 'Local only'}</b> — ${ro() ? 'postările tale nu sunt vizibile altor utilizatori' : 'your posts are not visible to others'}${CL.err ? ` <span class="sf-code">(${esc(CL.err)})</span>` : ''}${/permission/i.test(CL.err) ? `<br><small>${(typeof window.rgIdentityOk === 'function' && me() && !window.rgIdentityOk() && window.rgIdentityMsg) ? esc(window.rgIdentityMsg()) : (ro() ? 'Regulile Firestore refuză accesul.' : 'Firestore rules deny access.')}</small>` : ''}</div><button class="sf-chip" data-sf="resync">${ro() ? 'Reîncearcă' : 'Retry'}</button></div>`;
+      el.innerHTML = `<div class="sf-banner sf-banner-warn"><i class="fa-solid fa-cloud-bolt"></i><div><b>${ro() ? 'Doar local' : 'Local only'}</b> — ${ro() ? 'postările tale nu sunt vizibile altor utilizatori' : 'your posts are not visible to others'}${CL.err ? ` <span class="sf-code">(${esc(CL.err)})</span>` : ''}${/permission/i.test(CL.err) ? `<br><small>${(typeof window.rgIdentityOk === 'function' && me() && !window.rgIdentityOk() && window.rgIdentityMsg) ? esc(window.rgIdentityMsg()) : (ro() ? 'Serverul nu a primit modificarea. Vezi în Profil dacă adresa de email este confirmată.' : 'The server did not accept the change. Check in Profile that your email address is confirmed.')}</small>` : ''}</div><button class="sf-chip" data-sf="resync">${ro() ? 'Reîncearcă' : 'Retry'}</button></div>`;
     } else if (ok === true) {
       el.innerHTML = `<div class="sf-banner sf-banner-ok"><i class="fa-solid fa-cloud-arrow-up"></i> ${ro() ? 'Sincronizat — feed live' : 'Synced — live feed'}</div>`;
     } else el.innerHTML = '';
@@ -92,7 +95,10 @@
 
   const cloudUid = () => (typeof fbAuth !== 'undefined' && fbAuth && fbAuth.currentUser ? fbAuth.currentUser.uid : null);
   const withUid = (post) => (cloudUid() ? Object.assign({}, post, { uid: cloudUid() }) : post);
+  /* prima salvare în cloud: doar aprecierile și comentariile mele (firestore.rules, newPostOk) */
+  const prima = (p) => { const u = me(), eu = (x) => !!u && x === u.username; return withUid(Object.assign(toRaw(p), { likes: p.likes.filter(eu), dislikes: p.dislikes.filter(eu), comments: p.comments.filter((c) => eu(c.author)).slice(0, 3), shareCount: 0 })); };
   const errCode = (e) => (e && (e.code || e.message)) || 'unknown';
+  const verified = () => (window.rgAdresaOk ? window.rgAdresaOk() : true);   // account-verify.js; altfel deschide fereastra de confirmare
 
   /* update; dacă documentul nu există încă în cloud (postare doar locală a mea) îl creăm întreg */
   async function upd(f, id, data, post) {
@@ -100,7 +106,7 @@
     try { await ref.update(data); }
     catch (e) {
       const u = me();
-      if (errCode(e) === 'not-found' && post && u && post.author === u.username) await ref.set(withUid(toRaw(post)));
+      if (errCode(e) === 'not-found' && post && u && post.author === u.username) await ref.set(prima(post));
       else throw e;
     }
   }
@@ -112,9 +118,12 @@
       await ensureAuth();
       await fn(db(), firebase.firestore.FieldValue);
       if (CL.ok !== true) { setStatus(true); startLive(); }
+      return true;
     } catch (e) {
       console.warn('[SocialFeed] cloud:', errCode(e));
       setStatus(false, errCode(e));
+      if (errCode(e) === 'permission-denied') verified();      // contul s-a activat abia acum: serverul cere și adresa confirmată
+      return false;
     }
   }
 
@@ -135,7 +144,8 @@
       CL.unsub = db().collection(COL.posts).orderBy('postedAt', 'desc').limit(30).onSnapshot(snap => {
         let changed = false;
         snap.docChanges().forEach(ch => {
-          if (ch.type === 'removed') { S.posts = S.posts.filter(x => x.id !== ch.doc.id); changed = true; }
+          /* „removed” înseamnă și că o postare a ieșit din primele 30, împinsă de una nouă: aceea nu e ștearsă */
+          if (ch.type === 'removed') { if (snap.size === 30 && (ch.doc.data().postedAt || 0) < (snap.docs[29].data().postedAt || 0)) return; S.posts = S.posts.filter(x => x.id !== ch.doc.id); changed = true; }
           else if (!ch.doc.metadata.hasPendingWrites) { mergeDoc(ch.doc.id, ch.doc.data()); changed = true; }
         });
         if (changed) { S.posts.sort((a, b) => b.postedAt - a.postedAt); persist(); if (!typing()) render(); }
@@ -143,11 +153,15 @@
     } catch (e) { CL.unsub = null; }
   }
 
-  async function flushLocal(cloudIds, boundary) {
+  async function flushLocal() {
     const u = me(); if (!u) return;
-    const mine = S.posts.filter(p => p.author === u.username && !cloudIds.has(p.id) && p.postedAt >= boundary);
+    const mine = S.posts.filter(p => p.pending && p.author === u.username);
     for (const p of mine) {
-      try { await db().collection(COL.posts).doc(p.id).set(withUid(toRaw(p))); } catch (e) { setStatus(false, errCode(e)); return; }
+      try {
+        const ref = db().collection(COL.posts).doc(p.id);
+        if (!(await ref.get()).exists) await ref.set(prima(p));   // ajunsă deja: nu-i pierdem aprecierile și comentariile
+        sent(p.id)(true);
+      } catch (e) { setStatus(false, errCode(e)); return; }
     }
   }
 
@@ -172,9 +186,15 @@
       S.done = true; setStatus(false, errCode(e));
     }
     const cloudIds = new Set(cloudPosts.map(p => p.id));
-    if (first) { // îmbinăm postările locale (inclusiv cele nesincronizate)
+    if (first) {
       let local = []; try { local = getPosts(); } catch (e) {}
-      local.filter(l => l && l.id && !cloudIds.has(l.id)).forEach(l => cloudPosts.push(normalize(l.id, l)));
+      const u = me(), migrat = localStorage.getItem('rgb_feed_v') === '2';
+      const oldest = S.done ? 0 : Math.min(...cloudPosts.map(p => p.postedAt || 0));
+      /* prima pornire cu versiunea nouă: postările mele vechi, nemarcate, care lipsesc din cloud au rămas poate doar aici → le urcăm o dată */
+      const wait = (l) => l.pending || (cloudOk && !migrat && u && l.author === u.username && (l.postedAt || 0) >= oldest);
+      /* cu internet, feedul este cel din cloud (la fel pe toate dispozitivele) plus ce așteaptă să urce; fără internet, copia locală */
+      local.filter(l => l && l.id && !cloudIds.has(l.id) && (!cloudOk || wait(l))).forEach(l => { const n = normalize(l.id, l); if (wait(l)) n.pending = true; cloudPosts.push(n); });
+      if (cloudOk && u) localStorage.setItem('rgb_feed_v', '2');
     }
     const have = new Set(S.posts.map(p => p.id));
     S.posts = S.posts.concat(cloudPosts.filter(p => !have.has(p.id)));
@@ -182,10 +202,7 @@
     persist();
     S.loading = false; render();
     if (cloudOk) {
-      if (first) {
-        const oldest = S.done ? 0 : Math.min(...Array.from(cloudIds).map(id => (S.posts.find(p => p.id === id) || {}).postedAt || 0));
-        await flushLocal(cloudIds, oldest);
-      }
+      if (first) await flushLocal();
       if (CL.ok !== false) { setStatus(true); startLive(); }
     }
   }
@@ -325,8 +342,8 @@
   async function react(id, type) {
     const u = me(); if (!u) return toast(ro() ? 'Autentifică-te.' : 'Please log in.', 'error');
     const p = find(id); if (!p) return;
-    const prev = S.myReact[id];
-    const next = prev === type ? null : type;
+    const next = S.myReact[id] === type ? null : type;
+    if (next && !(await verified())) return;                  // să-ți retragi aprecierea poți oricând
     p.likes = p.likes.filter(x => x !== u.username); p.dislikes = p.dislikes.filter(x => x !== u.username);
     if (next === 'like') p.likes.push(u.username); if (next === 'dislike') p.dislikes.push(u.username);
     if (next) S.myReact[id] = next; else delete S.myReact[id];
@@ -385,7 +402,7 @@
   async function addComment(id) {
     const u = me(); const inp = document.getElementById('sf-ci-' + id); if (!u || !inp) return;
     const text = inp.value.trim(); if (!text) return;
-    const p = find(id); if (!p) return;
+    const p = find(id); if (!p || !(await verified())) return;
     const c = { id: 'c_' + Date.now() + '_' + u.username, author: u.username, text, date: Date.now() };
     p.comments.push(c); syncFields(p); persist(); render(); renderComments(id);
     cloud((f, FV) => upd(f, id, { comments: FV.arrayUnion(c) }, p));
@@ -398,7 +415,7 @@
     cloud(async (f) => {
       const ref = f.collection(COL.posts).doc(id);
       const cur = await ref.get();
-      if (!cur.exists) { if (p.author === u.username) await ref.set(withUid(toRaw(p))); return; }
+      if (!cur.exists) { if (p.author === u.username) await ref.set(prima(p)); return; }
       await f.runTransaction(async (tx) => {
         const d = await tx.get(ref);
         tx.update(ref, { comments: ((d.data() || {}).comments || []).filter(c => !(cKey(c) === cid && c.author === u.username)) });
@@ -430,17 +447,18 @@
   async function repost(id) {
     const u = me(); const p = find(id); if (!u || !p) return;
     closeSheet();
+    if (!(await verified())) return;
     const src = p.repostOf ? p.repostOf : { id: p.id, author: p.author, text: p.text, image: p.image, tickets: p.tickets };
     const nid = 'post_' + Date.now() + '_' + u.username;
     const post = { id: nid, author: u.username, postedAt: Date.now(), text: '', image: null, tickets: [], repostOf: src, likes: [], dislikes: [], comments: [], shareCount: 0 };
     p.shareCount++;
-    S.posts.unshift(normalize(nid, post)); persist(); render();
+    S.posts.unshift(Object.assign(normalize(nid, post), { pending: true })); persist(); render();
     toast(ro() ? 'Repostat în feed-ul tău' : 'Reposted', 'success');
     cloud(async (f, FV) => {
       await f.collection(COL.posts).doc(nid).set(withUid(post));
       try { await f.collection(COL.posts).doc(p.id).update({ shareCount: FV.increment(1) }); } catch (e) {}
       try { await f.collection(COL.shares).add({ postId: p.id, user: u.username, newPostId: nid, at: Date.now() }); } catch (e) {}
-    });
+    }).then(sent(nid));
   }
 
   /* Composer */
@@ -496,14 +514,15 @@
     const u = me(); if (!u) return toast(ro() ? 'Autentifică-te.' : 'Please log in.', 'error');
     const t = (((document.getElementById('sf-text') || {}).value) || '').trim();
     if (!t && !S.draft.image && !S.draft.tickets.length) return toast(ro() ? 'Scrie ceva sau atașează un bilet/imagine.' : 'Write something or attach a ticket/image.');
+    if (!(await verified())) return;
     const nid = 'post_' + Date.now() + '_' + u.username;
     const post = { id: nid, author: u.username, postedAt: Date.now(), text: t, image: S.draft.image, tickets: S.draft.tickets, repostOf: null, likes: [], dislikes: [], comments: [], shareCount: 0 };
-    S.posts.unshift(normalize(nid, post)); persist();
+    S.posts.unshift(Object.assign(normalize(nid, post), { pending: true })); persist();
     S.draft = { image: null, tickets: [] };
     const ta = document.getElementById('sf-text'); if (ta) ta.value = '';
     draftHtml(); render();
     if (typeof updateQuestProgress === 'function') updateQuestProgress('social_post');
-    cloud((f) => f.collection(COL.posts).doc(nid).set(withUid(post)));
+    cloud((f) => f.collection(COL.posts).doc(nid).set(withUid(post))).then(sent(nid));
   }
 
   function zoom(src) {
@@ -537,7 +556,7 @@
       case 'rm-tickets': S.draft.tickets = []; return draftHtml();
       case 'publish': return publish();
       case 'retry': S.error = null; return loadPage(S.posts.length === 0);
-      case 'resync': CL.ok = null; if (CL.unsub) { CL.unsub(); CL.unsub = null; } return loadPage(true);
+      case 'resync': if (/permission/i.test(CL.err) && !(await verified())) return; CL.ok = null; if (CL.unsub) { CL.unsub(); CL.unsub = null; } return loadPage(true);
       case 'zoom': return zoom(t.getAttribute('src'));
     }
   });
@@ -603,6 +622,7 @@
   const shareStatus = (t) => { const el = document.getElementById('share-status'); if (el) el.textContent = t; };
 
   window.openShareModal = async function (id) {
+    if (me() && !String(id).startsWith('post_') && !(await verified())) return;   // linkul public al unui bilet; o postare e deja publică
     const modal = document.getElementById('share-modal');
     const inp = document.getElementById('share-url-input');
     if (modal) { modal.classList.add('open'); modal.style.display = 'flex'; }
@@ -616,8 +636,7 @@
       if (id.startsWith('post_')) {
         item = find(id) || (getPosts().find(p => p.id === id));
         if (!item) throw new Error(ro() ? 'Postarea nu a fost găsită.' : 'Post not found.');
-        const raw = item.likes ? toRaw(item) : item;
-        await cloud(async (f) => { const ref = f.collection(COL.posts).doc(id); const cur = await ref.get(); if (!cur.exists && raw.author === u.username) await ref.set(withUid(raw)); });
+        await cloud(async (f) => { const ref = f.collection(COL.posts).doc(id); const cur = await ref.get(); if (!cur.exists && item.author === u.username) await ref.set(prima(normalize(id, item))); });
       } else {
         const bet = JSON.parse(localStorage.getItem('rgb_bets') || '[]').find(b => String(b.id) === id);
         if (!bet) throw new Error(ro() ? 'Biletul nu a fost găsit.' : 'Ticket not found.');
@@ -713,15 +732,14 @@
   /* ───────── Integrare cu pagina Social ───────── */
   window.buildSocialPage = function () {
     const page = document.getElementById('page-social'); if (!page) return;
-    if (!me()) { page.innerHTML = '<div class="soc-action-bar"></div><div class="form-card soc-vizitator"><p>Intră în cont ca să vezi noutățile, clasamentul și ceilalți utilizatori.</p><button type="button" class="main-btn" onclick="authShowScreen()">Intră în cont</button></div>'; return; }
+    if (!me()) { page.innerHTML = '<div class="soc-action-bar"></div><div class="form-card soc-vizitator"><p>Intră în cont ca să vezi noutățile și ceilalți utilizatori.</p><button type="button" class="main-btn" onclick="authShowScreen()">Intră în cont</button></div>'; return; }
     page.innerHTML = `
       <div class="soc-action-bar">
         <button class="soc-tab active" id="soc-tab-feed" onclick="socSwitchTab('feed')"><i class="fa-solid fa-fire"></i> FEED</button>
-        <button class="soc-tab" id="soc-tab-rank" onclick="socSwitchTab('rank')"><i class="fa-solid fa-trophy"></i> RANK</button>
         <button class="soc-tab" id="soc-tab-search" onclick="socSwitchTab('search')"><i class="fa-solid fa-magnifying-glass"></i> CAUTĂ</button>
       </div>
       <div id="soc-panel-feed" class="soc-panel active"><div class="sf-wrap"><div id="sf-status"></div>${composerHtml()}<div id="sf-feed"></div></div></div>
-      <div id="soc-panel-rank" class="soc-panel"></div><div id="soc-panel-search" class="soc-panel"></div>`;
+      <div id="soc-panel-search" class="soc-panel"></div>`;
     draftHtml(); setStatus(CL.ok, CL.err);
     loadPage(true);
   };
@@ -731,7 +749,6 @@
     document.querySelectorAll('.soc-panel').forEach(x => x.classList.remove('active'));
     document.getElementById('soc-tab-' + tab)?.classList.add('active');
     document.getElementById('soc-panel-' + tab)?.classList.add('active');
-    if (tab === 'rank' && typeof socRenderRank === 'function') socRenderRank();
     if (tab === 'search' && typeof socRenderSearch === 'function') socRenderSearch();
   };
 })();

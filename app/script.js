@@ -105,7 +105,7 @@ function scheduleRender() {
 
       function setManualCurrency(curr) {
         if (curr === 'auto') {
-          localStorage.removeItem('rgb_manual_currency');
+          localStorage.setItem('rgb_manual_currency', '');   // gol, nu șters: așa ajunge și pe celelalte dispozitive
         } else {
           localStorage.setItem('rgb_manual_currency', curr);
         }
@@ -398,11 +398,6 @@ function scheduleRender() {
       }
 
       const MAX_TICKET_EVENTS = 30;
-
-      function rgZiuaLocala(d) { d = d || new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
-      /* luna în care biletul a fost adăugat; pentru id-uri care nu sunt un moment, rămâne data de pe bilet */
-      function rgLunaAdaugarii(b) { const t = Number(b && b.id); return t > 1e12 ? rgZiuaLocala(new Date(t)).slice(0, 7) : String((b && b.date) || '').slice(0, 7); }
-      window.rgZiuaLocala = rgZiuaLocala; window.rgLunaAdaugarii = rgLunaAdaugarii;
 
       /* Citește câmpurile de eveniment. Returnează {ev} valid, {empty:true} dacă nu e nimic completat, sau {error} */
       function readEventInputs() {
@@ -750,7 +745,9 @@ function scheduleRender() {
           const now = new Date();
           const currentMonth = rgZiuaLocala(now).slice(0, 7); // "YYYY-MM"
           const monthlyBets = bets.filter(b => rgLunaAdaugarii(b) === currentMonth);
-          const usedThisMonth = monthlyBets.length + deletedInMonth(currentMonth);   // biletele șterse contează în continuare
+          const usedLocal = monthlyBets.length + deletedInMonth(currentMonth);   // biletele șterse contează în continuare
+          /* contorul verificat de server (toate dispozitivele contului); limita reală o impun regulile Firestore */
+          const usedThisMonth = Math.max(usedLocal, typeof window.rgServerTicketsUsed === 'function' ? window.rgServerTicketsUsed() : 0);
 
           if (usedThisMonth >= 20) {
             if (typeof showMsgToast === 'function') {
@@ -897,6 +894,8 @@ function scheduleRender() {
         if (amount !== null && !isNaN(parseFloat(amount)) && parseFloat(amount) > 0) {
           const bet = bets.find(b => b.id === id);
           if (bet) {
+            const max = bet.stake * bet.odds;
+            if (parseFloat(amount) > max + 0.005) { alert((currentLang === 'ro' ? 'Suma încasată nu poate depăși câștigul posibil: ' : 'Cashout cannot exceed the possible payout: ') + max.toFixed(2) + ' ' + getCurrency()); return; }
             syncTicketXP(bet, 'cashout');
             bet.status = 'cashout';
             bet.cashoutAmount = parseFloat(amount);

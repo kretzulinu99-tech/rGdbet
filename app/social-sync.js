@@ -4,7 +4,7 @@
    • păstrează un cache local SEPARAT cu profilele altor utilizatori (`rgb_cloud_users`);
      NU se amestecă cu `rgb_users_db` (acolo sunt conturile locale cu parole)
    • căutare după prefix în cloud, preîncărcare de profile pentru liste/feed
-   Folosit de: social.js (Rank/Căutare), social-feed.js (avatare), messages.js (chat),
+   Folosit de: social.js (Căutare), social-feed.js (avatare), messages.js (chat),
    profile-viewer.js (profil public).
 ═══════════════════════════════════════════════════════════════ */
 (function () {
@@ -130,17 +130,6 @@
       });
     }).catch(function (e) { console.warn('[Social] căutare cloud:', e && (e.code || e.message)); })
       .then(function () { return Object.keys(out).map(function (k) { return out[k]; }).slice(0, 40); });
-  };
-
-  /* top după XP din cloud (pentru Rank) */
-  window.rgTopUsers = function (n) {
-    return ensure().then(function (ok) {
-      var d = cloud(); if (!ok || !d) return [];
-      return d.collection('users').orderBy('xp', 'desc').limit(n || 30).get().then(function (snap) {
-        var arr = []; snap.forEach(function (doc) { var u = norm(doc.id, doc.data()); if (u) arr.push(u); });
-        remember(arr); return arr;
-      });
-    }).catch(function (e) { console.warn('[Social] top cloud:', e && (e.code || e.message)); return []; });
   };
 
   /* ───────── publicarea profilului propriu ───────── */

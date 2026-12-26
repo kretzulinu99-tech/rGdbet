@@ -123,6 +123,7 @@ window.sendFriendRequest = async function (toUsername) {
   if (_isBl(to)) { showMsgToast('L-ai blocat pe @' + to + '. Deblochează-l ca să îi trimiți o cerere.', 'info'); return false; }
   if (!_idOk() && typeof window.rgIdentityUnlock === 'function') await window.rgIdentityUnlock({ force: true });
   if (!(await msgEnsureCloud())) { showMsgToast(_cloudErr(), 'error'); return false; }
+  if (!(await _adresaOk())) return false;
   try {
     const q = fbDb.collection('friend_requests'), myUid = _myUid();
     const toUid = await window.rgUidOf(to);
@@ -288,6 +289,7 @@ async function _sendMessage(toUsername, text, isSystem, extra) {
   if (msgCloudState() !== 'on' && navigator.onLine !== false) await msgEnsureCloud();
   if (!_idOk() && !isSystem && typeof window.rgIdentityUnlock === 'function') { await window.rgIdentityUnlock({ force: true }); await msgEnsureCloud(); }
   if (typeof fbDb !== 'undefined' && fbReady && msgCloudState() === 'on') {
+    if (!(await _adresaOk(isSystem))) return false;
     try {
       const toUid = await window.rgUidOf(to);
       msgData.uid = _myUid();                      /* după activarea contului social uid-ul s-a schimbat */
@@ -858,6 +860,8 @@ let _cloudP = null;
 function _myUid() { return (typeof fbAuth !== 'undefined' && fbAuth && fbAuth.currentUser) ? fbAuth.currentUser.uid : null; }
 /* identitatea pe server (identity.js): fără ea regulile Firestore refuză orice scriere/citire privată */
 function _idOk() { return typeof window.rgIdentityOk !== 'function' || !_me() || window.rgIdentityOk(); }
+/* mesajele și cererile de prietenie cer adresa de email confirmată; altfel se deschide fereastra de confirmare (account-verify.js) */
+async function _adresaOk(tacut) { return typeof window.rgAdresaOk === 'function' ? window.rgAdresaOk(tacut) : true; }
 function _cloudErr() { return (typeof window.rgIdentityMsg === 'function' && !_idOk()) ? window.rgIdentityMsg() : 'Necesită conexiune la cloud'; }
 function msgCloudState() {
   if (typeof fbDb === 'undefined' || !fbDb || !fbReady) return 'off';

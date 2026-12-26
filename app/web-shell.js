@@ -6,22 +6,7 @@
   var val = function (id) { return ($(id) || {}).value || ''; };
   var toast = function (m, t) { if (typeof showMsgToast === 'function') showMsgToast(m, t || 'success'); };
 
-  /* ── mesaje de eroare (aceleași ca în AuthManager.kt) ── */
-  function why(e) {
-    var c = (e && e.code) || '', m = String((e && e.message) || e || '');
-    if (/invalid-credential|wrong-password|user-not-found|invalid-login/.test(c)) return 'Email sau parolă incorectă.';
-    if (/email-already-in-use/.test(c)) return 'Există deja un cont cu această adresă. Intră în cont sau folosește „Ai uitat parola?”.';
-    if (/account-exists-with-different/.test(c)) return 'Există deja un cont cu acest email, creat cu altă metodă de conectare.';
-    if (/invalid-email/.test(c)) return 'Adresa de email nu este validă.';
-    if (/user-disabled/.test(c)) return 'Acest cont a fost dezactivat. Contactează suportul.';
-    if (/weak-password/.test(c)) return 'Parola este prea slabă. Folosește cel puțin 6 caractere.';
-    if (/too-many-requests/.test(c)) return 'Prea multe încercări. Așteaptă câteva minute și încearcă din nou.';
-    if (/popup-closed|cancelled-popup/.test(c)) return 'Conectare anulată.';
-    if (/popup-blocked/.test(c)) return 'Browserul a blocat fereastra Google. Permite ferestrele pop-up și încearcă din nou.';
-    if (/unauthorized-domain|operation-not-allowed/.test(c)) return 'Conectarea cu Google nu este activată pentru acest site.';
-    if (/network|timeout|unavailable/.test(c) || /sdk-/.test(m)) return 'Fără conexiune la internet. Verifică rețeaua și încearcă din nou.';
-    return 'A apărut o eroare (' + (c || m) + '). Încearcă din nou.';
-  }
+  var why = window.rgAuthWhy;                              // erorile, pe înțelesul tuturor: account-mail.js
   function busy(id, on, label) { var b = $(id); if (!b) return; if (on) { b._h = b.innerHTML; b.disabled = true; b.textContent = label; } else { b.innerHTML = b._h || b.innerHTML; b.disabled = false; } }
 
   /* Enter în câmpul parolei ocolește butonul dezactivat, deci verificăm și aici acordul */
@@ -70,7 +55,8 @@
     try {
       await fbLoadSDK();
       var fu = (await fbAuth.signInWithEmailAndPassword(email, pass)).user;
-      accountDoc(fu, { lastLogin: Date.now() });
+      schimb = null; accountDoc(fu, { lastLogin: Date.now() });
+      confirmaApoi('');
       await finish(fu);
     } catch (e) { authShowError(why(e)); }
     busy('btn-login', false);
@@ -78,7 +64,7 @@
 
   async function register() {
     var name = val('reg-username').trim(), email = rgNormEmail(val('reg-email')), pass = val('reg-pass');
-    var err = rgNameCheck(name) || rgEmailCheck(email) || (pass.length < 6 ? 'Parola trebuie să aibă minim 6 caractere.' : '') || (pass !== val('reg-pass2') ? 'Parolele nu coincid.' : '');
+    var err = rgNameCheck(name) || rgEmailNew(email) || rgPassCheck(pass) || (pass !== val('reg-pass2') ? 'Parolele nu coincid.' : '');
     if (err) return authShowError(err);
     if (!agreed('reg-tc')) return;
     var sug = rgEmailSuggest(email);
@@ -107,10 +93,10 @@
         }
       }
       accountDoc(fu, { createdAt: Date.now() });
-      var sent = true; try { await fu.sendEmailVerification(); sentAt = Date.now(); } catch (e) { sent = false; }
+      schimb = null; var nota = ''; try { await rgMail.confirma(); } catch (e) { nota = why(e); }
       window.__rgNewUser = name.toLowerCase();            // user-data.js: cont nou = date goale
+      confirmaApoi('nou', nota);                           // aici se vede adresa: o greșeală de scriere se repară imediat
       try { await finish(fu, name); } finally { window.__rgNewUser = null; }
-      toast(sent ? 'Cont creat. Ți-am trimis un email de confirmare.' : 'Cont creat. Emailul de confirmare îl poți cere din Profil.');
     } catch (e) { authShowError(why(e)); }
     busy('btn-register', false);
   }
@@ -154,26 +140,82 @@
     }
   }
 
-  async function forgot() {
-    var email = rgNormEmail(val('login-user'));
-    if (email.indexOf('@') < 0) return authShowError('Scrie întâi adresa de email în câmpul de sus.');
-    try { await fbLoadSDK(); await fbAuth.sendPasswordResetEmail(email); toast('Dacă există un cont cu această adresă, vei primi un email de resetare.'); }
-    catch (e) { if (/user-not-found/.test(e.code)) toast('Dacă există un cont cu această adresă, vei primi un email de resetare.'); else authShowError(why(e)); }
+  /* ── „Ai uitat parola?” ── în cardul de conectare; răspunsul e același dacă adresa are sau nu cont și rămâne pe ecran */
+  function panouUitat() {
+    var p = document.createElement('form'); p.id = 'panel-forgot'; p.className = 'auth-panel'; p.noValidate = true;
+    p.innerHTML = '<h2 class="auth-titlu">Ai uitat parola?</h2><p class="auth-lamurire">Scrie adresa contului. Îți trimitem un link cu care alegi o parolă nouă.</p>' +
+      '<div class="auth-field"><label for="forgot-email">Email</label><div class="auth-input-wrap"><i class="fa-solid fa-envelope auth-field-icon"></i>' +
+      '<input class="auth-input" id="forgot-email" type="email" placeholder="adresa@email.com" autocomplete="username" autocapitalize="none" spellcheck="false"></div></div>' +
+      '<div id="forgot-msg" role="status"></div><button type="submit" class="auth-btn" id="btn-forgot">Trimite linkul</button>' +
+      '<button type="button" class="auth-skip-btn">Înapoi la conectare</button>';
+    p.onsubmit = function (e) { e.preventDefault(); trimiteParola(); };
+    p.querySelector('input').oninput = function () { var b = $('btn-forgot'); b._trimis = false; $('forgot-msg').innerHTML = ''; rgMail.pauza(b, rgMail.ramas('parola', this.value), 'Trimite linkul'); };     // pauza e pe adresă
+    p.querySelector('.auth-skip-btn').onclick = function () { $('login-user').value = val('forgot-email'); window.authSwitchTab('login'); };
+    $('panel-login').after(p);
+  }
+  function forgot() {
+    var email = rgNormEmail(val('login-user')); authHideError();
+    document.querySelectorAll('.auth-panel').forEach(function (p) { p.classList.toggle('active', p.id === 'panel-forgot'); });
+    $('forgot-msg').innerHTML = ''; $('forgot-email').value = email.indexOf('@') > 0 ? email : ''; $('forgot-email').focus();
+  }
+  async function trimiteParola() {
+    var email = rgNormEmail(val('forgot-email')), err = rgEmailCheck(email), b = $('btn-forgot'), m = $('forgot-msg'); authHideError();
+    if (err) return authShowError(err);
+    if (b.disabled) return;
+    b.disabled = true; m.innerHTML = '';
+    try {
+      await rgMail.parola(email);
+      m.innerHTML = '<p class="auth-raspuns">Dacă există un cont cu această adresă, linkul ajunge în câteva minute. Caută și în Spam sau Promoții.</p><p class="auth-lamurire">Ai făcut contul cu Google? Nu ai parolă la noi: intră cu „Continuă cu Google”.</p>';
+    } catch (e) { authShowError(why(e)); }
+    rgMail.pauza(b, rgMail.ramas('parola', email), 'Trimite linkul');
   }
 
-  /* ── confirmarea emailului, folosită de account-verify.js ── */
-  var sentAt = 0;
+  /* ── confirmarea adresei, folosită de account-verify.js ── */
+  /* fereastra de după înregistrare („nou”) sau amintirea de după conectare. Schimbarea contului reîncarcă pagina (user-data.js),
+     deci cererea se pune înainte de finish(), trece prin sessionStorage și se deschide abia când contul este gata */
+  function confirmaApoi(de, nota) { try { sessionStorage.setItem('rg_confirma', JSON.stringify([de, nota || ''])); } catch (e) {} setTimeout(confirmaAcum, 1200); }
+  function confirmaAcum() {
+    var c = null; try { c = JSON.parse(sessionStorage.getItem('rg_confirma')); } catch (e) {}
+    if (!c || !cont() || !(window.rgIdentityOk && window.rgIdentityOk())) return;
+    sessionStorage.removeItem('rg_confirma');
+    if (c[0]) window.rgVerifyOpen(c[0], c[1]); else window.rgVerifyAminte();
+  }
+  window.addEventListener('rg-identity', function () { setTimeout(confirmaAcum, 1200); });
+  var schimb = null;                                       // adresa nouă care își așteaptă confirmarea și parola tocmai scrisă, doar în memorie
+  var cont = function () { var u = typeof fbAuth !== 'undefined' && fbAuth && fbAuth.currentUser; return u && !u.isAnonymous ? u : null; };
   function status(note, ok) {
-    var u = typeof fbAuth !== 'undefined' && fbAuth && fbAuth.currentUser;
-    if (!u || u.isAnonymous) return { state: 'none', email: '', cooldown: 0 };
+    var u = cont(); if (!u) return { state: 'none', email: '', cooldown: 0 };
     var pw = u.providerData.some(function (p) { return p && p.providerId === 'password'; });
-    return { state: u.emailVerified || !pw ? 'verified' : 'unverified', email: u.email || '', cooldown: Math.max(0, Math.ceil((sentAt + 60000 - Date.now()) / 1000)), note: note || '', ok: ok !== false };
+    return { state: u.emailVerified || !pw ? 'verified' : 'unverified', email: u.email || '', pending: schimb ? schimb.email : '', password: pw,
+      cooldown: schimb ? rgMail.ramas('adresa', schimb.email) : rgMail.ramas('email', u.email), note: note || '', ok: ok !== false };
   }
   var push = function (n, ok) { if (window.rgAccountUpdate) window.rgAccountUpdate(JSON.stringify(status(n, ok))); };
+  var schimba = function (email, parola) { return rgMail.schimba(email, parola).then(function () { schimb = { email: email, parola: parola }; }); };
+  /* adresa sau parola s-au schimbat prin linkul din email: Firebase închide sesiunile vechi. Cu adresa nouă și parola abia scrisă
+     intrăm singuri; altfel, ecranul de conectare spune ce s-a întâmplat */
+  async function sesiuneInchisa(e) {
+    var s = schimb; schimb = null; if (sesiuneInchisa.acum) return; sesiuneInchisa.acum = true;
+    try {
+      if (s) try { await finish((await fbAuth.signInWithEmailAndPassword(s.email, s.parola)).user); return push(''); } catch (er) {}
+      var d = $('rg-verify-modal'); if (d) d.remove();
+      laConectare(why(e));
+    } finally { sesiuneInchisa.acum = false; }
+  }
+  /* ecranul de conectare, cu explicația deasupra (rămâne pe ecran, spre deosebire de mesajele de eroare) */
+  function laConectare(text) {
+    window.authShowScreen(); window.authSwitchTab('login');
+    var c = document.querySelector('.auth-card'), v = c.querySelector('.auth-motiv'), m = document.createElement('p'); if (v) v.remove();
+    m.className = 'auth-motiv'; m.textContent = text; c.prepend(m);
+  }
   window.rgWebAccount = {
     getAccountStatus: function () { return JSON.stringify(status()); },
-    sendAccountVerification: function () { fbAuth.currentUser.sendEmailVerification().then(function () { sentAt = Date.now(); push('Email trimis. Verifică și Spam.'); }, function (e) { push(why(e), false); }); },
-    refreshAccountStatus: function () { fbAuth.currentUser.reload().then(function () { push(status().state === 'verified' ? '' : 'Adresa nu este încă confirmată.', false); }, function (e) { push(why(e), false); }); }
+    changeEmail: schimba,
+    sendAccountVerification: function () { (schimb ? schimba(schimb.email, schimb.parola) : rgMail.confirma()).then(function () { push('Linkul a plecat. Caută și în Spam.'); }, function (e) { push(why(e), false); }); },
+    refreshAccountStatus: function () {
+      var u = cont(); if (!u) return;
+      u.reload().then(function () { if (schimb && u.email === schimb.email) schimb = null; if (u.emailVerified) return u.getIdToken(true); }).then(function () { push(''); },       // jetonul nou spune și regulilor Firestore că adresa e confirmată
+        function (e) { if (/user-token-expired|invalid-user-token/.test(e.code)) return sesiuneInchisa(e); push(why(e), false); });
+    }
   };
 
   /* ── Premium: abonamentul se cumpără doar prin Google Play; fereastra e în premium.js ── */
@@ -185,7 +227,7 @@
     if (lu) { lu.type = 'email'; lu.placeholder = 'adresa@email.com'; lu.autocomplete = 'email'; var lb = lu.closest('.auth-field').querySelector('label'); if (lb) lb.textContent = 'Email'; }
     if ($('btn-login') && !$('web-forgot')) {
       var f = document.createElement('button'); f.id = 'web-forgot'; f.type = 'button'; f.className = 'auth-skip-btn'; f.textContent = 'Ai uitat parola?'; f.onclick = forgot;
-      $('btn-login').insertAdjacentElement('afterend', f);
+      $('btn-login').insertAdjacentElement('afterend', f); panouUitat();
     }
     var as = $('auth-screen');
     if (as && !as.querySelector('.web-back')) { var bk = document.createElement('a'); bk.className = 'web-back'; bk.href = '../'; bk.innerHTML = '<i class="fa-solid fa-arrow-left" aria-hidden="true"></i>Înapoi la site'; as.prepend(bk); }
@@ -210,15 +252,16 @@
   /* Chrome și Edge pot pune aplicația pe desktop. Butonul e doar în meniul de calculator: pe telefon e nevoie de aplicația Android */
   var installer = null;
   window.addEventListener('beforeinstallprompt', function (e) { if (innerWidth < 1000) return; e.preventDefault(); installer = e; if ($('web-install')) $('web-install').hidden = false; });
-  var synced = null;
+  var synced = null, asteapta = 0;                                        // asteapta = bilete peste limita lunară, doar pe acest dispozitiv
   window.syncLabel = function () {
     var s = $('web-sync'); if (!s) return;
     var u = getCurrentUser(), on = window.rgIdentityOk && window.rgIdentityOk();
     s.innerHTML = ''; s.dataset.s = !u ? '' : !on || synced === false ? 'nu' : synced ? 'da' : 'acum';
     if (!u) { var b = document.createElement('button'); b.type = 'button'; b.textContent = 'Intră în cont'; b.onclick = function () { window.authShowScreen(); }; s.appendChild(b); return; }
-    s.textContent = !on ? 'Nesincronizat' : synced === false ? 'Sincronizarea a eșuat, reîncerc' : synced ? 'Sincronizat cu telefonul' : 'Se sincronizează…';
+    s.onclick = on ? null : function () { if (!(window.rgIdentityOk && rgIdentityOk()) && getCurrentUser() && window.rgIdentityUnlock) rgIdentityUnlock({ force: true }); };
+    s.textContent = !on ? 'Nesincronizat. Reconectează contul' : synced === false ? 'Sincronizarea a eșuat, reîncerc' : asteapta ? 'Limită lunară atinsă, doar aici: ' + asteapta : synced ? 'Sincronizat cu telefonul' : 'Se sincronizează…';
   };
-  window.addEventListener('rg-cloud-sync', function (e) { synced = e.detail.ok; window.syncLabel(); });
+  window.addEventListener('rg-cloud-sync', function (e) { synced = e.detail.ok; asteapta = e.detail.waiting || 0; window.syncLabel(); });
   window.addEventListener('rg-identity', window.syncLabel);
 
   /* s-a publicat o versiune nouă cât timp aplicația e deschisă: anunțăm, nu reîncărcăm peste ce se scrie */
@@ -233,9 +276,13 @@
   install();
   window.addEventListener('load', function () { setTimeout(install, 0); setTimeout(install, 1700); });
   window.addEventListener('load', function () {
-    var s = $('auth-screen'), fresh = location.hash === '#cont-nou';      // „Creează cont” de pe site deschide direct înregistrarea
-    if (fresh) history.replaceState(null, '', location.pathname + location.search);
+    var s = $('auth-screen'), fresh = location.hash === '#cont-nou', intra = location.hash === '#intra';      // „Creează cont” de pe site deschide direct înregistrarea
+    if (fresh || intra) history.replaceState(null, '', location.pathname + location.search);
     if (s && fresh && !getCurrentUser()) { window.authShowScreen(); window.authSwitchTab('register'); }     // starea de pornire o pune boot.js
+    if (s && intra) {                                       // venit de pe pagina de cont (web/cont) cu o parolă sau o adresă nouă: sesiunea veche nu mai e bună
+      laConectare('Intră din nou în cont, cu datele noi.');
+      try { $('login-user').value = sessionStorage.getItem('rg_intra') || ''; sessionStorage.removeItem('rg_intra'); } catch (e) {}
+    }
     if (window.fbLoadSDK) window.fbLoadSDK().catch(function () {});
   });
   /* taste rapide: 1–7 schimbă pagina, când nu se scrie într-un câmp */

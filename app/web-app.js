@@ -1,11 +1,11 @@
-window.RG_STADION = '../assets/stadion.js?v=38a0303aa3';
+window.RG_STADION = '../assets/stadion.js?v=1c92adfa7f';
 /* texte.js — textele versiunii web: litere mici în loc de MAJUSCULE, fără emoji la titluri și butoane, etichete clare în română.
    Se aplică peste traducerile aplicației (i18n.js cheamă rgCase chiar înainte să scrie textul), deci fișierele aplicației rămân neatinse. */
 (function () {
   'use strict';
   /* coloanele: ro, en, it, es, de, pt, ru, zh, fr, tr, bg, cs */
   var NOI = `
-Intră în cont ca să vezi noutățile, clasamentul și ceilalți utilizatori.|Sign in to see the news, the ranking and other users.|Accedi per vedere le novità, la classifica e gli altri utenti.|Inicia sesión para ver las novedades, la clasificación y otros usuarios.|Melde dich an, um Neuigkeiten, Rangliste und andere Nutzer zu sehen.|Inicia sessão para ver as novidades, a classificação e outros utilizadores.|Войдите, чтобы видеть новости, рейтинг и других пользователей.|登录即可查看动态、排行榜和其他用户。|Connecte-toi pour voir les nouveautés, le classement et les autres utilisateurs.|Haberleri, sıralamayı ve diğer kullanıcıları görmek için giriş yap.|Влез, за да видиш новините, класацията и другите потребители.|Přihlas se a uvidíš novinky, žebříček a ostatní uživatele.
+Intră în cont ca să vezi noutățile și ceilalți utilizatori.|Sign in to see the news and other users.|Accedi per vedere le novità e gli altri utenti.|Inicia sesión para ver las novedades y otros usuarios.|Melde dich an, um Neuigkeiten und andere Nutzer zu sehen.|Inicia sessão para ver as novidades e outros utilizadores.|Войдите, чтобы видеть новости и других пользователей.|登录即可查看动态和其他用户。|Connecte-toi pour voir les nouveautés et les autres utilisateurs.|Haberleri ve diğer kullanıcıları görmek için giriş yap.|Влез, за да видиш новините и другите потребители.|Přihlas se a uvidíš novinky a ostatní uživatele.
 Scrie banca de start ca să vezi randamentul.|Enter your starting bankroll to see the return.|Inserisci il saldo iniziale per vedere il rendimento.|Escribe el saldo inicial para ver el rendimiento.|Gib dein Startguthaben ein, um die Rendite zu sehen.|Escreve o saldo inicial para ver o retorno.|Укажите начальный банк, чтобы увидеть доходность.|输入初始资金即可查看回报率。|Saisis le solde de départ pour voir le rendement.|Getiriyi görmek için başlangıç bakiyesini yaz.|Въведи началната банка, за да видиш доходността.|Zadej počáteční bank a uvidíš výnos.
 Suma nu poate depăși câștigul posibil.|The amount cannot be more than the possible payout.|L'importo non può superare la vincita possibile.|El importe no puede superar la ganancia posible.|Der Betrag darf den möglichen Gewinn nicht übersteigen.|O valor não pode ultrapassar o ganho possível.|Сумма не может превышать возможный выигрыш.|金额不能超过可赢金额。|Le montant ne peut pas dépasser le gain possible.|Tutar olası kazancı aşamaz.|Сумата не може да надвишава възможната печалба.|Částka nemůže být vyšší než možná výhra.
 Ai deja un portofoliu cu acest nume.|You already have a portfolio with this name.|Hai già un portafoglio con questo nome.|Ya tienes una cartera con este nombre.|Du hast schon ein Portfolio mit diesem Namen.|Já tens uma carteira com este nome.|У вас уже есть портфель с таким названием.|你已经有一个同名的投资组合。|Tu as déjà un portefeuille à ce nom.|Bu adda bir portföyün zaten var.|Вече имаш портфолио с това име.|Portfolio s tímto názvem už máš.
@@ -112,7 +112,7 @@ Se deconectează…|Signing out…|Disconnessione…|Cerrando sesión…|Abmeldu
     'ACTIVITY INSIGHTS': ['Activitate', 'Activity'],
     '🔗 SHARE TICKET': ['Distribuie biletul', 'Share ticket'], 'Upload from phone': ['Încarcă o poză', 'Upload a photo'],
     '🎯 DAILY MISSIONS': ['Misiunile zilei', 'Daily missions'], 'Deep Analysis': ['Analiză atentă'], 'Risk Taker': ['Curajosul'], 'Sniper Shot': ['Lovitura precisă'], 'Influencer': ['Vocea tribunei'],
-    'Mo': ['Lu'], 'Tu': ['Ma'], 'We': ['Mi'], 'Th': ['Jo'], 'Fr': ['Vi'], 'Sa': ['Sâ'], 'Su': ['Du'], 'ACASĂ': ['Acasă'], 'FEED': ['Noutăți', 'Feed'], 'RANK': ['Clasament', 'Ranking'], 'VS': ['vs', 'vs'],
+    'Mo': ['Lu'], 'Tu': ['Ma'], 'We': ['Mi'], 'Th': ['Jo'], 'Fr': ['Vi'], 'Sa': ['Sâ'], 'Su': ['Du'], 'ACASĂ': ['Acasă'], 'FEED': ['Noutăți', 'Feed'], 'VS': ['vs', 'vs'],
     '🔥 HOT STREAK': ['Serie de câștiguri', 'Hot streak'], '❄️ COLD STREAK': ['Serie de pierderi', 'Cold streak'], 'COLD STREAK!': ['Serie de pierderi'], 'WIN STREAK!': ['Serie de câștiguri'], 'LOSS STREAK!': ['Serie de pierderi'], 'Win Streak': ['Serie de câștiguri']
   };
   var unde = new Map(); D.forEach(function (r, i) { r.forEach(function (t) { if (t && !unde.has(t)) unde.set(t, i); }); });
@@ -132,7 +132,7 @@ Se deconectează…|Signing out…|Disconnessione…|Cerrando sesión…|Abmeldu
   var SCURT = [
     ['Profit net', 'Net profit', 'PROFIT STREAM'], ['Aici apare evoluția profitului, după primul bilet decis.', 'Your profit line appears here after the first settled ticket.', 'AWAITING DATA · NO SETTLED BETS'],
     ['Randament față de bancă', 'Return on bankroll', 'ROI (RETURN ON INV.)', 'ROI (RETURN ON INV)'], ['Randament pe miză', 'Yield on stakes', 'YIELD (RANDAMENT)'], ['Total mizat', 'Total staked', 'TOTAL MIZAT'], ['Cea mai mare scădere', 'Biggest drop', 'MAX DRAWDOWN'],
-    ['Profilul tău', 'Your profile', 'ELITE PROFILE'], ['Despre tine', 'About you', 'BIO STATUS'], ['Rată de câștig', 'Win rate', 'WIN RATE'], ['Nivel', 'Level', 'LVL'], ['Loc în clasament: #{} din {}', 'Ranking: #{} of {}', 'RANK GLOBAL: #{} / {}'],
+    ['Profilul tău', 'Your profile', 'ELITE PROFILE'], ['Despre tine', 'About you', 'BIO STATUS'], ['Rată de câștig', 'Win rate', 'WIN RATE'], ['Nivel', 'Level', 'LVL'],
     ['Zile la rând: {}', 'Days in a row: {}', '🔥 SERIE DE LOGARE: {} ZILE', '🔥 LOGIN STREAK: {} DAYS'], ['Misiune îndeplinită: {}', 'Mission complete: {}', 'MISSION COMPLETE: {}'], ['Retrage profitul', 'Withdraw profit', 'CASHOUT (RESETARE)', 'CASHOUT (RESET)'],
     ['Biletele mele', 'My tickets', 'BILETELE MELE'], ['Bilet nou', 'New ticket', '📋 ADAUGĂ BILET NOU'], ['Forma ultimelor 5 bilete', 'Form over the last 5 tickets', 'PERFORMANȚĂ (ULTIMELE 5)'], ['Istoric', 'History', 'BILETE ACTIVE & ISTORIC', 'ACTIV & ISTORIC'],
     ['Repriza 1', 'First half', '▶ RULEAZĂ REPRIZA 1'], ['Repriza 2', 'Second half', '▶ RULEAZĂ REPRIZA 2'],
@@ -500,7 +500,6 @@ Se deconectează…|Signing out…|Disconnessione…|Cerrando sesión…|Abmeldu
   function profil() {
     var P = $('page-profile'), h = q('.prof-hero-modern', P); if (!h || $('stadionul-tau')) return;
     var n = q('.prof-name-container', h), b = q('.prof-nume', n) || el('div', 'prof-nume'); if (!b.parentNode) { [].slice.call(n.children).forEach(function (x) { if (x.id !== 'rgb-bio') b.appendChild(x); }); n.prepend(b); }
-    var r = q('.pf2-rank', P); if (r) b.appendChild(r);
     if (!q('.prof-nivel', b)) b.appendChild(el('span', 'prof-nivel', '<span class="nivel"></span><span class="pn-xp"></span>')); nivelProfil();
     randEfecte();
     var s = el('section', 'form-card'); s.id = 'stadionul-tau'; P.appendChild(s); stadion();

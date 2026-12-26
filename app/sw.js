@@ -1,0 +1,61 @@
+const CACHE_NAME = 'rgdbet-web-a5bfe2ec3e';
+/* Lista e generată din fișierele din assets (fără video/fonturi mari). Activ doar pe http(s) — nu pe file:///android_asset. */
+const ASSETS = ["./","./index.html","./account-delete.js","./account-export.js","./account-verify.js","./age-gate.js","./auth-extras.js","./auth.js","./badges.js","./bh-info.js","./bio.js","./calc-3d.js","./cloud-sync.js","./dna-engine.js","./entitlements.js","./feedback.js","./firebase-auth.js","./fx-visibility.js","./gambling-test.js","./gamification.js","./goal-3d.js","./i18n-auto.js","./i18n-d1.js","./i18n-d10.js","./i18n-d11.js","./i18n-d2.js","./i18n-d3.js","./i18n-d4.js","./i18n-d5.js","./i18n-d6.js","./i18n-d7.js","./i18n-d8.js","./i18n-d9.js","./i18n.js","./identity.js","./messages.js","./notifications.js","./premium.js","./profile-futuro.js","./profile-season.js","./profile-viewer.js","./profit-3d.js","./quests.js","./script.js","./simulator.js","./social-feed.js","./social-sync.js","./social.js","./streak-effects.js","./streak-mode.js","./streak-theme.js","./theme-engine.js","./themes.js","./ticket-ocr.js","./ugc-safety.js","./upgrade.js","./user-data.js","./utils.js","./vendor/chart.umd.min.js","./vendor/confetti.browser.min.js","./vendor/fa/all.min.css","./vendor/fa/webfonts/fa-brands-400.woff2","./vendor/fa/webfonts/fa-regular-400.woff2","./vendor/fa/webfonts/fa-solid-900.woff2","./vendor/fa/webfonts/fa-v4compatibility.woff2","./vendor/firebase/firebase-app-compat.js","./vendor/firebase/firebase-auth-compat.js","./vendor/firebase/firebase-firestore-compat.js","./vendor/sport3d.js","./web-boot.js","./web-app.js","./web-shell.js","./web-premium.js","./web-stil.css"];
+
+self.addEventListener('install', (event) => {
+  self.skipWaiting();
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((cache) => {
+      // un fișier lipsă nu mai blochează instalarea întregului cache
+      return Promise.all(ASSETS.map((u) => cache.add(u).catch(() => null)));
+    })
+  );
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys().then((cacheNames) => {
+      return Promise.all(
+        cacheNames.map((cacheName) => {
+          if (cacheName !== CACHE_NAME) {
+            return caches.delete(cacheName);
+          }
+        })
+      );
+    }).then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener('fetch', (event) => {
+  if (event.request.method !== 'GET' || new URL(event.request.url).origin !== self.location.origin) return;
+  event.respondWith(
+    caches.match(event.request, { ignoreSearch: true }).then((response) => {
+      return response || fetch(event.request);
+    })
+  );
+});
+
+/* ── PUSH EVENT LISTENER ── */
+self.addEventListener('push', (event) => {
+  const data = event.data ? event.data.json() : { title: 'rGdbet Elite', body: 'Activitate nouă în comunitate!' };
+
+  const options = {
+    body: data.body,
+    icon: '../assets/icon-192.png?v=0dee1c4778',
+    badge: '../assets/icon-192.png?v=0dee1c4778',
+    vibrate: [100, 50, 100],
+    data: { url: data.url || './index.html' }
+  };
+
+  event.waitUntil(
+    self.registration.showNotification(data.title, options)
+  );
+});
+
+/* ── NOTIFICATION CLICK ── */
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  event.waitUntil(
+    clients.openWindow(event.notification.data.url)
+  );
+});

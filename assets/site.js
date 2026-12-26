@@ -1,6 +1,8 @@
 /* site.js — pentru toate paginile de prezentare: bara de sus, meniul pe telefon, aparițiile la derulare, căutarea din Ajutor */
 (() => {
 'use strict';
+/* linkurile partajate din aplicația de pe telefon vin pe prima pagină; biletul se deschide în aplicația web */
+if (/[?&]share=/.test(location.search) && /\/(index\.html)?$/.test(location.pathname)) { location.replace('app/' + location.search); return; }
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 document.documentElement.classList.add('js');
 

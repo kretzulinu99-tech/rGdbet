@@ -1,6 +1,6 @@
 /* stadion.js — deschiderea paginii: stadion fotografic cu minge 3D în timp real (WebGL2, fără biblioteci).
    Stadionul și iarba sunt randate dinainte (assets/scena/*), cu profunzime de câmp. Aici se mișcă: mingea (reflexii, umbre),
-   portarul din poartă (plonjează după fiecare șut), vântul prin iarbă, panourile LED, blițurile din tribună, ceața, focalizarea și plasa.
+   portarul 3D din poartă (plonjează după fiecare șut; scena/portar.js), vântul prin iarbă, panourile LED, blițurile din tribună, ceața, focalizarea și plasa.
    Unitatea „r” = 1/1630 m în planul mingii; originea este centrul mingii, y în sus.
    Fără WebGL2 rămâne imaginea fixă din CSS. Se oprește când nu e pe ecran și respectă „reduce motion”. */
 (() => {
@@ -50,7 +50,7 @@ void main(){vec2 p=gl_FragCoord.xy/uN*2.-1.;vec3 n=normalize(uFace==0?vec3(1,-p.
 /* ── imaginea finală ── */
 const FRAG = HEAD + `
 uniform vec2 uRes;uniform vec3 uFit;uniform vec2 uEye;uniform float uT,uHome,uFoc,uSpin,uText,uFar,uLow,uDown;uniform vec3 uB;uniform mat3 uR;
-uniform vec4 uM,uNet,uFl[5],vP,uJ,uO,vG,vF;uniform vec4 uA,uRot,uUmb;uniform float uBl;uniform vec2 uC;uniform sampler2D tP,tJ,tG,tD,tE,tN,tL,tF;uniform samplerCube cA,cB;out vec4 o;
+uniform vec4 uM,uNet,uFl[5],vP,uJ,vG,vF;uniform vec4 uA,uUmb;uniform float uBl;uniform vec2 uMb;uniform sampler2D tP,tJ,tG,tD,tE,tN,tL,tF;uniform samplerCube cA,cB;out vec4 o;
 const float S=1630.4,H0=84.8,PI=3.14159265;
 const vec3 PAGE=vec3(.0196,.0431,.1098);
 const vec3 L[4]=vec3[4](vec3(-.5563,.4486,-.6998),vec3(.6337,.4164,-.6518),vec3(-.6225,.5361,.5706),vec3(.5420,.5769,.6119));
@@ -107,11 +107,11 @@ void main(){
  c+=vec3(.42,.52,.72)*fg*(exp(-pow((q.y-95.)/95.,2.))*.42+exp(-pow((q.y-330.)/150.,2.))*.26);
  vec4 b=vec4(0);vec2 bs=(uB.xy-vec2(0.,.118))*S;bool on=uB.z<-.01||dot(p-bs,p-bs)<4.2e4;if(on)b=ball(p);
  bool back=uB.z<uA.y;if(back)c=mix(c,b.rgb,b.a);
- /* portarul: cadrul de acum din foaia lui (assets/scena/portar), înclinat spre minge cât zboară; neclar cât privirea e pe minge, ca poarta din spate */
- vec2 pk=p-pw*uA.z-uRot.zw;pk=vec2(uRot.x*pk.x+uRot.y*pk.y,uRot.x*pk.y-uRot.y*pk.x)+uRot.zw;vec2 uj=(pk-uJ.xy)/uJ.zw;
- if(uj.x>0.&&uj.x<1.&&uj.y>0.&&uj.y<1.){vec2 tu=(vec2(uO.z>0.?uj.x:1.-uj.x,uj.y)+uO.xy)/uC,o2=uBl/vec2(textureSize(tJ,0));
-  vec4 j=.25*(textureLod(tJ,tu+o2,uO.w)+textureLod(tJ,tu-o2,uO.w)+textureLod(tJ,tu+vec2(o2.x,-o2.y),uO.w)+textureLod(tJ,tu-vec2(o2.x,-o2.y),uO.w));
-  j.rgb=mix(j.rgb,vec3(.10,.14,.24)*j.a,.10);if(uText>1.)j*=smoothstep(uText-uRes.x*.025,uText+uRes.x*.005,gl_FragCoord.x);c=c*(1.-j.a)+j.rgb;}
+ /* portarul: desenat separat în 3D (scena/portar.js); aici doar se așază, neclar cât privirea e pe minge și puțin întins în direcția în care zboară */
+ vec2 uj=(p-pw*uA.z-uJ.xy)/max(uJ.zw,vec2(1));
+ if(uJ.z>0.&&uj.x>0.&&uj.x<1.&&uj.y>0.&&uj.y<1.){vec2 o1=uBl/vec2(textureSize(tJ,0)),mb=uMb/uJ.zw;vec4 j=vec4(0);
+  for(int i=0;i<6;i++){float a=float(i)*2.39996,r=sqrt((float(i)+.5)/6.);j+=textureLod(tJ,uj+o1*r*vec2(cos(a),sin(a))+mb*(float(i)/5.-.5),0.);}
+  j/=6.;j.rgb=mix(j.rgb,vec3(.10,.14,.24)*j.a,.07);if(uText>1.)j*=smoothstep(uText-uRes.x*.025,uText+uRes.x*.005,gl_FragCoord.x);c=c*(1.-j.a)+j.rgb;}
  c*=1.+uM.z*.34*exp(-md/30000.)*ss(150.,-10.,q.y);
  if(!back)c=mix(c,b.rgb,b.a);
  if(p.y<-60.){vec2 ug=(q-d*1.25-vG.xy)/vG.zw;if(ug.y<1.){vec4 g=textureLod(tG,ug,uFoc*4.);g.rgb*=pow(mix(1.,1./max(D.g,.12),away),.44);g.rgb*=1.+uM.z*.34*exp(-md/30000.);c=c*(1.-g.a)+g.rgb;}}
@@ -141,10 +141,13 @@ async function start() {
   const uni = p => { if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getAttachedShaders(p).map(s => gl.getShaderInfoLog(s)).join('') || gl.getProgramInfoLog(p)); const u = {}; for (let i = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i--;) { const a = gl.getActiveUniform(p, i); u[a.name.replace('[0]', '')] = gl.getUniformLocation(p, a.name); } return u; };
   const pm = prog(QUAD, FRAG), ps = prog(QUAD, SKIN), pd = prog(DUST_V, DUST_F);          // compilate în paralel, cât se descarcă imaginile
   let narrow = innerWidth <= 960; const set = narrow ? 'm-' : 'd-';
-  const [meta, plate, front, data, man, sky] = await Promise.all([fetch(DIR + 'scena.json' + V).then(r => r.json()), pic(set + 'teren'), pic(set + 'fire'), pic(set + 'date'), pic('portar'), pic('cer')]);
+  const HOME = [0, .118, 0], GOAL = { x: .95, z: -16.5 };
+  /* portarul stă în poartă, puțin spre dreapta ca să nu-l acopere mingea; la șut se aruncă după ea, dar nu ajunge: e gol de fiecare dată */
+  const [meta, plate, front, data, sky, KP] = await Promise.all([fetch(DIR + 'scena.json' + V).then(r => r.json()), pic(set + 'teren'), pic(set + 'fire'), pic(set + 'date'), pic('cer'),
+    import(DIR + 'portar.js' + V).then(m => m.creeaza(gl, DIR + 'portar.bin' + V, { x: GOAL.x + .9, z: GOAL.z + .25, stanga: GOAL.x - 3.3, dreapta: GOAL.x + 3.3 })).catch(e => (console.warn('[stadion] portar', e && e.message), null))]);   // fără el scena merge mai departe
   try { await Promise.race([document.fonts.load('700 100px Rajdhani', 'rGdbetĂ'), new Promise(r => setTimeout(r, 1500))]); } catch (e) { /* rămâne fontul de rezervă */ }
   const M = meta[narrow ? 'm' : 'd'], um = uni(pm), us = uni(ps), ud = uni(pd);
-  gl.bindVertexArray(gl.createVertexArray());
+  const VAO = gl.createVertexArray(); gl.bindVertexArray(VAO);
 
   const tex = (src, o = {}) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src); if (o.mip) gl.generateMipmap(gl.TEXTURE_2D);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, o.mip ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
@@ -169,65 +172,22 @@ async function start() {
     [[90, 'rGdbet', '#fff'], [312, 'ANALIZĂ', '#7fe6ff'], [628, 'rGdbet', '#fff'], [858, '18+', '#ffd84a']].forEach(([a, s, k]) => { x.fillStyle = k; x.fillText(s, a, h / 2 + 3); }); x.fillStyle = '#ffcc00'; crown(x, 62, 32, 1.7); crown(x, 600, 32, 1.7); });
 
   const unit = [], put = (n, t, k = gl.TEXTURE_2D) => unit.push([n, t, k]);
-  put('tP', tex(plate, { mip: 1 })); put('tG', tex(front, { mip: 1 })); put('tD', tex(data)); put('tJ', tex(man, { mip: 1 })); put('tE', tex(sky, { mip: 1, rep: 1 })); put('tN', tex(noise, { rep: 2 })); put('tL', tex(led, { mip: 1, rep: 1 })); put('tF', tex(new ImageData(1, 1))); put('cA', skA, gl.TEXTURE_CUBE_MAP); put('cB', skB, gl.TEXTURE_CUBE_MAP);
+  put('tP', tex(plate, { mip: 1 })); put('tG', tex(front, { mip: 1 })); put('tD', tex(data)); put('tJ', KP ? KP.tex : tex(new ImageData(1, 1))); put('tE', tex(sky, { mip: 1, rep: 1 })); put('tN', tex(noise, { rep: 2 })); put('tL', tex(led, { mip: 1, rep: 1 })); put('tF', tex(new ImageData(1, 1))); put('cA', skA, gl.TEXTURE_CUBE_MAP); put('cB', skB, gl.TEXTURE_CUBE_MAP);
   const bindAll = () => unit.forEach(([n, t, k], i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(k, t); });
   gl.useProgram(pm); unit.forEach(([n], i) => gl.uniform1i(um[n], i)); bindAll();
   const rect = (l, v) => gl.uniform4f(l, -v[0], -v[3], v[0] + v[1], v[2] + v[3]); rect(um.vP, M.teren); rect(um.vG, M.fire); rect(um.vF, meta.d.departe || [1, 1, 1, 1]);
   let far = 0;
 
   /* ── starea scenei ── */
-  const HOME = [0, .118, 0], GOAL = { x: .95, z: -16.5 };
   let W = 1, H = 1, s = 1, cx = 0, cy = 0, text = 0, low = 0, q = 1, vis = true, raf = 0, last = 0, T = 0, slow = 0, cool = 0, ups = 0;
   let R = [1, 0, 0, 0, 1, 0, 0, 0, 1], vx = 0, vy = 0, over = false, drag = null, B = HOME.slice(), act = null, foc = 0, focTo = 0;
   let mx = 0, my = 0, ex = 0, ey = 0, px = 0, py = 0, lum = 0, lumTo = 0, push = 0, net = [0, 0, 0, 0], nextFlash = 1.2;
   const fl = Array.from({ length: 5 }, () => [0, 0, 0, 0]);
-
-  /* portarul stă în poartă, puțin spre dreapta ca să nu-l acopere mingea; la șut se aruncă după ea, dar nu ajunge: e gol de fiecare dată.
-     cadrele: 0–3 gardă, 4–13 plonjon sus, 14–22 plonjon jos, 23–27 se ridică; în meta: [înălțimea bazinului pe iarbă, mâinile x,y, …] */
-  const PG = meta.portar, KZ = GOAL.z + .25, KX = GOAL.x + .9, TINTA = GOAL.x + .55, KU = 1500 / (.92 - KZ), SALT = [0, 1, 2, 1, 0, 3, 2, 1];
-  const lin = v => { v = clamp(v, 0, 1); return v * v * (3 - 2 * v); }, sol = i => PG.cadre[i][0];
-  const kp = { x: KX, y: sol(0), f: 0, rot: 0, sta: 1, sens: 1, d: null };
-  /* cheile plonjonului: [de la secunda, cadrul, cât din drum, înălțimea bazinului] */
-  const chei = (h, jos) => {
-    const am = (a, b, t) => a + (b - a) * t;
-    const plonjon = jos
-      ? [[0, 2, 0, sol(2)], [.1, 14, .02, sol(14)], [.2, 15, .12, sol(15)], [.3, 16, .32, Math.max(h, .72)], [.4, 17, .58, am(.72, h, .6)], [.5, 18, .82, h], [.62, 19, .97, h * .95], [.74, 20, 1.02, am(h, sol(20), .6)], [.85, 21, 1.04, sol(21)], [.97, 22, 1.05, sol(22)], [1.72, 22, 1.05, sol(22)]]
-      : [[0, 2, 0, sol(2)], [.1, 4, .02, sol(4)], [.19, 5, .1, sol(5)], [.27, 6, .27, Math.min(sol(6), h)], [.35, 7, .52, am(.9, h, .7)], [.46, 8, .8, am(.9, h, .94)], [.58, 9, .97, h], [.72, 10, 1.01, h - .12], [.83, 11, 1.03, am(h - .12, sol(12), .55)], [.93, 12, 1.04, sol(12)], [1.04, 13, 1.05, sol(13)], [1.72, 13, 1.05, sol(13)]];
-    return plonjon.concat([[1.76, 23, 1.05, sol(23)], [2.02, 24, 1.05, sol(24)], [2.25, 25, 1.05, sol(25)], [2.49, 26, 1.05, sol(26)], [2.72, 27, 1.05, sol(27)]]);
-  };
-  /* alege plonjonul după locul prin care trece mingea pe lângă el: ajunge aproape, sare peste ea, se duce pe sub ea sau ghicește greșit */
-  const plonjeaza = (tx, ty, c) => {
-    const e = KZ / (GOAL.z - 1.35), k = 1 - Math.pow(1 - e, 1 / 1.35), bx = tx * e + Math.sin(k * Math.PI) * c, by = .118 + (ty - .118) * Math.pow(e, .8) + Math.sin(k * Math.PI) * .35;
-    const o = bx - kp.x, ao = Math.abs(o), parte = o < 0 ? -1 : 1;
-    let sens = parte, jos, h, drum = 0, tinta = null;
-    if (ao >= 1.5) { jos = by < 1.05; h = jos ? clamp(by + .3, .5, .85) : clamp(by - .35, .95, 1.45); tinta = [ao - .17 - Math.random() * .14, by + (jos ? .2 : -.2) - h]; }
-    else if (ao >= .75 && by < 1) { jos = false; h = 1.35; drum = .15 + Math.random() * .2; }
-    else if (ao >= .75 && by > 1.35) { jos = true; h = .6; drum = .15 + Math.random() * .2; }
-    else { sens = ao > .08 ? -parte : Math.random() < .5 ? -1 : 1; jos = by > 1.2; h = jos ? .65 : 1.05 + Math.random() * .3; drum = 1.15 + Math.random() * .35; }
-    let tilt = 0;
-    if (tinta) { // mâinile întinse ajung cu puțin înainte de minge și se înclină spre ea
-      const m = PG.cadre[jos ? 19 : 9], r = Math.hypot(m[1], m[2]), a = Math.atan2(m[2], m[1]), dr = clamp(tinta[0] - r * Math.cos(a), .2, 1.75);
-      tilt = clamp(Math.atan2(tinta[1], Math.max(.3, tinta[0] - dr)) - a, -.2, .36); drum = clamp(tinta[0] - r * Math.cos(a + tilt), .2, 1.75);
-    }
-    kp.sens = sens; kp.d = { t: 0, x0: kp.x, xf: kp.x, drum, tilt, chei: chei(h, jos) };
-  };
-  const portar = dt => {
-    const d = kp.d;
-    if (!d) { // gardă: mici salturi pe vârfuri și pași într-o parte și în alta
-      kp.x += (KX + (calm ? 0 : .2 * Math.sin(T * .85) + .06 * Math.sin(T * 2.3)) - kp.x) * Math.min(1, dt * 4);
-      kp.f = calm ? 0 : SALT[Math.floor(T / .17) % SALT.length]; kp.y = sol(kp.f); kp.rot = 0; kp.sta = 1; return;
-    }
-    const t = d.t += dt;
-    if (t > 3.75) { kp.d = null; return; }
-    if (t > 3.05) { // se întoarce la loc cu pași mărunți
-      const u = lin((t - 3.05) / .62); kp.x = d.xf + (KX - d.xf) * u; kp.f = u < 1 && Math.floor(t / .11) % 2 ? 2 : 0; kp.y = sol(kp.f) + (u < 1 ? .035 * Math.abs(Math.sin(t * Math.PI / .11)) : 0); kp.rot = 0; kp.sta = 1; return;
-    }
-    let i = d.chei.length - 1; while (i > 0 && d.chei[i][0] > t) i--;
-    const a = d.chei[i], b = d.chei[i + 1] || a, u = b === a ? 0 : (t - a[0]) / (b[0] - a[0]);
-    kp.f = a[1]; kp.x = d.xf = d.x0 + kp.sens * d.drum * (a[2] + (b[2] - a[2]) * u); kp.y = a[3] + (b[3] - a[3]) * u;
-    kp.rot = kp.sens * d.tilt * lin((t - .22) / .33) * (1 - lin((t - .74) / .24));
-    kp.sta = t < 1.76 ? 1 - lin((t - .12) / .3) : lin((t - 2.25) / .4);
-  };
+  /* ținta rămâne în poartă și pe ecran (pe telefon se vede doar o parte din ea) */
+  const vizibil = (x, plus = 0) => { const k = 1500 / (.92 - GOAL.z + 1.35); return clamp(x, Math.max(GOAL.x - 3.35 - plus, -cx / s / k + .3), Math.min(GOAL.x + 3.35 + plus, (W - cx) / s / k - .3)); };
+  /* unde e mingea la t secunde după șut; TC = când trece prin dreptul portarului */
+  const zbor = (a, t) => { const k = Math.min(1, t / .78), e = 1 - Math.pow(1 - k, 1.35); return [a.x * e + Math.sin(k * Math.PI) * a.c, .118 + (a.y - .118) * Math.pow(e, .8) + Math.sin(k * Math.PI) * .35, (GOAL.z - 1.35) * e]; };
+  const TC = .78 * (1 - Math.pow(1 - (GOAL.z + .35) / (GOAL.z - 1.35), 1 / 1.35));
 
   const turn = (x, y) => { // rotire pe orizontală (y) și verticală (x)
     const a = Math.cos(y), b = Math.sin(y), c = Math.cos(x), d = Math.sin(x), r = R, m = [a, 0, b, d * b, c, -d * a, -c * b, d, c * a];
@@ -242,16 +202,17 @@ async function start() {
   };
   const project = P => { const w = .92 - P[2]; return [P[0] * 1500 / w, (P[1] - .17) * 1500 / w + 84.8]; };
   const paint = () => {
-    const d = cv.width / W, k = 1 / (s * d); gl.viewport(0, 0, cv.width, cv.height); gl.useProgram(pm);
-    const fx = -cx / s, fy = -(H - cy) / s, home = B[2] > -.02 ? clamp(1 - (B[1] - .118) / .035, 0, 1) : 0;
+    const d = cv.width / W, k = 1 / (s * d), fx = -cx / s, fy = -(H - cy) / s, JP = KP && KP.deseneaza(fx, fy, k);   // întâi portarul, în textura lui
+    gl.bindVertexArray(VAO); gl.viewport(0, 0, cv.width, cv.height); gl.useProgram(pm);
+    const home = B[2] > -.02 ? clamp(1 - (B[1] - .118) / .035, 0, 1) : 0;
     gl.uniform2f(um.uRes, cv.width, cv.height); gl.uniform3f(um.uFit, fx, fy, k); gl.uniform2f(um.uEye, ex, ey); gl.uniform1f(um.uT, T % 3600); gl.uniform1f(um.uHome, home); gl.uniform1f(um.uFoc, foc); gl.uniform1f(um.uFar, far);
     gl.uniform1f(um.uSpin, Math.min(3, Math.max(0, Math.hypot(vx, vy) - 4) * .16)); gl.uniform1f(um.uText, text * d); gl.uniform1f(um.uLow, low * d); gl.uniform1f(um.uDown, low ? 84 * d : cv.height * .15); gl.uniform3f(um.uB, ...B); gl.uniformMatrix3fv(um.uR, false, R);
     gl.uniform4f(um.uM, px, py, lum, push); gl.uniform4f(um.uNet, ...net); gl.uniform4fv(um.uFl, fl.flat());
-    const f = kp.f, sens = kp.d ? kp.sens : 1, aer = 1 - kp.sta, oy = 84.8 + (kp.y - .17) * KU;
-    gl.uniform4f(um.uA, kp.x, KZ, 1 - .92 / (.92 - KZ), kp.sta); gl.uniform2f(um.uC, PG.col, PG.rand); gl.uniform4f(um.uRot, Math.cos(kp.rot), Math.sin(kp.rot), kp.x * KU, oy);
-    gl.uniform4f(um.uJ, (kp.x + (sens > 0 ? PG.x : -PG.x - PG.w)) * KU, oy + PG.y * KU, PG.w * KU, PG.h * KU); gl.uniform4f(um.uO, f % PG.col, PG.rand - 1 - Math.floor(f / PG.col), sens, clamp(Math.log2(PG.celula[0] / (PG.w * KU * s * d)), 0, 1.5));
-    gl.uniform4f(um.uUmb, kp.x + sens * .25 * aer, KZ, .33 + .6 * aer, .46 * (1 - clamp((kp.y - .55) * .6, 0, .55) * aer)); gl.uniform1f(um.uBl, 2.4 * (1 - foc));
+    const P = KP && KP.stare();
+    gl.uniform4f(um.uJ, ...(JP || [0, 0, 0, 0])); gl.uniform4f(um.uA, P ? P.x : 0, P ? P.z : GOAL.z, P ? 1 - .92 / (.92 - P.z) : 0, P ? P.sta : 0);
+    gl.uniform4f(um.uUmb, ...(P ? P.umbra : [0, -99, 1, 0])); gl.uniform2f(um.uMb, ...(P ? P.mb : [0, 0])); gl.uniform1f(um.uBl, 2.2 * (1 - foc));
     gl.disable(gl.BLEND); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    if (KP) { KP.praf(fx, fy, k, cv.width, cv.height, ex); gl.bindVertexArray(VAO); }
     if (!calm) { gl.useProgram(pd); gl.uniform3f(ud.uFit, fx, fy, k); gl.uniform2f(ud.uRes, cv.width, cv.height); gl.uniform2f(ud.uEye, ex, ey); gl.uniform1f(ud.uT, T % 3600); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.drawArrays(gl.POINTS, 0, narrow ? 34 : 64); }
   };
 
@@ -259,7 +220,7 @@ async function start() {
   const goal = p => { net = [p[0], p[1], 1, 0]; nextFlash = T; if (badge) { badge.classList.add('on'); clearTimeout(gt); gt = setTimeout(() => badge.classList.remove('on'), 1500); } };
   const bounce = k => { const n = 7.5625, d = 2.75; return k < 1 / d ? n * k * k : k < 2 / d ? n * (k -= 1.5 / d) * k + .75 : k < 2.5 / d ? n * (k -= 2.25 / d) * k + .9375 : n * (k -= 2.625 / d) * k + .984375; };
   const step = dt => {
-    T += dt; const f = r => Math.min(1, dt * r); portar(dt);
+    T += dt; const f = r => Math.min(1, dt * r); if (KP) KP.pas(dt, { minge: B, atent: over && !act, calm });
     ex += (mx * .020 - ex) * f(3); ey += (-my * .010 - ey) * f(3); lum += (lumTo - lum) * f(5); push *= Math.exp(-dt * 2.2); foc += (focTo - foc) * f(5.5); if (foc < .004 && !focTo) foc = 0;
     if (net[2] > 0) { net[3] += dt; net[2] = Math.max(0, 1 - net[3] / 1.9); }
     if (!drag) { const k = Math.exp(-dt * 1.3); vx *= k; vy = .28 + (vy - .28) * k; turn(vx * dt, vy * dt); }
@@ -268,11 +229,10 @@ async function start() {
     if (!act) { B = HOME.slice(); return; }
     act.t += dt;
     if (act.k === 'sut') {
-      const k = Math.min(1, act.t / .78), e = 1 - Math.pow(1 - k, 1.35); focTo = k > .12 ? 1 : 0;
-      B = [act.x * e + Math.sin(k * Math.PI) * act.c, .118 + (act.y - .118) * Math.pow(e, .8) + Math.sin(k * Math.PI) * .35, (GOAL.z - 1.35) * e];
-      if (k === 1) { goal(project(B)); act = { k: 'plasa', t: 0, x: act.x, y: act.y }; vx *= .2; vy *= .2; }
+      const k = Math.min(1, act.t / .78); focTo = k > .12 ? 1 : 0; B = zbor(act, act.t);
+      if (k === 1) { goal(project(B)); act = { k: 'plasa', t: 0, x: act.x, y: act.y, d: act.d }; vx *= .2; vy *= .2; }
     } else if (act.k === 'plasa') {
-      const k = Math.min(1, act.t / .62); B = [act.x, act.y + (.11 - act.y) * bounce(k), GOAL.z - 1.35 + Math.min(.5, act.t * .5)];
+      const k = Math.min(1, act.t / .62); B = [vizibil(act.x + act.d * .8 * (1 - Math.exp(-3 * act.t)), .2), act.y + (.11 - act.y) * bounce(k), GOAL.z - 1.35 + Math.min(.5, act.t * .5)];   // alunecă mai departe în plasă, nu rămâne lângă mănuși
       if (act.t > 1.7) { act = { k: 'revine', t: 0 }; focTo = 0; vy = 2.4; vx = 2; }
     } else {
       const k = Math.min(1, act.t / 1.05); B = [0, .118 + .62 * (1 - bounce(k)), 0]; if (k === 1) act = null;
@@ -284,11 +244,13 @@ async function start() {
     if (last) { slow = slow * .92 + (now - last) * .08; if (slow > 22.5 && q > .5) { q = Math.max(.5, q - .17); slow = 16; cool = T + 3; size(); }
       else if (q < 1 && ups < 4 && T > cool && slow < 18.5) { q = Math.min(1, q + .17); ups++; cool = T + 3; size(); } }   // calculatorul s-a eliberat: revine la rezoluția plină
     last = now; step(dt); paint();
-    if (!calm || drag || act || kp.d || lum > .01 || Math.abs(vx) + Math.abs(vy - .28) > .05) raf = requestAnimationFrame(loop); else last = 0;
+    if (!calm || drag || act || (KP && KP.activ) || lum > .01 || Math.abs(vx) + Math.abs(vy - .28) > .05) raf = requestAnimationFrame(loop); else last = 0;
   };
   const go = () => { if (!raf && vis && !document.hidden) raf = requestAnimationFrame(loop); };
 
-  const kick = (dx, dy) => { if (act) return; act = { k: 'sut', t: 0, x: TINTA + clamp(-dx * 3.4, -2.9, 2.9), y: clamp(1.25 - dy * 1.2, .35, 2.05), c: clamp(dx, -1, 1) * .5 }; vx = -15; vy = -dx * 9; plonjeaza(act.x, act.y, act.c); sharp(); go(); };
+  /* ținta: mereu departe de portar, în partea opusă celei în care e trasă mingea */
+  const kick = (dx, dy) => { if (act) return; const d = dx || Math.random() - .5, x = vizibil((KP ? KP.x : GOAL.x + .9) - Math.sign(d) * (2.7 + Math.min(1, Math.abs(d)) * .9)), tinta = { x, y: clamp(1.25 - dy * 1.2, .35, 2.05), c: clamp(dx, -1, 1) * .5 };
+    act = { k: 'sut', t: 0, ...tinta, d: -Math.sign(d) }; vx = -15; vy = -dx * 9; if (KP) KP.sut(t => zbor(tinta, t), TC); sharp(); go(); };
   const at = e => { const r = hero.getBoundingClientRect(); return [(e.clientX - r.left - cx) / s, (cy - (e.clientY - r.top)) / s]; };
   const free = e => !e.target.closest('a,button,input,label,.auth-card,.copy h1,.copy p');
   let lx = 0, ly = 0;
@@ -310,7 +272,7 @@ async function start() {
   const io = new IntersectionObserver(e => { vis = e[0].isIntersecting; go(); }), ro = new ResizeObserver(size); io.observe(hero); ro.observe(hero);
   document.addEventListener('visibilitychange', go, ON);
   cv.addEventListener('webglcontextlost', e => { e.preventDefault(); vis = false; hero.classList.remove('viu'); });
-  if (window.__stadion) window.__stadion({ kick, step, paint, set: o => { if ('q' in o) { q = o.q; size(); } if ('R' in o) R = o.R; if ('portar' in o) Object.assign(kp, o.portar); }, get: () => ({ q, portar: kp, text, B, act: act && act.k, foc, far, slow, s, cx, cy }) });   // folosit doar de teste
+  if (window.__stadion) window.__stadion({ kick, step, paint, set: o => { if ('q' in o) { q = o.q; size(); } if ('R' in o) R = o.R; }, get: () => ({ q, portar: KP && KP.st, text, B, act: act && act.k, foc, far, slow, s, cx, cy }) });   // folosit doar de teste
   turn(.42, -.62); size(); step(.016); paint(); hero.classList.add('viu'); go();
   /* aplicația oprește scena după conectare: fără ascultători, fără buclă, memoria plăcii video eliberată */
   const destroy = () => { vis = false; cancelAnimationFrame(raf); raf = 1; stop.abort(); io.disconnect(); ro.disconnect(); EV.style.cursor = ''; const x = gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); };

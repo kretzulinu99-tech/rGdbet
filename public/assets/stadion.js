@@ -1,7 +1,7 @@
 /* stadion.js — deschiderea paginii: stadion fotografic cu minge 3D în timp real (WebGL2, fără biblioteci).
    Stadionul și iarba sunt randate dinainte (assets/scena/*), cu profunzime de câmp. Aici se mișcă: mingea (reflexii, umbre),
    portarul 3D din poartă (plonjează după fiecare șut; scena/portar.js), vântul prin iarbă, panourile LED, blițurile din tribună, ceața, focalizarea și plasa (scena/plasa.js).
-   La gol apar literele 3D, iar la fiecare al patrulea gol și confetti (scena/gol.js).
+   La gol apar literele 3D, iar la primul gol și apoi din patru în patru (1, 5, 9…) și confetti (scena/gol.js).
    Imaginile stadionului se fac cu tools/stadion.
    Unitatea „r” = 1/1630 m în planul mingii; originea este centrul mingii, y în sus.
    Fără WebGL2 rămâne imaginea fixă din CSS. Se oprește când nu e pe ecran și respectă „reduce motion”. */
@@ -236,7 +236,7 @@ async function start() {
 
   const badge = document.getElementById('gol'); let gt = 0, goluri = 0, GO = null;
   const vedere = () => ({ W, H, cx, cy, s, ex, ey, mx, my, B, foc, text, low, q });
-  const goal = p => { net = [p[0], p[1], 1, 0]; nextFlash = T; if (!badge) return; goluri++; if (GO && GO.bun) GO.gol(goluri % 4 === 0); else { badge.classList.add('on'); clearTimeout(gt); gt = setTimeout(() => badge.classList.remove('on'), 1500); } };
+  const goal = p => { net = [p[0], p[1], 1, 0]; nextFlash = T; if (!badge) return; goluri++; if (GO && GO.bun) GO.gol(goluri % 4 === 1); else { badge.classList.add('on'); clearTimeout(gt); gt = setTimeout(() => badge.classList.remove('on'), 1500); } };
   const bounce = k => { const n = 7.5625, d = 2.75; return k < 1 / d ? n * k * k : k < 2 / d ? n * (k -= 1.5 / d) * k + .75 : k < 2.5 / d ? n * (k -= 2.25 / d) * k + .9375 : n * (k -= 2.625 / d) * k + .984375; };
   const step = dt => {
     T += dt; B0 = act ? project(B) : null; if (NP) NP.pas(dt, act && act.k === 'plasa' && far ? B : null); const f = r => Math.min(1, dt * r); if (KP) KP.pas(dt, { minge: B, calm }); if (GO && GO.activ) GO.pas(dt);

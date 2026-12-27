@@ -1,4 +1,4 @@
-/* gol.js — mesajul „GOL!” din litere 3D de metal și confetti la fiecare al patrulea gol (WebGL2, fără biblioteci).
+/* gol.js — mesajul „GOL!” din litere 3D de metal și confetti la primul gol, apoi din patru în patru (1, 5, 9…) (WebGL2, fără biblioteci).
    Literele: conturul fontului devine un câmp de distanțe, iar fiecare pixel urmărește o rază prin litera groasă, cu margini rotunjite și fața adâncită; metalul oglindește
    un stadion desenat aici (nocturnă, tribune, panouri LED, gazon). Textul se citește din pagină, deci în varianta tradusă apare cuvântul tradus.
    Confetti: fiecare bucată are poziție, viteză și rotire proprii, aerul o frânează după cum stă întoarsă, cade pe iarbă și rămâne acolo puțin.

@@ -534,3 +534,30 @@ body.rg-up-open > *:not(#rg-up) *::after { animation-play-state: paused !importa
 #rg-up .rg-ev span { display: block; font-family: 'Syncopate', sans-serif; font-size: 6.5px; letter-spacing: 1px; color: #6f98a6; }
 #rg-up .rg-ev b { display: block; margin-top: 3px; font-size: 18px; color: #fff; } #rg-up .rg-ev b small { font-size: 10px; color: #9fc4cf; margin-left: 2px; }
 #rg-up .rg-ev b.pos { color: #2dffa6; } #rg-up .rg-ev b.neg { color: #ff5c7a; } #rg-up .rg-ev b.warn { color: #ffc857; }
+
+/* ═══ v12: dock-ul de abonament, mereu jos, premium ═══ */
+#rg-up .rg-scroll { padding-bottom: 150px; }
+#rg-up .rg-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; pointer-events: none; padding: 18px 12px calc(12px + env(safe-area-inset-bottom));
+  background: linear-gradient(to top, #04070a 40%, rgba(4,7,10,0)); }
+#rg-up .rg-bar > .rg-dock { position: relative; overflow: hidden; pointer-events: auto; width: 100%; max-width: 476px; margin: 0 auto; display: flex; align-items: center; gap: 12px;
+  padding: 12px 12px 12px 16px; border-radius: 20px; border: 1.5px solid transparent;
+  background: linear-gradient(145deg, #121a20, #070c10 60%, #101820) padding-box, linear-gradient(135deg, #fff1b8, #d9a93c 30%, #7a5a14 55%, #f3cf6e 80%, #fff1b8) border-box;
+  box-shadow: 0 0 26px rgba(255,200,87,.25), 0 14px 30px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,255,255,.14), inset 0 -18px 30px rgba(255,200,87,.05); }
+#rg-up .rg-dock.pro { background: linear-gradient(145deg, #0e1b17, #060d0b 60%, #0c1a16) padding-box, linear-gradient(135deg, #b8ffe0, #2dffa6 30%, #0c6e49 55%, #36e6f2 80%, #b8ffe0) border-box; box-shadow: 0 0 26px rgba(45,255,166,.25), 0 14px 30px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,255,255,.14); }
+#rg-up .rg-dock.hot { box-shadow: 0 0 28px rgba(255,92,122,.35), 0 14px 30px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,255,255,.14); }
+#rg-up .rg-dock .rg-sheen { position: absolute; top: 0; bottom: 0; left: 0; width: 38%; pointer-events: none; opacity: .5;
+  background: linear-gradient(100deg, transparent, rgba(255,255,255,.22), transparent); transform: translateX(-160%) skewX(-22deg); animation: rgDockSheen 5.5s ease-in-out 1.2s infinite; }
+@keyframes rgDockSheen { 0%, 55% { transform: translateX(-160%) skewX(-22deg); } 100% { transform: translateX(480%) skewX(-22deg); } }
+#rg-up .rg-dk-l { position: relative; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+#rg-up .rg-dk-t { font-family: 'Syncopate', sans-serif; font-size: 7.5px; letter-spacing: 1.8px; color: #ffc857; white-space: nowrap; }
+#rg-up .rg-dk-t i { margin-right: 6px; filter: drop-shadow(0 0 4px rgba(255,200,87,.8)); }
+#rg-up .rg-dock.pro .rg-dk-t { color: #2dffa6; } #rg-up .rg-dock.pro .rg-dk-t i { filter: drop-shadow(0 0 4px rgba(45,255,166,.8)); }
+#rg-up .rg-dk-p { display: flex; align-items: baseline; gap: 3px; line-height: 1; }
+#rg-up .rg-dk-p b { font-size: 36px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -.5px;
+  background: linear-gradient(180deg, #ffffff, #ffe9a6 55%, #d9a93c); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 2px 6px rgba(255,200,87,.35)); }
+#rg-up .rg-dk-p em { font-style: normal; font-size: 20px; font-weight: 700; color: #ffd978; }
+#rg-up .rg-dk-p small { font-size: 12px; color: #9fb4bd; margin-left: 2px; }
+#rg-up .rg-dk-s { font-size: 11px; color: #7f98a3; letter-spacing: .3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#rg-up .rg-dock .rg-cta { position: relative; flex: 1; min-width: 0; padding: 15px 8px; font-size: 8.5px; border-radius: 14px; }
+@media (max-width: 360px) { #rg-up .rg-dk-s { display: none; } #rg-up .rg-dk-p b { font-size: 30px; } }
+@media (prefers-reduced-motion: reduce) { #rg-up .rg-dock .rg-sheen { animation: none; opacity: 0; } }

@@ -19,7 +19,7 @@
   function cls(v) { return v > 0 ? 'pos' : v < 0 ? 'neg' : ''; }
   function css() {
     if (document.getElementById('rg-up-css')) return;
-    var l = document.createElement('link'); l.id = 'rg-up-css'; l.rel = 'stylesheet'; l.href = 'upgrade.css?v=11';
+    var l = document.createElement('link'); l.id = 'rg-up-css'; l.rel = 'stylesheet'; l.href = 'upgrade.css?v=12';
     document.head.appendChild(l);
   }
 
@@ -508,9 +508,13 @@
           'Monthly subscription at €5/month. Renews automatically each month until cancelled. Cancel anytime in Google Play → Subscriptions; access continues until the end of the paid period. The final price and currency are those shown by Google Play. Figures on this page are computed locally from your tickets and are not a guarantee of winnings. Rgdbet is a statistical analysis and simulation tool, not a gambling platform, and does not place bets; intended for adults aged 18+.') +
       '</div></div>' +
 
-      '<div class="rg-bar"><div>' + (pro
-        ? '<div class="rg-bp"><b class="pos">✓ PRO</b></div><button class="rg-cta ok" id="rg-manage">' + t('GESTIONEAZĂ ABONAMENTUL', 'MANAGE SUBSCRIPTION') + '</button>'
-        : '<div class="rg-bp"><b>' + PRICE_NOW + ' €<small>/' + t('lună', 'mo') + '</small></b></div><button class="rg-cta' + (full ? ' hot' : '') + '" id="rg-buy">' + (full ? t('DEBLOCHEAZĂ PRO ACUM', 'UNLOCK PRO NOW') : t('ACTIVEAZĂ PRO', 'ACTIVATE PRO')) + '</button>') + '</div></div>';
+      '<div class="rg-bar"><div class="rg-dock' + (pro ? ' pro' : full ? ' hot' : '') + '"><i class="rg-sheen" aria-hidden="true"></i>' +
+        '<div class="rg-dk-l"><span class="rg-dk-t"><i class="fa-solid fa-crown"></i>' + (pro ? t('PRO ACTIV', 'PRO ACTIVE') : 'RGDBET PRO') + '</span>' +
+        '<div class="rg-dk-p"><b>' + PRICE_NOW + '</b><em>€</em><small>/' + t('lună', 'month') + '</small></div>' +
+        '<span class="rg-dk-s">' + (pro ? t('reînnoire lunară · din Google Play', 'renews monthly · via Google Play') : t('Laborator + Simulator incluse · anulezi oricând', 'Lab + Simulator included · cancel anytime')) + '</span></div>' +
+        (pro ? '<button class="rg-cta ok" id="rg-manage">' + t('GESTIONEAZĂ ABONAMENTUL', 'MANAGE SUBSCRIPTION') + '</button>'
+             : '<button class="rg-cta' + (full ? ' hot' : '') + '" id="rg-buy">' + (full ? t('DEBLOCHEAZĂ PRO ACUM', 'UNLOCK PRO NOW') : t('ACTIVEAZĂ PRO', 'ACTIVATE PRO')) + '</button>') +
+      '</div></div>';
   }
 
   /* ───────── animații ușoare, o singură dată ───────── */

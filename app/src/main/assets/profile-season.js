@@ -41,16 +41,25 @@
     return mk(24, 24, function (g) { g.translate(12, 12); g.fillStyle = col; g.beginPath(); for (var i = 0; i < 8; i++) { var r = i % 2 ? 2.4 : 11, a = i * Math.PI / 4; g.lineTo(Math.cos(a) * r, Math.sin(a) * r); } g.closePath(); g.fill();
       var gr = g.createRadialGradient(0, 0, 0, 0, 0, 9); gr.addColorStop(0, 'rgba(255,255,255,.55)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.beginPath(); g.arc(0, 0, 9, 0, 6.283); g.fill(); });
   }
+  /* Vice City Nights: aceleași efecte (zăpadă/petale), dar în culorile temei — roz fierbinte, cyan, portocaliu apus */
+  function vice() { return document.body.classList.contains('theme-gta6'); }
+  var VC_BG = 'radial-gradient(80% 45% at 50% 0%, rgba(255,46,147,.30), transparent 70%), radial-gradient(70% 35% at 0% 100%, rgba(0,240,208,.14), transparent 70%), linear-gradient(180deg, #1c0636 0%, #0e0220 100%)';
   function build(id) {
-    if (sprites[id]) return sprites[id];
+    var vc = vice(), key = vc ? id + ':vc' : id;
+    if (sprites[key]) return sprites[key];
     var s;
+    if (vc) {
+      if (id === 'snow') s = { a: glow(8, 'rgba(255,46,147,.9)', '#fff'), b: glow(5, 'rgba(0,240,208,.85)', '#eafffb'), c: glow(3, 'rgba(255,176,46,.85)', '#fff6d8') };
+      else s = { a: petal('#ff9ad0', '#ff2e93'), b: petal('#ffd08a', '#ff7a2e'), c: petal('#9ffaf0', '#00c9b0') };
+      return (sprites[key] = s);
+    }
     if (id === 'snow') s = { a: glow(8, 'rgba(255,255,255,.85)'), b: glow(5, 'rgba(235,248,255,.8)'), c: glow(3, 'rgba(220,240,255,.75)') };
     else if (id === 'spring') s = { a: petal('#ffc2e0', '#ff7fb8'), b: petal('#fff0f7', '#ffb0d4'), c: petal('#e9ffd9', '#9be28f') };
     else if (id === 'summer') s = { a: glow(9, 'rgba(255,200,90,.7)', '#fff6d0'), b: glow(5, 'rgba(255,225,130,.8)', '#fff'), c: star('rgba(255,236,160,.95)') };
     else if (id === 'autumn') s = { a: leaf('#ff9a3c', '#c9501a'), b: leaf('#f2c14e', '#d08a1c'), c: leaf('#e2663a', '#8f2a14') };
     else if (id === 'winter') s = { a: star('rgba(200,232,255,.95)'), b: star('rgba(255,255,255,.95)'), c: glow(4, 'rgba(170,215,255,.7)') };
     else s = {};
-    return (sprites[id] = s);
+    return (sprites[key] = s);
   }
 
   /* ── particule ── */
@@ -96,7 +105,7 @@
 
   function draw(id) {
     ctx.clearRect(0, 0, W, H);
-    var S = sprites[id], i, p, sp, w;
+    var S = sprites[vice() ? id + ':vc' : id], i, p, sp, w;
     if (id === 'rain') {
       ctx.lineCap = 'round';
       for (var L = 0; L < 3; L++) {
@@ -144,7 +153,11 @@
     size();
     var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { if (!cv) return; size(); if (cur !== 'none') fill(cur); }, 200); });
     document.addEventListener('visibilitychange', sync);
-    new MutationObserver(sync).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+    var wasVice = vice();
+    new MutationObserver(function () {
+      if (vice() !== wasVice) { wasVice = vice(); if (cur !== 'none') { apply(curG); return; } }   // s-a schimbat tema aplicației: refacem culorile efectelor
+      sync();
+    }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
   }
 
   /* ── API ── */
@@ -153,7 +166,7 @@
     curG = GENDER[g] ? g : 'none';
     cur = id; document.body.setAttribute('data-pfs', id);
     if (id === 'none') { if (layer) layer.style.display = 'none'; sync(); paintChips(); return; }
-    ensureLayer(); size(); build(id); layer.style.background = THEMES[id].bg; fill(id); avg = 0; frames = 0;
+    ensureLayer(); size(); build(id); layer.style.background = vice() ? VC_BG : THEMES[id].bg; fill(id); avg = 0; frames = 0;
     ctx.clearRect(0, 0, W, H); step(.016, id); draw(id); sync(); paintChips();
   }
   function norm(v) { v = ({ snow: 'male', spring: 'female' })[v] || v; return GENDER[v] ? v : 'none'; }   /* compatibil cu valorile vechi (snow/spring) */

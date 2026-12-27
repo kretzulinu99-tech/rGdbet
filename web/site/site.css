@@ -80,7 +80,8 @@ img{max-width:100%;height:auto;display:block}
 .sus::before{content:"";position:absolute;inset:100% 0 auto;height:34px;background:radial-gradient(50% 100% at 50% 0,rgb(var(--h) / .26),#0000),linear-gradient(180deg,rgb(0 0 0 / .6),#0000);pointer-events:none}
 @media (hover:hover){.sus:hover{background:radial-gradient(260px 90px at var(--mx,50%) 0,rgb(255 255 255 / .26),rgb(var(--h) / .10) 55%,#0000 80%),#0b0e14 url(grinda.webp) 50% 0/640px 72px repeat-x}}
 .logo{text-shadow:0 2px 2px #000,0 0 18px rgb(34 211 255 / .5)}
-.logo svg{transition:transform .35s cubic-bezier(.2,.9,.3,1.5)}.logo:hover svg{transform:translate3d(0,-3px,0) rotate(-9deg) scale(1.15)}
+.logo b{transform-origin:0 50%}.logo:hover b{transform:translate3d(0,-3px,0) scale(1.15)}
+.logo :is(svg,b){transition:transform .35s cubic-bezier(.2,.9,.3,1.5)}.logo:hover svg{transform:translate3d(0,-3px,0) rotate(-9deg) scale(1.15)}
 /* insigna +18, randată 3D (tools/varsta): varsta.webp ține o jumătate de tur în 12 × 6 cadre, iar pe ambele fețe scrie +18, deci bucla nu are capăt:
    se rotește mereu, un tur în 4,8 secunde; foaia vine după pagină (site.js), până atunci stă pe loc */
 .varsta{--v:60px;--foaie-v:url(varsta.webp);flex:none;width:var(--v);height:calc(var(--v) * .8);margin:0 -5px;background:url(varsta-mic.webp) 0 0/100% 100% no-repeat;color:#0000;font-size:0;overflow:hidden}

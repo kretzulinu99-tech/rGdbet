@@ -45,6 +45,9 @@ try { if (JSON.parse(localStorage.getItem('rgd_session') || 'null')) $$('[data-c
   document.documentElement.addEventListener('pointerleave', lasa);
 }
 
+/* grinda de sus: lumina de reflector urmărește mouse-ul, iar fiecare segment își luminează locul atins */
+{ const b = $('.sus'); if (b && matchMedia('(hover:hover)').matches) b.addEventListener('pointermove', e => { b.style.setProperty('--mx', e.clientX + 'px'); const a = e.target.closest && e.target.closest('#meniu a'); if (a) { const r = a.getBoundingClientRect(); a.style.setProperty('--px', (e.clientX - r.left) + 'px'); a.style.setProperty('--py', (e.clientY - r.top) + 'px'); } }, { passive: true }); }
+
 /* cursoarele: partea parcursă e luminată */
 $$('input[type=range]').forEach(c => { const u = () => c.style.setProperty('--p', `calc(17px + ${((c.value - c.min) / (c.max - c.min)).toFixed(4)} * (100% - 34px))`); c.addEventListener('input', u); u(); });
 

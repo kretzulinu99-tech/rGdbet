@@ -4122,3 +4122,13 @@ background:repeating-linear-gradient(90deg,rgb(var(--l-c) / .5) 0 1px,transparen
 @media (prefers-reduced-motion:reduce){.auth-card,.ac-ecran::after{animation:none!important}}
 :root[data-fara-efecte] :is(.auth-card,.ac-ecran::after){animation:none!important}
 :root[data-ascuns] .auth-card,:root[data-stare=cont] .auth-card{animation-play-state:paused}
+.ac .ac-luz{inset:calc(var(--sus) + 12.5px) calc(var(--lat2) + 2.5px) calc(var(--jos) + 2.5px);clip-path:polygon(0 18px,18px 0,calc(100% - 18px) 0,100% 18px,100% calc(100% - 18px),calc(100% - 18px) 100%,18px 100%,0 calc(100% - 18px));opacity:0;transition:opacity .35s;overflow:hidden}
+.ac-luz>b{left:0;top:0;width:480px;height:400px;margin:-200px 0 0 -240px;background:radial-gradient(closest-side,rgb(255 255 255 / .22),rgb(var(--l-c) / .16) 46%,#0000);will-change:transform}
+.auth-card:hover .ac-luz{opacity:1}
+.ac .ac-grosime{will-change:transform}
+.auth-btn:not(:disabled):hover,.auth-oauth-btn:hover{transform:translate3d(0,-3px,0)}
+.auth-btn:not(:disabled):active,.auth-oauth-btn:active{transform:translate3d(0,2px,0)}
+.auth-tab:not(.active):hover{text-shadow:0 0 6px #fff,0 0 16px rgb(var(--alba));background:rgb(var(--alba) / .14)}
+.auth-input-wrap:hover .auth-input:not(:focus){border-color:rgb(var(--alba) / .85);box-shadow:inset 0 3px 8px rgb(0 0 0 / .7),0 0 20px rgb(var(--alba) / .3)}
+.auth-skip-btn{transition:color .2s,text-shadow .2s}.auth-skip-btn:hover{text-shadow:0 0 12px rgb(var(--alba))}
+.ac-lampi>i{transition:transform .25s cubic-bezier(.2,.9,.3,1.5)}

@@ -17,7 +17,7 @@
     return '<div class="inf-hero"><div class="inf-k">INFO</div><h1>Ghid pentru jucători</h1><p>Tot ce spune site-ul rGdbet, în aplicație: bani, mize, verdict, capcane, dovada, tipuri de pariuri și mentalitate.</p></div>' +
       '<div class="inf-search"><i class="fa-solid fa-magnifying-glass"></i><input id="inf-q" type="search" placeholder="Caută: martingală, cash-out, impozit…" value="' + esc(q) + '" autocomplete="off"></div>' +
       '<div id="inf-res"></div><div class="inf-grid" id="inf-grid">' + cards + '</div>' +
-      '<div class="inf-foot">rGdbet este un instrument de analiză, nu o casă de pariuri. 18+. Ajutor gratuit: <a href="tel:0800800099">0800 800 099</a> · <a href="https://jocresponsabil.ro" target="_blank" rel="noopener">jocresponsabil.ro</a></div>';
+      '<div class="inf-verdict" id="inf-verdict">' + (window.RG_VERDICT_FORM || '') + '</div>';
   }
 
   function page(t) {
@@ -52,7 +52,7 @@
     r.innerHTML = '<div class="inf-wrap">' + (t ? page(t) : home()) + '</div>';
     if (t && openId) setTimeout(function () { var n = document.getElementById('inf-' + openId); if (n) n.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 80);
     else window.scrollTo(0, 0);
-    if (!t) results();
+    if (!t) { results(); try { if (typeof window.rgVerdictInit === 'function' && document.getElementById('verdict')) window.rgVerdictInit(); } catch (e) {} }
   }
   function go(id, sec) { view = id; openId = sec || null; render(); }
 

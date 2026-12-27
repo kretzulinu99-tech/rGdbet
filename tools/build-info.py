@@ -101,7 +101,30 @@ for pid, page, title, icon, col in [('capcane', 'capcane', 'Capcane', 'fa-triang
 for t in T:
     for i, s in enumerate(t['sections']):
         if not s['id']: s['id'] = '%s-%d' % (t['id'], i)
-js = '/* generat de tools/build-info.py din paginile site-ului; nu se editează manual */\nwindow.RG_INFO = ' + json.dumps(T, ensure_ascii=False, separators=(',', ':')) + ';\n'
+# formularul „Și în cazul tău?” (cu toate câmpurile și întrebările) + scripturile lui, adaptate pentru aplicație
+fm = re.search(r'<form id="verdict".*?</form>', idx, re.S).group(0) + re.search(r'<section[^>]*id="raspuns"[^>]*>.*?</section>', idx, re.S).group(0)
+fm = re.sub(r'<svg.*?</svg>', '', fm, flags=re.S)
+fm = re.sub(r'<noscript>.*?</noscript>', '', fm, flags=re.S)
+fm = re.sub(r'\s(data-t|translate|aria-hidden)="[^"]*"', '', fm)
+def flink(m):
+    href, inner = m.group(1), m.group(2)
+    if href.startswith(('http', 'tel:', 'mailto:')): return m.group(0)
+    mm = re.match(r'/?([a-z\-]+)\.html', href)
+    return '<a href="#" data-info="%s">%s</a>' % (LINKS[mm.group(1)], inner) if mm and mm.group(1) in LINKS else inner
+fm = re.sub(r'<a [^>]*?href="([^"]*)"[^>]*>(.*?)</a>', flink, fm, flags=re.S)
+fm = fm.replace('data-baza="/"', '')
+js_form = 'window.RG_VERDICT_FORM = ' + json.dumps(fm, ensure_ascii=False) + ';\n'
+vc = open(PUB + 'assets/calcul.js', encoding='utf-8').read()
+vu = open(PUB + 'assets/verdict.js', encoding='utf-8').read()
+vu = vu.replace("(() => {\n'use strict';", "window.rgVerdictInit = () => {\n'use strict';", 1)
+assert vu.rstrip().endswith('})();'); vu = vu.rstrip()[:-5] + '};\n'
+vu = vu.replace("if (!JSON.parse(localStorage.getItem('rgd_session') || 'null')) return null;", "", 1)
+vu = vu.replace("document.querySelector('.hamb use').getAttribute('href').split('#')[0] + '#' + n", "'#' + n", 1)
+vu = vu.replace("{ href: baza + 'bani-si-miza.html' }", "{ href: '#', 'data-info': 'bani' }", 1)
+assert "rgVerdictInit" in vu and "'data-info': 'bani'" in vu and "rgd_session" not in vu
+open(ROOT + '/app/src/main/assets/verdict-calc.js', 'w', encoding='utf-8', newline='\n').write(vc)
+open(ROOT + '/app/src/main/assets/verdict-ui.js', 'w', encoding='utf-8', newline='\n').write('/* adaptat de tools/build-info.py din site (public/assets/verdict.js) */\n' + vu)
+js = '/* generat de tools/build-info.py din paginile site-ului; nu se editează manual */\nwindow.RG_INFO = ' + json.dumps(T, ensure_ascii=False, separators=(',', ':')) + ';\n' + js_form
 open(ROOT + '/app/src/main/assets/info-data.js', 'w', encoding='utf-8', newline='\n').write(js)
 for t in T: print(t['id'], len(t['sections']), [s['title'][:28] for s in t['sections']][:3])
 print(len(js))

@@ -324,3 +324,6 @@ body.theme-analytics .xp-bar-inner { background: linear-gradient(90deg, #22d3ee,
 @media (prefers-reduced-motion: reduce) {
   .theme-fx-layer > *, .theme-fx-layer svg *, .tt *, .tb *, .tx-lock i { animation: none !important; transition: none !important; }
 }
+
+/* logo-ul „rGd” din prima pagină rămâne exact ca în Cyber Neon (cyan), nu ia roz-ul temei */
+body.theme-gta6 .app-header .logo-rgd { color: #00c8ff; text-shadow: 0 0 15px #00c8ff, 0 0 30px #00c8ff; }

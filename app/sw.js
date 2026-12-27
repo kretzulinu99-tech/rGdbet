@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rgdbet-web-2561a93a73';
+const CACHE_NAME = 'rgdbet-web-db503b1ced';
 /* Lista e generată din fișierele din assets (fără video/fonturi mari). Activ doar pe http(s) — nu pe file:///android_asset. */
 const ASSETS = ["./","./index.html","./vendor/fa/all.min.css","./vendor/fa/webfonts/fa-brands-400.woff2","./vendor/fa/webfonts/fa-regular-400.woff2","./vendor/fa/webfonts/fa-solid-900.woff2","./vendor/fa/webfonts/fa-v4compatibility.woff2","./vendor/firebase/firebase-app-compat.js","./vendor/firebase/firebase-auth-compat.js","./vendor/firebase/firebase-firestore-compat.js","./vendor/sport3d.js","./web-stil.css"];
 

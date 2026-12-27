@@ -1121,9 +1121,10 @@ Se deconectează…|Signing out…|Disconnessione…|Cerrando sesión…|Abmeldu
       trece('login', function () { var s = $('auth-screen'); s.classList.remove('hiding'); s.style.display = ''; scrollTo({ top: 0, behavior: 'instant' }); });
       setTimeout(function () { var i = $('login-user'); if (i && rgMotion.activ) i.focus({ preventScroll: true }); }, 700);
     };
-    window.authSkip = function () { intrat(true); };
+    window.authSkip = function () { if (rgAge.cere()) intrat(true); };
     if (typeof window.authStartSession === 'function' && !window.authStartSession._ac) {
       var o = window.authStartSession, w = function () {
+        if (!rgAge.cere()) return;
         var fara = !(get('rgb_bets') || '').length, r = o.apply(this, arguments);
         var s = $('auth-screen'); if (s) s.classList.remove('hiding');
         if (!(JSON.parse(get('rgb_bets') || '[]') || []).length && fara && !window.__rgNewUser) schelet(true);

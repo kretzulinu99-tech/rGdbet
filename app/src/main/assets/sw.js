@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rgdbet-v50.17-cache';
+const CACHE_NAME = 'rgdbet-v50.18-cache';
 /* Lista e generată din fișierele din assets (fără video/fonturi mari). Activ doar pe http(s) — nu pe file:///android_asset. */
 const ASSETS = [
   './',
@@ -25,6 +25,8 @@ const ASSETS = [
   './sim-futuro.css',
   './themes-futuro.css',
   './themes-scenes.css',
+  './themes-premium3.css',
+  './themes-premium3.js',
   './theme-engine.js',
   './vendor/fonts-themes.css',
   './vendor/fonts/audiowide-latin-ext.woff2',

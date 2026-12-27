@@ -137,7 +137,7 @@
     const layer = document.getElementById('theme-fx-layer');
     if (!layer) return;
     layer.innerHTML = '';
-    layer.classList.remove('sc-obsidian', 'sc-emerald', 'sc-inferno', 'sc-vortex');
+    [...layer.classList].forEach(c => { if (c.indexOf('sc-') === 0) layer.classList.remove(c); });   // orice scenă anterioară (și cele înregistrate din themes-premium3.js)
     if (!SCENES[id] || getLevel() === 'off') return;           // neon: fără scenă (neschimbat)
     layer.classList.add('sc-' + id);
     layer.innerHTML = SCENES[id]();
@@ -224,6 +224,13 @@
     if (layer) layer.classList.toggle('fx-paused', document.hidden);
   });
 
-  window.rgThemeEngine = { cycleLevel, getLevel, levelLabel: () => LEVEL_LABEL[getLevel()], rebuild: () => buildScene(currentId()) };
+  /* Înregistrare de teme suplimentare (themes-premium3.js): scenă, tranziție, explozie la atingere, profil de sunet */
+  function register(id, d) {
+    if (d.scene) SCENES[id] = d.scene;
+    if (d.tt) TT[id] = d.tt;
+    if (d.burst) BURST[id] = d.burst;
+    if (d.sfx) SFX[id] = d.sfx;
+  }
+  window.rgThemeEngine = { register, cycleLevel, getLevel, levelLabel: () => LEVEL_LABEL[getLevel()], rebuild: () => buildScene(currentId()) };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

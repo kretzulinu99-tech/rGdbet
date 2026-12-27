@@ -214,17 +214,18 @@ window.buildProfilePage = function() {
         <div class="theme-section-body" id="theme-section-body" style="display:none;">
         <div class="theme-selector-grid">
           ${themesToRender.map(t => `
-            <div class="theme-option-card ${t.id === currentThemeId ? 'active' : ''}" data-theme="${t.id}" onclick="setTheme('${t.id}');updateThemeName('${t.id}')" style="--tp-a:${t.vars['--nb']};--tp-b:${t.vars['--ng']};--tp-c:${t.vars['--gold']};--tp-g:${t.vars['--glow']};--tp-bg:${(t.bgGradient || '').replace(/"/g, '')};--tp-t:${t.vars['--text']}">
+            <div class="theme-option-card ${t.id === currentThemeId ? 'active' : ''}${(window.rgThemeLocked && rgThemeLocked(t.id)) ? ' locked' : ''}" data-theme="${t.id}" onclick="setTheme('${t.id}');updateThemeName('${t.id}')" style="--tp-a:${t.vars['--nb']};--tp-b:${t.vars['--ng']};--tp-c:${t.vars['--gold']};--tp-g:${t.vars['--glow']};--tp-bg:${(t.bgGradient || '').replace(/"/g, '')};--tp-t:${t.vars['--text']}">
               <div class="tx-scene">
                 <div class="tx-art"></div><div class="tx-art2"></div>
                 <svg class="tx-chart" viewBox="0 0 200 60" preserveAspectRatio="none"><defs><linearGradient id="txg-${t.id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${t.vars['--nb']}" stop-opacity=".55"/><stop offset="1" stop-color="${t.vars['--nb']}" stop-opacity="0"/></linearGradient></defs><path d="M0 48 L25 40 L50 44 L80 24 L110 30 L140 12 L170 18 L200 4 L200 60 L0 60Z" fill="url(#txg-${t.id})"/><path d="M0 48 L25 40 L50 44 L80 24 L110 30 L140 12 L170 18 L200 4" fill="none" stroke="${t.vars['--nb']}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="200" cy="4" r="3.2" fill="#fff"/></svg>
                 <div class="tx-gloss"></div>
                 <span class="tx-icon">${t.icon}</span>
                 <span class="tx-badge"><i class="fa-solid fa-check"></i> ACTIV</span>
+                <span class="tx-lock"><i class="fa-solid fa-lock"></i><b>PREMIUM</b></span>
               </div>
               <div class="tx-plate">
                 <div class="tx-name">${t.label}</div>
-                <div class="tx-tag">${({neon:'Futurist · Electric · Digital',obsidian:'Lux · Aur · Exclusivist',emerald:'Prosperitate · Smarald · Calm',inferno:'Putere · Foc · Intensitate',vortex:'Cosmic · Mistic · Infinit'})[t.id] || ''}</div>
+                <div class="tx-tag">${({neon:'Futurist · Electric · Digital',obsidian:'Lux · Aur · Exclusivist',emerald:'Prosperitate · Smarald · Calm',inferno:'Putere · Foc · Intensitate',vortex:'Cosmic · Mistic · Infinit'})[t.id] || t.tag || ''}</div>
                 <div class="tx-sw"><i style="background:${t.vars['--nb']}"></i><i style="background:${t.vars['--ng']}"></i><i style="background:${t.vars['--gold']}"></i><i style="background:${t.vars['--np']}"></i></div>
               </div>
             </div>

@@ -11,8 +11,8 @@ const SKIP = new Set(['splash_video.mp4', 'privacy.html', 'termeni.html', 'data-
 const FONTURI = /^vendor\/fonts\//;                                // aplicația web folosește fonturile site-ului, din public/assets
 /* foile de stil ale aplicației, în ordinea din index.html; cele patru de decor sunt înlocuite de scena comună și de meniul din web/stil */
 const STIL_APP = ['style', 'profile-futuro', 'ugc-safety', 'goal-3d', 'cal-3d', 'messages-futuro', 'home-text', 'lab-futuro', 'sim-futuro', 'upgrade'], STIL_SCOS = ['nav-neon', 'themes-futuro', 'themes-scenes', 'profile-season', 'grafic-profit'];   // grafic-profit = copia pentru telefon a lui web/stil/grafic.css
-const STIL_WEB = ['tokens', 'baza', 'asezare', 'scena', 'cont', 'carduri', 'acasa', 'grafic', 'bilete', 'lab', 'social', 'mesaje', 'profil', 'ferestre', 'premium', 'viu', 'lumini', 'holo', 'calendar'];
-const JS_WEB = ['texte', 'motion', 'scena', 'layout-shell', 'lumini', 'holo', 'calendar-neon', 'sport-cards', 'dialoguri', 'auth-continuity', 'rezultate'];   // web/js → un singur web-app.js, după scripturile aplicației
+const STIL_WEB = ['tokens', 'baza', 'asezare', 'scena', 'cont', 'carduri', 'acasa', 'grafic', 'bilete', 'lab', 'social', 'mesaje', 'profil', 'ferestre', 'premium', 'viu', 'lumini', 'holo', 'calendar', 'intrare'];
+const JS_WEB = ['texte', 'motion', 'scena', 'layout-shell', 'lumini', 'holo', 'calendar-neon', 'sport-cards', 'dialoguri', 'auth-continuity', 'intrare', 'rezultate'];   // web/js → un singur web-app.js, după scripturile aplicației
 
 fs.rmSync(OUT, { recursive: true, force: true, maxRetries: 20, retryDelay: 150 });   // în Windows un fișier poate fi deschis o clipă de server sau de antivirus
 const files = [];
@@ -81,6 +81,8 @@ edit('simulator.js',                                              // graficul go
   ["    if (i <= 1) return 'rgba(255,51,102,0.7)';\n    if (i === 2) return 'rgba(255,204,0,0.7)';\n    return 'rgba(0,200,255,0.7)';", "    var ac = getComputedStyle(document.documentElement).getPropertyValue('--a').trim().split(/\\s+/).join(',');\n    return 'rgba(' + ac + (v === Math.max.apply(null, dist) ? ',0.95)' : ',0.4)');"],
   ["borderColor: colors.map(c => c.replace('0.7','1')),\n        borderWidth: 1,", 'borderWidth: 0,'], ["font: { family: 'Rajdhani', size: 12 } }, grid: { color: 'rgba(255,255,255,0.05)' }", "font: { family: 'Rajdhani', size: 14, weight: 600 } }, grid: { display: false }"], ["font: { family: 'Rajdhani', size: 11 }, callback: v => v + '%'", "font: { family: 'Rajdhani', size: 13, weight: 600 }, maxTicksLimit: 5, callback: v => v + '%'"],
   ['s.h > s.a ? `rgba(0,200,255,${alpha})` : s.h < s.a ? `rgba(255,51,102,${alpha})` : `rgba(255,204,0,${alpha})`', "s.h > s.a ? `rgb(var(--a) / ${alpha})` : s.h < s.a ? `rgb(255 138 82 / ${alpha})` : `rgb(169 187 226 / ${alpha})`"]);
+/* biblioteca 3D (aproape 1 MB) nu se mai descarcă la ecranul de conectare, ci abia când se deschide contul */
+edit('script.js', ['document.head.appendChild(sc);', "if (document.documentElement.dataset.stare !== 'login') document.head.appendChild(sc);\n        else window.addEventListener('rg-stare', function f(e) { if (e.detail === 'login') return; window.removeEventListener('rg-stare', f); document.head.appendChild(sc); });"]);
 /* biletele pe web (limita lunară, zilele locale și moneda sunt în codul comun) */
 edit('script.js',
   [`try { renderStatsOnly(); } catch(e) { console.error("Stats error", e); }`, `const camp = document.getElementById('stake'); if (camp) camp.placeholder = 'Miză (' + getCurrency() + ')';
@@ -148,6 +150,21 @@ h = swap(h, "window.scrollTo({top:0,behavior:'smooth'});", "window.scrollTo({top
 h = swap(h, '</body>', ['app', 'shell', 'premium'].map(n => `<script src="web-${n}.js?v=${ver}"></script>`).join('\n') + '\n</body>');
 h = cod(h);
 
+/* Toate scripturile vin în aceeași descărcare cu pagina: cerute pe rând, cele peste 60 de fișiere țineau prima deschidere pe loc peste 10 secunde.
+   Fiecare rămâne în blocul lui <script>, în ordinea de dinainte: funcțiile comune, „use strict” și o eventuală eroare rămân ale fiecărui fișier, ceea ce o lipire cap la cap ar strica.
+   Fișierele separate rămân publicate: le mai cer pagina public/cont și browserele care au încă în memorie varianta veche a paginii. */
+const inPagina = new Set();
+const bloc = f => {
+  const a = fs.readFileSync(path.join(OUT, f), 'utf8').replace(/\r\n/g, '\n').replace(/\n\/\/# sourceMappingURL=.*\s*$/, ''), b = a.replace(/<(?=!--|\/?script)/gi, '\\x3C');      // în pagină, aceste secvențe ar închide sau ar prelungi blocul
+  if (b.length !== a.length + 3 * (a.match(/<(?=!--|\/?script)/gi) || []).length) throw new Error(f + ': înlocuire neașteptată');
+  try { new vm.Script(b, { filename: f }); } catch (e) { throw new Error(f + ' în pagină: ' + e.message); }
+  inPagina.add(f); return `<script>${b}\n//# sourceURL=${f}\n</script>`;
+};
+/* biblioteca de grafice și confetti nu sunt folosite cât se desenează pagina: coboară lângă scripturile aplicației */
+{ const lib = ['vendor/chart.umd.min.js', 'vendor/confetti.browser.min.js'].map(f => `<script src="${f}"></script>`); for (const l of lib) h = swap(h, l, ''); const prim = /<script src="utils\.js[^>]*><\/script>/.exec(h); if (!prim) throw new Error('index.html: utils.js'); h = swap(h, prim[0], lib.join('\n') + '\n' + prim[0]); }
+h = h.replace(/<script src="([\w./-]+\.js)(?:\?v=[^"]*)?"><\/script>/g, (_, f) => bloc(f));
+if (/<script[^>]+src=/.test(h) || inPagina.size < 60) throw new Error('index.html: au rămas scripturi în afara paginii');
+
 /* instalabilă ca aplicație pe calculator, din Chrome sau Edge */
 const manifest = JSON.stringify({
   name: 'rGdbet', short_name: 'rGdbet', description: 'Evidența și analiza biletelor sportive. Doar 18+.', lang: 'ro',
@@ -162,11 +179,11 @@ fs.writeFileSync(path.join(OUT, 'index.html'), h.split(TOKEN).join(ver));
 fs.writeFileSync(path.join(OUT, 'manifest.webmanifest'), manifest);
 
 let sw = fs.readFileSync(path.join(SRC, 'sw.js'), 'utf8').replace(/\r\n/g, '\n');
-const cached = files.filter(f => !/^sw\.js$|^index\.html$|\.txt$/.test(f)).map(f => './' + f);
+const cached = files.filter(f => !/^sw\.js$|^index\.html$|\.txt$/.test(f) && !inPagina.has(f)).map(f => './' + f);
 sw = sw.replace(/const CACHE_NAME = '[^']*';/, `const CACHE_NAME = 'rgdbet-web-${ver}';`).replace(/const ASSETS = \[[\s\S]*?\n\];/, `const ASSETS = ${JSON.stringify(['./', './index.html', ...cached])};`);
 /* memoria aplicației se ocupă doar de fișierele site-ului: conexiunile lungi cu Firebase ar ține pe loc trecerea la o versiune nouă */
 sw = swap(sw, "self.addEventListener('fetch', (event) => {\n", "self.addEventListener('fetch', (event) => {\n  if (event.request.method !== 'GET' || new URL(event.request.url).origin !== self.location.origin) return;\n");
-if (!sw.includes(`rgdbet-web-${ver}`) || !sw.includes('./web-premium.js')) throw new Error('sw.js: format neașteptat');
+if (!sw.includes(`rgdbet-web-${ver}`) || !sw.includes('./web-stil.css') || sw.includes('./web-app.js')) throw new Error('sw.js: format neașteptat');
 fs.writeFileSync(path.join(OUT, 'sw.js'), noIcon(sw));
 const mb = [...files, 'index.html', 'sw.js'].reduce((s, f) => s + fs.statSync(path.join(OUT, f)).size, 0) / 1048576;
 console.log(`public/app: ${files.length} fișiere, ${mb.toFixed(1)} MB, versiunea ${ver}`);

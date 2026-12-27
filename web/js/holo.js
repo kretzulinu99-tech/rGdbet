@@ -63,7 +63,7 @@
     ['insigna', '.badge-item,.th-card,.lab-sel-card,.gen-card', '110 190 255', ''],
 
     /* ferestre, intrare, abonament */
-    ['intrare', '.auth-card', '78 164 255', '<path d="M32 46h44v40H32zM40 46V32a14 14 0 0 1 28 0v14M54 62v10"/>', 1],
+    ['intrare', '.auth-card', '78 164 255', ''],                                    // aspectul e în intrare.css
     ['premium', '#rg-up .rg-offer,#rg-up .rg-demo,#rg-up .rg-kpis', '255 204 40', ''],
     ['fereastra', '.modal-box,.confirm-ticket-box,.sf-sheet-box,.dss-modal-box,.prof-avatar-box,.prof-edit-box,.soc-pick-box,.msg-actions-box,.pv-container,.rg-dlg,#bhi-pop', '', '', 1],
 

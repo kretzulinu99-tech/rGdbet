@@ -50,7 +50,7 @@ img{max-width:100%;height:auto;display:block}
 [hidden]{display:none!important}
 
 /* ── bara de sus: sticlă neagră cu linia de lumină a siglei din aplicație ── */
-.sus{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px clamp(12px,calc((100vw - 1180px)/12),22px);min-height:66px;padding:0 max(var(--margine),calc(50% - 620px + var(--margine)));background:linear-gradient(180deg,rgb(9 16 31 / .95),rgb(3 6 13 / .985))}
+.sus{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px clamp(12px,calc((100vw - 1180px)/12),22px);min-height:72px;padding:0 max(var(--margine),calc(50% - 620px + var(--margine)));background:linear-gradient(180deg,rgb(4 9 18 / .30),rgb(4 9 18 / .50)) 0 0/100% 72px no-repeat,#0b1018 url(bara-sus.webp) 50% 0/640px 72px repeat-x}
 .sus::after{content:"";position:absolute;inset:auto 0 0;height:2px;background:linear-gradient(90deg,transparent,rgb(var(--h)) 20%,#fff 50%,rgb(var(--h)) 80%,transparent);box-shadow:0 0 12px rgb(var(--h) / .75),0 7px 26px rgb(var(--h) / .42);pointer-events:none}
 .logo{display:inline-flex;align-items:center;gap:9px;color:#fff;text-decoration:none;font:700 1.62rem/1 var(--text);white-space:nowrap;padding:8px 0;text-shadow:0 0 18px rgb(34 211 255 / .45)}
 .logo:hover{text-decoration:none}
@@ -76,6 +76,31 @@ img{max-width:100%;height:auto;display:block}
 /* și ascunse, linkurile rămân blocuri separate: altfel Google le traduce ca pe o singură frază și le amestecă */
 .bara{display:none}
 .bara a{display:grid}
+/* ── grinda de sus: aluminiu periat (bara-sus.webp) în care e montat un panou LED, ca cele din spatele porții; pagina deschisă e segmentul aprins ── */
+.sus{--puncte:radial-gradient(circle at 50% 50%,#0000 .8px,rgb(0 0 0 / .42) 1.5px) 0 0/3px 3px}
+.sus::before{content:"";position:absolute;inset:100% 0 auto;height:26px;background:linear-gradient(180deg,rgb(0 0 0 / .55),#0000);pointer-events:none}
+.logo{text-shadow:0 1px 0 #000,0 0 18px rgb(34 211 255 / .5)}
+.varsta{background:radial-gradient(circle at 50% 25%,#4a1822,#16060a);box-shadow:inset 0 0 0 2px #ff5f76,0 0 0 2px #05070b,0 1px 0 2px rgb(255 255 255 / .22),0 0 14px rgb(255 95 118 / .5)}
+.limba,.hamb{border-radius:7px;background:var(--puncte),linear-gradient(180deg,#12304f,#081626);box-shadow:inset 0 0 0 1px #000,inset 0 3px 7px rgb(0 0 0 / .75),0 0 0 2px #1b2129,0 0 0 3px rgb(0 0 0 / .8),0 4px 0 -1px rgb(190 215 240 / .26)}
+.limba:hover,.hamb:hover{background:var(--puncte),linear-gradient(180deg,#1c55a0,#0d2c5c);box-shadow:inset 0 0 0 1px #000,inset 0 0 14px rgb(120 215 255 / .45),0 0 0 2px #1b2129,0 0 0 3px rgb(0 0 0 / .8),0 4px 0 -1px rgb(190 215 240 / .26),0 0 22px rgb(60 150 255 / .55)}
+.limba{margin-left:4px}
+@media (min-width:1161px){
+  :root:not(.strans) #meniu{gap:0;min-height:48px;padding:3px;border-radius:6px;background:#020306;box-shadow:inset 0 0 0 1px #000,inset 0 5px 10px #000,0 0 0 3px #20262f,0 -4px 0 -1px rgb(0 0 0 / .75),0 0 0 4px rgb(0 0 0 / .8),0 5px 0 -1px rgb(190 215 240 / .30)}
+  :root:not(.strans) #meniu a{display:flex;align-items:center;gap:7px;height:42px;margin:0;padding:0 clamp(8px,calc((100vw - 1100px)/22),13px);border-radius:0;color:#b9d3ee;text-shadow:0 0 9px rgb(90 170 255 / .55);background:var(--puncte),linear-gradient(180deg,#081a3a,#040d20);box-shadow:inset -1px 0 0 #000,inset 1px 0 0 rgb(120 180 255 / .10);transition:color .2s,filter .2s}
+  :root:not(.strans) #meniu a:first-child{border-radius:3px 0 0 3px}
+  :root:not(.strans) #meniu a:hover{color:#fff;background:var(--puncte),linear-gradient(180deg,#12429a,#0a2a68)}
+  :root:not(.strans) #meniu a[aria-current]{color:#fff;text-shadow:0 0 12px rgb(255 255 255 / .85);background:var(--puncte),radial-gradient(ellipse at 50% 45%,#3f8dff,#1553d8 62%,#0c3aa6);box-shadow:inset -1px 0 0 #000,inset 0 0 12px rgb(170 215 255 / .45),0 0 22px rgb(40 110 255 / .75);z-index:1}
+  :root:not(.strans) #meniu a::after{display:none}
+  :root:not(.strans) #meniu a[data-cont]{padding-inline:14px;border-radius:0 3px 3px 0;color:#1b1200;font-weight:700;text-shadow:none;background:var(--puncte),radial-gradient(ellipse at 50% 40%,#fff0a8,#ffc61f 58%,#e59a00);box-shadow:inset 0 0 12px rgb(255 250 210 / .6),0 0 20px rgb(255 185 30 / .45)}
+  :root:not(.strans) #meniu a[data-cont]:hover{filter:brightness(1.12)}
+}
+@media (min-width:1300px){
+  :root:not(.strans) #meniu a{gap:5px;padding-inline:clamp(7px,calc((100vw - 1100px)/34),8.5px)}
+  :root:not(.strans) #meniu a[data-cont]{padding-inline:11px}
+  :root:not(.strans) #meniu .ic{display:block;width:15px;height:15px;fill:#6fb4ff;filter:drop-shadow(0 0 5px rgb(60 150 255 / .9))}
+  :root:not(.strans) #meniu a:is([aria-current],:hover) .ic{fill:#fff}
+  :root:not(.strans) #meniu a[data-cont] .ic{fill:#1b1200;filter:none}
+}
 @media (max-width:1160px) and (scripting:enabled){.hamb{display:inline-flex}#meniu:not(.deschis){display:none}}
 @media (max-width:1160px){
   .js .hamb{display:inline-flex}
@@ -88,7 +113,11 @@ img{max-width:100%;height:auto;display:block}
   #meniu,.js #meniu.deschis{display:grid;grid-template-columns:repeat(auto-fit,minmax(156px,1fr));flex-basis:100%;margin:4px 0 10px;gap:8px;font-size:1.15rem}
   #meniu a[data-cont]{grid-column:1/-1;justify-content:center}
   #meniu .ic{display:block;width:20px;height:20px;fill:rgb(var(--h));filter:drop-shadow(0 0 7px rgb(var(--h) / .8))}
-  #meniu a,#meniu a[data-cont]{display:flex;align-items:center;gap:12px;margin:0;padding:13px 14px;background:linear-gradient(172deg,rgb(96 170 255 / .16),rgb(10 20 44 / .5));box-shadow:inset 0 0 0 1px var(--linie),inset 0 1px 0 rgb(255 255 255 / .14)}
+  #meniu a,#meniu a[data-cont]{display:flex;align-items:center;gap:12px;margin:0;padding:13px 14px;border-radius:5px;text-shadow:0 0 9px rgb(90 170 255 / .55);background:var(--puncte),linear-gradient(180deg,#0b2450,#051027);box-shadow:inset 0 0 0 1px #000,inset 0 0 0 2px rgb(120 180 255 / .12),0 0 0 2px #20262f}
+  #meniu a[aria-current]{background:var(--puncte),radial-gradient(ellipse at 50% 45%,#3f8dff,#1553d8 62%,#0c3aa6)}
+  #meniu a[aria-current] .ic{fill:#fff}
+  #meniu a[data-cont]{color:#1b1200;font-weight:700;text-shadow:none;background:var(--puncte),radial-gradient(ellipse at 50% 40%,#fff0a8,#ffc61f 58%,#e59a00)}
+  #meniu a[data-cont] .ic{fill:#1b1200;filter:none}
 }
 
 /* pagina tradusă: când numele meniului nu mai încap pe un rând, trec sub butonul „Meniu” și pe ecran lat (clasa vine din traducere.js) */
@@ -108,7 +137,7 @@ img{max-width:100%;height:auto;display:block}
 @media (max-width:760px){
   html{scroll-padding-top:20px}
   body{font-size:20px;padding-bottom:calc(74px + env(safe-area-inset-bottom))}
-  .bara{position:fixed;inset:auto 0 0;z-index:19;display:grid;grid-template-columns:repeat(5,1fr);align-items:end;padding:8px 4px calc(8px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgb(7 13 26 / .96),rgb(2 5 11 / .99))}
+  .bara{position:fixed;inset:auto 0 0;z-index:19;display:grid;grid-template-columns:repeat(5,1fr);align-items:end;padding:8px 4px calc(8px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgb(3 6 12 / .35),rgb(3 6 12 / .72)),#0b1018 url(bara-sus.webp) 50% 0/640px 72px repeat-x}
   .bara::before{content:"";position:absolute;inset:0 0 auto;height:2px;background:linear-gradient(90deg,transparent,rgb(var(--h)) 25%,#fff 52%,#4be3a5 76%,transparent);box-shadow:0 0 14px rgb(var(--h) / .8)}
   .bara a{display:grid;justify-items:center;gap:5px;color:#93a9c2;text-decoration:none;font:700 .5rem/1.2 var(--titlu);text-transform:uppercase;letter-spacing:.03em}
   .bara .ic{width:21px;height:21px}
@@ -589,3 +618,29 @@ details>.lat{margin:0 14px 16px;padding:6px 16px 8px}
   .hero,.hero *,.s *,.ghid *,.suta *,.intro{color:#000!important;text-shadow:none!important}
   .s{display:block;break-inside:avoid-page}
 }
+
+/* ── grinda: lumină de reflector, 3D și efecte la mouse ── */
+.sus{--mx:50%}
+.sus::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0;transition:opacity .35s;background:radial-gradient(300px 110px at var(--mx) 0,rgb(255 255 255 / .2),rgb(120 190 255 / .08) 55%,#0000 78%)}
+.sus:hover::after{opacity:1}
+.logo svg{transition:transform .35s cubic-bezier(.2,.9,.3,1.4),filter .3s}
+.logo:hover svg{transform:translate3d(0,-3px,0) rotate(-9deg) scale(1.14);filter:drop-shadow(0 0 9px #ffcc00) drop-shadow(0 5px 3px rgb(0 0 0 / .8))}
+.varsta{transition:box-shadow .3s}.varsta:hover{box-shadow:inset 0 0 0 2px #ff8b9b,0 0 0 2px #05070b,0 1px 0 2px rgb(255 255 255 / .3),0 0 24px rgb(255 95 118 / .95)}
+.limba,.hamb{transition:transform .22s cubic-bezier(.2,.9,.3,1.2),box-shadow .25s,background-color .2s}
+.limba:hover,.hamb:hover{transform:translate3d(0,-2px,0)}.limba:active,.hamb:active{transform:translate3d(0,1px,0)}
+@keyframes grinda-luciu{0%,62%{transform:translate3d(-150%,0,0) skewX(-20deg)}100%{transform:translate3d(420%,0,0) skewX(-20deg)}}
+@keyframes grinda-puls{from{box-shadow:inset -1px 0 0 #000,inset 0 0 12px rgb(170 215 255 / .45),0 0 18px rgb(40 110 255 / .6)}to{box-shadow:inset -1px 0 0 #000,inset 0 0 16px rgb(200 230 255 / .7),0 0 34px rgb(60 130 255 / .95)}}
+@keyframes grinda-trece{from{transform:translate3d(-150%,0,0) skewX(-20deg)}to{transform:translate3d(420%,0,0) skewX(-20deg)}}
+@media (min-width:1161px){
+  :root:not(.strans) #meniu{perspective:520px}
+  :root:not(.strans) #meniu a{position:relative;overflow:hidden;transition:color .2s,filter .2s,transform .28s cubic-bezier(.2,.9,.3,1.25),box-shadow .25s}
+  :root:not(.strans) #meniu a::after{display:block;content:"";position:absolute;top:-4px;bottom:-4px;left:0;width:34%;pointer-events:none;background:linear-gradient(100deg,#0000,rgb(255 255 255 / .6),#0000);transform:translate3d(-150%,0,0) skewX(-20deg)}
+  :root:not(.strans) #meniu a:hover{z-index:3;color:#fff;transform:translate3d(0,-3px,16px) rotateX(10deg);background:radial-gradient(circle 52px at var(--px,50%) var(--py,50%),rgb(255 255 255 / .55),#0000 72%),var(--puncte),linear-gradient(180deg,#1a5bc0,#0a2a68);box-shadow:inset -1px 0 0 #000,inset 0 1px 0 rgb(255 255 255 / .55),0 12px 14px -5px rgb(0 0 0 / .95),0 0 24px rgb(60 150 255 / .8)}
+  :root:not(.strans) #meniu a:hover::after{animation:grinda-trece .7s ease-out}
+  :root:not(.strans) #meniu a:active{transform:translate3d(0,1px,0) scale(.97);box-shadow:inset 0 3px 8px #000,0 0 14px rgb(60 150 255 / .5)}
+  :root:not(.strans) #meniu a[aria-current]{animation:grinda-puls 2.6s ease-in-out 4 alternate}
+  :root:not(.strans) #meniu a[data-cont]::after{animation:grinda-luciu 4.6s ease-in-out 3}
+  :root:not(.strans) #meniu a[data-cont]:hover{filter:none;background:radial-gradient(circle 56px at var(--px,50%) var(--py,50%),rgb(255 255 255 / .9),#0000 72%),var(--puncte),radial-gradient(ellipse at 50% 40%,#fff3b4,#ffcf33 58%,#f0a300);box-shadow:inset 0 1px 0 #fff,0 12px 14px -5px rgb(0 0 0 / .95),0 0 34px rgb(255 190 30 / .95)}
+}
+@media (max-width:1160px){#meniu a{transition:transform .22s,box-shadow .25s}#meniu a:hover{transform:translate3d(0,-2px,0);box-shadow:inset 0 0 0 1px #000,inset 0 0 14px rgb(120 190 255 / .45),0 0 0 2px #20262f,0 0 18px rgb(60 150 255 / .6)}#meniu a:active{transform:translate3d(0,1px,0)}}
+@media (prefers-reduced-motion:reduce){.sus *,.sus::after,#meniu a,#meniu a::after{animation:none!important;transition:none!important}}

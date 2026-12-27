@@ -1,0 +1,166 @@
+/* intrare.css — containerul de conectare: o tabelă de stadion. Ramă de metal cu colțuri tăiate, nocturnă în grinda de sus,
+   un canal de lumină care aleargă în jurul ecranului și, în grinda de jos, un teren pe care mingea înaintează spre poartă cu fiecare câmp completat (js/intrare.js).
+   Straturile se desenează o dată; în mișcare sunt doar transform și opacitate. Ce se mișcă e tăiat numai drept (overflow), niciodată cu clip-path sau mască:
+   acelea ar fi refăcute la fiecare cadru. Colțurile tăiate le dă metalul, care are o gaură și stă deasupra canalului de lumină. */
+.auth-card{--sus:34px;--jos:44px;--lat2:13px;--t:30px;--l-c:var(--alba);--led:radial-gradient(rgb(0 0 0 / .42) .7px,transparent 1px) 0 0/3px 3px;
+  isolation:isolate;border:0;border-radius:0;background:none;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;padding:calc(var(--sus) + 10px + 16px) calc(var(--lat2) + 20px) calc(var(--jos) + 10px)}
+.ac{position:absolute;inset:0;z-index:-1;pointer-events:none}
+.ac i,.ac b{position:absolute;display:block}
+/* silueta: colțuri tăiate și mijlocul de sus ridicat, unde stă coroana */
+.ac-muchie{clip-path:polygon(0 calc(var(--t) + 10px),var(--t) 10px,calc(50% - 74px) 10px,calc(50% - 60px) 0,calc(50% + 60px) 0,calc(50% + 74px) 10px,calc(100% - var(--t)) 10px,100% calc(var(--t) + 10px),100% calc(100% - var(--t)),calc(100% - var(--t)) 100%,var(--t) 100%,0 calc(100% - var(--t)))}
+.ac-metal{--x:calc(var(--lat2) - 1.5px);--y:calc(var(--sus) + 8.5px);--z:calc(var(--jos) - 1.5px);
+  clip-path:polygon(evenodd,0 calc(var(--t) + 10px),var(--t) 10px,calc(50% - 74px) 10px,calc(50% - 60px) 0,calc(50% + 60px) 0,calc(50% + 74px) 10px,calc(100% - var(--t)) 10px,100% calc(var(--t) + 10px),100% calc(100% - var(--t)),calc(100% - var(--t)) 100%,var(--t) 100%,0 calc(100% - var(--t)),0 calc(var(--t) + 10px),
+    var(--x) calc(var(--y) + 18px),calc(var(--x) + 18px) var(--y),calc(100% - var(--x) - 18px) var(--y),calc(100% - var(--x)) calc(var(--y) + 18px),calc(100% - var(--x)) calc(100% - var(--z) - 18px),calc(100% - var(--x) - 18px) calc(100% - var(--z)),calc(var(--x) + 18px) calc(100% - var(--z)),var(--x) calc(100% - var(--z) - 18px),var(--x) calc(var(--y) + 18px),0 calc(var(--t) + 10px))}
+.ac-ecran{clip-path:polygon(0 18px,18px 0,calc(100% - 18px) 0,100% 18px,100% calc(100% - 18px),calc(100% - 18px) 100%,18px 100%,0 calc(100% - 18px))}
+
+/* umbra, lumina din jur și pata de lumină care cade pe iarbă */
+.ac .ac-umbra{inset:26px 14px 16px;border-radius:26px;box-shadow:0 0 70px 6px rgb(var(--l-c) / .42),0 0 18px rgb(var(--l-c) / .5),0 46px 80px 6px rgb(0 0 0 / .85);transition:box-shadow .35s}
+.ac .ac-balta{left:-14px;right:-14px;bottom:-26px;height:76px;background:radial-gradient(closest-side,rgb(var(--l-c) / .5),rgb(var(--l-c) / .14) 55%,transparent)}
+
+/* metalul: muchie teșită, periaj, șuruburi */
+.ac .ac-muchie{inset:0;background:linear-gradient(168deg,#e2ecfa 0,#8a99ae 9%,#3a4350 30%,#20262f 62%,#566173 100%)}
+.ac .ac-metal{inset:1.5px;--s:radial-gradient(circle at 38% 32%,#c4cedb 0 1px,#77828f 2px,#2a3038 3.6px,rgb(0 0 0 / .75) 4.4px,transparent 5.4px);
+  background:var(--s) 7px 50%/12px 12px no-repeat,var(--s) right 7px top 50%/12px 12px no-repeat,var(--s) 36px 19px/12px 12px no-repeat,var(--s) right 36px top 19px/12px 12px no-repeat,var(--s) 36px calc(100% - 15px)/12px 12px no-repeat,var(--s) right 36px top calc(100% - 15px)/12px 12px no-repeat,
+    linear-gradient(180deg,rgb(255 255 255 / .2) 10px,transparent 24px),linear-gradient(0deg,rgb(0 0 0 / .55),transparent 34px),
+    repeating-linear-gradient(90deg,rgb(255 255 255 / .04) 0 1px,transparent 1px 3px,rgb(0 0 0 / .09) 3px 4px,transparent 4px 7px),
+    linear-gradient(180deg,#4d5866,#2c343f 46px,#1e242d 50%,#262d37)}
+
+/* canalul de lumină: un con care se rotește sub ecran, văzut doar pe marginea lui */
+.ac .ac-canal{inset:calc(var(--sus) + 10px) var(--lat2) var(--jos);overflow:hidden;background:rgb(var(--l-c) / .5);transition:background-color .35s}
+.ac-canal>b{left:50%;top:50%;width:900px;height:900px;margin:-450px 0 0 -450px;background:conic-gradient(transparent 0 8%,rgb(var(--l-c)) 19%,#fff 24.5%,transparent 25% 58%,rgb(var(--l-c)) 69%,#fff 74.5%,transparent 75%);animation:ac-ocol 7s linear infinite;will-change:transform}
+.ac .ac-ecran{inset:calc(var(--sus) + 12.5px) calc(var(--lat2) + 2.5px) calc(var(--jos) + 2.5px);
+  background:radial-gradient(rgb(var(--l-c) / .13) .8px,transparent 1.2px) 0 0/6px 6px,radial-gradient(90% 190px at 50% 0,rgb(var(--l-c) / .34),transparent 75%),linear-gradient(180deg,rgb(0 0 0 / .55),transparent 16px),linear-gradient(0deg,rgb(0 0 0 / .5),transparent 90px),linear-gradient(160deg,#10203f,#070f22 52%,#0a1730)}
+/* conurile nocturnei și praful care plutește prin ele */
+.ac .ac-aer{inset:calc(var(--sus) + 13px) calc(var(--lat2) + 8px) calc(var(--jos) + 3px);overflow:hidden}
+.ac-aer>.ac-con{top:-40px;width:300px;height:520px;background:radial-gradient(50% 100% at 50% 0,rgb(214 232 255 / .2),rgb(214 232 255 / .09) 42%,transparent);transform-origin:50% 0;animation:ac-matura 9s ease-in-out infinite alternate}
+.ac-aer>.ac-con:nth-child(1){left:-52px;--g1:-19deg;--g2:-5deg}
+.ac-aer>.ac-con:nth-child(2){right:-52px;--g1:19deg;--g2:5deg;animation-duration:11s}
+.ac-aer>.ac-praf{left:0;right:0;top:0;bottom:-240px;background:radial-gradient(circle at 28px 40px,rgb(255 255 255 / .7) 0 1px,transparent 2.2px) 0 0/240px 240px,radial-gradient(circle at 150px 118px,rgb(200 226 255 / .6) 0 1px,transparent 2.2px) 0 0/240px 240px,radial-gradient(circle at 92px 196px,rgb(255 255 255 / .5) 0 1px,transparent 2.2px) 0 0/240px 240px,radial-gradient(circle at 206px 22px,rgb(170 210 255 / .6) 0 1px,transparent 2.2px) 0 0/240px 240px,radial-gradient(circle at 182px 214px,rgb(255 255 255 / .45) 0 1px,transparent 2.2px) 0 0/240px 240px;opacity:.55;animation:ac-pluteste 26s linear infinite}
+/* linia care trece peste ecran la schimbarea filei */
+.ac-aer>.ac-scan{left:0;right:0;top:0;height:90px;opacity:0;background:linear-gradient(180deg,transparent,rgb(var(--l-c) / .26) 88%,#fff 98%,transparent)}
+
+/* nocturna din grinda de sus */
+.ac-lampi{position:absolute;left:0;right:0;top:10px;height:var(--sus);display:flex;align-items:center;justify-content:center;gap:7px}
+.ac .ac-lampi>i{position:relative;width:17px;height:17px;border-radius:50%;background:radial-gradient(circle at 50% 42%,#454f5d,#171c24 60%,#0a0d12 66%,#6b7787 72%,#1b2028);box-shadow:0 1px 1px rgb(255 255 255 / .18),0 -1px 1px rgb(0 0 0 / .6)}
+.ac-lampi>i>b{inset:-11px;border-radius:50%;background:radial-gradient(circle,#fff 0 4px,rgb(226 240 255 / .96) 6px,rgb(var(--l-c) / .55) 9px,rgb(var(--l-c) / .18) 13px,transparent 19px);animation:ac-aprinde 1s calc(.25s + var(--i) * .09s) steps(1,end) both}
+.ac-coroana{flex:none;width:92px;margin-top:-8px;text-align:center;color:var(--g-hex);font-size:19px;line-height:1;text-shadow:0 1px 0 #6b4c00,0 0 14px rgb(var(--g) / .85),0 0 30px rgb(var(--g) / .5)}
+
+/* terenul din grinda de jos: mingea merge spre poartă */
+.ac-teren{position:absolute;left:58px;right:58px;bottom:8px;height:29px;border-radius:6px;box-shadow:inset 0 2px 5px rgb(0 0 0 / .85),0 1px 0 rgb(255 255 255 / .16);
+  background:linear-gradient(180deg,rgb(0 0 0 / .5),transparent 45%),linear-gradient(90deg,transparent calc(50% - 1px),rgb(255 255 255 / .55) 0 calc(50% + 1px),transparent 0),repeating-linear-gradient(90deg,#1c6b2c 0 22px,#238038 22px 44px)}
+.ac .ac-drum{left:3px;right:42px;top:0;bottom:0;transform:translate3d(calc(var(--p,0) * 100%),0,0);transition:transform .75s cubic-bezier(.3,.9,.3,1)}
+.ac .ac-minge{left:0;top:2px;width:25px;height:25px;border-radius:50%;box-shadow:0 3px 4px rgb(0 0 0 / .55)}
+.ac-minge>b{inset:0;background:url(../assets/minge-mica.webp) 50%/100% 100%;transform:rotate(calc(var(--p,0) * 900deg));transition:transform .75s cubic-bezier(.3,.9,.3,1)}
+.ac .ac-minge::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 36% 26%,rgb(255 255 255 / .5),transparent 42%),radial-gradient(circle at 42% 34%,transparent 52%,rgb(0 0 0 / .5))}
+.ac .ac-poarta{right:4px;bottom:3px;width:38px;height:27px;border:solid #f4f8ff;border-width:2.5px 2.5px 0;border-radius:2px 2px 0 0;background:repeating-linear-gradient(90deg,rgb(255 255 255 / .34) 0 1px,transparent 1px 5px),repeating-linear-gradient(0deg,rgb(255 255 255 / .34) 0 1px,transparent 1px 5px);box-shadow:0 0 6px rgb(255 255 255 / .35)}
+.ac .ac-poarta::after{content:"";position:absolute;inset:-14px -18px -8px;background:radial-gradient(closest-side,rgb(var(--w) / .85),transparent);opacity:0;transition:opacity .4s .35s}
+.auth-card.ac-gol .ac-poarta::after{opacity:1}
+/* parolă greșită sau altă eroare: tabela trece pe roșu */
+.auth-card:has(.auth-error.show){--l-c:255 84 104}
+
+/* ── comenzile, ca segmente ale aceluiași ecran ── */
+.auth-tabs{position:relative;gap:0;margin-bottom:14px;padding:4px;border-radius:9px;background:#03070f;box-shadow:inset 0 2px 7px #000,0 1px 0 rgb(255 255 255 / .13)}
+.auth-tabs::before{content:"";position:absolute;left:4px;top:4px;bottom:4px;width:calc(50% - 4px);border-radius:6px;background:var(--led),linear-gradient(180deg,#5a9bff,#1f5fe6 55%,#1747b4);box-shadow:inset 0 1px 0 rgb(255 255 255 / .6),0 0 20px rgb(var(--alba) / .7);transition:transform .42s var(--iese)}
+.auth-tabs:has(#tab-register.active)::before{transform:translate3d(100%,0,0)}
+.auth-tab,.auth-tab:hover{position:relative;background:none;transition:color .2s,text-shadow .2s}
+.auth-tab.active{background:none;color:#fff;text-shadow:0 1px 2px rgb(0 0 0 / .6),0 0 12px rgb(255 255 255 / .55)}
+.auth-oauth-btn{border-color:rgb(var(--n) / .34);border-radius:9px;background:linear-gradient(180deg,rgb(var(--n) / .19),rgb(var(--n) / .06) 50%,rgb(0 0 0 / .14));box-shadow:inset 0 1px 0 rgb(255 255 255 / .26),0 3px 0 #04080f,0 8px 16px rgb(0 0 0 / .45);transition:border-color .2s,box-shadow .2s,transform .16s var(--iese)}
+.auth-oauth-btn:hover{border-color:rgb(var(--alba));background:linear-gradient(180deg,rgb(var(--n) / .26),rgb(var(--n) / .1) 50%,rgb(0 0 0 / .1));box-shadow:inset 0 1px 0 rgb(255 255 255 / .4),0 3px 0 #04080f,0 0 22px rgb(var(--alba) / .5)}
+.auth-oauth-btn:active{transform:translate3d(0,2px,0)}
+.auth-divider{color:var(--viu)}
+.auth-divider::before{background:linear-gradient(90deg,transparent,rgb(var(--alba) / .8))}.auth-divider::after{background:linear-gradient(270deg,transparent,rgb(var(--alba) / .8))}
+.auth-input-wrap::after{content:"";position:absolute;left:8px;right:8px;bottom:0;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,rgb(var(--alba)) 18%,#fff 50%,rgb(var(--alba)) 82%,transparent);box-shadow:0 0 12px 1px rgb(var(--alba) / .9);opacity:0;transform:scale3d(.1,1,1);transition:transform .45s var(--iese),opacity .2s;pointer-events:none}
+.auth-input-wrap:focus-within::after{opacity:1;transform:none}
+.auth-input-wrap .auth-input{border-color:rgb(var(--n) / .3);border-radius:9px;background:linear-gradient(180deg,rgb(0 0 0 / .62),rgb(2 7 18 / .5));box-shadow:inset 0 3px 8px rgb(0 0 0 / .7),0 1px 0 rgb(255 255 255 / .1);transition:border-color .2s,box-shadow .25s}
+.auth-input-wrap .auth-input:focus{border-color:rgb(var(--alba));box-shadow:inset 0 3px 8px rgb(0 0 0 / .7),0 0 0 3px rgb(var(--alba) / .22),0 0 26px rgb(var(--alba) / .38)}
+.auth-field-icon{transition:color .2s,text-shadow .2s}
+.auth-input-wrap:focus-within .auth-field-icon{color:#fff;text-shadow:0 0 12px rgb(var(--alba))}
+.auth-tc-check{width:22px;min-width:22px;height:22px;min-height:22px;padding:0;place-content:center}
+.auth-tc-check:checked{background:rgb(var(--w));box-shadow:0 0 14px rgb(var(--w) / .7)}
+.auth-btn{position:relative;overflow:hidden;border-radius:9px;background:var(--led),linear-gradient(180deg,#ffe676,#ffc800 50%,#d99a00);box-shadow:inset 0 1px 0 rgb(255 255 255 / .8),0 3px 0 #5d4200,0 10px 26px rgb(var(--g) / .42);transition:box-shadow .3s,transform .16s var(--iese)}
+.auth-btn>*{position:relative}
+.auth-btn:hover{background:var(--led),linear-gradient(180deg,#fff0a4,#ffd42e 50%,#e6a800);box-shadow:inset 0 1px 0 #fff,0 3px 0 #5d4200,0 10px 36px rgb(var(--g) / .7)}
+.auth-btn:active{transform:translate3d(0,2px,0)}
+.auth-btn:disabled{background:var(--led),linear-gradient(180deg,#1b2740,#121b30);color:#a9bbe2;box-shadow:inset 0 2px 6px rgb(0 0 0 / .6),0 1px 0 rgb(255 255 255 / .12)}
+.auth-btn:not(:disabled)::after{content:"";position:absolute;top:0;bottom:0;left:0;width:90px;background:linear-gradient(100deg,transparent,rgb(255 255 255 / .75) 50%,transparent);animation:ac-luciu 3.4s ease-in-out infinite}
+.auth-error{border-radius:9px;background:rgb(var(--l) / .2);box-shadow:inset 0 0 22px rgb(var(--l) / .25)}
+.auth-panel.active{animation:ac-panou .42s var(--iese)}
+/* două parole pe un rând: loc pentru tot îndemnul */
+#panel-register .auth-field:has([id^="reg-pass"]) .auth-input{padding:0 38px 0 38px;font-size:15px}
+/* cele două legături de sub buton stau pe același rând */
+#panel-login.active{display:grid;grid-template-columns:1fr 1fr;column-gap:10px}
+#panel-login>*{grid-column:1/-1;min-width:0}
+#panel-login>.auth-skip-btn{grid-column:auto;margin-top:4px}
+/* lumina de la mouse și de la atingere rămâne pe ecran, nu iese din rama tăiată */
+.auth-card>:is(.luciu,.holo-val){inset:calc(var(--sus) + 12.5px) calc(var(--lat2) + 2.5px) calc(var(--jos) + 2.5px);border-radius:14px}
+
+@keyframes ac-ocol{to{transform:rotate(1turn)}}
+@keyframes ac-pluteste{to{transform:translate3d(0,-240px,0)}}
+@keyframes ac-matura{from{transform:rotate(var(--g1))}to{transform:rotate(var(--g2))}}
+@keyframes ac-aprinde{0%{opacity:0}20%{opacity:.8}32%{opacity:.1}48%{opacity:.6}58%{opacity:.25}72%,to{opacity:1}}
+@keyframes ac-luciu{0%,45%{transform:translate3d(-110px,0,0)}85%,to{transform:translate3d(620px,0,0)}}
+@keyframes ac-panou{from{opacity:0;transform:translate3d(0,10px,0)}}
+
+@media (max-width:480px){
+  .auth-card{--lat2:9px;--t:24px;padding-inline:calc(var(--lat2) + 13px)}
+  .ac .ac-lampi{gap:4px}.ac .ac-lampi>i{width:15px;height:15px}.ac-coroana{width:84px}
+  .ac-teren{left:50px;right:50px}
+  #panel-login.active{grid-template-columns:auto auto;column-gap:4px}#panel-login>.auth-skip-btn{padding-inline:2px;font-size:14.5px}
+}
+@media (min-width:1000px) and (max-height:740px){.auth-card{--sus:28px;--jos:38px;padding-top:calc(var(--sus) + 10px + 13px);padding-bottom:calc(var(--jos) + 6px)}.ac-teren{bottom:5px}}
+/* ecran Full HD: containerul crește odată cu el */
+@media (min-width:1700px) and (min-height:860px){
+  :is(.auth-logo,.auth-card){max-width:620px}.web-back{left:calc(max(40px,7vw) + 620px)}
+  .auth-logo-text{font-size:46px}.auth-logo-crown{font-size:32px}
+  .auth-card{--sus:40px;--jos:50px;--lat2:16px;--t:36px;padding-inline:calc(var(--lat2) + 28px)}
+  .ac .ac-lampi{gap:11px}.ac .ac-lampi>i{width:20px;height:20px}.ac-teren{bottom:11px}
+  .auth-tab{min-height:50px;font-size:20px}.auth-oauth-btn{min-height:54px;font-size:19px}.auth-field label{font-size:17px}
+  .auth-input-wrap .auth-input{height:54px;font-size:18px}.auth-btn{min-height:58px;font-size:20px}.auth-tc-text{font-size:15.5px}.auth-skip-btn{font-size:17px}
+}
+:root[data-ascuns] .auth-card *,:root[data-stare=cont] .auth-card *{animation-play-state:paused}
+:root[data-fara-efecte] :is(.ac i,.ac b,.auth-btn,.auth-panel),:root[data-fara-efecte] .auth-btn::after{animation:none!important}
+@media (prefers-reduced-motion:reduce){:is(.ac i,.ac b,.auth-panel),.auth-btn::after{animation:none!important}.ac *,.auth-tabs::before,.auth-input-wrap::after{transition:none!important}}
+
+/* ── neon, profunzime 3D, teren futurist ── */
+#auth-screen{perspective:1700px}
+.auth-card{--n2:255 64 200;animation:ac-pluteste3d 7s ease-in-out infinite alternate}
+@keyframes ac-pluteste3d{from{rotate:0 1 0 -2.6deg;translate:0 0}to{rotate:0 1 0 2.6deg;translate:0 -7px}}
+/* grosimea tablei: aceeași siluetă, mutată în jos, cu muchie de neon */
+.ac .ac-grosime{inset:0;top:9px;bottom:-9px;clip-path:polygon(0 calc(var(--t) + 10px),var(--t) 10px,calc(50% - 74px) 10px,calc(50% - 60px) 0,calc(50% + 60px) 0,calc(50% + 74px) 10px,calc(100% - var(--t)) 10px,100% calc(var(--t) + 10px),100% calc(100% - var(--t)),calc(100% - var(--t)) 100%,var(--t) 100%,0 calc(100% - var(--t)));background:linear-gradient(180deg,#0a1022,#02050c 70%,rgb(var(--l-c) / .9))}
+/* lumină în două culori: cyan din față, magenta din spate, ca într-o arenă */
+.ac .ac-umbra{box-shadow:-10px 0 70px 2px rgb(var(--l-c) / .5),14px 4px 90px 4px rgb(var(--n2) / .26),0 0 16px rgb(var(--l-c) / .7),0 46px 80px 6px rgb(0 0 0 / .85)}
+.ac .ac-balta{background:radial-gradient(closest-side,rgb(var(--l-c) / .6),rgb(var(--n2) / .16) 58%,transparent)}
+.ac .ac-muchie{background:linear-gradient(168deg,#f4fbff 0,#9fb4d0 8%,#3a4350 30%,#20262f 62%,rgb(var(--l-c) / .85) 100%)}
+/* terenul: cerc de centru și grilă în perspectivă, care curge spre tine */
+.ac-ecran::before,.ac-ecran::after{content:"";position:absolute;left:0;right:0;pointer-events:none}
+.ac-ecran::before{bottom:0;height:170px;background:radial-gradient(ellipse 120px 46px at 50% 100%,transparent 0 96%,rgb(var(--l-c) / .4) 97% 99%,transparent 100%),linear-gradient(0deg,rgb(var(--l-c) / .14),transparent)}
+.ac-ecran::after{left:-60%;right:-60%;bottom:0;height:150px;transform-origin:50% 100%;transform:perspective(190px) rotateX(62deg);
+  background:repeating-linear-gradient(90deg,rgb(var(--l-c) / .5) 0 1px,transparent 1px 42px),repeating-linear-gradient(0deg,rgb(var(--l-c) / .5) 0 1px,transparent 1px 30px);opacity:.5;animation:ac-grila 2.4s linear infinite}
+@keyframes ac-grila{to{transform:perspective(190px) rotateX(62deg) translateY(30px)}}
+/* tuburi de neon: tabelă, titlu, butoane */
+.auth-logo-text{text-shadow:0 0 18px rgb(var(--a) / .55)}
+.auth-logo-crown{text-shadow:0 0 14px rgb(var(--g) / .9),0 0 34px rgb(var(--g) / .55)}
+.auth-tab.active{text-shadow:0 0 6px #fff,0 0 18px rgb(var(--alba))}
+.auth-tabs::before{box-shadow:inset 0 1px 0 rgb(255 255 255 / .7),0 0 14px rgb(var(--alba)),0 0 34px rgb(var(--alba) / .75)}
+.auth-oauth-btn{border-color:rgb(var(--alba) / .75);box-shadow:inset 0 1px 0 rgb(255 255 255 / .3),inset 0 0 18px rgb(var(--alba) / .22),0 3px 0 #04080f,0 0 18px rgb(var(--alba) / .38)}
+.auth-btn{box-shadow:inset 0 1px 0 rgb(255 255 255 / .8),0 3px 0 #5d4200,0 0 22px rgb(var(--g) / .65),0 0 52px rgb(var(--g) / .35)}
+.auth-btn:hover{box-shadow:inset 0 1px 0 #fff,0 3px 0 #5d4200,0 0 30px rgb(var(--g) / .9),0 0 76px rgb(var(--g) / .55)}
+.auth-input-wrap .auth-input{border-color:rgb(var(--alba) / .45)}
+.ac-teren{box-shadow:inset 0 2px 5px rgb(0 0 0 / .85),0 0 14px rgb(var(--w) / .55),0 1px 0 rgb(255 255 255 / .16)}
+.ac .ac-poarta{box-shadow:0 0 8px #fff,0 0 20px rgb(var(--l-c) / .8)}
+.ac .ac-minge{box-shadow:0 3px 4px rgb(0 0 0 / .55),0 0 14px rgb(255 255 255 / .5)}
+@media (prefers-reduced-motion:reduce){.auth-card,.ac-ecran::after{animation:none!important}}
+:root[data-fara-efecte] :is(.auth-card,.ac-ecran::after){animation:none!important}
+:root[data-ascuns] .auth-card,:root[data-stare=cont] .auth-card{animation-play-state:paused}
+
+/* ── mouse: lumină pe ecran, profunzime care se mută, butoane care se ridică ── */
+.ac .ac-luz{inset:calc(var(--sus) + 12.5px) calc(var(--lat2) + 2.5px) calc(var(--jos) + 2.5px);clip-path:polygon(0 18px,18px 0,calc(100% - 18px) 0,100% 18px,100% calc(100% - 18px),calc(100% - 18px) 100%,18px 100%,0 calc(100% - 18px));opacity:0;transition:opacity .35s;overflow:hidden}
+.ac-luz>b{left:0;top:0;width:480px;height:400px;margin:-200px 0 0 -240px;background:radial-gradient(closest-side,rgb(255 255 255 / .22),rgb(var(--l-c) / .16) 46%,#0000);will-change:transform}
+.auth-card:hover .ac-luz{opacity:1}
+.ac .ac-grosime{will-change:transform}
+.auth-btn:not(:disabled):hover,.auth-oauth-btn:hover{transform:translate3d(0,-3px,0)}
+.auth-btn:not(:disabled):active,.auth-oauth-btn:active{transform:translate3d(0,2px,0)}
+.auth-tab:not(.active):hover{text-shadow:0 0 6px #fff,0 0 16px rgb(var(--alba));background:rgb(var(--alba) / .14)}
+.auth-input-wrap:hover .auth-input:not(:focus){border-color:rgb(var(--alba) / .85);box-shadow:inset 0 3px 8px rgb(0 0 0 / .7),0 0 20px rgb(var(--alba) / .3)}
+.auth-skip-btn{transition:color .2s,text-shadow .2s}.auth-skip-btn:hover{text-shadow:0 0 12px rgb(var(--alba))}
+.ac-lampi>i{transition:transform .25s cubic-bezier(.2,.9,.3,1.5)}

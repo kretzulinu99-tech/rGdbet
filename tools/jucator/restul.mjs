@@ -23,10 +23,11 @@ export function ghete(C, fin) {
   const T = Uint32Array.from(C.G.body), L = []; for (const s of [1, -1]) { const M = alege(fin, T, (a, b, c) => [a, b, c].every(i => fin[i * 3 + 1] < .15 && fin[i * 3] * s > 0)), D = inchide(M.P, M.T, .0055, .024, .0075); L.push(D); }
   return L.map(D => { /* taie la gleznă și îngroașă talpa */ const P = D.P; for (let i = 0; i < P.length / 3; i++) if (P[i * 3 + 1] < .012) P[i * 3 + 1] = Math.max(-.010, P[i * 3 + 1] < .004 ? -.010 : P[i * 3 + 1]); const V = vecini(P.length / 3, D.T), Q = netezeste(P, V, 3, .45), tai = i => { const y = Q[i * 3 + 1], z = Q[i * 3 + 2]; return y < .098 - .16 * Math.max(0, z - .02); }; return alege(Q, D.T, (a, b, c) => tai(a) && tai(b) && tai(c)); });
 }
-/* calota părului: pielea capului de la ceafă până la frunte; `h` = cât de lung e părul acolo (scurt la margine) */
-export function par(C, fin) {
+/* calota părului: pielea capului de la ceafă până la frunte; `h` = cât de lung e părul acolo (scurt la margine);
+   `peste` = cu cât coboară plasa sub linia părului, când marginea o taie desenul (portarul) */
+export function par(C, fin, peste = 0) {
   const T = Uint32Array.from(C.G.body), S0 = C.P, y = i => S0[i * 3 + 1], z = i => S0[i * 3 + 2], x = i => Math.abs(S0[i * 3]);
-  const intra = i => { const Y = y(i), Z = z(i), X = x(i); if (Y < 1.60) return false; const lin = Z > .10 ? 1.782 - .02 * (X / .06) : Z > .055 ? 1.735 : Z > .035 ? 1.70 : 1.628 + Math.max(0, Z + .03) * .5; return Y > lin; };
+  const intra = i => { const Y = y(i), Z = z(i), X = x(i); if (Y < 1.60) return false; const lin = Z > .10 ? 1.782 - .02 * (X / .06) : Z > .055 ? 1.735 : Z > .035 ? 1.70 : 1.628 + Math.max(0, Z + .03) * .5; return Y > lin - peste; };
   const M = alege(fin, T, (a, b, c) => intra(a) && intra(b) && intra(c)), R = rotunjeste(M.P, M.T), n = R.P.length / 3, V = vecini(n, R.T), P = netezeste(R.P, V, 4, .45), m = marginea(R.T, n), B = []; for (let i = 0; i < n; i++) if (m[i]) B.push(i);
   const h = new Uint8Array(n); for (let i = 0; i < n; i++) { let d = 1; for (const j of B) d = Math.min(d, Math.hypot(P[i * 3] - P[j * 3], P[i * 3 + 1] - P[j * 3 + 1], P[i * 3 + 2] - P[j * 3 + 2])); h[i] = Math.round(255 * nt(-.004, .06, d)); }
   return { P, T: R.T, h };

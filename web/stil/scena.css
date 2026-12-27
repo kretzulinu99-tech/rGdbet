@@ -11,7 +11,7 @@
 .sc-viu.gata{opacity:1}
 :root[data-stare=cont] .sc-viu{visibility:hidden}
 .sc-viu canvas{display:block;width:100%;height:100%}
-.sc-viu .copy{position:absolute;left:0;top:0;width:calc(max(40px,7vw) + 500px);height:100%}
+.sc-viu .copy{position:absolute;left:0;top:0;width:calc(max(40px,7vw) + 540px);height:100%}
 :root[data-stare=login] .sc-stadion{background:image-set(url(../assets/cadru-c.avif) type("image/avif"),url(../assets/cadru-c.webp) type("image/webp")) 65.5% 65.5%/cover no-repeat}
 :root[data-stare=login] .sc-umbra{background:linear-gradient(90deg,rgb(var(--k)) 4%,rgb(var(--k) / .82) 34%,rgb(var(--k) / 0) 62%)}
 @media (max-width:1199.98px){

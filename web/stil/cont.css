@@ -13,7 +13,7 @@
 .auth-logo-crown{margin:0;color:var(--g-hex);font-size:26px;transform:none}
 .auth-logo-text{font:700 38px/1 var(--f-t);letter-spacing:0}
 .auth-logo-text span{color:#fff}.auth-logo-text .logo-rgd{color:rgb(var(--a))}
-.auth-card{position:relative;width:100%;max-width:460px;margin:0;padding:20px 24px 22px;border:1px solid var(--muchie);border-radius:22px;background:linear-gradient(180deg,rgb(var(--n) / .10),rgb(var(--n) / .02) 40%),rgb(var(--k2) / .95);box-shadow:inset 0 1px 0 var(--lumina),0 30px 80px rgb(0 0 0 / .5)}
+.auth-card{position:relative;width:100%;max-width:460px;margin:0}
 .auth-motiv{margin:0 0 14px;font:500 15px/1.45 var(--f-x);color:var(--viu)}
 .auth-tabs{display:flex;gap:4px;margin:0 0 16px;padding:4px;border:0;border-radius:13px;background:var(--adanc)}
 .auth-tab{flex:1;min-height:42px;padding:0 10px;border:0;border-radius:10px;background:none;color:var(--viu);font:600 17px/1 var(--f-t)}
@@ -61,16 +61,16 @@
   :root[data-stare=login] .app-wrapper{inset:0;margin:0;padding:0;max-width:none}
   #auth-screen{align-items:flex-start;padding:24px 40px 24px max(40px,7vw)}
   .auth-logo{justify-content:flex-start;width:max-content}
-  :is(.auth-logo,.auth-card){max-width:480px}
+  :is(.auth-logo,.auth-card){max-width:520px}
   #panel-register.active{display:grid;grid-template-columns:1fr 1fr;column-gap:14px}
   #panel-register>*{grid-column:1/-1;min-width:0}
   #panel-register>.auth-field:has([id^="reg-pass"]){grid-column:auto}
-  .web-back{left:calc(max(40px,7vw) + 480px);top:20px;transform:translateX(-100%);padding:0 18px;border:1px solid var(--muchie);border-radius:12px;background:rgb(var(--k) / .7);color:#fff}
+  .web-back{left:calc(max(40px,7vw) + 520px);top:20px;transform:translateX(-100%);padding:0 18px;border:1px solid var(--muchie);border-radius:12px;background:rgb(var(--k) / .7);color:#fff}
 }
 @media (min-width:1000px) and (max-height:740px){
   #auth-screen{padding-block:16px}
   .auth-logo{margin-bottom:12px}.auth-logo-text{font-size:32px}
-  .auth-card{padding:16px 24px 14px}.auth-tabs{margin-bottom:12px}.auth-tab{min-height:38px}
+  .auth-tabs{margin-bottom:12px}.auth-tab{min-height:38px}
   .auth-oauth-btn{min-height:42px}.auth-input-wrap .auth-input{height:42px}.auth-btn{min-height:46px}
   .auth-divider{margin:9px 0}.auth-field{margin-bottom:9px}.auth-field label{margin-bottom:4px}.auth-tc-row{margin-bottom:10px}.auth-skip-btn{min-height:36px}
 }

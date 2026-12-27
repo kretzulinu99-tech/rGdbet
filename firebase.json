@@ -66,7 +66,7 @@
       { "source": "/bani-si-miza", "destination": "/bani-si-miza.html", "type": 301 },
       { "source": "/mentalitate", "destination": "/mentalitate.html", "type": 301 },
       { "source": "/capcane", "destination": "/capcane.html", "type": 301 },
-      { "source": "/cand-te-opresti", "destination": "/cand-te-opresti.html", "type": 301 },
+      { "source": "/cand-te-opresti{,.html}", "destination": "/verdict.html", "type": 301 },
       { "source": "/dictionar", "destination": "/dictionar.html", "type": 301 },
       { "source": "/surse", "destination": "/surse.html", "type": 301 },
       { "source": "/aplicatia", "destination": "/aplicatia.html", "type": 301 }

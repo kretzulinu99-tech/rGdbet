@@ -7,15 +7,12 @@ Acasă | Pagina principală
 Dovada | Dovezile
 Cote | Cotele
 Capcane | Capcanele
-Când te oprești | Când să te oprești
 Ghiduri | Ghiduri utile
 Ajutor | Pagina de ajutor
 Confidențialitate | Politica de confidențialitate
 Merită să mai pariezi? | Merită să continui să pariezi?
 Din 100 de lei rămân | Cât rămâne din 100 de lei
 În câte luni | Numărul de luni
-Vezi când te oprești | Vezi când e timpul să te oprești
-Semnele care nu așteaptă | Semne care cer ajutor imediat
 Bilete | Biletele de pariuri
 Obiceiuri | Obiceiurile jucătorului
 Meciurile | Datele despre meciuri
@@ -63,9 +60,6 @@ Evidența care nu te minte | Registrul de pariuri care nu te minte
 Ține evidența, ca să nu te minți | Notează-ți pariurile, ca să nu te minți
 Limitele care se respectă singure | Limitele aplicate automat
 Arbitrajul, „câștig sigur” | Arbitrajul la pariuri (surebet), „câștig sigur”
-La fiecare casă online | La fiecare casă de pariuri online
-Dacă joacă cineva apropiat | Dacă o persoană apropiată pariază prea mult
-Cum o depui | Cum depui cererea
 „Era să iasă” | „Aproape am câștigat”
 Șirurile nu au memorie | Seriile de rezultate nu au memorie
 Memoria ține cu tine | Memoria ta înfrumusețează trecutul
@@ -93,7 +87,6 @@ Cum pare că știe | De ce pare că știe rezultatul
 32 au văzut 5 din 5 | 32 de oameni: 5 din 5 corecte
 Era să iasă | Aproape câștigător
 primești pe bilet | suma primită pe bilet
-Dă cardul cuiva | Dă-i cuiva cardul tău bancar
 Câștig | Câștig net
 Șansă implicită | Probabilitate implicită
 1X2, marja | 1X2, marja casei de pariuri
@@ -105,6 +98,5 @@ CSALB | =
 ROI | =
 Cash-out | =
 Tilt | =
-Stop | =
 Premium | =
 Joc Responsabil | =

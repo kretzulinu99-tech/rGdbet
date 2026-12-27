@@ -33,7 +33,7 @@
 @media (min-width:1200px){body[data-page=addbet] #add-ticket-card{background:var(--strat-podea),linear-gradient(155deg,rgb(var(--alb) / .13),rgb(var(--alba) / .07) 30%,transparent 60%),rgb(var(--k2) / .87);border-color:rgb(var(--alba) / .5);box-shadow:inset 0 0 26px rgb(var(--alba) / .12),0 0 24px rgb(var(--alba) / .2)}}
 @media (min-width:1000px){.bottom-nav{border-right-color:rgb(var(--alba) / .4);background:linear-gradient(180deg,rgb(var(--alb) / .09),rgb(var(--alba) / .04) 30%,transparent),rgb(var(--k2) / .66);box-shadow:0 0 28px rgb(var(--alba) / .14)}}
 /* ferestrele deschise deasupra paginii */
-:is(.modal-box,.confirm-ticket-box,.sf-sheet-box,.dss-modal-box,.prof-avatar-box,.prof-edit-box,.soc-pick-box,.msg-actions-box,.pv-container,.rg-dlg,.auth-card){border-color:rgb(var(--alba) / .45);background:var(--strat-podea),linear-gradient(155deg,rgb(var(--alb) / .12),rgb(var(--alba) / .06) 30%,transparent 60%),rgb(var(--k2) / .88);box-shadow:inset 0 0 34px rgb(var(--alba) / .12),0 0 44px rgb(var(--alba) / .22),0 34px 90px rgb(0 0 0 / .6)}
+:is(.modal-box,.confirm-ticket-box,.sf-sheet-box,.dss-modal-box,.prof-avatar-box,.prof-edit-box,.soc-pick-box,.msg-actions-box,.pv-container,.rg-dlg){border-color:rgb(var(--alba) / .45);background:var(--strat-podea),linear-gradient(155deg,rgb(var(--alb) / .12),rgb(var(--alba) / .06) 30%,transparent 60%),rgb(var(--k2) / .88);box-shadow:inset 0 0 34px rgb(var(--alba) / .12),0 0 44px rgb(var(--alba) / .22),0 34px 90px rgb(0 0 0 / .6)}
 
 /* fascicule care trec încet prin spatele sticlei: două straturi, doar transform */
 .sc-raze{opacity:0;transition:opacity .8s}

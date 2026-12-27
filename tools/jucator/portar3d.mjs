@@ -22,14 +22,16 @@ const margineMm = M => { const n = M.P.length / 3, E = new Map(); for (let i = 0
 const margineHaina = M => Uint8Array.from({ length: M.P.length / 3 }, (_, i) => { const m = M.margine([M.P[i * 3], M.P[i * 3 + 1], M.P[i * 3 + 2]]); return Math.max(0, Math.min(255, Math.round((M.mar[i] ? 0 : Math.min(m.guler ?? 9, m.tiv ?? 9, m.maneca ?? 9, m.talie ?? 9)) * 4000))); });
 const maneci = alege(C.P, body, (a, b, c) => eBrat(a) && eBrat(b) && eBrat(c) && !(eMana(a) && eMana(b) && eMana(c))), manusi = alege(C.P, body, (a, b, c) => eMana(a) && eMana(b) && eMana(c));
 const me = margineMm(maneci), ge = margineMm(manusi); maneci.P = umfla(maneci, .004); manusi.P = umfla(manusi, .0085);
-const J = jambiere(C, C.P), [g1a, g2a] = ghete(C, C.P), hr = par(C, C.P); hr.h = hr.h.map((h, i) => h * (1 - .62 * Math.max(0, Math.min(1, (hr.P[i * 3 + 2] - .03) / .085))));
+const J = jambiere(C, C.P), [g1a, g2a] = ghete(C, C.P), hr = par(C, C.P, .014);
 const una = (...L) => { let n = 0; const P2 = [], X = []; for (const m of L) { P2.push(...m.P); for (const t of m.T) X.push(t + n); n += m.P.length / 3; } return { P: Float32Array.from(P2), T: Uint32Array.from(X) }; }, Gh = una(g1a, g2a);
 const K0 = Camp.din(C.P, triunghiuri(C, i => y0(i) > .42 && y0(i) < 1.68 && !eMana(i)), .009, .027), gl0 = guler(T, T.P, K0);
+/* ochii și genele modelului: stau prinse de cap */
+const ochi = alege(C.P, Uint32Array.from([...C.G['helper-l-eye'], ...C.G['helper-r-eye']]), () => true), gene = alege(C.P, Uint32Array.from([...C.G['helper-l-eyelashes-2'], ...C.G['helper-r-eyelashes-2']]), () => true), peCap = M => Array.from({ length: M.P.length / 3 }, () => [[C.ord.indexOf('head'), 1]]);
 log('croiala');
 /* [nume, material, puncte, triunghiuri, ponderi, date pe punct, triunghiuri după reducere, se netezește] */
 const parti = [['tricou', 0, T.P, T.T, ponderi(C, T.P, 9), margineHaina(T), 9000, 1], ['guler', 1, gl0.P, gl0.T, ponderi(C, gl0.P, 12), null, 900, 1], ['sort', 2, S.P, S.T, ponderi(C, S.P, 9), margineHaina(S), 4200, 1],
-  ['piele', 3, piele.P, piele.T, [...piele.O].map(i => C.S[i]), null, 7000, 0], ['maneci', 7, maneci.P, maneci.T, [...maneci.O].map(i => C.S[i]), me, 2200, 0], ['manusi', 8, manusi.P, manusi.T, [...manusi.O].map(i => C.S[i]), ge, 3400, 0],
-  ['jambiere', 4, J.P, J.T, ponderi(C, J.P), null, 1800, 0], ['ghete', 5, Gh.P, Gh.T, ponderi(C, Gh.P), null, 4200, 0], ['par', 6, hr.P, hr.T, ponderi(C, hr.P), hr.h, 1800, 0]]
+  ['piele', 3, piele.P, piele.T, [...piele.O].map(i => C.S[i]), null, 9500, 0], ['maneci', 7, maneci.P, maneci.T, [...maneci.O].map(i => C.S[i]), me, 2200, 0], ['manusi', 8, manusi.P, manusi.T, [...manusi.O].map(i => C.S[i]), ge, 3400, 0],
+  ['jambiere', 4, J.P, J.T, ponderi(C, J.P), null, 1800, 0], ['ghete', 5, Gh.P, Gh.T, ponderi(C, Gh.P), null, 4200, 0], ['par', 6, hr.P, hr.T, ponderi(C, hr.P), hr.h, 2200, 0], ['ochi', 9, ochi.P, ochi.T, peCap(ochi), null, 900, 0], ['gene', 10, gene.P, gene.T, peCap(gene), null, 900, 0]]
   .map(([nume, mat, P, Tr, W, e, tinta, net]) => ({ nume, mat, P: Float32Array.from(P), T: Uint32Array.from(Tr), W, e, tinta, net }));
 
 /* ── degetele stau puțin îndoite tot timpul, ca la prins: forma se trece direct în mănuși ── */
@@ -49,7 +51,7 @@ for (const q of parti) {
 }
 
 /* ── cât cer vede fiecare punct în poziția de repaus (pliurile); umbrele dintre mâini, trunchi și picioare se calculează în timp real ── */
-const plase = parti.map(q => { let P = q.P; if (q.mat === 6) { const N = normale(q.P, q.T); P = q.P.map((v, i) => v + N[i] * .035 * q.e[Math.floor(i / 3)] / 255); } return { P, T: q.T }; });
+const plase = parti.map(q => { let P = q.P; if (q.mat === 6) { const N = normale(q.P, q.T); P = q.P.map((v, i) => v + N[i] * .012 * q.e[Math.floor(i / 3)] / 255); } return { P, T: q.T }; });
 const lum = coace(plase, plase, { cer: 48, con: 1, px: .004 }); log('lumina');
 
 /* ── mai puține triunghiuri: portarul are pe ecran cam 250 de pixeli ── */

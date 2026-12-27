@@ -60,6 +60,6 @@
   var aplica = window.applyThemeById;
   if (aplica) window.applyThemeById = function (id) { var r = aplica.apply(this, arguments); H.dataset.tema = localStorage.getItem('rgb_theme') || id || 'neon'; window.dispatchEvent(new CustomEvent('rg-tema')); return r; };
 
-  window.rgScena = { vreme: citeste, minge: function () { if (api && api.kick) api.kick(); } };
+  window.rgScena = { vreme: citeste, minge: function () { if (api && api.kick) api.kick(Math.random() * 1.5 - .75, Math.random() * 1.4 - .7); } };
   citeste(); if (H.dataset.stare === 'login') window.addEventListener('load', function () { setTimeout(porneste, 60); });
 })();

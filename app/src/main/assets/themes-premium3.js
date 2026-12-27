@@ -89,8 +89,6 @@
       }
       x += w + 2; k++;
     }
-    let stars = '';
-    for (let i = 0; i < 5; i++) stars += '<i class="fa-solid fa-star g6-wstar" style="animation-delay:' + (i * 0.55).toFixed(2) + 's"></i>';
     let streaks = '';
     for (let i = 0; i < 5; i++) streaks += '<i class="g6-car ' + (i % 2 ? 'rd' : 'wh') + '" style="bottom:' + (86 + i * 7) + 'px;animation-duration:' + rnd(5, 9).toFixed(1) + 's;animation-delay:-' + rnd(0, 8).toFixed(1) + 's"></i>';
     let dust = '';
@@ -99,7 +97,6 @@
       '<svg class="g6-city" viewBox="0 0 400 190" preserveAspectRatio="none" aria-hidden="true">' + bld + '</svg>' +
       palm('l') + palm('r') +
       '<div class="g6-road"><i class="g6-grid"></i></div>' + streaks +
-      '<div class="g6-wanted heavy">' + stars + '</div>' +
       '<i class="g6-siren a heavy"></i><i class="g6-siren b heavy"></i>' + dust;
   }
 
@@ -215,6 +212,19 @@
   const rawApply = window.applyThemeById;
   if (typeof rawApply === 'function') window.applyThemeById = function () { const r = rawApply.apply(this, arguments); checkRevert(); return r; };
 
-  function init() { register(); wrapSetTheme(); checkRevert(); }
+  /* stelele de urmărire stau în bara de sus (nu în stratul fix), ca să urce odată cu ea la derulare */
+  function mountWanted() {
+    const bar = document.querySelector('.top-bar');
+    if (!bar || bar.querySelector('.g6-wanted')) return;
+    let st = '';
+    for (let i = 0; i < 5; i++) st += '<i class="fa-solid fa-star g6-wstar" style="animation-delay:' + (i * 0.55).toFixed(2) + 's"></i>';
+    const w = document.createElement('div');
+    w.className = 'g6-wanted';
+    w.setAttribute('aria-hidden', 'true');
+    w.innerHTML = st;
+    bar.appendChild(w);
+  }
+
+  function init() { mountWanted(); register(); wrapSetTheme(); checkRevert(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

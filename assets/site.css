@@ -3,15 +3,15 @@
    2. se mișcă doar ce atinge cititorul, plus aprinderea hologramei la deschidere; nicio buclă, în afară de scena de pe prima pagină (stadion.js);
    3. fără backdrop-filter: pe plăcile video vechi derularea sacadează, iar sticla e deja desenată în rama-n.webp;
    4. textul lung stă pe sticlă închisă, fără efecte. Aplicația de la /app/ are stilurile ei, în web/stil. */
-@font-face{font-family:Rajdhani;font-weight:500;font-display:swap;src:url(raj-500.woff2?v=6ba02850e6) format("woff2")}
-@font-face{font-family:Rajdhani;font-weight:600;font-display:swap;src:url(raj-600.woff2?v=6ba02850e6) format("woff2")}
-@font-face{font-family:Rajdhani;font-weight:700;font-display:swap;src:url(raj-700.woff2?v=6ba02850e6) format("woff2")}
-@font-face{font-family:Syncopate;font-weight:700;font-display:swap;src:url(titlu-700.woff2?v=6ba02850e6) format("woff2")}
+@font-face{font-family:Rajdhani;font-weight:500;font-display:swap;src:url(raj-500.woff2?v=dc2e84e44b) format("woff2")}
+@font-face{font-family:Rajdhani;font-weight:600;font-display:swap;src:url(raj-600.woff2?v=dc2e84e44b) format("woff2")}
+@font-face{font-family:Rajdhani;font-weight:700;font-display:swap;src:url(raj-700.woff2?v=dc2e84e44b) format("woff2")}
+@font-face{font-family:Syncopate;font-weight:700;font-display:swap;src:url(titlu-700.woff2?v=dc2e84e44b) format("woff2")}
 /* literele poloneze, maghiare, turcești și celelalte, pentru pagina tradusă; se descarcă doar dacă textul le conține */
-@font-face{font-family:Rajdhani;font-weight:500;font-display:swap;src:url(raj-ext-500.woff2?v=6ba02850e6) format("woff2");unicode-range:U+A1-A3,U+A5-A8,U+AE-B0,U+B4,U+B6,U+B8,U+BF-C1,U+C3-CD,U+CF-D6,U+D8-E0,U+E3-E6,U+EA-ED,U+EF-F0,U+F2,U+F4-F5,U+F7-FB,U+FD-101,U+104-107,U+10A-123,U+125-137,U+139-148,U+14A-17E,U+192,U+1FC-1FF,U+2C6-2C7,U+2C9,U+2DA,U+2DC-2DD,U+1E80-1E85,U+1E9E,U+1EF2-1EF3,U+201A,U+2020,U+2022,U+2039-203A,U+2044,U+20B9,U+2122}
-@font-face{font-family:Rajdhani;font-weight:600;font-display:swap;src:url(raj-ext-600.woff2?v=6ba02850e6) format("woff2");unicode-range:U+A1-A3,U+A5-A8,U+AE-B0,U+B4,U+B6,U+B8,U+BF-C1,U+C3-CD,U+CF-D6,U+D8-E0,U+E3-E6,U+EA-ED,U+EF-F0,U+F2,U+F4-F5,U+F7-FB,U+FD-101,U+104-107,U+10A-123,U+125-137,U+139-148,U+14A-17E,U+192,U+1FC-1FF,U+2C6-2C7,U+2C9,U+2DA,U+2DC-2DD,U+1E80-1E85,U+1E9E,U+1EF2-1EF3,U+201A,U+2020,U+2022,U+2039-203A,U+2044,U+20B9,U+2122}
-@font-face{font-family:Rajdhani;font-weight:700;font-display:swap;src:url(raj-ext-700.woff2?v=6ba02850e6) format("woff2");unicode-range:U+A1-A3,U+A5-A8,U+AE-B0,U+B4,U+B6,U+B8,U+BF-C1,U+C3-CD,U+CF-D6,U+D8-E0,U+E3-E6,U+EA-ED,U+EF-F0,U+F2,U+F4-F5,U+F7-FB,U+FD-101,U+104-107,U+10A-123,U+125-137,U+139-148,U+14A-17E,U+192,U+1FC-1FF,U+2C6-2C7,U+2C9,U+2DA,U+2DC-2DD,U+1E80-1E85,U+1E9E,U+1EF2-1EF3,U+201A,U+2020,U+2022,U+2039-203A,U+2044,U+20B9,U+2122}
-@font-face{font-family:Syncopate;font-weight:700;font-display:swap;src:url(titlu-ext-700.woff2?v=6ba02850e6) format("woff2");unicode-range:U+A1-A8,U+AA,U+AC-B0,U+B2-B6,U+B8-BA,U+BC-C1,U+C3-CD,U+CF-D6,U+D8-E0,U+E3-E6,U+EA-ED,U+EF-F0,U+F2,U+F4-F5,U+F7-FB,U+FD-101,U+104-17E,U+192,U+1FC-1FF,U+237,U+2C6-2C7,U+2DA,U+2DC-2DD,U+1E80-1E85,U+1EF2-1EF3,U+201A,U+2020,U+2022,U+2039-203A,U+2044,U+2122,U+2215}
+@font-face{font-family:Rajdhani;font-weight:500;font-display:swap;src:url(raj-ext-500.woff2?v=dc2e84e44b) format("woff2");unicode-range:U+A1-A3,U+A5-A8,U+AE-B0,U+B4,U+B6,U+B8,U+BF-C1,U+C3-CD,U+CF-D6,U+D8-E0,U+E3-E6,U+EA-ED,U+EF-F0,U+F2,U+F4-F5,U+F7-FB,U+FD-101,U+104-107,U+10A-123,U+125-137,U+139-148,U+14A-17E,U+192,U+1FC-1FF,U+2C6-2C7,U+2C9,U+2DA,U+2DC-2DD,U+1E80-1E85,U+1E9E,U+1EF2-1EF3,U+201A,U+2020,U+2022,U+2039-203A,U+2044,U+20B9,U+2122}
+@font-face{font-family:Rajdhani;font-weight:600;font-display:swap;src:url(raj-ext-600.woff2?v=dc2e84e44b) format("woff2");unicode-range:U+A1-A3,U+A5-A8,U+AE-B0,U+B4,U+B6,U+B8,U+BF-C1,U+C3-CD,U+CF-D6,U+D8-E0,U+E3-E6,U+EA-ED,U+EF-F0,U+F2,U+F4-F5,U+F7-FB,U+FD-101,U+104-107,U+10A-123,U+125-137,U+139-148,U+14A-17E,U+192,U+1FC-1FF,U+2C6-2C7,U+2C9,U+2DA,U+2DC-2DD,U+1E80-1E85,U+1E9E,U+1EF2-1EF3,U+201A,U+2020,U+2022,U+2039-203A,U+2044,U+20B9,U+2122}
+@font-face{font-family:Rajdhani;font-weight:700;font-display:swap;src:url(raj-ext-700.woff2?v=dc2e84e44b) format("woff2");unicode-range:U+A1-A3,U+A5-A8,U+AE-B0,U+B4,U+B6,U+B8,U+BF-C1,U+C3-CD,U+CF-D6,U+D8-E0,U+E3-E6,U+EA-ED,U+EF-F0,U+F2,U+F4-F5,U+F7-FB,U+FD-101,U+104-107,U+10A-123,U+125-137,U+139-148,U+14A-17E,U+192,U+1FC-1FF,U+2C6-2C7,U+2C9,U+2DA,U+2DC-2DD,U+1E80-1E85,U+1E9E,U+1EF2-1EF3,U+201A,U+2020,U+2022,U+2039-203A,U+2044,U+20B9,U+2122}
+@font-face{font-family:Syncopate;font-weight:700;font-display:swap;src:url(titlu-ext-700.woff2?v=dc2e84e44b) format("woff2");unicode-range:U+A1-A8,U+AA,U+AC-B0,U+B2-B6,U+B8-BA,U+BC-C1,U+C3-CD,U+CF-D6,U+D8-E0,U+E3-E6,U+EA-ED,U+EF-F0,U+F2,U+F4-F5,U+F7-FB,U+FD-101,U+104-17E,U+192,U+1FC-1FF,U+237,U+2C6-2C7,U+2DA,U+2DC-2DD,U+1E80-1E85,U+1EF2-1EF3,U+201A,U+2020,U+2022,U+2039-203A,U+2044,U+2122,U+2215}
 
 :root{
   color-scheme:dark;
@@ -27,7 +27,7 @@
 *,::before,::after{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;scroll-padding-top:92px;scrollbar-color:rgb(110 170 220 / .5) #070d1b}
 body{margin:0;background:var(--adanc);color:var(--corp);font:500 21px/1.5 var(--text);overflow-wrap:break-word;font-variant-numeric:lining-nums}
-body::before{content:"";position:fixed;inset:0;z-index:-1;height:100vh;height:100lvh;background:linear-gradient(180deg,rgb(4 9 20 / .52),rgb(4 8 18 / .78)),url(fundal.webp?v=6ba02850e6) 50% 40%/cover}
+body::before{content:"";position:fixed;inset:0;z-index:-1;height:100vh;height:100lvh;background:linear-gradient(180deg,rgb(4 9 20 / .52),rgb(4 8 18 / .78)),url(fundal.webp?v=dc2e84e44b) 50% 40%/cover}
 h1,h2,h3,p,ul,ol,dl,dd,figure,table,fieldset{margin:0;padding:0}
 h1,h2,h3,b,strong,th{color:var(--cerneala)}
 h1,h2{font-family:var(--titlu);font-weight:700;text-transform:uppercase;text-wrap:balance}
@@ -50,7 +50,7 @@ img{max-width:100%;height:auto;display:block}
 [hidden]{display:none!important}
 
 /* ── bara de sus: sticlă neagră cu linia de lumină a siglei din aplicație ── */
-.sus{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px clamp(12px,calc((100vw - 1180px)/12),22px);min-height:72px;padding:0 max(var(--margine),calc(50% - 620px + var(--margine)));background:#0b0e14 url(grinda.webp?v=6ba02850e6) 50% 0/640px 72px repeat-x}
+.sus{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px clamp(12px,calc((100vw - 1180px)/12),22px);min-height:72px;padding:0 max(var(--margine),calc(50% - 620px + var(--margine)));background:#0b0e14 url(grinda.webp?v=dc2e84e44b) 50% 0/640px 72px repeat-x}
 .sus::after{content:"";position:absolute;inset:auto 0 0;height:2px;background:linear-gradient(90deg,transparent,rgb(var(--h)) 20%,#fff 50%,rgb(var(--h)) 80%,transparent);box-shadow:0 0 12px rgb(var(--h) / .75),0 7px 26px rgb(var(--h) / .42);pointer-events:none}
 .logo{display:inline-flex;align-items:center;gap:9px;color:#fff;text-decoration:none;font:700 1.62rem/1 var(--text);white-space:nowrap;padding:8px 0;text-shadow:0 0 18px rgb(34 211 255 / .45)}
 .logo:hover{text-decoration:none}
@@ -78,12 +78,13 @@ img{max-width:100%;height:auto;display:block}
 /* ── grinda de sus: carbon și metal (grinda.webp), cu o tavă în care stau mingile mai multor sporturi, câte una pentru fiecare pagină.
    Mingile sunt randate 3D (tools/sporturi): mingi-meniu.webp are pe fiecare rând o rotație întreagă, în 48 de cadre, deci chiar se rotesc, fără oprire, cât ții cursorul pe ele ── */
 .sus::before{content:"";position:absolute;inset:100% 0 auto;height:34px;background:radial-gradient(50% 100% at 50% 0,rgb(var(--h) / .26),#0000),linear-gradient(180deg,rgb(0 0 0 / .6),#0000);pointer-events:none}
-@media (hover:hover){.sus:hover{background:radial-gradient(260px 90px at var(--mx,50%) 0,rgb(255 255 255 / .26),rgb(var(--h) / .10) 55%,#0000 80%),#0b0e14 url(grinda.webp?v=6ba02850e6) 50% 0/640px 72px repeat-x}}
+@media (hover:hover){.sus:hover{background:radial-gradient(260px 90px at var(--mx,50%) 0,rgb(255 255 255 / .26),rgb(var(--h) / .10) 55%,#0000 80%),#0b0e14 url(grinda.webp?v=dc2e84e44b) 50% 0/640px 72px repeat-x}}
 .logo{text-shadow:0 2px 2px #000,0 0 18px rgb(34 211 255 / .5)}
-.logo svg{transition:transform .35s cubic-bezier(.2,.9,.3,1.5)}.logo:hover svg{transform:translate3d(0,-3px,0) rotate(-9deg) scale(1.15)}
+.logo b{transform-origin:0 50%}.logo:hover b{transform:translate3d(0,-3px,0) scale(1.15)}
+.logo :is(svg,b){transition:transform .35s cubic-bezier(.2,.9,.3,1.5)}.logo:hover svg{transform:translate3d(0,-3px,0) rotate(-9deg) scale(1.15)}
 /* insigna +18, randată 3D (tools/varsta): varsta.webp ține o jumătate de tur în 12 × 6 cadre, iar pe ambele fețe scrie +18, deci bucla nu are capăt:
    se rotește mereu, un tur în 4,8 secunde; foaia vine după pagină (site.js), până atunci stă pe loc */
-.varsta{--v:60px;--foaie-v:url(varsta.webp?v=6ba02850e6);flex:none;width:var(--v);height:calc(var(--v) * .8);margin:0 -5px;background:url(varsta-mic.webp?v=6ba02850e6) 0 0/100% 100% no-repeat;color:#0000;font-size:0;overflow:hidden}
+.varsta{--v:60px;--foaie-v:url(varsta.webp?v=dc2e84e44b);flex:none;width:var(--v);height:calc(var(--v) * .8);margin:0 -5px;background:url(varsta-mic.webp?v=dc2e84e44b) 0 0/100% 100% no-repeat;color:#0000;font-size:0;overflow:hidden}
 .varsta.gata{background:var(--foaie-v) 0 0/1200% 600%;animation:varsta-x .4s steps(12) infinite,varsta-y 2.4s steps(6) infinite}
 @keyframes varsta-x{to{background-position-x:calc(var(--v) * -12)}}
 @keyframes varsta-y{to{background-position-y:calc(var(--v) * -4.8)}}
@@ -93,18 +94,18 @@ img{max-width:100%;height:auto;display:block}
 .limba{margin-left:4px}
 @keyframes roata{to{background-position-x:calc(var(--m) * -48)}}
 #meniu a{--m:34px}
-#meniu a:not([data-cont])::before{content:"";flex:none;width:var(--m);height:var(--m);background:url(sporturi-mic.webp?v=6ba02850e6) 0 calc(var(--m) * var(--i))/var(--m) calc(var(--m) * 7);transition:transform .32s cubic-bezier(.2,.9,.3,1.6)}
+#meniu a:not([data-cont])::before{content:"";flex:none;width:var(--m);height:var(--m);background:url(sporturi-mic.webp?v=dc2e84e44b) 0 calc(var(--m) * var(--i))/var(--m) calc(var(--m) * 7);transition:transform .32s cubic-bezier(.2,.9,.3,1.6)}
 /* rândul din foaie al fiecărei pagini: Dovada baschet, Tipuri tenis, Cote volei, Bani fotbal, Mentalitate fotbal american, Capcane baseball */
 #meniu a:nth-child(1){--i:-1}#meniu a:nth-child(2){--i:-2}#meniu a:nth-child(3){--i:-3}#meniu a:nth-child(4){--i:0}#meniu a:nth-child(5){--i:-5}#meniu a:nth-child(6){--i:-6}
 /* foaia cu toate cadrele (397 KB) vine după pagină; site.js pune clasa „mingi” când a ajuns, iar până atunci mingile stau pe loc */
-.sus{--foaie:url(mingi-meniu.webp?v=6ba02850e6);--foaie-m:url(moneda.webp?v=6ba02850e6)}
+.sus{--foaie:url(mingi-meniu.webp?v=dc2e84e44b);--foaie-m:url(moneda.webp?v=dc2e84e44b)}
 .mingi #meniu a:not([data-cont])::before{background-image:var(--foaie);background-size:calc(var(--m) * 48) calc(var(--m) * 7)}
 .mingi #meniu a[aria-current]::before{animation:roata 1.6s .5s steps(48) 1}
 .mingi #meniu a:not([data-cont]):hover::before{animation:roata 2s steps(48) infinite}
 #meniu a:not([data-cont]):hover::before{filter:drop-shadow(0 5px 3px rgb(0 0 0 / .75)) drop-shadow(0 0 7px rgb(var(--h) / .85))}
 @media (min-width:1161px){
   :root:not(.strans) #meniu{gap:0;isolation:isolate;padding:6px 8px 5px;position:relative}
-  :root:not(.strans) #meniu::before{content:"";position:absolute;inset:0;z-index:-1;border:20px solid;border-image:url(tava.webp?v=6ba02850e6) 40 fill}
+  :root:not(.strans) #meniu::before{content:"";position:absolute;inset:0;z-index:-1;border:20px solid;border-image:url(tava.webp?v=dc2e84e44b) 40 fill}
   /* fiecare loc din tavă: podeaua luminată sub minge, umbra ei și numele paginii */
   :root:not(.strans) #meniu a{--m:32px;display:grid;justify-items:center;align-content:center;gap:1px;height:53px;margin:0;padding:0 clamp(8px,calc((100vw - 1040px)/26),15px);border-radius:8px;font-size:1rem;line-height:1;color:#d5e2f3;text-shadow:0 1px 2px #000;background:radial-gradient(19px 4px at 50% 34px,rgb(0 0 0 / .95),#0000),radial-gradient(34px 20px at 50% 30px,rgb(150 190 240 / .20),#0000)}
   :root:not(.strans) #meniu a+a{box-shadow:-1px 0 0 rgb(255 255 255 / .06)}
@@ -157,7 +158,7 @@ img{max-width:100%;height:auto;display:block}
 @media (max-width:760px){
   html{scroll-padding-top:20px}
   body{font-size:20px;padding-bottom:calc(74px + env(safe-area-inset-bottom))}
-  .bara{position:fixed;inset:auto 0 0;z-index:19;display:grid;grid-template-columns:repeat(5,1fr);align-items:end;padding:8px 4px calc(8px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgb(3 6 12 / .35),rgb(3 6 12 / .72)),#0b1018 url(grinda.webp?v=6ba02850e6) 50% 0/640px 72px repeat-x}
+  .bara{position:fixed;inset:auto 0 0;z-index:19;display:grid;grid-template-columns:repeat(5,1fr);align-items:end;padding:8px 4px calc(8px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgb(3 6 12 / .35),rgb(3 6 12 / .72)),#0b1018 url(grinda.webp?v=dc2e84e44b) 50% 0/640px 72px repeat-x}
   .bara::before{content:"";position:absolute;inset:0 0 auto;height:2px;background:linear-gradient(90deg,transparent,rgb(var(--h)) 25%,#fff 52%,#4be3a5 76%,transparent);box-shadow:0 0 14px rgb(var(--h) / .8)}
   .bara a{display:grid;justify-items:center;gap:5px;color:#93a9c2;text-decoration:none;font:700 .5rem/1.2 var(--titlu);text-transform:uppercase;letter-spacing:.03em}
   .bara .ic{width:21px;height:21px}
@@ -183,8 +184,8 @@ main>.hero,main>.cap,main>.toata{margin-inline:0}
    Fotografia e legată de hologramă, nu de fereastră: --x este mijlocul hologramei, --b cât e proiectorul deasupra marginii de jos, --w lățimea fotografiei, destul de mare cât să acopere tot. */
 .cap{--x:calc(50vw + min(50vw,620px) - var(--margine) - 235px);--b:104px;--w:max(calc(var(--x)/.622),calc((100vw - var(--x))/.378),1880px);position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr) 470px;gap:30px clamp(28px,4vw,64px);align-items:center;min-height:min(640px,calc(100vh - 110px));min-height:min(640px,calc(100svh - 110px));padding:44px var(--lat) 0}
 .foto{position:absolute;inset:0;z-index:-1;overflow:hidden;background:#071026;-webkit-mask:linear-gradient(#000 calc(100% - 100px),#0000);mask:linear-gradient(#000 calc(100% - 100px),#0000)}
-.foto::before,.foto i{content:"";position:absolute;left:calc(var(--x) - .622*var(--w));bottom:calc(var(--b) - .054*var(--w));width:var(--w);height:calc(.34194*var(--w));-webkit-mask:linear-gradient(#0000,#000 100px);mask:linear-gradient(#0000,#000 100px);background:url(holo-d.webp?v=6ba02850e6) 0 0/100% 100%;background-image:image-set(url(holo-d.avif?v=6ba02850e6) type("image/avif"),url(holo-d.webp?v=6ba02850e6) type("image/webp"))}
-.foto i{background-image:url(holo-d-lumina.webp?v=6ba02850e6);background-image:image-set(url(holo-d-lumina.avif?v=6ba02850e6) type("image/avif"),url(holo-d-lumina.webp?v=6ba02850e6) type("image/webp"));background-color:rgb(var(--h));background-blend-mode:multiply;mix-blend-mode:screen;animation:aprinde .9s .15s linear both}
+.foto::before,.foto i{content:"";position:absolute;left:calc(var(--x) - .622*var(--w));bottom:calc(var(--b) - .054*var(--w));width:var(--w);height:calc(.34194*var(--w));-webkit-mask:linear-gradient(#0000,#000 100px);mask:linear-gradient(#0000,#000 100px);background:url(holo-d.webp?v=dc2e84e44b) 0 0/100% 100%;background-image:image-set(url(holo-d.avif?v=dc2e84e44b) type("image/avif"),url(holo-d.webp?v=dc2e84e44b) type("image/webp"))}
+.foto i{background-image:url(holo-d-lumina.webp?v=dc2e84e44b);background-image:image-set(url(holo-d-lumina.avif?v=dc2e84e44b) type("image/avif"),url(holo-d-lumina.webp?v=dc2e84e44b) type("image/webp"));background-color:rgb(var(--h));background-blend-mode:multiply;mix-blend-mode:screen;animation:aprinde .9s .15s linear both}
 .foto::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgb(4 8 18 / .93),rgb(4 8 18 / .80) 34%,rgb(4 8 18 / .10) 62%,transparent),linear-gradient(180deg,rgb(4 7 15 / .5),transparent 120px)}
 .cap-text{padding-bottom:64px}
 .cap-text>*+*{margin-top:20px}
@@ -247,8 +248,8 @@ main>.hero,main>.cap,main>.toata{margin-inline:0}
   .cap{--x:50vw;--b:84px;--w:max(104vw,440px);grid-template-columns:minmax(0,1fr);gap:26px;min-height:0;padding-top:30px}
   .cap-text{padding:0}
   .foto{-webkit-mask:linear-gradient(#000 calc(100% - 60px),#0000);mask:linear-gradient(#000 calc(100% - 60px),#0000)}
-  .foto::before,.foto i{left:calc(50% - .5*var(--w));bottom:calc(var(--b) - .1915*var(--w));height:calc(1.10638*var(--w));background-image:url(holo-m.webp?v=6ba02850e6);background-image:image-set(url(holo-m.avif?v=6ba02850e6) type("image/avif"),url(holo-m.webp?v=6ba02850e6) type("image/webp"));-webkit-mask:linear-gradient(#0000,#000 42%);mask:linear-gradient(#0000,#000 42%)}
-  .foto i{background-image:url(holo-m-lumina.webp?v=6ba02850e6);background-image:image-set(url(holo-m-lumina.avif?v=6ba02850e6) type("image/avif"),url(holo-m-lumina.webp?v=6ba02850e6) type("image/webp"))}
+  .foto::before,.foto i{left:calc(50% - .5*var(--w));bottom:calc(var(--b) - .1915*var(--w));height:calc(1.10638*var(--w));background-image:url(holo-m.webp?v=dc2e84e44b);background-image:image-set(url(holo-m.avif?v=dc2e84e44b) type("image/avif"),url(holo-m.webp?v=dc2e84e44b) type("image/webp"));-webkit-mask:linear-gradient(#0000,#000 42%);mask:linear-gradient(#0000,#000 42%)}
+  .foto i{background-image:url(holo-m-lumina.webp?v=dc2e84e44b);background-image:image-set(url(holo-m-lumina.avif?v=dc2e84e44b) type("image/avif"),url(holo-m-lumina.webp?v=dc2e84e44b) type("image/webp"))}
   .foto::after{background:linear-gradient(180deg,rgb(4 8 18 / .55),rgb(4 8 18 / .55) calc(100% - 500px),transparent calc(100% - 330px))}
   .holo{justify-self:center;width:min(100%,480px);margin-bottom:calc(var(--b) + 44px)}
   .holo::after{height:50px}
@@ -258,7 +259,7 @@ main>.hero,main>.cap,main>.toata{margin-inline:0}
 
 /* ── panoul de sticlă: corpul e transparent, marginea teșită e randată (rama-n.webp), iar două colțuri primesc lumina paginii ── */
 .s{position:relative;isolation:isolate;padding:clamp(24px,2.9vw,42px) clamp(18px,3vw,44px);border-radius:22px;background:linear-gradient(176deg,rgb(120 180 255 / .15),rgb(16 30 60 / .42) 120px,rgb(8 16 36 / .60)),rgb(6 13 29 / .62)}
-.s::before{content:"";position:absolute;inset:0;border:1px solid transparent;border-image:url(rama-n.webp?v=6ba02850e6) 92/46px/14px;pointer-events:none}
+.s::before{content:"";position:absolute;inset:0;border:1px solid transparent;border-image:url(rama-n.webp?v=dc2e84e44b) 92/46px/14px;pointer-events:none}
 .s::after{content:"";position:absolute;inset:0;padding:2px;border-radius:inherit;background:radial-gradient(120px 84px at 0 0,rgb(var(--h)),transparent),radial-gradient(120px 84px at 100% 100%,rgb(var(--h2)),transparent);-webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);filter:drop-shadow(0 0 5px rgb(var(--h) / .9));pointer-events:none}
 .s{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:0 clamp(26px,4vw,60px);align-content:start}
 .s>*{grid-column:2;margin-top:16px;min-width:0}
@@ -311,7 +312,7 @@ h2>.ic{display:block;width:52px;height:52px;padding:14px;margin-bottom:16px;bord
 .toata{padding:0 var(--lat)}
 .hero+.toata{margin-top:0;padding-top:26px;background:linear-gradient(#050b1a,#050b1a00 240px)}
 .led{position:relative;padding:15px;border-radius:10px;background:#07080b}
-.led::before{content:"";position:absolute;inset:0;z-index:3;border:1px solid transparent;border-image:url(rama-led.webp?v=6ba02850e6) 72/36px/10px;pointer-events:none}
+.led::before{content:"";position:absolute;inset:0;z-index:3;border:1px solid transparent;border-image:url(rama-led.webp?v=dc2e84e44b) 72/36px/10px;pointer-events:none}
 .suta{--H:clamp(120px,17vw,214px);position:relative;list-style:none;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0 clamp(6px,2.2vw,34px);padding:clamp(58px,6vw,74px) clamp(12px,2.4vw,34px) 14px;background:#0d0b07}
 .suta::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,#0000 34%,#020203 56%) 0 0/4px 4px;pointer-events:none}
 .suta li{display:grid;grid-template-rows:calc(var(--H) + 54px) auto;align-items:end;justify-items:center;text-align:center}
@@ -328,7 +329,7 @@ h2>.ic{display:block;width:52px;height:52px;padding:14px;margin-bottom:16px;bord
 /* ── tribuna: 1.000 de oameni, câte un telefon aprins pentru fiecare jucător pe plus ── */
 .tribuna{position:relative;margin-top:22px}
 .trib-ecran{position:relative;padding:15px;border-radius:10px;background:#04060b}
-.trib-ecran::before{content:"";position:absolute;inset:0;z-index:3;border:1px solid transparent;border-image:url(rama-led.webp?v=6ba02850e6) 72/36px/10px;pointer-events:none}
+.trib-ecran::before{content:"";position:absolute;inset:0;z-index:3;border:1px solid transparent;border-image:url(rama-led.webp?v=dc2e84e44b) 72/36px/10px;pointer-events:none}
 .trib-ecran picture{display:block}
 .trib-ecran img{width:100%}
 .trib-ecran canvas{position:absolute;left:15px;top:15px;width:calc(100% - 30px);height:calc(100% - 30px);mix-blend-mode:screen;pointer-events:none}
@@ -546,7 +547,7 @@ details>.lat{margin:0 14px 16px;padding:6px 16px 8px}
 
 /* ── scena de pe prima pagină: stadionul, mingea și portarul, pe toată lățimea ferestrei ──
    Imaginea de fundal ține locul scenei până pornește sau dacă WebGL lipsește. */
-.hero{position:relative;overflow:hidden;display:grid;align-items:center;min-height:calc(min(100vh,980px) - 150px);min-height:calc(min(100svh,980px) - 150px);padding:28px var(--lat);color:#fff;background:#0a1530 73.5% 65.5%/cover no-repeat;background-image:linear-gradient(#050b1a00 85%,#050b1a),linear-gradient(90deg,#02050ccf 28%,#02050c00 70%),image-set(url(cadru-d.avif?v=6ba02850e6) type("image/avif"),url(cadru-d.webp?v=6ba02850e6) type("image/webp"));touch-action:pan-y;-webkit-user-select:none;user-select:none}
+.hero{position:relative;overflow:hidden;display:grid;align-items:center;min-height:calc(min(100vh,980px) - 150px);min-height:calc(min(100svh,980px) - 150px);padding:28px var(--lat);color:#fff;background:#0a1530 73.5% 65.5%/cover no-repeat;background-image:linear-gradient(#050b1a00 85%,#050b1a),linear-gradient(90deg,#02050ccf 28%,#02050c00 70%),image-set(url(cadru-d.avif?v=dc2e84e44b) type("image/avif"),url(cadru-d.webp?v=dc2e84e44b) type("image/webp"));touch-action:pan-y;-webkit-user-select:none;user-select:none}
 #teren{position:absolute;inset:0;display:block;width:100%;height:100%;visibility:hidden}
 .viu #teren{visibility:visible}
 .hero::after{content:"";position:absolute;inset:auto 0 0;height:84px;background:linear-gradient(#050b1a00,#050b1a);pointer-events:none}
@@ -558,7 +559,7 @@ details>.lat{margin:0 14px 16px;padding:6px 16px 8px}
 #gol{position:absolute;left:73%;top:15%;transform:translateX(-50%);font:700 clamp(50px,8.4vw,132px)/1 var(--titlu);text-transform:uppercase;color:#ffd23a;text-shadow:0 0 34px rgb(255 180 0 / .9),0 0 4px #fff;white-space:nowrap;pointer-events:none;visibility:hidden}
 #gol.on{visibility:visible}
 @media (max-width:960px){
-  .hero{--scena:min(98vw,650px);align-items:start;min-height:0;padding-bottom:var(--scena);background-image:linear-gradient(#050b1a00 calc(100% - 84px),#050b1a),linear-gradient(#0000009e calc(100% - var(--scena) - 40px),#0000 calc(100% - var(--scena) + 120px)),image-set(url(cadru-m.avif?v=6ba02850e6) type("image/avif"),url(cadru-m.webp?v=6ba02850e6) type("image/webp"));background-position:50% 100%;background-size:100% 100%,100% 100%,min(127.8vw,852px) auto}
+  .hero{--scena:min(98vw,650px);align-items:start;min-height:0;padding-bottom:var(--scena);background-image:linear-gradient(#050b1a00 calc(100% - 84px),#050b1a),linear-gradient(#0000009e calc(100% - var(--scena) - 40px),#0000 calc(100% - var(--scena) + 120px)),image-set(url(cadru-m.avif?v=dc2e84e44b) type("image/avif"),url(cadru-m.webp?v=dc2e84e44b) type("image/webp"));background-position:50% 100%;background-size:100% 100%,100% 100%,min(127.8vw,852px) auto}
   .hero .copy{max-width:620px}
   .hero h1{font-size:clamp(1.4rem,calc((100vw - 2*var(--margine))/9.9),3.2rem)}
   #gol{left:50%;top:auto;bottom:min(74vw,440px)}
@@ -566,7 +567,7 @@ details>.lat{margin:0 14px 16px;padding:6px 16px 8px}
 
 /* ── subsolul: stadionul gol, după meci ── */
 .jos{position:relative;margin-top:calc(var(--gol) + 20px);padding:46px var(--lat) 54px;background:linear-gradient(180deg,rgb(4 8 18 / 0),rgb(4 8 18 / .66) 130px,rgb(3 7 15 / .90) 62%,#03060d),#060d1c 50% 0/max(100%,1500px) auto no-repeat}
-.jos.vazut{background:linear-gradient(180deg,#04081200,rgb(4 8 18 / .55) 150px,rgb(3 7 15 / .82) 350px,#03060d 530px),linear-gradient(180deg,var(--adanc),#04081200 110px),image-set(url(scena/d-departe.avif?v=6ba02850e6) type("image/avif"),url(scena/d-departe.webp?v=6ba02850e6) type("image/webp")) 50% 0/max(100%,1500px) auto no-repeat #03060d}
+.jos.vazut{background:linear-gradient(180deg,#04081200,rgb(4 8 18 / .55) 150px,rgb(3 7 15 / .82) 350px,#03060d 530px),linear-gradient(180deg,var(--adanc),#04081200 110px),image-set(url(scena/d-departe.avif?v=dc2e84e44b) type("image/avif"),url(scena/d-departe.webp?v=dc2e84e44b) type("image/webp")) 50% 0/max(100%,1500px) auto no-repeat #03060d}
 .jos .ajutor{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 40px;margin-bottom:40px;padding:26px clamp(20px,3vw,40px);border-radius:20px;background:linear-gradient(172deg,rgb(150 215 255 / .15),rgb(150 215 255 / .02) 60%),rgb(5 12 27 / .84);box-shadow:inset 0 0 0 1px rgb(170 225 255 / .30),inset 0 1.5px 0 rgb(255 255 255 / .42)}
 .jos .ajutor p{max-width:62ch;color:#e4effb}
 .jos .ajutor p:nth-child(2){grid-column:2;grid-row:1/span 2}
@@ -650,12 +651,12 @@ details>.lat{margin:0 14px 16px;padding:6px 16px 8px}
 .locuri .liber strong{color:#c3d0e2;text-shadow:0 1px 2px #000}
 /* butonul: un lingou randat, așezat în fața podiumului; moneda din el se rostogolește */
 .donatori>.dona{position:relative;z-index:2;display:flex;justify-content:center;max-width:none;margin-top:clamp(-58px,-4vw,-26px)}
-.doneaza{--mo:54px;position:relative;isolation:isolate;display:inline-flex;align-items:center;justify-content:center;gap:16px;min-width:min(330px,100%);min-height:92px;border:solid #0000;border-width:36px 40px 40px;border-image:url(lingou.webp?v=6ba02850e6) 108 120 120 fill/36px 40px 40px;padding:0;color:#2b1500;font:700 1.5rem/1 var(--titlu);text-transform:uppercase;letter-spacing:.02em;text-decoration:none;cursor:pointer;transition:transform .18s cubic-bezier(.2,.9,.3,1.4),filter .2s}
+.doneaza{--mo:54px;position:relative;isolation:isolate;display:inline-flex;align-items:center;justify-content:center;gap:16px;min-width:min(330px,100%);min-height:92px;border:solid #0000;border-width:36px 40px 40px;border-image:url(lingou.webp?v=dc2e84e44b) 108 120 120 fill/36px 40px 40px;padding:0;color:#2b1500;font:700 1.5rem/1 var(--titlu);text-transform:uppercase;letter-spacing:.02em;text-decoration:none;cursor:pointer;transition:transform .18s cubic-bezier(.2,.9,.3,1.4),filter .2s}
 .doneaza,.doneaza:hover{text-decoration:none}
 .doneaza>*{margin-block:-30px -26px;translate:0 -5px}
 .doneaza span{text-shadow:0 1px 0 rgb(255 246 200 / .85),0 -1px 0 rgb(110 60 0 / .35)}
-.doneaza i{flex:none;width:var(--mo);height:var(--mo);background:url(moneda-mic.webp?v=6ba02850e6) 0 0/100% 100%;filter:drop-shadow(0 5px 3px rgb(70 30 0 / .7));transition:transform .3s cubic-bezier(.2,.9,.3,1.6)}
-.donatori{--rostogol:url(moneda.webp?v=6ba02850e6)}
+.doneaza i{flex:none;width:var(--mo);height:var(--mo);background:url(moneda-mic.webp?v=dc2e84e44b) 0 0/100% 100%;filter:drop-shadow(0 5px 3px rgb(70 30 0 / .7));transition:transform .3s cubic-bezier(.2,.9,.3,1.6)}
+.donatori{--rostogol:url(moneda.webp?v=dc2e84e44b)}
 .viu .doneaza i{background:var(--rostogol) 0 0/calc(var(--mo)*32) calc(var(--mo)*2);animation:rostogol 1.5s steps(32) 4}
 .doneaza::before{content:"";position:absolute;z-index:-1;left:calc(-34px + var(--ux,0px));right:calc(-34px - var(--ux,0px));bottom:-58px;height:42px;border-radius:50%;background:radial-gradient(closest-side,rgb(0 0 0 / .95),rgb(0 0 0 / .5) 55%,#0000)}
 .doneaza::after{content:"";position:absolute;z-index:-2;inset:-60px -80px -70px;background:radial-gradient(closest-side,rgb(255 186 40 / .42),rgb(255 150 20 / .12) 60%,#0000);transition:opacity .25s;opacity:.75}
@@ -682,7 +683,7 @@ details>.lat{margin:0 14px 16px;padding:6px 16px 8px}
   .donatori>.dona{margin-top:-14px}
 }
 /* moneda din meniu; între 1161 și 1330 px nu are loc, dar rămâne în subsol */
-#meniu a.spre-donatori:not([data-cont])::before{background:url(moneda-mic.webp?v=6ba02850e6) 0 0/100% 100%}
+#meniu a.spre-donatori:not([data-cont])::before{background:url(moneda-mic.webp?v=dc2e84e44b) 0 0/100% 100%}
 #meniu a.spre-donatori:hover::before{animation:moneda-meniu .9s cubic-bezier(.3,.6,.3,1) 1!important}
 /* după ce a venit și foaia monedei (site.js), ea se învârte cu grosimea ei adevărată, fără oprire; se folosesc doar cadrele cu fața (24…32, 0…8), fiindcă pe revers coroana e întoarsă */
 .moneda-gata #meniu a.spre-donatori:not([data-cont]):hover::before{background:var(--foaie-m) 0 100%/3200% 200%;animation:moneda-tur .8s -.4s steps(16) infinite!important}

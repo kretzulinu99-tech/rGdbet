@@ -12,7 +12,7 @@
 /* scoate aplicația veche salvată în browser, apoi deschide site-ul */
 (async () => {
   try {
-    if (navigator.serviceWorker) for (const r of await navigator.serviceWorker.getRegistrations()) if (new URL(r.scope).pathname.startsWith('/rGdbet/')) await r.unregister();
+    if (navigator.serviceWorker) for (const r of await navigator.serviceWorker.getRegistrations()) if (new URL(r.scope).pathname === '/rGdbet/') await r.unregister();
     if (window.caches) for (const k of await caches.keys()) if (/^rgdbet-v/i.test(k)) await caches.delete(k);
   } catch (e) { /* mergem mai departe */ }
   location.replace('../');

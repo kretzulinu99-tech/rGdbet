@@ -2,7 +2,6 @@
 <html lang="ro">
 <head>
   <meta charset="UTF-8">
-  <script>/* conectarea cu Google merge doar pe adresa principală */location.replace("https://rgdbet-rgd1495.web.app/app/"+location.search+location.hash);</script>
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://apis.google.com https://www.gstatic.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https://assets.mixkit.co; font-src 'self' data:; connect-src 'self' https://*.googleapis.com https://apis.google.com https://clients5.google.com https://rgdbet-rgd1495.firebaseapp.com; frame-src https://rgdbet-rgd1495.firebaseapp.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>rGdbet, aplicația web</title>
@@ -51,7 +50,7 @@
   
   
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="web-stil.css?v=ba3e779974">
+  <link rel="stylesheet" href="web-stil.css?v=2561a93a73">
 </head>
 <body class="theme-neon mode-standard" data-page="home">
 
@@ -5797,7 +5796,7 @@ window.updateThemeName = function (id) {
   const PAGE_SIZE = 10;
   const MAX_IMG_BYTES = 5 * 1024 * 1024;
   const IMG_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
-  const SHARE_BASE = 'https://rgdbet-rgd1495.web.app/app/';
+  const SHARE_BASE = 'https://kretzulinu99-tech.github.io/rGdbet/app/';
   const COL = { posts: 'shared_feed', shares: 'social_shares' }; // shared_feed = colecția existentă (reguli deja permisive)
 
   const S = {
@@ -18363,14 +18362,6 @@ Se deconectează…|Signing out…|Disconnessione…|Cerrando sesión…|Abmeldu
     }
     throw { code: 'unavailable' };
   }
-  /* Google acceptă conectarea doar de pe adresele autorizate în Firebase; de pe copia de pe GitHub trimitem la adresa principală */
-  function peAdresaPrincipala() {
-    var u = 'https://' + FIREBASE_CONFIG.projectId + '.web.app/app/' + location.search;
-    if (location.hostname === FIREBASE_CONFIG.projectId + '.web.app') return authShowError(why({ code: 'auth/unauthorized-domain' }));
-    rgDialog({ titlu: 'Continuă pe adresa principală', text: 'Conectarea cu Google funcționează pe ' + FIREBASE_CONFIG.projectId + '.web.app. Te ducem acolo, apoi apasă din nou „Continuă cu Google”.\nBiletele adăugate aici fără cont rămân doar pe această adresă.', da: 'Continuă' })
-      .then(function (v) { if (v) location.href = u; });
-  }
-
   async function google() {
     var reg = $('panel-register'); if (!agreed(reg && reg.classList.contains('active') ? 'reg-tc' : 'login-tc')) return;
     try {
@@ -18389,7 +18380,6 @@ Se deconectează…|Signing out…|Disconnessione…|Cerrando sesión…|Abmeldu
       }
       await finish(fu);
     } catch (e) {
-      if (e && e.code === 'auth/unauthorized-domain') return peAdresaPrincipala();
       console.warn('[web] Google:', (e && e.code) || e); authShowError(why(e));
     }
   }

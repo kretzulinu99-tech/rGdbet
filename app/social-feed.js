@@ -8,7 +8,7 @@
   const PAGE_SIZE = 10;
   const MAX_IMG_BYTES = 5 * 1024 * 1024;
   const IMG_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
-  const SHARE_BASE = 'https://rgdbet-rgd1495.web.app/app/';
+  const SHARE_BASE = 'https://kretzulinu99-tech.github.io/rGdbet/app/';
   const COL = { posts: 'shared_feed', shares: 'social_shares' }; // shared_feed = colecția existentă (reguli deja permisive)
 
   const S = {

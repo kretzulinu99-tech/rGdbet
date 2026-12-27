@@ -8,9 +8,6 @@ body[data-pfs="snow"] #page-profile, body[data-pfs="spring"] #page-profile { bac
 body[data-pfs="snow"]   #page-profile { --nb: #9fdcff; --ng: #e4f5ff; --gold: #cfe6ff; }
 body[data-pfs="spring"] #page-profile { --nb: #ff8cc4; --ng: #8fe39a; --gold: #ffd6a0; }
 
-/* Vice City Nights: accentele paginii de profil în culorile temei, nu albastru/roz de sezon */
-body.theme-gta6[data-pfs="snow"] #page-profile, body.theme-gta6[data-pfs="spring"] #page-profile { --nb: #ff2e93; --ng: #00f0d0; --gold: #ffb02e; }
-
 /* selector */
 .pfs-card { margin: 0 16px 16px; padding: 14px 12px 12px; border-radius: 18px; position: relative;
   background: linear-gradient(180deg, rgba(14,24,32,.9), rgba(6,12,17,.93)); border: 1px solid rgba(0,200,255,.18); border: 1px solid color-mix(in srgb, var(--nb) 22%, transparent); }

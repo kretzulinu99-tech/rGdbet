@@ -76,7 +76,7 @@ img{max-width:100%;height:auto;display:block}
 .bara{display:none}
 .bara a{display:grid}
 /* ── grinda de sus: carbon și metal (grinda.webp), cu o tavă în care stau mingile mai multor sporturi, câte una pentru fiecare pagină.
-   Mingile sunt randate 3D (tools/sporturi): sporturi.webp are pe fiecare rând o rotație întreagă, în 24 de cadre, deci chiar se rotesc când le atingi ── */
+   Mingile sunt randate 3D (tools/sporturi): mingi-meniu.webp are pe fiecare rând o rotație întreagă, în 48 de cadre, deci chiar se rotesc, fără oprire, cât ții cursorul pe ele ── */
 .sus::before{content:"";position:absolute;inset:100% 0 auto;height:34px;background:radial-gradient(50% 100% at 50% 0,rgb(var(--h) / .26),#0000),linear-gradient(180deg,rgb(0 0 0 / .6),#0000);pointer-events:none}
 @media (hover:hover){.sus:hover{background:radial-gradient(260px 90px at var(--mx,50%) 0,rgb(255 255 255 / .26),rgb(var(--h) / .10) 55%,#0000 80%),#0b0e14 url(grinda.webp) 50% 0/640px 72px repeat-x}}
 .logo{text-shadow:0 2px 2px #000,0 0 18px rgb(34 211 255 / .5)}
@@ -91,16 +91,17 @@ img{max-width:100%;height:auto;display:block}
 .limba:hover,.hamb:hover{transform:translate3d(0,-2px,0);box-shadow:inset 0 1px 0 rgb(255 255 255 / .5),inset 0 0 14px rgb(var(--h) / .35),0 0 0 1px rgb(var(--h) / .8),0 6px 0 #06080c,0 14px 18px rgb(0 0 0 / .7),0 0 24px rgb(var(--h) / .45)}
 .limba:active,.hamb:active{transform:translate3d(0,3px,0);box-shadow:inset 0 2px 5px #000,0 0 0 1px #000,0 1px 0 #06080c}
 .limba{margin-left:4px}
-@keyframes roata{to{background-position-x:calc(var(--m) * -24)}}
+@keyframes roata{to{background-position-x:calc(var(--m) * -48)}}
 #meniu a{--m:34px}
 #meniu a:not([data-cont])::before{content:"";flex:none;width:var(--m);height:var(--m);background:url(sporturi-mic.webp) 0 calc(var(--m) * var(--i))/var(--m) calc(var(--m) * 7);transition:transform .32s cubic-bezier(.2,.9,.3,1.6)}
 /* rândul din foaie al fiecărei pagini: Dovada baschet, Tipuri tenis, Cote volei, Bani fotbal, Mentalitate fotbal american, Capcane baseball */
 #meniu a:nth-child(1){--i:-1}#meniu a:nth-child(2){--i:-2}#meniu a:nth-child(3){--i:-3}#meniu a:nth-child(4){--i:0}#meniu a:nth-child(5){--i:-5}#meniu a:nth-child(6){--i:-6}
-/* foaia cu toate cadrele (243 KB) vine după pagină; site.js pune clasa „mingi” când a ajuns, iar până atunci mingile stau pe loc */
-.sus{--foaie:url(sporturi.webp)}
-.mingi #meniu a:not([data-cont])::before{background-image:var(--foaie);background-size:calc(var(--m) * 24) calc(var(--m) * 7)}
-.mingi #meniu a:hover::before{animation:roata .9s steps(24) 1}
-.mingi #meniu a[aria-current]::before{animation:roata 1.3s .5s steps(24) 1}
+/* foaia cu toate cadrele (397 KB) vine după pagină; site.js pune clasa „mingi” când a ajuns, iar până atunci mingile stau pe loc */
+.sus{--foaie:url(mingi-meniu.webp);--foaie-m:url(moneda.webp)}
+.mingi #meniu a:not([data-cont])::before{background-image:var(--foaie);background-size:calc(var(--m) * 48) calc(var(--m) * 7)}
+.mingi #meniu a[aria-current]::before{animation:roata 1.6s .5s steps(48) 1}
+.mingi #meniu a:not([data-cont]):hover::before{animation:roata 2s steps(48) infinite}
+#meniu a:not([data-cont]):hover::before{filter:drop-shadow(0 5px 3px rgb(0 0 0 / .75)) drop-shadow(0 0 7px rgb(var(--h) / .85))}
 @media (min-width:1161px){
   :root:not(.strans) #meniu{gap:0;isolation:isolate;padding:6px 8px 5px;position:relative}
   :root:not(.strans) #meniu::before{content:"";position:absolute;inset:0;z-index:-1;border:20px solid;border-image:url(tava.webp) 40 fill}
@@ -681,8 +682,11 @@ details>.lat{margin:0 14px 16px;padding:6px 16px 8px}
   .donatori>.dona{margin-top:-14px}
 }
 /* moneda din meniu; între 1161 și 1330 px nu are loc, dar rămâne în subsol */
-#meniu a.spre-donatori:not([data-cont])::before{background:url(moneda-mic.webp) 0 0/100% 100%!important}
+#meniu a.spre-donatori:not([data-cont])::before{background:url(moneda-mic.webp) 0 0/100% 100%}
 #meniu a.spre-donatori:hover::before{animation:moneda-meniu .9s cubic-bezier(.3,.6,.3,1) 1!important}
+/* după ce a venit și foaia monedei (site.js), ea se învârte cu grosimea ei adevărată, fără oprire; se folosesc doar cadrele cu fața (24…32, 0…8), fiindcă pe revers coroana e întoarsă */
+.moneda-gata #meniu a.spre-donatori:not([data-cont]):hover::before{background:var(--foaie-m) 0 100%/3200% 200%;animation:moneda-tur .8s -.4s steps(16) infinite!important}
+@keyframes moneda-tur{from{background-position-x:calc(var(--m) * -24)}to{background-position-x:calc(var(--m) * -40)}}
 @keyframes moneda-meniu{from{transform:perspective(200px) rotateY(0)}60%{transform:perspective(200px) translate3d(0,-7px,0) scale(1.25) rotateY(1.4turn)}to{transform:perspective(200px) translate3d(0,-6px,0) scale(1.22) rotateY(2turn)}}
 @media (min-width:1161px) and (max-width:1330px){:root:not(.strans) #meniu a.spre-donatori{display:none}}
 @media print{.podium>picture,.podium>canvas,.dona{display:none!important}.podium{aspect-ratio:auto!important}.locuri,.locuri>li{position:static!important}}

@@ -46,12 +46,16 @@ try { if (JSON.parse(localStorage.getItem('rgd_session') || 'null')) $$('[data-c
 }
 
 /* grinda de sus: lumina de reflector urmărește mouse-ul, iar fiecare segment își luminează locul atins */
-/* mingile din meniu: foaia cu rotațiile se cere abia după ce pagina e gata */
-addEventListener('load', () => { const b = $('.sus'), l = document.querySelector('link[href*="site.css"]'), m = b && l && /url\(["']?([^"')]+)/.exec(getComputedStyle(b).getPropertyValue('--foaie')); if (!m || matchMedia('(prefers-reduced-motion:reduce)').matches) return; const i = new Image(); i.onload = () => document.documentElement.classList.add('mingi'); i.src = new URL(m[1], l.href).href; });
+/* foile cu rotații (insigna +18, mingile din meniu, moneda de la Donatori) se cer abia după ce pagina e gata; cine a cerut mai puțină mișcare le vede pe loc */
+addEventListener('load', () => {
+  const l = $('link[href*="site.css"]'); if (!l || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  const foaie = (el, nume, gata) => { const m = el && /url\(["']?([^"')]+)/.exec(getComputedStyle(el).getPropertyValue(nume)); if (!m) return; const i = new Image(); i.onload = gata; i.src = new URL(m[1], l.href).href; };
+  const radacina = document.documentElement.classList, insigna = $('.varsta');
+  foaie(insigna, '--foaie-v', () => insigna.classList.add('gata'));
+  foaie($('.sus'), '--foaie', () => radacina.add('mingi'));
+  if (matchMedia('(hover:hover)').matches) foaie($('.sus'), '--foaie-m', () => radacina.add('moneda-gata'));
+});
 { const b = $('.sus'); if (b && matchMedia('(hover:hover)').matches) b.addEventListener('pointermove', e => { b.style.setProperty('--mx', e.clientX + 'px'); const a = e.target.closest && e.target.closest('#meniu a'); if (a) { const r = a.getBoundingClientRect(); a.style.setProperty('--px', (e.clientX - r.left) + 'px'); a.style.setProperty('--py', (e.clientY - r.top) + 'px'); } }, { passive: true }); }
-
-/* insigna +18: foaia cu rotația de 360° vine tot după pagină; cine a cerut mai puțină mișcare o vede pe loc, din față */
-addEventListener('load', () => { const b = $('.varsta'), l = $('link[href*="site.css"]'), m = b && l && /url\(["']?([^"')]+)/.exec(getComputedStyle(b).getPropertyValue('--foaie-v')); if (!m || matchMedia('(prefers-reduced-motion:reduce)').matches) return; const i = new Image(); i.onload = () => b.classList.add('gata'); i.src = new URL(m[1], l.href).href; });
 
 /* cursoarele: partea parcursă e luminată */
 $$('input[type=range]').forEach(c => { const u = () => c.style.setProperty('--p', `calc(17px + ${((c.value - c.min) / (c.max - c.min)).toFixed(4)} * (100% - 34px))`); c.addEventListener('input', u); u(); });

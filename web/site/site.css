@@ -541,8 +541,8 @@ details>.lat{margin:0 14px 16px;padding:6px 16px 8px}
 .promo>*,.promo>h2{grid-column:1;grid-row:auto}
 .promo>h2+*{margin-top:18px}
 .promo>.scena-tel{position:absolute;right:clamp(30px,7vw,104px);top:-34px;width:250px;margin:0;perspective:1100px}
-.promo .tel{transform:rotateY(-17deg) rotateX(4deg) rotate(1.5deg);transition:transform .4s cubic-bezier(.2,.7,.2,1)}
-.promo:hover .tel{transform:rotateY(-6deg) rotateX(1deg)}
+.promo .tel{transform:rotateY(-42deg) rotateX(8deg) rotate(3deg);transition:transform .8s cubic-bezier(.2,.7,.2,1)}
+.promo:hover .tel{transform:rotateY(32deg) rotateX(5deg) rotate(-2deg)}
 @media (max-width:760px){.promo{min-height:0;padding-right:clamp(18px,3vw,44px)}.promo>.scena-tel{position:static;margin:26px auto 0;width:230px}.ghid{min-height:0}}
 
 /* ── scena de pe prima pagină: stadionul, mingea și portarul, pe toată lățimea ferestrei ──

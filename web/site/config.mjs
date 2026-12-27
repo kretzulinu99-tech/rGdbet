@@ -6,6 +6,6 @@ export default {
   premiumPeWeb: false,                        // true DOAR după ce funcția verifyPremium este publicată și testată
   donatii: '',                                // linkul de plată pentru donații (PayPal.me, Revolut, Ko-fi…), cu https://; cât e gol, butonul „Donează” deschide un email
   email: 'rotarugabrieldanut@yahoo.com',
-  actualizat: '2026-12-26',                   // data ultimei schimbări importante (apare în sitemap)
+  actualizat: '2026-12-27',                   // data ultimei schimbări importante (apare în sitemap)
   firma: { nume: '', adresa: '', cui: '', regcom: '' }   // datele vânzătorului; se completează înainte de a vinde abonamente
 };

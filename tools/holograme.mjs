@@ -23,11 +23,6 @@ export function holograme(d, { nr, pro, semn }) {
   const dovada = rama('Din 100 de lei pariați', inel(132, 200, 84, [[0, k], [k, 1, 'mi']]) + text(132, 205, nr(rest, 1), 'hn', 'middle') + text(132, 232, 'se întorc', 'hl', 'middle', 112) +
     [[nr(d.meciuri), 'de meciuri reale'], [nr(d.toate.pariuri), 'de pariuri verificate'], [semn(d.toate.randament), 'rezultatul mediu', ' mi']].map(([a, b, c = ''], i) => text(268, 112 + i * 80, a, 'hm' + c) + text(268, 138 + i * 80, b)).join(''));
 
-  /* clopotul: unde termină jucătorii care aleg la întâmplare; coada verde este ultimul 1% */
-  const X = z => 250 + z * 70, Y = z => 262 - 158 * Math.exp(-z * z / 2), curba = (a, b) => { let s = ''; for (let i = 0; i <= 48; i++) { const z = a + (b - a) * i / 48; s += (i ? 'L' : 'M') + n1(X(z)) + ' ' + n1(Y(z)); } return s; }, prag = 2.326;
-  const verdict = rama('Până unde ajunge norocul', `<path class="hz" d="${curba(-3.1, prag)}L${n1(X(prag))} 262L${n1(X(-3.1))} 262Z"/><path class="hz pl" d="${curba(prag, 3.1)}L${n1(X(3.1))} 262L${n1(X(prag))} 262Z"/><path class="ha fin" pathLength="100" d="${curba(-3.1, prag)}"/><path class="ha fin pl" pathLength="100" d="${curba(prag, 3.1)}"/>` +
-    `<path class="h1" d="M24 262H476"/><path class="hd" d="M${n1(X(prag))} 262V152"/>` + text(250, 214, 'NOROC', 'hm', 'middle') + text(476, 122, '1 din 100', 'hx pl', 'end', 150) + text(476, 145, 'rezultat rar', 'hl', 'end', 150) + text(250, 304, '99 din 100 de jucători care aleg la întâmplare', 'hl', 'middle'));
-
   const bare = (titlu, L, max) => rama(titlu, L.map(([n, v, t, c = ''], i) => { const y = 92 + i * 62; return text(24, y, n) + text(476, y, t, 'hx ' + c, 'end') + `<path class="hg" d="M24 ${y + 20}H476"/><path class="hv ${c}" pathLength="100" d="M24 ${y + 20}H${n1(24 + 452 * v / max)}"/>`; }).join(''));
   const tipuri = bare('Prețul ascuns în fiecare', [['Handicap asiatic, marja', 2.9, '2,9%'], ['1X2, marja', d.marja, pro(d.marja)], ['Bilet cu 5 selecții, costul', 23, '23%', 'mi'], ['Bilet cu 10 selecții, costul', 40, '40%', 'mi']], 40);
 
@@ -54,7 +49,7 @@ export function holograme(d, { nr, pro, semn }) {
   const surse = rama('Pe ce se bazează', [252, 188, 124].map((y, i) => strat(y, i)).join('') + [[nr(d.meciuri), 'de meciuri, 5 campionate'], [nr(d.romania.meciuri), 'de meciuri din Superligă'], ['20.000', 'de istorice simulate']].map(([a, b], i) => text(262, 118 + i * 70, a, 'hm') + text(262, 143 + i * 70, b)).join(''));
 
   const simbol = i => `<div class="holo simbol" aria-hidden="true"><div class="placa"><svg class="ic"><use href="/assets/icoane.svg#${i}"/></svg></div></div>`;
-  return { h_dovada: dovada, h_verdict: verdict, h_tipuri: tipuri, h_cote: cote, h_bani: bani, h_mental: mental, h_capcane: capcane, h_stop: stop, h_dictionar: dictionar, h_surse: surse,
+  return { h_dovada: dovada, h_tipuri: tipuri, h_cote: cote, h_bani: bani, h_mental: mental, h_capcane: capcane, h_stop: stop, h_dictionar: dictionar, h_surse: surse,
     h_termeni: simbol('document'), h_date: simbol('scut'), h_sterge: simbol('sterge'),
     h_404: rama('În afara terenului', text(250, 226, '404', 'hz4', 'middle') + text(250, 286, 'pagina nu e aici', 'hl', 'middle')) };
 }

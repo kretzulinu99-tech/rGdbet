@@ -66,8 +66,7 @@ Memoria ține cu tine | Memoria ta înfrumusețează trecutul
 Goana după pierderi | Goana după recuperarea pierderilor
 
 # în varianta tradusă, textul verdictului ajunge la Google: promisiunea paginii trebuie să rămână adevărată
-Scrie cifrele aproximative. Primești un verdict calculat, cu explicația lui. Nimic nu se trimite și nu se salvează. | Scrie cifrele aproximative. Primești un verdict calculat, cu explicația lui. Calculul se face în browserul tău și nu se salvează, dar textul verdictului trece prin Google, care îl traduce.
-Completezi cifrele și răspunzi la opt întrebări despre obiceiuri. Calculul se face aici, în browser: nimic nu se trimite și nu se salvează. | Completezi cifrele și răspunzi la opt întrebări despre obiceiuri. Calculul se face în browserul tău și nu se salvează. Textul verdictului trece însă prin Google, care îl traduce.
+Scrie cifrele aproximative și răspunde la opt întrebări despre obiceiuri. Calculul se face aici, în browser: nimic nu se trimite și nu se salvează. | Scrie cifrele aproximative și răspunde la opt întrebări despre obiceiuri. Calculul se face în browserul tău și nu se salvează. Textul verdictului trece însă prin Google, care îl traduce.
 Gândește-te la ultimele 12 luni. Răspunsurile rămân doar pe ecranul tău. | Gândește-te la ultimele 12 luni. Răspunsurile nu se salvează, dar textul verdictului trece prin Google, care îl traduce.
 
 # din holograme
@@ -79,7 +78,6 @@ X la 3,30 | X · 3,30
 2 la 2,75 | 2 · 2,75
 la sută | %
 peste 100% | > 100%
-1 din 100 | 1 / 100
 4 DIN 5 | 4 / 5
 Prețul ascuns în fiecare | Costul ascuns al fiecărui pariu
 Dublezi după fiecare pierdere | Dublezi miza după fiecare pierdere

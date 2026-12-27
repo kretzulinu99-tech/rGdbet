@@ -76,7 +76,7 @@ img{max-width:100%;height:auto;display:block}
 /* și ascunse, linkurile rămân blocuri separate: altfel Google le traduce ca pe o singură frază și le amestecă */
 .bara{display:none}
 .bara a{display:grid}
-/* ── grinda de sus: carbon și metal (grinda.webp), cu o tavă în care stau mingile a șapte sporturi, câte una pentru fiecare pagină.
+/* ── grinda de sus: carbon și metal (grinda.webp), cu o tavă în care stau mingile mai multor sporturi, câte una pentru fiecare pagină.
    Mingile sunt randate 3D (tools/sporturi): sporturi.webp are pe fiecare rând o rotație întreagă, în 24 de cadre, deci chiar se rotesc când le atingi ── */
 .sus::before{content:"";position:absolute;inset:100% 0 auto;height:34px;background:radial-gradient(50% 100% at 50% 0,rgb(var(--h) / .26),#0000),linear-gradient(180deg,rgb(0 0 0 / .6),#0000);pointer-events:none}
 @media (hover:hover){.sus:hover{background:radial-gradient(260px 90px at var(--mx,50%) 0,rgb(255 255 255 / .26),rgb(var(--h) / .10) 55%,#0000 80%),#0b0e14 url(grinda.webp) 50% 0/640px 72px repeat-x}}
@@ -90,7 +90,8 @@ img{max-width:100%;height:auto;display:block}
 @keyframes roata{to{background-position-x:calc(var(--m) * -24)}}
 #meniu a{--m:34px}
 #meniu a:not([data-cont])::before{content:"";flex:none;width:var(--m);height:var(--m);background:url(sporturi-mic.webp) 0 calc(var(--m) * var(--i))/var(--m) calc(var(--m) * 7);transition:transform .32s cubic-bezier(.2,.9,.3,1.6)}
-#meniu a:nth-child(1){--i:0}#meniu a:nth-child(2){--i:-1}#meniu a:nth-child(3){--i:-2}#meniu a:nth-child(4){--i:-3}#meniu a:nth-child(5){--i:-4}#meniu a:nth-child(6){--i:-5}#meniu a:nth-child(7){--i:-6}
+/* rândul din foaie al fiecărei pagini: Dovada baschet, Tipuri tenis, Cote volei, Bani fotbal, Mentalitate fotbal american, Capcane baseball */
+#meniu a:nth-child(1){--i:-1}#meniu a:nth-child(2){--i:-2}#meniu a:nth-child(3){--i:-3}#meniu a:nth-child(4){--i:0}#meniu a:nth-child(5){--i:-5}#meniu a:nth-child(6){--i:-6}
 /* foaia cu toate cadrele (243 KB) vine după pagină; site.js pune clasa „mingi” când a ajuns, iar până atunci mingile stau pe loc */
 .sus{--foaie:url(sporturi.webp)}
 .mingi #meniu a:not([data-cont])::before{background-image:var(--foaie);background-size:calc(var(--m) * 24) calc(var(--m) * 7)}
@@ -147,7 +148,7 @@ img{max-width:100%;height:auto;display:block}
 @media (max-width:374px){.limba b{display:none}}
 @media (max-width:340px){.hamb span{display:none}}
 
-/* ── bara de jos, pe telefon, ca în aplicație: biletul alb din mijloc duce la verdict ── */
+/* ── bara de jos, pe telefon, ca în aplicație: biletul alb din mijloc duce la „Și în cazul tău?” ── */
 @media (max-width:760px){
   html{scroll-padding-top:20px}
   body{font-size:20px;padding-bottom:calc(74px + env(safe-area-inset-bottom))}
@@ -427,6 +428,8 @@ fieldset{border:0;min-width:0}
 .optiuni label:has(input:checked),.alegere label:has(input:checked){color:#fff;box-shadow:inset 0 0 0 1.5px rgb(var(--h) / .9),0 0 18px -4px rgb(var(--h) / .6)}
 .optiuni input:focus-visible,.alegere input:focus-visible{outline:3px solid #fff;outline-offset:5px;border-radius:50%}
 .alegere{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.alegere label{display:block;position:relative;padding-left:40px;line-height:1.35;white-space:normal}.alegere input{position:absolute;left:12px;top:14px}
+#verdict .act+details{margin-top:26px}
 @media (max-width:760px){.intreb{grid-template-columns:minmax(0,1fr)}.optiuni{gap:6px}.optiuni label{flex:1;justify-content:center;padding-inline:7px;gap:7px;font-size:1rem}}
 
 /* ── calculatoarele: cadranul de lângă câmpuri ── */

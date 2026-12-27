@@ -280,11 +280,11 @@
     }
     if (window.fbLoadSDK) window.fbLoadSDK().catch(function () {});
   });
-  /* taste rapide: 1–7 schimbă pagina, când nu se scrie într-un câmp */
+  /* taste rapide: 1–8 schimbă pagina, când nu se scrie într-un câmp */
   document.addEventListener('keydown', function (e) {
     if (e.ctrlKey || e.altKey || e.metaKey || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || e.target.isContentEditable || !rgAge.ok()) return;
     if (document.documentElement.dataset.stare === 'login' || document.querySelector('dialog[open],.modal-overlay.active,.modal-overlay.show')) return;
-    var p = { 1: 'home', 2: 'addbet', 3: 'lab', 4: 'match', 5: 'social', 6: 'messages', 7: 'profile' }[e.key];     // în ordinea din meniu
+    var p = { 1: 'home', 2: 'addbet', 3: 'lab', 4: 'match', 5: 'social', 6: 'messages', 7: 'profile', 8: 'info' }[e.key];     // în ordinea din meniu
     if (p && (getCurrentUser() || e.key < 6)) navigateTo(p, null);
   });
 })();

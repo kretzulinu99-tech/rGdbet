@@ -521,7 +521,7 @@ Se deconectează…|Signing out…|Disconnessione…|Cerrando sesión…|Abmeldu
   /* ── meniul ── */
   var nav = $('bottomNav'), pr = el('button', 'web-only', '<span><i class="fa-solid fa-crown" aria-hidden="true"></i> Premium</span><i class="fa-solid fa-chevron-right" aria-hidden="true"></i>'); pr.id = 'sina-premium'; pr.type = 'button';
   pr.onclick = function () { openUpgradeAction(); }; nav.appendChild(pr); nav.setAttribute('aria-label', 'Meniul principal');
-  [['home', 'Acasă'], ['lab', 'Laborator'], ['match', 'Simulator'], ['social', 'Social']].forEach(function (x) { var t = q('.nav-btn[data-page=' + x[0] + '] .nav-label-text', nav); t.removeAttribute('data-no-i18n'); t.textContent = x[1]; });
+  [['home', 'Acasă'], ['lab', 'Laborator'], ['match', 'Simulator'], ['social', 'Social'], ['info', 'Info']].forEach(function (x) { var t = q('.nav-btn[data-page=' + x[0] + '] .nav-label-text', nav); t.removeAttribute('data-no-i18n'); t.textContent = x[1]; });
   q('.nav-center-lbl', nav).textContent = 'Bilete';
   /* pe telefon, abonamentul se deschide din bara de sus */
   (function () { var b = el('button', 'top-premium', '<i class="fa-solid fa-crown" aria-hidden="true"></i>'); b.type = 'button'; b.title = 'Premium'; b.setAttribute('aria-label', 'Premium'); b.onclick = function () { openUpgradeAction(); }; q('.top-bar-right').prepend(b); })();
@@ -701,6 +701,7 @@ Se deconectează…|Signing out…|Disconnessione…|Cerrando sesión…|Abmeldu
     ['m-social', '.bottom-nav .nav-btn[data-page=social]', '236 110 210', ''],
     ['m-mesaje', '.bottom-nav .nav-btn[data-page=messages]', '45 212 220', ''],
     ['m-profil', '.bottom-nav .nav-btn[data-page=profile]', '90 160 255', ''],
+    ['m-info', '.bottom-nav .nav-btn[data-page=info]', '120 190 255', ''],
     ['m-premium', '#sina-premium', '255 204 0', ''],
     ['m-mic', '.top-badges-btn,.lang-selector', '110 190 255', '']
   ];

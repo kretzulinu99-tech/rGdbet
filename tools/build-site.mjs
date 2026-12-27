@@ -102,6 +102,14 @@ export async function buildSite(ROOT) {
   if (cfg.googlePlay && !/^https:\/\/play\.google\.com\/store\/apps\/details\?id=com\.rgdbet\.app/.test(cfg.googlePlay)) throw new Error('config.mjs: linkul Google Play nu este al aplicației com.rgdbet.app');
   const price = parseFloat(String(cfg.pret).replace(',', '.')); if (!(price > 0) || !/€|EUR/.test(cfg.pret)) throw new Error('config.mjs: prețul trebuie scris ca „5 €”');
 
+  /* donatorii: sumele cu același nume se adună, primii trei urcă pe podium; un loc gol rămâne gol, nu se completează cu nume inventate */
+  if (cfg.donatii && !/^https:\/\/[^\s"'<>]+$/.test(cfg.donatii)) throw new Error('config.mjs: linkul pentru donații trebuie să înceapă cu https://');
+  const donatori = new Map(); for (const d of (await import(pathToFileURL(path.join(SITE, 'donatori.mjs')).href)).default) { const n = String(d.nume || '').trim(); if (!n || n.length > 30 || !(d.suma > 0)) throw new Error('donatori.mjs: fiecare rând are nevoie de nume (cel mult 30 de litere) și de o sumă mai mare ca 0: ' + JSON.stringify(d)); donatori.set(n, (donatori.get(n) || 0) + d.suma); }
+  const top = [...donatori].sort((a, b) => b[1] - a[1]), lei = n => n === 1 ? '1\u00a0leu' : n.toLocaleString('ro-RO', { maximumFractionDigits: 2 }) + '\u00a0' + (n >= 20 && (n % 100 < 1 || n % 100 >= 20) ? 'de\u00a0' : '') + 'lei';
+  const donatii = { donatii: cfg.donatii || '', donatii_link: cfg.donatii || `mailto:${cfg.email}?subject=${encodeURIComponent('Vreau să donez pentru rGdbet')}`,
+    h_podium: `<ol class="locuri" aria-label="Primii trei donatori">${[0, 1, 2].map(i => top[i] ? `<li><b>${i + 1}</b><strong translate="no">${esc(top[i][0])}</strong><span>${lei(top[i][1])}</span></li>` : `<li class="liber"><b>${i + 1}</b><strong>Loc liber</strong>${top.length || i ? '' : '<span>Fii primul</span>'}</li>`).join('')}</ol>`,
+    h_donatori: top.length > 3 ? `<ol class="restul" start="4" aria-label="Ceilalți donatori">${top.slice(3, 10).map(([n, s], i) => `<li><b>${i + 4}</b><strong translate="no">${esc(n)}</strong><span>${lei(s)}</span></li>`).join('')}</ol>` : '' };
+
   /* versiunea = amprenta fișierelor din assets: la orice schimbare browserele descarcă din nou */
   const CSS = path.join(PUB, 'assets/site.css'), gata = new Map();   // fișierele se scriu toate la sfârșit: o greșeală nu lasă site-ul pe jumătate
   const h = crypto.createHash('sha256'), add = d => fs.readdirSync(d, { withFileTypes: true }).sort((a, b) => a.name < b.name ? -1 : 1).forEach(e => { const f = path.join(d, e.name); if (e.isDirectory()) add(f); else if (f !== CSS) h.update(e.name).update(fs.readFileSync(f)); });
@@ -129,7 +137,7 @@ export async function buildSite(ROOT) {
     corp = corp.replace(/<h2(?: ic="([a-z]+)")?>([^<]+)<\/h2>/g, (a, i, t) => { if (i && !simboluri.has(i)) throw new Error(f + ': iconița „' + i + '” nu există în assets/icoane.svg'); const id = slug(t); if (cuprins) toc.push(`<a href="#${id}">${t}</a>`); return `<h2${cuprins ? ` id="${id}"` : ''}>${i ? ic(i) : ''}${t}</h2>`; });
     /* câte litere are cel mai lung rând din titlu hotărăște mărimea lui pe telefon (--l, în site.css): două rânduri dacă încap, altfel trei */
     corp = corp.replace(/<h1>([\s\S]*?)<\/h1>/, (a, t) => `<h1 style="--l:${litere(fara(t).trim())}">${t}</h1>`);
-    const vars = { ...base, ...date, fisier: f, titlu: meta.titlu, descriere: meta.descriere, cale: meta.cale, ascuns: meta.ascuns === 'da', scena: meta.scena === 'da', lumina: meta.lumina, clar: `<script>${CLAR}</script>\n`, cuprins: toc.join(''), continua: '', continua_cale: '' };
+    const vars = { ...base, ...date, ...donatii, fisier: f, titlu: meta.titlu, descriere: meta.descriere, cale: meta.cale, ascuns: meta.ascuns === 'da', scena: meta.scena === 'da', lumina: meta.lumina, clar: `<script>${CLAR}</script>\n`, cuprins: toc.join(''), continua: '', continua_cale: '' };
     vars.prin = prinGoogle(cfg.adresa, vars.ascuns ? '/' : meta.cale); vars.traducere = vars.prin + '?_x_tr_sl=ro&_x_tr_tl=en&_x_tr_hl=en';   // butonul de limbă, din traducere.js
     if (meta.continua) { const u = citeste(meta.continua).meta; vars.continua = u.nume || u.titlu.split(' – ')[0]; vars.continua_cale = u.cale; }
     vars.js = (meta.js || '').split(/\s+/).filter(Boolean).map(j => { if (!fs.existsSync(path.join(PUB, 'assets', j))) throw new Error(f + ': lipsește assets/' + j); return `<script src="/assets/${j}?v=${v}" defer></script>\n`; }).join('');

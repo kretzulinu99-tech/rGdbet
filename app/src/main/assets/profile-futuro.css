@@ -359,3 +359,24 @@ body.app-hidden .pf2-scan, body.app-hidden .pf2-glint, body.app-hidden .pf2-set-
 .pf2-sw, .pf2-sw i { box-shadow: none !important; }
 /* în timpul scroll-ului toate animațiile decorative stau pe loc */
 body.pf2-scrolling .pf2-set *, body.pf2-scrolling .pf2-set *::before, body.pf2-scrolling .pf2-set *::after { animation-play-state: paused !important; }
+
+/* ═══ Rândul „Efecte” din Setări: iese în evidență (urmează culorile temei active) ═══ */
+#page-profile .prof-row.prof-row-fx {
+  position: relative; margin: 6px 0 10px; padding: 14px 14px;
+  border: 1.5px solid rgba(0,200,255,.7) !important; border-color: color-mix(in srgb, var(--nb) 75%, transparent) !important;
+  border-radius: 16px;
+  background: linear-gradient(135deg, rgba(0,200,255,.22), rgba(0,200,255,.05) 60%, transparent) !important;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--nb) 26%, transparent), color-mix(in srgb, var(--ng) 8%, transparent) 60%, transparent) !important;
+  box-shadow: 0 0 0 1px rgba(255,255,255,.06) inset, 0 6px 22px rgba(0,200,255,.35) !important;
+  box-shadow: 0 0 0 1px rgba(255,255,255,.06) inset, 0 6px 22px color-mix(in srgb, var(--nb) 40%, transparent) !important;
+  overflow: hidden;
+}
+#page-profile .prof-row.prof-row-fx::before {
+  content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--nb); box-shadow: 0 0 12px var(--nb);
+}
+#page-profile .prof-row.prof-row-fx > div:first-child i {
+  width: 34px; height: 34px; border-radius: 11px; display: inline-flex; align-items: center; justify-content: center;
+  color: #fff !important; font-size: 16px; background: linear-gradient(145deg, var(--nb), var(--ng)); box-shadow: 0 0 14px var(--nb);
+}
+#page-profile .prof-row.prof-row-fx > div:first-child span { font-weight: 700; color: #fff; letter-spacing: .5px; text-shadow: 0 0 10px var(--nb); }
+#page-profile .prof-row.prof-row-fx > i { color: var(--nb); }

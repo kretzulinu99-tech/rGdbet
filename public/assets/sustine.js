@@ -8,7 +8,7 @@ const sec = document.getElementById('sustine'), pod = sec && sec.querySelector('
 const SRC = document.currentScript.src, cale = n => new URL('sustine/' + n + new URL(SRC).search, SRC).href, but = sec.querySelector('.doneaza'), TRAD = location.hostname.endsWith('.translate.goog');
 if (matchMedia('(prefers-reduced-motion:reduce)').matches || !('IntersectionObserver' in window)) return;
 
-const LAT = 1.3112, SUS = .09, INA = .596, ZT = -1.65, G = 7.5, K = 32, LP = [[-7.4, 9.4, 5.2], [7.4, 9, 4.6]], LA = [[.8, .9, -3.4], [-.8, .9, -3.4]].map((t, i) => { const v = t.map((q, k) => q - LP[i][k]), l = Math.hypot(...v); return v.map(q => q / l); });
+const LAT = 1.3112, SUS = .09, INA = .596, PAT = 1300, MONEDE = 190, ZT = -1.65, G = 7.5, K = 32, LP = [[-7.4, 9.4, 5.2], [7.4, 9, 4.6]], LA = [[.8, .9, -3.4], [-.8, .9, -3.4]].map((t, i) => { const v = t.map((q, k) => q - LP[i][k]), l = Math.hypot(...v); return v.map(q => q / l); });
 const VP = `#version 300 es
 in vec2 p; in vec2 u; in vec4 d; out vec2 U; out vec2 E; flat out vec4 I; void main(){U=u;E=p;I=d;gl_Position=vec4(p.x*2.-1.,1.-p.y*2.,0.,1.);}`;
 const FP = `#version 300 es
@@ -48,7 +48,7 @@ async function incepe() {
   while (par && !gl.getProgramParameter(prog, par.COMPLETION_STATUS_KHR)) await new Promise(r => setTimeout(r, 30));      // compilarea merge în fundal, pagina nu îngheață
   if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return;
   tex.m = sus(m, 3, true); gl.useProgram(prog); for (const [n, u] of [['a', 0], ['b', 1], ['c', 2], ['m', 3]]) gl.uniform1i(gl.getUniformLocation(prog, n), u); for (const n of ['w', 'q', 'asp']) L[n] = gl.getUniformLocation(prog, n);
-  buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, 32 * 6 * 260, gl.DYNAMIC_DRAW); [['p', 2, 0], ['u', 2, 8], ['d', 4, 16]].forEach(([n, k, o]) => { const l = gl.getAttribLocation(prog, n); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, k, gl.FLOAT, false, 32, o); });
+  buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, 32 * 6 * PAT, gl.DYNAMIC_DRAW); [['p', 2, 0], ['u', 2, 8], ['d', 4, 16]].forEach(([n, k, o]) => { const l = gl.getAttribLocation(prog, n); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, k, gl.FLOAT, false, 32, o); });
   gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   for (let i = 0; i < 40; i++) praf.push({ x: rnd(-6, 6), y: rnd(.4, 4.8), z: rnd(-5, 2), v: rnd(.02, .09), f: rnd(0, 6.28), s: rnd(.012, .03) });
   /* locurile unde lumina lovește muchia: colțurile literelor, barele porților, stivele de monede */
@@ -58,11 +58,11 @@ async function incepe() {
 }
 
 /* ── monedele ── */
-const moneda = o => { if (M.length < 46) M.push(Object.assign({ r: .2, rand: Math.random() < .5 ? 0 : 1, f: rnd(0, K), w: rnd(26, 46) * (Math.random() < .5 ? -1 : 1), rot: rnd(-.4, .4), t: 0, jos: 0, a: 1, h: 0, gros: rnd(.024, .034) }, o)); };
+const moneda = o => { if (M.length < MONEDE) M.push(Object.assign({ r: .2, rand: Math.random() < .5 ? 0 : 1, f: rnd(0, K), w: rnd(26, 46) * (Math.random() < .5 ? -1 : 1), rot: rnd(-.4, .4), t: 0, jos: 0, a: 1, h: 0, gros: rnd(.024, .034) }, o)); };
 const jumat = z => (mob ? .66 : 1) * LAT / 2 * (10.5 - z);   // cât se vede din scenă, la adâncimea z
 const cade = () => { const z = Math.random() < .3 ? rnd(-.1, 1.7) : rnd(-4.6, -.2), x = rnd(-1, 1) * Math.min(5.2, jumat(z) * .88, z > -.2 ? 2.9 : 9); moneda({ x, y: 4 + .09 * (10.5 - z) + .4, z, vx: rnd(-.2, .2), vy: -rnd(0, 1), vz: 0 }); };
-/* din buton, în arc, spre cercul din mijlocul terenului */
-const arunca = n => { const a0 = rnd(0, 6.28); for (let i = 0; i < n; i++) setTimeout(() => { const a = a0 + i * 2.39996, R = .35 + 2.3 * Math.sqrt((i + .5) / Math.max(n, 9)), t = rnd(1.15, 1.6), x = rnd(-.5, .5), y = .15, z = 2.7; moneda({ x, y, z, vx: (Math.cos(a) * R * 1.15 - x) / t, vy: G * t / 2 - y / t, vz: (ZT + Math.sin(a) * R * .8 - z) / t, arc: 1 }); }, i * 45); };
+/* din buton, în arc, peste tot terenul: o apăsare aruncă o ploaie de monede, trecerea cursorului doar un pumn */
+const arunca = n => { const a0 = rnd(0, 6.28); for (let i = 0; i < n; i++) setTimeout(() => { const a = a0 + i * 2.39996, R = .35 + (n > 20 ? 3.5 : 2.3) * Math.sqrt((i * 11 % n + .5) / Math.max(n, 9)), t = rnd(1.1, 1.75), x = rnd(-.9, .9), y = .15, z = 2.7, zf = ZT + Math.sin(a) * R * .8, lim = Math.min(5.2, jumat(zf) * .9, zf > -.2 ? 2.9 : 9); moneda({ x, y, z, vx: (A(Math.cos(a) * R * 1.35, -lim, lim) - x) / t, vy: G * t / 2 - y / t, vz: (zf - z) / t, arc: 1 }); }, i * (n > 20 ? 18 : 45)); };
 let urm = .6;
 function misca(dt) {
   T += dt; urm -= dt; if (urm < 0 && lum.f > .8) { cade(); urm = rnd(.4, 1); }
@@ -71,15 +71,15 @@ function misca(dt) {
   lum.und = (lum.und === undefined ? -.4 : lum.und) + dt * .34; if (lum.und > 2.2) lum.und = -.4; if (lum.raza < 2) lum.raza += dt * .95;
   lum.f = intra[0] * (1 + .035 * Math.sin(T * 1.7)); lum.l = intra[1] * (1.75 - 1.6 * lum.x + lum.puls * .9); lum.r = intra[2] * (.15 + 1.6 * lum.x + lum.puls * .9);
   for (let i = M.length - 1; i >= 0; i--) { const m = M[i]; m.t += dt; if (m.jos < 3) { m.vy -= G * dt; m.x += m.vx * dt; m.y += m.vy * dt; m.z += m.vz * dt; m.f += m.w * dt; }
-    const jos = m.gros; if (m.vy < 0 && m.y < jos + m.r * .4 && m.jos < 3) { m.y = jos + m.r * .4; m.jos++; m.arc = 0; if (m.jos < 3 && unde.length < 24) unde.push({ x: m.x, z: m.z, t: 0, p: m.jos === 1 ? 1 : .45 }); m.vy *= -.40; m.vx *= .55; m.vz *= .55; m.w *= .55; m.h = .8; if (m.jos === 3) { m.y = jos; m.t = 0; m.rand = 0; } }
-    if (m.jos === 3) { const z = Math.exp(-m.t * 3.2); m.f = 6 + Math.sin(m.t * 22) * 1.6 * z; m.rot = Math.sin(m.t * 19) * .10 * z; if (m.t > 2.4) m.a -= dt * 1.5; }
+    const jos = m.gros; if (m.vy < 0 && m.y < jos + m.r * .4 && m.jos < 3) { m.y = jos + m.r * .4; m.jos++; m.arc = 0; if (m.jos < 3 && unde.length < 30) unde.push({ x: m.x, z: m.z, t: 0, p: m.jos === 1 ? 1 : .45 }); m.vy *= -.40; m.vx *= .55; m.vz *= .55; m.w *= .55; m.h = .8; if (m.jos === 3) { m.y = jos; m.t = 0; m.rand = 0; } }
+    if (m.jos === 3) { const z = Math.exp(-m.t * 3.2); m.f = 6 + Math.sin(m.t * 22) * 1.6 * z; m.rot = Math.sin(m.t * 19) * .10 * z; if (m.t > 3.4) m.a -= dt * 1.2; }
     m.h = Math.max(0, m.h - dt * 3.2); if (m.a <= 0) M.splice(i, 1); }
   for (let i = unde.length - 1; i >= 0; i--) if ((unde[i].t += dt * 1.15) > 1) unde.splice(i, 1);
 }
 
 /* ── desenul ── */
-const D = new Float32Array(8 * 6 * 260); let n = 0;
-const patr = (cx, cy, hx, hy, rot, u0, v0, u1, v1, t, a, b) => { if (n > 254) return; const c = Math.cos(rot), s = Math.sin(rot), k = H / W; let o = n++ * 48; for (const [x, y] of [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]]) { const X = x * hx, Y = y * hy * k; D[o] = cx + X * c - Y * s; D[o + 1] = cy + (X * s + Y * c) / k; D[o + 2] = x < 0 ? u0 : u1; D[o + 3] = y < 0 ? v0 : v1; D[o + 4] = t; D[o + 5] = a; D[o + 6] = b; D[o + 7] = 0; o += 8; } };
+const D = new Float32Array(8 * 6 * PAT); let n = 0;
+const patr = (cx, cy, hx, hy, rot, u0, v0, u1, v1, t, a, b) => { if (n > PAT - 2) return; const c = Math.cos(rot), s = Math.sin(rot), k = H / W; let o = n++ * 48; for (const [x, y] of [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]]) { const X = x * hx, Y = y * hy * k; D[o] = cx + X * c - Y * s; D[o + 1] = cy + (X * s + Y * c) / k; D[o + 2] = x < 0 ? u0 : u1; D[o + 3] = y < 0 ? v0 : v1; D[o + 4] = t; D[o + 5] = a; D[o + 6] = b; D[o + 7] = 0; o += 8; } };
 const fata = (m, y, a, jos) => { const q = pr(m.x, y, m.z), r = raza(m.r * 1.06, q[2]), f = ((Math.floor(m.f) % K) + K) % K, e = .5 / 112 / K, l = A(.80 + .22 * (lum.l + lum.r), .6, 1.45); patr(q[0], q[1], r[0], r[1], jos ? -m.rot : m.rot, f / K + e, jos ? (m.rand + 1) / 2 : m.rand / 2, (f + 1) / K - e, jos ? m.rand / 2 : (m.rand + 1) / 2, 1, a * m.a, l); };
 function deseneaza() {
   n = 0; patr(.5, .5, .5, .5, 0, 0, 0, 1, 1, 0, 1, 0);
@@ -102,5 +102,5 @@ new IntersectionObserver(e => { vis = e[e.length - 1].isIntersecting; mergi(); }
 document.addEventListener('visibilitychange', mergi);
 sec.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; const r = sec.getBoundingClientRect(); tin.x = A((e.clientX - r.left) / r.width, 0, 1); tin.are = 1; }, { passive: true });
 sec.addEventListener('pointerleave', () => { tin.are = 0; });
-if (but) { let c = 0; but.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' && pornit && T - c > .8) { c = T; arunca(4); } }); but.addEventListener('click', () => { if (pornit) { lum.puls = 1; lum.raza = 0; arunca(20); } }); }
+if (but) { let c = 0; but.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' && pornit && T - c > .8) { c = T; arunca(14); } }); but.addEventListener('click', () => { if (pornit) { lum.puls = 1; lum.raza = 0; arunca(90); } }); }
 })();

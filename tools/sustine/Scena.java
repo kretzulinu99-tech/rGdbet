@@ -20,8 +20,8 @@ public class Scena {
   /* ── scena ── */
   static final double VOL = .0013;
   static final double LAT = 1.3112, JOS = -.506, INA = .596;                                   // cadrul: lățimea, marginea de jos și înălțimea, la distanța 1
-  static final double ZT = -1.65, TX = 6.0, TZ = 3.55, ZL = -5.9, ZP = -13.5, LITERE = 11.1;   // terenul (mijloc și jumătăți), literele, peretele, lățimea rândului lung
-  static final V AUR = v(1, .66, .20), ARG = v(.86, .89, .94), CY = v(.07, .62, 1);
+  static final double ZT = -1.65, TX = 6.0, TZ = 3.55, ZL = -5.9, LITERE = 11.1;   // terenul (mijloc și jumătăți), literele, lățimea rândului lung
+  static final V CEATA = v(.004, .010, .024); static final V AUR = v(1, .66, .20), ARG = v(.86, .89, .94), CY = v(.07, .62, 1);
   static final V[] LP = {v(-7.4, 9.4, 5.2), v(7.4, 9.0, 4.6)}, LT = {v(.8, .9, -3.4), v(-.8, .9, -3.4)}, LC = {v(1, .80, .52).o(640), v(.42, .72, 1).o(640)}; static final V[] LA = {LT[0].m(LP[0]).n(), LT[1].m(LP[1]).n()};
   /* triunghiuri: v0, e1, e2, normalele; apoi monedele, ca cilindri adevărați */
   static float[] T = new float[18 * 330000]; static int nt = 0; static int[] TM = new int[330000]; static float[] C = new float[16 * 2000]; static int nc = 0; static int[] CM = new int[2000];
@@ -80,7 +80,7 @@ public class Scena {
   static void uneste(float[] a, float[] b) { if (b != null) for (int j = 0; j < 3; j++) { a[j] = Math.min(a[j], b[j]); a[j + 3] = Math.max(a[j + 3], b[j + 3]); } } static double arie(float[] c) { if (c[3] < c[0]) return 0; double x = c[3] - c[0], y = c[4] - c[1], z = c[5] - c[2]; return x * y + y * z + z * x; }
 
   /** Un fir de lucru: raza curentă, ce a lovit și numerele întâmplătoare. */
-  static final class Fir { final int[] st = new int[96]; double t, bu, bv; int id; long s; double[] acc = new double[9];
+  static final class Fir { final int[] st = new int[96]; boolean farLit; double t, bu, bv; int id; long s; double[] acc = new double[9];
     double r() { s ^= s << 13; s ^= s >>> 7; s ^= s << 17; return (s >>> 11) * 0x1.0p-53; }
     /* cea mai apropiată lovitură; oricare=true se oprește la prima (umbre) */
     boolean cauta(V o, V d, double tm, boolean oricare) { t = tm; id = -1; float ox = (float) o.x, oy = (float) o.y, oz = (float) o.z, dx = (float) d.x, dy = (float) d.y, dz = (float) d.z, ix = 1 / dx, iy = 1 / dy, iz = 1 / dz; int sp = 0, n = 0; if (!lov(0, ox, oy, oz, ix, iy, iz)) return false;
@@ -89,7 +89,7 @@ public class Scena {
     boolean lov(int n, float ox, float oy, float oz, float ix, float iy, float iz) { return intra(n, ox, oy, oz, ix, iy, iz) < t; }
     float intra(int n, float ox, float oy, float oz, float ix, float iy, float iz) { int q = n * 6; float a = (nb[q] - ox) * ix, b = (nb[q + 3] - ox) * ix, lo = Math.min(a, b), hi = Math.max(a, b); a = (nb[q + 1] - oy) * iy; b = (nb[q + 4] - oy) * iy; lo = Math.max(lo, Math.min(a, b)); hi = Math.min(hi, Math.max(a, b)); a = (nb[q + 2] - oz) * iz; b = (nb[q + 5] - oz) * iz; lo = Math.max(lo, Math.min(a, b)); hi = Math.min(hi, Math.max(a, b)); return hi >= Math.max(lo, 0f) ? lo : Float.POSITIVE_INFINITY; }
     boolean prim(int i, float ox, float oy, float oz, float dx, float dy, float dz) {
-      if (i < nt) { int o = i * 18; float ax = T[o + 3], ay = T[o + 4], az = T[o + 5], bx = T[o + 6], by = T[o + 7], bz = T[o + 8]; float px = dy * bz - dz * by, py = dz * bx - dx * bz, pz = dx * by - dy * bx, det = ax * px + ay * py + az * pz; if (det > -1e-12f && det < 1e-12f) return false; float iv = 1 / det, tx = ox - T[o], ty = oy - T[o + 1], tz = oz - T[o + 2], u = (tx * px + ty * py + tz * pz) * iv; if (u < 0 || u > 1) return false; float qx = ty * az - tz * ay, qy = tz * ax - tx * az, qz = tx * ay - ty * ax, w = (dx * qx + dy * qy + dz * qz) * iv; if (w < 0 || u + w > 1) return false; float z = (bx * qx + by * qy + bz * qz) * iv; if (z < 1e-4f || z >= t) return false; t = z; id = i; bu = u; bv = w; return true; }
+      if (i < nt) { if (farLit && (TM[i] == 5 || TM[i] == 6 || TM[i] == 11)) return false; int o = i * 18; float ax = T[o + 3], ay = T[o + 4], az = T[o + 5], bx = T[o + 6], by = T[o + 7], bz = T[o + 8]; float px = dy * bz - dz * by, py = dz * bx - dx * bz, pz = dx * by - dy * bx, det = ax * px + ay * py + az * pz; if (det > -1e-12f && det < 1e-12f) return false; float iv = 1 / det, tx = ox - T[o], ty = oy - T[o + 1], tz = oz - T[o + 2], u = (tx * px + ty * py + tz * pz) * iv; if (u < 0 || u > 1) return false; float qx = ty * az - tz * ay, qy = tz * ax - tx * az, qz = tx * ay - ty * ax, w = (dx * qx + dy * qy + dz * qz) * iv; if (w < 0 || u + w > 1) return false; float z = (bx * qx + by * qy + bz * qz) * iv; if (z < 1e-4f || z >= t) return false; t = z; id = i; bu = u; bv = w; return true; }
       int o = (i - nt) * 16; float cx = ox - C[o], cy = oy - C[o + 1], cz = oz - C[o + 2]; float lx = cx * C[o + 3] + cy * C[o + 4] + cz * C[o + 5], ly = cx * C[o + 6] + cy * C[o + 7] + cz * C[o + 8], lz = cx * C[o + 9] + cy * C[o + 10] + cz * C[o + 11], ex = dx * C[o + 3] + dy * C[o + 4] + dz * C[o + 5], ey = dx * C[o + 6] + dy * C[o + 7] + dz * C[o + 8], ez = dx * C[o + 9] + dy * C[o + 10] + dz * C[o + 11], R = C[o + 12], h = C[o + 13]; double best = t; boolean g = false;
       if (Math.abs(ey) > 1e-7f) { double z = ((ey > 0 ? -h : h) - ly) / ey; double x = lx + ex * z, y = lz + ez * z; if (z > 1e-4 && z < best && x * x + y * y <= R * R) { best = z; g = true; } }
       double a = ex * ex + ez * ez, b = lx * ex + lz * ez, c = lx * lx + lz * lz - R * R, D = b * b - a * c; if (D > 0 && a > 1e-12) { double z = (-b - Math.sqrt(D)) / a; if (z > 1e-4 && z < best && Math.abs(ly + ey * z) <= h) { best = z; g = true; } }
@@ -108,20 +108,14 @@ public class Scena {
   /* distanța până la cea mai apropiată linie a terenului */
   static double linii(double x, double z) { double u = Math.abs(x), w = Math.abs(z - ZT), r = Math.hypot(u, w), d = cut(u, w, TX, TZ); d = Math.min(d, w < TZ ? u : Math.hypot(u, w - TZ)); d = Math.min(d, Math.abs(r - 1.22)); d = Math.min(d, Math.max(r - .055, 0));
     if (u < TX) { d = Math.min(d, cut(u - TX, w, 1.95, 2.25)); d = Math.min(d, cut(u - TX, w, .78, 1.42)); double e = Math.hypot(u - TX + 1.35, w); d = Math.min(d, Math.max(e - .045, 0)); if (u < TX - 1.95) d = Math.min(d, Math.abs(e - 1.12)); if (w < TZ) d = Math.min(d, Math.abs(Math.hypot(u - TX, w - TZ) - .26)); } return d; }
-  static double md(double a, double b) { return a - Math.floor(a / b) * b; }
-  /* plăcile hexagonale ale peretelui: distanța până la rost, centrul plăcii și direcția rostului */
-  static double[] hex(double x, double y) { double h = 1.7320508, ax = md(x, 1) - .5, ay = md(y, h) - h / 2, bx = md(x - .5, 1) - .5, by = md(y - h / 2, h) - h / 2; if (ax * ax + ay * ay > bx * bx + by * by) { ax = bx; ay = by; } double a = Math.abs(ax), b = Math.abs(ay), q = a * .5 + b * .8660254; return new double[]{.5 - Math.max(q, a), x - ax, y - ay, q > a ? Math.signum(ax) * .5 : Math.signum(ax), q > a ? Math.signum(ay) * .8660254 : 0}; }
-
-  static void raza(Fir F, V o, V d) { double[] A = F.acc; V thr = v(1);
-    for (int b = 0; b < 6; b++) { boolean g = F.cauta(o, d, 90, false); double tf = d.y < -1e-6 ? -o.y / d.y : 1e9, tw = d.z < -1e-6 ? (ZP - o.z) / d.z : 1e9; if (tw < 1e-3) tw = 1e9; double tp = Math.min(tf, tw); int m; V p, n; V f0 = v(.04), al = v(0), em = v(0); double ru = .12, ao = 1, ce = 1;
-      if (!g && tp > 90) { V[] e = mediu(d); for (int i = 0; i < 3; i++) add(A, i, thr.o(e[i])); return; }
-      if ((!g || tp < F.t) && tf < tw) { p = o.p(d.o(tf)); n = v(0, 1, 0); m = 0; boolean ter = Math.abs(p.x) < TX && Math.abs(p.z - ZT) < TZ; double dl = linii(p.x, p.z), pata = .85 + .3 * zg(p.x * .9, 3, p.z * .9);
+  static void raza(Fir F, V o, V d) { double[] A = F.acc; V thr = v(1); boolean dinTeren = false, sticla = false;   // ce a atins întâi sticla terenului nu mai vede literele: mesajul nu se oglindește
+    for (int b = 0; b < 6; b++) { F.farLit = dinTeren; boolean g = F.cauta(o, d, 90, false); F.farLit = false; double tp = d.y < -1e-6 ? -o.y / d.y : 1e9; int m; V p, n; V f0 = v(.04), al = v(0), em = v(0); double ru = .12, ao = 1, ce = 1;
+      if (!g && tp > 90) { if (b == 0 || sticla) { add(A, 0, thr.o(CEATA)); return; } V[] e = mediu(d); for (int i = 0; i < 3; i++) add(A, i, thr.o(e[i])); return; }
+      if (!g || tp < F.t) { p = o.p(d.o(tp)); n = v(0, 1, 0); m = 0; boolean ter = Math.abs(p.x) < TX && Math.abs(p.z - ZT) < TZ; double dl = linii(p.x, p.z), pata = .85 + .3 * zg(p.x * .9, 3, p.z * .9);
         if (ter) { boolean dg = (((int) Math.floor((p.x + 60) / 1.0)) & 1) == 0; al = (dg ? v(.050, .120, .155) : v(.022, .060, .088)).o(pata); f0 = dg ? v(.075, .09, .10) : v(.06, .07, .08); ru = (dg ? .05 : .035) + .04 * zg(p.x * 3, 1, p.z * 3); em = CY.o(dg ? .010 : .004); }
         else { double gx = Math.abs(fr(p.x / 1.2 + .5) - .5) * 1.2, gz = Math.abs(fr(p.z / 1.2 + .5) - .5) * 1.2, l = ss(.012, .004, Math.min(gx, gz)); al = v(.055, .075, .10).o(pata * (1 - .7 * l)); f0 = v(.07, .08, .10).o(1 - .6 * l); ru = .045 + .06 * zg(p.x * 3, 1, p.z * 3); }
         double mz = ss(.030, .018, dl); em = em.p(mix(CY, v(.62, .94, 1), .55).o(1.55 * mz)).p(CY.o(.30 * Math.exp(-dl * 17) + .055 * Math.exp(-dl * 3.6))); al = al.o(1 - mz);
-        ce = Math.exp(-Math.max(-p.z - 6.5, 0) * .10); add(A, 0, thr.o(v(.005, .012, .028)).o(1 - ce)); }
-      else if (!g || tp < F.t) { p = o.p(d.o(tw)); m = 10; double K = 1.35, hx[] = hex(p.x / K + 40.5, p.y / K + 40), e = hx[0] * K, q = h1(hx[1] * .37, hx[2] * .53), lat = ss(2.4, 9.5, Math.abs(p.x)), sus = ss(9, 5.4, p.y); n = v(0, 0, 1); double tes = ss(.13, .05, e); n = n.p(v(hx[3], hx[4], 0).o(.55 * tes)).n(); f0 = v(.022, .030, .042); al = v(.008, .013, .022).o(.7 + .6 * q); ru = .20 + .12 * q;
-        double pl = (.05 + .60 * lat) * (.25 + 1.1 * zg(p.x * .45, p.y * .6, 5)); em = CY.o((.62 * ss(.030, .012, e) + .10 * Math.exp(-e * 11)) * pl).p(CY.o(.030 * lat * (q > .80 ? 2.4 : q * .5))).p(v(.002, .006, .016)); ce = .5 + .5 * sus; }
+        ce = Math.exp(-Math.max(-p.z - 5.5, 0) * .17); add(A, 0, thr.o(CEATA).o(1 - ce)); }
       else { p = o.p(d.o(F.t)); int id = F.id; if (id < nt) { int q = id * 18; double u = F.bu, w = F.bv, z = 1 - u - w; n = v(T[q + 9] * z + T[q + 12] * u + T[q + 15] * w, T[q + 10] * z + T[q + 13] * u + T[q + 16] * w, T[q + 11] * z + T[q + 14] * u + T[q + 17] * w).n(); m = TM[id]; } else { m = 7; n = null; }
         if (m == 1) { al = v(.62, .66, .70); f0 = v(.06); ru = .10; em = CY.o(.05); }
         else if (m == 2) { al = v(.60, .66, .72); f0 = v(.03); ru = .4; em = CY.o(.10); }
@@ -138,7 +132,7 @@ public class Scena {
       V w = d.o(-1); double nv = n.d(w); if (nv < 0) { n = n.m(w.o(1.02 * nv)).n(); nv = n.d(w); } nv = Math.max(nv, .001);
       if (em.mx() > 0) add(A, 0, thr.o(em).o(ce)); if (al.mx() > 0) { V q = n.p(F.bila()).n(); V am = v(.035, .060, .10); if (F.cauta(p.p(n.o(.004)), q, 1.8, false)) { ao = .25 + .5 * F.t / 1.8; int mm = F.id < nt ? TM[F.id] : 7; if (mm == 5) am = am.p(v(.30, .42, .52)); else if (mm == 6) am = am.p(v(.55, .36, .09)); else if (mm == 11) am = am.p(CY.o(.25)); } else if (m != 0 && q.y < 0) { double tt = p.y / -q.y; V z = p.p(q.o(tt)); am = am.p(CY.o(.5 * Math.exp(-linii(z.x, z.z) * 5) / (1 + tt * tt))); } add(A, 0, thr.o(al).o(am).o(ao * ce)); }
       for (int i = 0; i < 2; i++) { V L = LP[i].p(F.bila().o(.30)).m(p); double l = L.l(); L = L.o(1 / l); double nl = n.d(L), k = nl > 0 ? con(i, p) : 0; if (k <= 0 || F.cauta(p.p(n.o(.003)), L, l, true)) continue; V H = L.p(w).n(); double nh = Math.max(n.d(H), 0), a = Math.max(ru * ru, .003), q = nh * nh * (a * a - 1) + 1, D = a * a / (Math.PI * q * q), G = .25 / Math.max(mix(nl * nv, 1, a * .5), .05); V S = frn(f0, Math.max(H.d(w), 0)).o(Math.min(D * G, b == 0 ? 14 : 3)).p(al.o(1 / Math.PI)); add(A, 1 + i, thr.o(LC[i]).o(S).o(k * nl / (l * l) * ce)); }
-      thr = thr.o(frn(f0, nv)).o(m == 0 ? ce : 1); if (thr.mx() < .02) return; d = d.m(n.o(2 * d.d(n))).p(F.bila().o(ru * ru * 1.6 * Math.sqrt(F.r()))).n(); if (d.d(n) < 0) d = d.m(n.o(2 * d.d(n))); o = p.p(n.o(.003)); } }
+      sticla = m == 0; if (sticla) dinTeren = true; thr = thr.o(frn(f0, nv)).o(m == 0 ? ce : 1); if (thr.mx() < .02) return; d = d.m(n.o(2 * d.d(n))).p(F.bila().o(ru * ru * 1.6 * Math.sqrt(F.r()))).n(); if (d.d(n) < 0) d = d.m(n.o(2 * d.d(n))); o = p.p(n.o(.003)); } }
   static void add(double[] a, int i, V c) { a[i * 3] += Math.min(c.x, 9); a[i * 3 + 1] += Math.min(c.y, 9); a[i * 3 + 2] += Math.min(c.z, 9); }
 
   /* strălucirea din obiectiv: ce e foarte luminos se revarsă în jur, pe trei raze */

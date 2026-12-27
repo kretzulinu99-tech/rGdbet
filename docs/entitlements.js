@@ -2,7 +2,7 @@
    Nu schimbă premiumGetTier() (deblocarea de test rămâne controlată în premium.js). */
 (function () {
   'use strict';
-  var FREE_TICKETS_PER_MONTH = 20;
+  var FREE_TICKETS_PER_MONTH = 7;
 
   window.rgEntitlements = {
     limits: { freeTicketsPerMonth: FREE_TICKETS_PER_MONTH },

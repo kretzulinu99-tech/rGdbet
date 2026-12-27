@@ -751,9 +751,9 @@ function scheduleRender() {
 
           if (usedThisMonth >= 20) {
             if (typeof showMsgToast === 'function') {
-                showMsgToast('Ai atins limita de 20 bilete/lună (Cont FREE)', 'error');
+                showMsgToast('Ai atins limita de 7 bilete/lună (Cont FREE)', 'error');
             } else {
-                alert('Ai atins limita de 20 bilete/lună pentru contul FREE. Fă upgrade pentru nelimitat!');
+                alert('Ai atins limita de 7 bilete/lună pentru contul FREE. Fă upgrade pentru nelimitat!');
             }
             if (typeof openUpgradeAction === 'function') openUpgradeAction('tickets');
             return;

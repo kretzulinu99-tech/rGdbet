@@ -319,7 +319,7 @@ service cloud.firestore {
        Cele două documente se scriu în aceeași tranzacție (cloud-sync.js): user_data nu poate conține alt număr de bilete
        decât cel contorizat, iar contorul nu poate crește peste limită fără abonament verificat de server.
        FREE_TICKETS_PER_MONTH din entitlements.js trebuie să fie egal cu freeTickets(). */
-    function freeTickets() { return 20; }
+    function freeTickets() { return 7; }
     function thisMonth() { return request.time.year() * 100 + request.time.month(); }
     function ticketTotal(d) { return d.get('rgb_bets', []).size() + d.get('rgb_deleted_bets', {}).size(); }
     function premiumActive(uid) {

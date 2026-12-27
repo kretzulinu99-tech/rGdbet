@@ -4,7 +4,7 @@
    Plata reală: Android.purchasePremium() (Google Play Billing). Prețurile afișate sunt de prezentare. */
 (function () {
   'use strict';
-  var PRICE_NOW = 5, FREE_LIMIT = 20, MIN_BETS = 5;
+  var PRICE_NOW = 5, FREE_LIMIT = 7, MIN_BETS = 5;
   var reduce = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   var el = null, lastFocus = null, uid = 0;
 
@@ -179,7 +179,7 @@
 
   function ringSvg(used) {
     var r = 40, c = 2 * Math.PI * r, ratio = Math.min(1, used / FREE_LIMIT);
-    var col = used >= FREE_LIMIT ? '#ff5c7a' : used >= 15 ? '#ffc857' : '#36e6f2';
+    var col = used >= FREE_LIMIT ? '#ff5c7a' : used >= 5 ? '#ffc857' : '#36e6f2';
     return '<svg viewBox="0 0 100 100"><circle class="tr" cx="50" cy="50" r="' + r + '"/>' +
       '<circle class="pg" id="rg-pg" cx="50" cy="50" r="' + r + '" stroke="' + col + '" stroke-dasharray="' + c.toFixed(1) + '" stroke-dashoffset="' + (reduce ? (c * (1 - ratio)).toFixed(1) : c.toFixed(1)) + '" data-off="' + (c * (1 - ratio)).toFixed(1) + '"/>' +
       '<text class="on-free" x="50" y="56" text-anchor="middle" font-size="26">' + used + '/' + FREE_LIMIT + '</text>' +
@@ -309,7 +309,7 @@
     }).join('') : '<div class="rg-note">—</div>';
 
     var changes = [];
-    changes.push(D.monthN >= 15 ? t('Bilete nelimitate: ai folosit ' + D.monthN + '/' + FREE_LIMIT + ' luna aceasta.', 'Unlimited tickets: you have used ' + D.monthN + '/' + FREE_LIMIT + ' this month.')
+    changes.push(D.monthN >= 5 ? t('Bilete nelimitate: ai folosit ' + D.monthN + '/' + FREE_LIMIT + ' luna aceasta.', 'Unlimited tickets: you have used ' + D.monthN + '/' + FREE_LIMIT + ' this month.')
                                 : t('Bilete nelimitate, fără plafonul de ' + FREE_LIMIT + '/lună.', 'Unlimited tickets, no ' + FREE_LIMIT + '/month cap.'));
     if (S.maxDD < 0) changes.push(t('Vezi exact unde ai pierdut ' + fmt(S.maxDD, 0) + ' ' + cur + ' față de vârf, cu linia de vârf și zonele de scădere.', 'See exactly where you fell ' + fmt(S.maxDD, 0) + ' ' + cur + ' from peak, with the peak line and drawdown zones.'));
     changes.push(t('Simulator extins: scenarii pornite din rata ta de câștig (' + fmt(S.wr * 100, 0) + '%) și cota medie ' + fmt(S.avgOdds, 2) + '.', 'Extended simulator: scenarios based on your win rate (' + fmt(S.wr * 100, 0) + '%) and average odds ' + fmt(S.avgOdds, 2) + '.'));
@@ -359,8 +359,8 @@
       '<div ' + s('rg-card defer') + '><div class="rg-h"><span>' + t('HARTĂ DE ACTIVITATE', 'ACTIVITY MAP') + '</span><b>' + t('12 SĂPTĂMÂNI', '12 WEEKS') + '</b></div>' +
         HM.html + '</div>' +
 
-      '<div id="rg-s-use" ' + s('rg-card') + '><div class="rg-h"><span>' + t('UTILIZARE LUNARĂ', 'MONTHLY USAGE') + '</span><b class="' + (D.monthN >= FREE_LIMIT ? 'neg' : D.monthN >= 15 ? 'warn' : '') + '">' +
-        (D.monthN >= FREE_LIMIT ? t('LIMITĂ ATINSĂ', 'LIMIT REACHED') : D.monthN >= 15 ? t('APROAPE DE LIMITĂ', 'NEAR LIMIT') : 'OK') + '</b></div>' +
+      '<div id="rg-s-use" ' + s('rg-card') + '><div class="rg-h"><span>' + t('UTILIZARE LUNARĂ', 'MONTHLY USAGE') + '</span><b class="' + (D.monthN >= FREE_LIMIT ? 'neg' : D.monthN >= 5 ? 'warn' : '') + '">' +
+        (D.monthN >= FREE_LIMIT ? t('LIMITĂ ATINSĂ', 'LIMIT REACHED') : D.monthN >= 5 ? t('APROAPE DE LIMITĂ', 'NEAR LIMIT') : 'OK') + '</b></div>' +
         '<div class="rg-use"><div class="rg-ring">' + ringSvg(D.monthN) + '</div><div class="rg-ul">' +
         '<div><span>' + t('Bilete luna aceasta', 'Tickets this month') + '</span><b>' + D.monthN + '</b></div>' +
         '<div><span>' + t('Rămase în Free', 'Left on Free') + '</span><b class="on-free">' + left + '</b><b class="on-pro pos">∞</b></div>' +

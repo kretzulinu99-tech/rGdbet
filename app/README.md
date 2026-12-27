@@ -9,7 +9,7 @@ app/src/main/java/com/rgdbet/app/
 │   ├── PremiumStatusCache.kt   — cache local (SharedPreferences) pt. mod offline
 │   └── BillingManager.kt       — clasa centrală (conectare, verificare, ack, query prețuri)
 ├── data/
-│   └── TicketLimitCheck.kt     — funcția de verificare a limitei de 20 bilete
+│   └── TicketLimitCheck.kt     — funcția de verificare a limitei de 7 bilete
 └── ui/
     ├── AddTicketActivity.kt        — exemplu integrare verificare înainte de salvare
     └── PremiumPaywallActivity.kt   — ecranul de upgrade cu prețuri live
@@ -62,7 +62,7 @@ app/src/main/res/layout/
   (verificare la pornire/resume). Fără acest pas, Google rambursează automat
   abonamentul după 3 zile.
 
-- **Limita de 20 bilete**: `checkCanSaveNewTicket()` se apelează imediat
+- **Limita de 7 bilete**: `checkCanSaveNewTicket()` se apelează imediat
   înainte de salvarea efectivă a unui bilet nou (nu la deschiderea
   formularului), permițând utilizatorului să completeze liber, dar
   blocând explicit salvarea biletului #21 dacă nu e Premium.

@@ -749,7 +749,7 @@ function scheduleRender() {
           /* contorul verificat de server (toate dispozitivele contului); limita reală o impun regulile Firestore */
           const usedThisMonth = Math.max(usedLocal, typeof window.rgServerTicketsUsed === 'function' ? window.rgServerTicketsUsed() : 0);
 
-          if (usedThisMonth >= 20) {
+          if (usedThisMonth >= ((window.rgEntitlements && window.rgEntitlements.limits.freeTicketsPerMonth) || 7)) {
             if (typeof showMsgToast === 'function') {
                 showMsgToast('Ai atins limita de 7 bilete/lună (Cont FREE)', 'error');
             } else {

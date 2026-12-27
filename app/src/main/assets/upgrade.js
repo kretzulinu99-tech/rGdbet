@@ -19,7 +19,7 @@
   function cls(v) { return v > 0 ? 'pos' : v < 0 ? 'neg' : ''; }
   function css() {
     if (document.getElementById('rg-up-css')) return;
-    var l = document.createElement('link'); l.id = 'rg-up-css'; l.rel = 'stylesheet'; l.href = 'upgrade.css?v=8';
+    var l = document.createElement('link'); l.id = 'rg-up-css'; l.rel = 'stylesheet'; l.href = 'upgrade.css?v=9';
     document.head.appendChild(l);
   }
 
@@ -58,6 +58,61 @@
     return out;
   }
 
+  /* utilizare pe ultimele 6 luni (din biletele reale; luna curentă include și cele șterse) */
+  function monthHistory(D) {
+    var out = [], now = new Date(), i, m, k;
+    for (i = 5; i >= 0; i--) {
+      m = new Date(now.getFullYear(), now.getMonth() - i, 1);
+      k = m.getFullYear() + '-' + ('0' + (m.getMonth() + 1)).slice(-2);
+      out.push({ k: k, n: 0, label: m.toLocaleDateString(loc(), { month: 'short' }).replace('.', '') });
+    }
+    D.bets.forEach(function (b) { var ym = window.rgLunaAdaugarii(b); out.forEach(function (o) { if (o.k === ym) o.n++; }); });
+    out[5].n = Math.max(out[5].n, D.monthN);
+    return out;
+  }
+  /* cumulat zilnic în luna curentă */
+  function dailyUsage(D) {
+    var days = new Date(new Date().getFullYear(), new Date().getMonth() + 1, 0).getDate(), today = new Date().getDate(), arr = [], i, c = 0;
+    var per = {}; D.bets.forEach(function (b) {
+      if (window.rgLunaAdaugarii(b) !== D.ym) return;
+      var t = Number(b.id), d = t > 1e12 ? new Date(t).getDate() : parseInt(String(b.date || '').slice(8, 10), 10);
+      if (d >= 1 && d <= 31) per[d] = (per[d] || 0) + 1;
+    });
+    for (i = 1; i <= days; i++) { c += per[i] || 0; arr.push(i <= today ? c : null); }
+    var gap = D.monthN - c; if (gap > 0) for (i = today - 1; i < today; i++) arr[i] = (arr[i] || 0) + gap;   // bilete șterse / din alte dispozitive
+    return { days: days, today: today, v: arr };
+  }
+  function usageSvg(D) {
+    var W = 320, H = 150, L = 22, R = 8, T = 10, B = 22, mx = Math.max(FREE_LIMIT + 1, Math.max.apply(null, D.hist.map(function (h) { return h.n; })) + 1);
+    var bw = (W - L - R) / 6, Y = function (v) { return T + (1 - v / mx) * (H - T - B); }, id = 'u' + (++uid);
+    var g = '<defs><linearGradient id="' + id + 'a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7ff6ff"/><stop offset="1" stop-color="#1a8f9a"/></linearGradient>' +
+      '<linearGradient id="' + id + 'r" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8aa0"/><stop offset="1" stop-color="#c02a4a"/></linearGradient>' +
+      '<linearGradient id="' + id + 'g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7dffc6"/><stop offset="1" stop-color="#14935f"/></linearGradient></defs>';
+    var grid = [0, 1, 2, 3, 4].map(function (f) { var v = Math.round(mx * f / 4), y = Y(v).toFixed(1); return '<line class="ax" x1="' + L + '" x2="' + (W - R) + '" y1="' + y + '" y2="' + y + '"/><text class="al" x="' + (L - 4) + '" y="' + (+y + 3) + '" text-anchor="end">' + v + '</text>'; }).join('');
+    var bars = D.hist.map(function (h, i) {
+      var x = L + i * bw + bw * .2, w = bw * .6, y = Y(h.n), hh = Math.max(1, H - B - y), over = h.n >= FREE_LIMIT, cur = i === 5;
+      return '<rect class="bar' + (cur ? ' cur' : '') + '" style="--d:' + i * 70 + 'ms" x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + hh.toFixed(1) + '" rx="3" fill="url(#' + id + (over ? 'r' : cur ? 'a' : 'g') + ')"/>' +
+        '<text class="bv" x="' + (x + w / 2).toFixed(1) + '" y="' + (y - 3).toFixed(1) + '" text-anchor="middle">' + h.n + '</text>' +
+        '<text class="al" x="' + (x + w / 2).toFixed(1) + '" y="' + (H - 7) + '" text-anchor="middle">' + esc(h.label) + '</text>';
+    }).join('');
+    var ly = Y(FREE_LIMIT).toFixed(1);
+    return '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + t('Utilizare pe ultimele 6 luni', 'Usage over the last 6 months') + '">' + g + grid + bars +
+      '<line class="lim" x1="' + L + '" x2="' + (W - R) + '" y1="' + ly + '" y2="' + ly + '"/><text class="lt" x="' + (W - R) + '" y="' + (+ly - 4) + '" text-anchor="end">' + t('LIMITĂ FREE ', 'FREE LIMIT ') + FREE_LIMIT + '</text></svg>';
+  }
+  function dailySvg(D) {
+    var W = 320, H = 96, L = 6, R = 6, T = 8, B = 14, dd = D.daily, mx = Math.max(FREE_LIMIT + 1, D.monthN + 1), id = 'd' + (++uid);
+    var X = function (i) { return L + i / (dd.days - 1) * (W - L - R); }, Y = function (v) { return T + (1 - v / mx) * (H - T - B); };
+    var pts = [], i; for (i = 0; i < dd.today; i++) pts.push([X(i), Y(dd.v[i] || 0)]);
+    var line = pts.map(function (q, k) { return (k ? 'L' : 'M') + q[0].toFixed(1) + ',' + q[1].toFixed(1); }).join(' ');
+    var area = line + ' L' + pts[pts.length - 1][0].toFixed(1) + ',' + (H - B) + ' L' + pts[0][0].toFixed(1) + ',' + (H - B) + ' Z', last = pts[pts.length - 1];
+    var col = D.monthN >= FREE_LIMIT ? '#ff5c7a' : D.monthN >= 5 ? '#ffc857' : '#36e6f2', ly = Y(FREE_LIMIT).toFixed(1);
+    return '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + t('Bilete cumulate în luna aceasta', 'Cumulative tickets this month') + '"><defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + col + '" stop-opacity=".45"/><stop offset="1" stop-color="' + col + '" stop-opacity="0"/></linearGradient></defs>' +
+      '<line class="lim" x1="' + L + '" x2="' + (W - R) + '" y1="' + ly + '" y2="' + ly + '"/>' +
+      '<path d="' + area + '" fill="url(#' + id + ')"/><path class="ln dr" d="' + line + '" stroke="' + col + '" pathLength="1"/>' +
+      '<circle class="pulse" cx="' + last[0].toFixed(1) + '" cy="' + last[1].toFixed(1) + '" r="3.6" fill="#fff" stroke="' + col + '" stroke-width="2"/>' +
+      '<text class="al" x="' + L + '" y="' + (H - 2) + '">1</text><text class="al" x="' + (W - R) + '" y="' + (H - 2) + '" text-anchor="end">' + dd.days + '</text></svg>';
+  }
+
   function load() {
     var D = { bets: [], ports: [], sess: null, user: null };
     try { D.bets = JSON.parse(localStorage.getItem('rgb_bets') || '[]'); if (!Array.isArray(D.bets)) D.bets = []; } catch (e) {}
@@ -72,6 +127,11 @@
     D.capital = D.ports.reduce(function (a, p) { return a + Math.max(0, num(p.budget)); }, 0) || 1000;
     D.ym = window.rgZiuaLocala().slice(0, 7);
     D.monthN = D.bets.filter(function (b) { return window.rgLunaAdaugarii(b) === D.ym; }).length + (typeof window.rgDeletedInMonth === 'function' ? window.rgDeletedInMonth(D.ym) : 0);   // biletele șterse contează la limită
+    try { var srv = typeof window.rgServerTicketsUsed === 'function' ? window.rgServerTicketsUsed() : 0; if (srv > D.monthN) D.monthN = srv; D.server = srv; } catch (e) {}
+    D.pro = typeof window.isPremium === 'function' && window.isPremium();
+    D.online = navigator.onLine !== false;
+    D.hist = monthHistory(D);
+    D.daily = dailyUsage(D);
     D.settledN = D.bets.filter(isSettled).length;
     D.demo = D.settledN < MIN_BETS;
     D.src = D.demo ? demoBets() : D.bets;
@@ -325,17 +385,26 @@
       [t('Social', 'Social'), '—', t('Badge + export', 'Badge + export')]
     ].map(function (r) { return '<div class="r"><span>' + r[0] + '</span><span class="fr">' + r[1] + '</span><span class="pro">' + r[2] + '</span></div>'; }).join('');
 
-    var tabLab = feature !== 'sim';
+    var tabLab = feature !== 'sim', pro = D.pro, full = !pro && D.monthN >= FREE_LIMIT, near = !pro && !full && D.monthN >= 5;
+    var daysLeft = (function () { var n = new Date(); return new Date(n.getFullYear(), n.getMonth() + 1, 0).getDate() - n.getDate(); })();
+    var gate = pro ? '' : '<div ' + s('rg-gate ' + (full ? 'full' : near ? 'near' : 'ok')) + '><i class="fa-solid ' + (full ? 'fa-ban' : near ? 'fa-triangle-exclamation' : 'fa-bolt') + '"></i><div><b>' +
+      (full ? t('Ai atins limita de ' + FREE_LIMIT + ' bilete', 'You hit the ' + FREE_LIMIT + '-ticket limit') : near ? t('Mai ai ' + left + (left === 1 ? ' bilet' : ' bilete') + ' luna aceasta', left + ' ticket' + (left === 1 ? '' : 's') + ' left this month') : t('Contul FREE: ' + FREE_LIMIT + ' bilete / lună', 'FREE account: ' + FREE_LIMIT + ' tickets / month')) + '</b><small>' +
+      (full ? t('Nu mai poți adăuga bilete încă ' + daysLeft + ' zile. Cu Pro: bilete nelimitate, Laborator și Simulator.', 'You cannot add tickets for ' + daysLeft + ' more days. With Pro: unlimited tickets, Lab and Simulator.')
+            : t('Laboratorul și Simulatorul sunt incluse doar în Pro.', 'The Lab and the Simulator are included only in Pro.')) + '</small></div></div>';
+    var live = '<div class="rg-live"><span class="d ' + (D.online ? 'on' : 'off') + '"></span><b>' + (D.online ? t('CONECTAT', 'ONLINE') : t('OFFLINE', 'OFFLINE')) + '</b>' +
+      '<span class="sep"></span><span>' + (D.sess ? t('cont autentificat', 'signed in') : t('cont local', 'local account')) + '</span>' +
+      '<span class="sep"></span><span>' + t('sincronizat ', 'synced ') + (D.server != null && D.server >= 0 && D.sess ? '✓' : '—') + '</span></div>';
     return '' +
       '<div class="rg-scroll" id="rg-sc" role="dialog" aria-modal="true" aria-label="Rgdbet PRO">' +
       '<div class="rg-top"><div class="rg-brand">RGDBET <i>PRO</i></div><button class="rg-close" aria-label="' + t('Închide', 'Close') + '">✕</button></div>' +
 
       '<div ' + s('rg-card') + '><div class="rg-op"><div class="rg-av">' + av + '</div><div class="rg-who"><div class="rg-name">' + esc(name) + '</div>' +
         '<div class="rg-meta">' + t('Membru din ', 'Member since ') + esc(since) + ' · ' + D.bets.length + ' ' + t('bilete', 'tickets') + '</div></div>' +
-        '<span class="rg-chip ' + (test ? 't' : '') + '">' + (test ? t('FREE · TEST PRO', 'FREE · PRO TEST') : 'FREE') + '</span></div>' +
+        '<span class="rg-chip ' + (pro || test ? 't' : '') + '">' + (pro ? (test ? t('PRO · TEST', 'PRO · TEST') : t('PRO · ACTIV', 'PRO · ACTIVE')) : 'FREE') + '</span></div>' + live +
         '<div class="rg-xp"><div class="rg-xpbar"><i style="width:' + (D.lvl.progressPct || 0) + '%"></i></div>' +
         '<div class="rg-xpl"><span>' + t('NIVEL ', 'LEVEL ') + D.lvl.level + '</span><span>' + (D.lvl.isMax ? 'MAX' : (D.lvl.progressXP + ' / ' + D.lvl.requiredXP + ' XP')) + '</span></div></div></div>' +
 
+      gate +
       '<div ' + s('rg-hero') + '><div class="rg-crest"><div class="rg-crown"><i class="fa-solid fa-crown"></i></div><div class="rg-crest-t">RGDBET <b>PRO</b></div><div class="rg-crest-s">' + t('SUITĂ ANALITICĂ ELITE', 'ELITE ANALYTICS SUITE') + '</div></div><h2>' + (D.demo ? t('Vezi cum ar arăta <em>analiza</em> contului tău', 'See what your account <em>analysis</em> could look like')
           : t('Ai ' + S.n + ' bilete decise și <em>' + sgn(S.profit, 0) + ' ' + cur + '</em> profit net', 'You have ' + S.n + ' settled tickets and <em>' + sgn(S.profit, 0) + ' ' + cur + '</em> net profit')) + '</h2>' +
         '<p>' + t('Pro transformă istoricul tău în indicatori, scenarii și alerte — calculate din biletele tale, nu din promisiuni.', 'Pro turns your history into metrics, scenarios and alerts — computed from your tickets, not promises.') + '</p>' +
@@ -351,7 +420,7 @@
         kpi(t('RATĂ CÂȘTIG', 'WIN RATE'), S.wr * 100, 0, false, '%') + kpi(t('COTĂ MEDIE', 'AVG ODDS'), S.avgOdds, 2, false) + kpi(t('MIZĂ MEDIE', 'AVG STAKE'), S.avgStake, 0, false, cur) +
         kpi('MAX DRAWDOWN', S.maxDD, 0, true, cur) + kpi(t('TOTAL MIZAT', 'TOTAL STAKED'), S.staked, 0, false, cur) + '</div></div>' +
 
-      '<div ' + s('rg-card') + '><div class="rg-h"><span>' + t('CURBA PROFITULUI', 'PROFIT CURVE') + '</span><b>' + S.n + ' ' + t('BILETE', 'TICKETS') + '</b></div>' + equitySvg(S) +
+      '<div ' + s('rg-card') + '><div class="rg-h"><span>' + t('CURBA PROFITULUI', 'PROFIT CURVE') + '</span><b>' + S.n + ' ' + t('BILETE', 'TICKETS') + '</b></div><div class="rg-eqw">' + equitySvg(S) + '</div>' +
         '<div class="lg"><span><i style="background:#36e6f2"></i>' + t('Profit cumulat', 'Cumulative profit') + '</span>' +
         '<span class="on-pro"><i style="background:#2dffa6"></i>' + t('Medie mobilă', 'Moving average') + '</span><span class="on-pro"><i style="background:#ffc857"></i>' + t('Vârf', 'Peak') + '</span><span class="on-pro"><i style="background:#ff5c7a"></i>Drawdown</span></div>' +
         '<div class="rg-note on-free">' + t('Cu Pro apar linia de vârf, zonele de drawdown și media mobilă.', 'Pro adds the peak line, drawdown zones and moving average.') + '</div></div>' +
@@ -365,7 +434,10 @@
         '<div><span>' + t('Bilete luna aceasta', 'Tickets this month') + '</span><b>' + D.monthN + '</b></div>' +
         '<div><span>' + t('Rămase în Free', 'Left on Free') + '</span><b class="on-free">' + left + '</b><b class="on-pro pos">∞</b></div>' +
         '<div><span>' + t('În așteptare', 'Pending') + '</span><b>' + D.bets.filter(function (b) { return b.status === 'pending'; }).length + '</b></div>' +
-        '<div><span>' + t('Portofolii', 'Portfolios') + '</span><b>' + Math.max(1, D.ports.length) + '</b></div></div></div></div>' +
+        '<div><span>' + t('Portofolii', 'Portfolios') + '</span><b>' + Math.max(1, D.ports.length) + '</b></div></div></div>' +
+        '<div class="rg-sub">' + t('LUNA ACEASTA, ZI DE ZI', 'THIS MONTH, DAY BY DAY') + '</div><div class="rg-ch">' + dailySvg(D) + '</div>' +
+        '<div class="rg-sub">' + t('ULTIMELE 6 LUNI', 'LAST 6 MONTHS') + '</div><div class="rg-ch">' + usageSvg(D) + '</div>' +
+        '<div class="rg-note">' + (pro ? t('Cu Pro nu există plafon: graficul arată doar istoricul.', 'With Pro there is no cap: the chart shows history only.') : t('Contorul se resetează în ' + daysLeft + ' zile. Biletele șterse contează la limită.', 'The counter resets in ' + daysLeft + ' days. Deleted tickets still count.')) + '</div></div>' +
 
       '<div ' + s('rg-card defer') + '><div class="rg-h"><span>PRO INSIGHTS</span><b>' + t('DIN DATELE TALE', 'FROM YOUR DATA') + '</b></div>' + insights + '</div>' +
 
@@ -410,8 +482,9 @@
           'Monthly subscription at €5/month. Renews automatically each month until cancelled. Cancel anytime in Google Play → Subscriptions; access continues until the end of the paid period. The final price and currency are those shown by Google Play. Figures on this page are computed locally from your tickets and are not a guarantee of winnings. Rgdbet is a statistical analysis and simulation tool, not a gambling platform, and does not place bets; intended for adults aged 18+.') +
       '</div></div>' +
 
-      '<div class="rg-bar"><div><div class="rg-bp"><b>' + PRICE_NOW + ' €<small>/' + t('lună', 'mo') + '</small></b></div>' +
-      '<button class="rg-cta" id="rg-buy">' + t('ACTIVEAZĂ PRO', 'ACTIVATE PRO') + '</button></div></div>';
+      '<div class="rg-bar"><div>' + (pro
+        ? '<div class="rg-bp"><b class="pos">✓ PRO</b></div><button class="rg-cta ok" id="rg-manage">' + t('GESTIONEAZĂ ABONAMENTUL', 'MANAGE SUBSCRIPTION') + '</button>'
+        : '<div class="rg-bp"><b>' + PRICE_NOW + ' €<small>/' + t('lună', 'mo') + '</small></b></div><button class="rg-cta' + (full ? ' hot' : '') + '" id="rg-buy">' + (full ? t('DEBLOCHEAZĂ PRO ACUM', 'UNLOCK PRO NOW') : t('ACTIVEAZĂ PRO', 'ACTIVATE PRO')) + '</button>') + '</div></div>';
   }
 
   /* ───────── animații ușoare, o singură dată ───────── */
@@ -450,6 +523,39 @@
     var sc = document.getElementById('rg-sc'); if (sc) sc.addEventListener('scroll', function () { r = null; }, { passive: true });
   }
 
+  /* cursor interactiv pe curba profitului: valoarea cumulată la fiecare bilet */
+  function crosshair(root, S) {
+    var svg = root.querySelector('.rg-eqw svg'); if (!svg || S.eq.length < 2) return;
+    var box = svg.parentNode, tip = document.createElement('div'), cur = (typeof getCurrency === 'function' ? getCurrency() : 'RON');
+    tip.className = 'rg-tip'; box.appendChild(tip);
+    var lo = Math.min.apply(null, S.eq.concat([0])), hi = Math.max.apply(null, S.pk.concat([0])); if (hi === lo) { hi += 1; lo -= 1; }
+    var ln = document.createElementNS('http://www.w3.org/2000/svg', 'line'); ln.setAttribute('class', 'xh'); ln.style.display = 'none'; svg.appendChild(ln);
+    function mv(e) {
+      var r = svg.getBoundingClientRect(), f = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)), i = Math.round(f * (S.eq.length - 1));
+      var x = 6 + i / (S.eq.length - 1) * 308;
+      ln.setAttribute('x1', x); ln.setAttribute('x2', x); ln.setAttribute('y1', 4); ln.setAttribute('y2', 120); ln.style.display = '';
+      tip.innerHTML = '<b>' + t('Bilet ', 'Ticket ') + i + '</b> ' + sgn(S.eq[i], 0) + ' ' + esc(cur); tip.style.display = 'block';
+      tip.style.left = Math.max(4, Math.min(r.width - 120, f * r.width - 50)) + 'px';
+    }
+    function out() { tip.style.display = 'none'; ln.style.display = 'none'; }
+    svg.addEventListener('pointermove', mv); svg.addEventListener('pointerdown', mv); svg.addEventListener('pointerleave', out); svg.addEventListener('pointerup', out);
+  }
+
+  /* stare live: se redesenează când se schimbă abonamentul / conexiunea / numărul de bilete */
+  var curFeature = 'general';
+  window.rgUpgradeRefresh = function () {
+    var b = document.getElementById('upgradeBtn'); if (b) { b.classList.remove('rg-pro'); upgradeButton(); }
+    if (!el) return;
+    var sc = document.getElementById('rg-sc'), top = sc ? sc.scrollTop : 0, pv = el.classList.contains('pv');
+    var D = load(), S = stats(D.src, D.capital), M = simulate(S, Math.max(1, D.capital + (D.demo ? 0 : S.profit)));
+    el.innerHTML = build(D, S, M, curFeature);
+    el.classList.add('rg-done'); el.classList.toggle('pv', pv || D.pro); if (D.pro) el.classList.add('pv');
+    crosshair(el, S); animate();
+    sc = document.getElementById('rg-sc'); if (sc) sc.scrollTop = top;
+  };
+  window.addEventListener('online', function () { window.rgUpgradeRefresh(); });
+  window.addEventListener('offline', function () { window.rgUpgradeRefresh(); });
+
   function closeModal() {
     if (!el) return;
     var m = el; el = null;
@@ -464,10 +570,11 @@
   window.openUpgradeModal = function (feature) {
     css();
     if (el) el.remove();
-    lastFocus = document.activeElement;
+    lastFocus = document.activeElement; curFeature = feature || 'general';
     var D = load(), S = stats(D.src, D.capital), M = simulate(S, Math.max(1, D.capital + (D.demo ? 0 : S.profit)));
     el = document.createElement('div'); el.id = 'rg-up';
     el.innerHTML = build(D, S, M, feature);
+    if (D.pro) el.classList.add('pv');
     document.body.appendChild(el);
     document.body.classList.add('rg-up-open');
 
@@ -475,6 +582,7 @@
       var g = e.target;
       if (g.closest('.rg-close')) return closeModal();
       if (g.closest('#rg-buy')) return window.rgStartPurchase();
+      if (g.closest('#rg-manage')) { try { window.open('https://play.google.com/store/account/subscriptions', '_blank'); } catch (e) {} return; }
       var vb = g.closest('[data-v]');
       if (vb) {
         el.querySelectorAll('[data-v]').forEach(function (x) { x.classList.toggle('on', x === vb); });
@@ -488,7 +596,7 @@
       }
     });
     document.addEventListener('keydown', onKey);
-    tilt(el);
+    tilt(el); crosshair(el, S);
     requestAnimationFrame(function () {
       requestAnimationFrame(function () {
         if (!el) return;

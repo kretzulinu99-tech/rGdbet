@@ -1,6 +1,6 @@
 /* upgrade.js v2 — Rgdbet PRO: ecran de upgrade construit din datele contului.
    Toate cifrele (profit, ROI, drawdown, simulare Monte Carlo, EV/Kelly, utilizare limită) sunt calculate local
-   din biletele utilizatorului; fără date suficiente se folosește un set demonstrativ, marcat clar.
+   din biletele utilizatorului; nu se folosesc date inventate: fără bilete decise, secțiunile arată „date insuficiente”.
    Plata reală: Android.purchasePremium() (Google Play Billing). Prețurile afișate sunt de prezentare. */
 (function () {
   'use strict';
@@ -19,7 +19,7 @@
   function cls(v) { return v > 0 ? 'pos' : v < 0 ? 'neg' : ''; }
   function css() {
     if (document.getElementById('rg-up-css')) return;
-    var l = document.createElement('link'); l.id = 'rg-up-css'; l.rel = 'stylesheet'; l.href = 'upgrade.css?v=10';
+    var l = document.createElement('link'); l.id = 'rg-up-css'; l.rel = 'stylesheet'; l.href = 'upgrade.css?v=11';
     document.head.appendChild(l);
   }
 
@@ -44,6 +44,7 @@
   }
   function isSettled(b) { return b.status === 'win' || b.status === 'loss' || b.status === 'cashout'; }
   function pnlOf(b) {
+    if (typeof window.rgPnl === 'function') return num(window.rgPnl(b));
     var st = num(b.stake), o = num(b.odds);
     if (b.status === 'win') return st * o - st;
     if (b.status === 'loss') return -st;
@@ -133,8 +134,19 @@
     D.hist = monthHistory(D);
     D.daily = dailyUsage(D);
     D.settledN = D.bets.filter(isSettled).length;
-    D.demo = D.settledN < MIN_BETS;
-    D.src = D.demo ? demoBets() : D.bets;
+    D.pending = D.bets.filter(function (b) { return b.status === 'pending'; }).length;
+    D.few = D.settledN < MIN_BETS;          /* prea puține bilete pentru modele statistice; nu se inventează nimic */
+    D.demo = false;
+    D.src = D.bets;
+    /* retragerile de profit făcute în aplicație scad din bancă */
+    D.withdrawn = 0;
+    try {
+      var pl = D.ports.length ? D.ports : [null];
+      pl.forEach(function (pp) {
+        var mine = D.bets.filter(function (b) { return !pp || (b.portfolioId || 'default') === pp.id || (!b.portfolioId && pp.id === 'default'); });
+        if (typeof window.rgRetragere === 'function') D.withdrawn += num(window.rgRetragere(pp, mine).suma);
+      });
+    } catch (e) {}
     return D;
   }
 
@@ -345,7 +357,7 @@
 
     /* analiză lab */
     var p = S.wr, o = S.avgOdds, ev = (p * o - 1) * 100, kelly = o > 1 ? Math.max(0, (p * o - 1) / (o - 1)) : 0;
-    var bank = Math.max(1, D.capital + (D.demo ? 0 : S.profit));
+    var bank = Math.max(1, D.capital + S.profit - D.withdrawn);
     var bandRows = S.bands.map(function (b, k) {
       var lab = k === 0 ? '< 1.50' : k === 1 ? '1.50–1.99' : k === 2 ? '2.00–2.99' : '≥ 3.00';
       var wr = b.n ? Math.round(b.w / b.n * 100) + '%' : '—', roi = b.s ? b.p / b.s * 100 : null;
@@ -358,7 +370,8 @@
     var bi = bestBand ? S.bands.indexOf(bestBand) : -1;
     var wdBest = -1; S.wd.forEach(function (v, d) { if (S.wdN[d] >= 2 && (wdBest < 0 || v > S.wd[wdBest])) wdBest = d; });
     var days = en() ? DAYS_EN : DAYS_RO;
-    function ins(ic, ttl, sub, val, locked) { return '<div class="rg-ins"><div class="ic"><i class="fa-solid ' + ic + '"></i></div><div class="tx">' + ttl + '<small>' + sub + '</small></div><div class="vl">' + (locked ? lk(val) : val) + '</div></div>'; }
+    var fewAttr = D.few ? ' data-few="' + esc(t('Date insuficiente: ' + D.settledN + ' din ' + MIN_BETS + ' bilete decise', 'Not enough data: ' + D.settledN + ' of ' + MIN_BETS + ' settled tickets')) + '"' : '';
+    function ins(ic, ttl, sub, val, locked) { if (D.few && locked) val = '—'; return '<div class="rg-ins"><div class="ic"><i class="fa-solid ' + ic + '"></i></div><div class="tx">' + ttl + '<small>' + sub + '</small></div><div class="vl">' + (locked ? lk(val) : val) + '</div></div>'; }
     var insights =
       ins('fa-trophy', t('Cel mai profitabil sport', 'Most profitable sport'), t('după ROI pe miză', 'by ROI on stake'), best ? esc(sportName(best.k)) + ' <span class="' + cls(best.roi) + '">' + sgn(best.roi, 1) + '%</span>' : '—', false) +
       ins('fa-crosshairs', t('Intervalul de cote optim', 'Best odds range'), t('unde ai cel mai bun randament', 'where your return is best'), bi >= 0 ? ['< 1.50', '1.50–1.99', '2.00–2.99', '≥ 3.00'][bi] : '—', true) +
@@ -391,6 +404,11 @@
       [t('Social', 'Social'), '—', t('Badge + export', 'Badge + export')]
     ].map(function (r) { return '<div class="r"><span>' + r[0] + '</span><span class="fr">' + r[1] + '</span><span class="pro">' + r[2] + '</span></div>'; }).join('');
 
+
+    var nW = 0, nL = 0, nC = 0; D.bets.forEach(function (b) { if (b.status === 'win') nW++; else if (b.status === 'loss') nL++; else if (b.status === 'cashout') nC++; });
+    var tot = Math.max(1, nW + nL + nC), rec = '<div class="rg-rec"><div class="bar"><i class="w" style="width:' + (nW / tot * 100).toFixed(1) + '%"></i><i class="c" style="width:' + (nC / tot * 100).toFixed(1) + '%"></i><i class="l" style="width:' + (nL / tot * 100).toFixed(1) + '%"></i></div>' +
+      '<div class="rg-ev"><div><span>' + t('TOTAL', 'TOTAL') + '</span><b>' + D.bets.length + '</b></div><div><span>' + t('CÂȘTIGATE', 'WON') + '</span><b class="pos">' + nW + '</b></div><div><span>' + t('PIERDUTE', 'LOST') + '</span><b class="neg">' + nL + '</b></div><div><span>CASHOUT</span><b>' + nC + '</b></div><div><span>' + t('ÎN AȘTEPTARE', 'PENDING') + '</span><b class="warn">' + D.pending + '</b></div></div>' +
+      '<div class="rg-ev"><div><span>' + t('BANCĂ ACTUALĂ', 'CURRENT BANK') + '</span><b>' + fmt(bank, 0) + '<small>' + esc(cur) + '</small></b></div><div><span>' + t('BANCĂ INIȚIALĂ', 'STARTING BANK') + '</span><b>' + fmt(D.capital, 0) + '<small>' + esc(cur) + '</small></b></div><div><span>' + t('MIZĂ ÎN JOC', 'AT STAKE') + '</span><b>' + fmt(D.bets.filter(function (b) { return b.status === 'pending'; }).reduce(function (a, b) { return a + num(b.stake); }, 0), 0) + '<small>' + esc(cur) + '</small></b></div></div></div>';
     var tabLab = feature !== 'sim', pro = D.pro, full = !pro && D.monthN >= FREE_LIMIT, near = !pro && !full && D.monthN >= 5;
     var daysLeft = (function () { var n = new Date(); return new Date(n.getFullYear(), n.getMonth() + 1, 0).getDate() - n.getDate(); })();
     var gate = pro ? '' : '<div ' + s('rg-gate ' + (full ? 'full' : near ? 'near' : 'ok')) + '><i class="fa-solid ' + (full ? 'fa-ban' : near ? 'fa-triangle-exclamation' : 'fa-bolt') + '"></i><div><b>' +
@@ -411,20 +429,22 @@
         '<div class="rg-xpl"><span>' + t('NIVEL ', 'LEVEL ') + D.lvl.level + '</span><span>' + (D.lvl.isMax ? 'MAX' : (D.lvl.progressXP + ' / ' + D.lvl.requiredXP + ' XP')) + '</span></div></div></div>' +
 
       gate +
-      '<div ' + s('rg-hero') + '><div class="rg-crest"><div class="rg-crown"><i class="fa-solid fa-crown"></i></div><div class="rg-crest-t">RGDBET <b>PRO</b></div><div class="rg-crest-s">' + t('SUITĂ ANALITICĂ ELITE', 'ELITE ANALYTICS SUITE') + '</div></div><h2>' + (D.demo ? t('Vezi cum ar arăta <em>analiza</em> contului tău', 'See what your account <em>analysis</em> could look like')
-          : t('Ai ' + S.n + ' bilete decise și <em>' + sgn(S.profit, 0) + ' ' + cur + '</em> profit net', 'You have ' + S.n + ' settled tickets and <em>' + sgn(S.profit, 0) + ' ' + cur + '</em> net profit')) + '</h2>' +
+      '<div ' + s('rg-hero') + '><div class="rg-crest"><div class="rg-crown"><i class="fa-solid fa-crown"></i></div><div class="rg-crest-t">RGDBET <b>PRO</b></div><div class="rg-crest-s">' + t('SUITĂ ANALITICĂ ELITE', 'ELITE ANALYTICS SUITE') + '</div></div><h2>' + (D.settledN === 0 ? t('Contul tău este gata. <em>Adaugă primul bilet</em> pentru analiză', 'Your account is ready. <em>Add your first ticket</em> for analysis')
+          : t('Ai ' + D.bets.length + ' bilete (' + S.n + ' decise) și <em>' + sgn(S.profit, 0) + ' ' + cur + '</em> profit net', 'You have ' + D.bets.length + ' tickets (' + S.n + ' settled) and <em>' + sgn(S.profit, 0) + ' ' + cur + '</em> net profit')) + '</h2>' +
         '<p>' + t('Pro transformă istoricul tău în indicatori, scenarii și alerte — calculate din biletele tale, nu din promisiuni.', 'Pro turns your history into metrics, scenarios and alerts — computed from your tickets, not promises.') + '</p>' +
-        (D.demo ? '<div class="rg-demo">' + t('Ai sub ' + MIN_BETS + ' bilete decise. Cifrele de mai jos sunt demonstrative; adaugă bilete pentru analiză personalizată.', 'You have fewer than ' + MIN_BETS + ' settled tickets. Figures below are demonstrative; add tickets for a personalised analysis.') + '</div>' : '') + '</div>' +
+        (D.few ? '<div class="rg-demo">' + t('Ai ' + D.settledN + ' din ' + MIN_BETS + ' bilete decise necesare pentru modelele statistice (Laborator, Simulator, insight-uri). Cifrele de mai jos sunt calculate exact din biletele tale.', 'You have ' + D.settledN + ' of the ' + MIN_BETS + ' settled tickets needed for the statistical models (Lab, Simulator, insights). Figures below are computed exactly from your tickets.'): '') + '</div>' +
 
       '<div ' + s('rg-seg') + ' ><button class="on" data-v="free">' + t('CONTUL TĂU · FREE', 'YOUR ACCOUNT · FREE') + '</button><button data-v="pro">' + t('CU PRO', 'WITH PRO') + '</button></div>' +
 
       trustRow() +
       '<div ' + s('rg-card rg-gold') + '><div class="rg-h"><span>' + t('CE DEBLOCHEZI CU PRO', 'WHAT PRO UNLOCKS') + '</span><b>8 ' + t('FUNCȚII', 'FEATURES') + '</b></div>' + featureTiles() + '</div>' +
 
-      '<div ' + s('rg-card') + '><div class="rg-h"><span>' + t('INDICATORI CONT', 'ACCOUNT METRICS') + '</span><b>' + (D.demo ? 'DEMO' : 'LIVE') + '</b></div><div class="rg-kpis">' +
+      '<div ' + s('rg-card') + '><div class="rg-h"><span>' + t('INDICATORI CONT', 'ACCOUNT METRICS') + '</span><b>' + 'LIVE' + '</b></div><div class="rg-kpis">' +
         kpi(t('PROFIT NET', 'NET PROFIT'), S.profit, 0, true, cur) + kpi('ROI', S.roi, 1, true, '%') + kpi('YIELD', S.yld, 1, true, '%') +
         kpi(t('RATĂ CÂȘTIG', 'WIN RATE'), S.wr * 100, 0, false, '%') + kpi(t('COTĂ MEDIE', 'AVG ODDS'), S.avgOdds, 2, false) + kpi(t('MIZĂ MEDIE', 'AVG STAKE'), S.avgStake, 0, false, cur) +
         kpi('MAX DRAWDOWN', S.maxDD, 0, true, cur) + kpi(t('TOTAL MIZAT', 'TOTAL STAKED'), S.staked, 0, false, cur) + '</div></div>' +
+
+      '<div ' + s('rg-card') + '><div class="rg-h"><span>' + t('EVIDENȚA PARIURILOR', 'BETTING RECORD') + '</span><b>' + t('DIN CONTUL TĂU', 'FROM YOUR ACCOUNT') + '</b></div>' + rec + '</div>' +
 
       '<div ' + s('rg-card') + '><div class="rg-h"><span>' + t('CURBA PROFITULUI', 'PROFIT CURVE') + '</span><b>' + S.n + ' ' + t('BILETE', 'TICKETS') + '</b></div><div class="rg-eqw">' + equitySvg(S) + '</div>' +
         '<div class="lg"><span><i style="background:#36e6f2"></i>' + t('Profit cumulat', 'Cumulative profit') + '</span>' +
@@ -449,14 +469,14 @@
 
       '<div id="rg-s-lab" ' + s('rg-card defer') + '><div class="rg-h"><span>' + t('LABORATOR · SIMULATOR', 'LAB · SIMULATOR') + '</span><b>' + t('PE CONTUL TĂU', 'ON YOUR ACCOUNT') + '</b></div>' +
         '<div class="rg-tabs"><button class="rg-tab' + (tabLab ? ' on' : '') + '" data-tab="lab">' + t('LABORATOR', 'LAB') + '</button><button class="rg-tab' + (tabLab ? '' : ' on') + '" data-tab="sim">' + t('SIMULATOR', 'SIMULATOR') + '</button></div>' +
-        '<div class="rg-pane' + (tabLab ? ' on' : '') + '" data-pane="lab"><div class="lw"><div class="lc">' +
+        '<div class="rg-pane' + (tabLab ? ' on' : '') + '" data-pane="lab"><div class="lw"><div class="lc"' + fewAttr + '>' +
           '<div class="rg-3"><div class="rg-k"><span class="rg-kl">EV / ' + t('BILET', 'TICKET') + '</span><b class="rg-kv ' + cls(ev) + '">' + sgn(ev, 1) + '<small>%</small></b></div>' +
           '<div class="rg-k"><span class="rg-kl">KELLY</span><b class="rg-kv">' + fmt(kelly * 100, 1) + '<small>%</small></b></div>' +
           '<div class="rg-k"><span class="rg-kl">¼ KELLY · ' + t('TEORETIC', 'THEORETICAL') + '</span><b class="rg-kv">' + fmt(bank * kelly / 4, 0) + '<small>' + cur + '</small></b></div></div>' +
           '<table style="margin-top:10px"><tr><th>' + t('COTE', 'ODDS') + '</th><th>' + t('BILETE', 'TICKETS') + '</th><th>' + t('CÂȘTIG', 'WIN') + '</th><th>ROI</th></tr>' + bandRows + '</table></div>' +
           '<div class="lo"><i class="fa-solid fa-lock"></i>' + t('LABORATOR PRO', 'LAB PRO') + '</div></div>' +
           '<div class="rg-note">' + t('EV = rata ta de câștig × cota medie − 1; Kelly = (p·cotă − 1)/(cotă − 1). Calcul orientativ din istoric, nu o previziune.', 'EV = your win rate × average odds − 1; Kelly = (p·odds − 1)/(odds − 1). Indicative, from history; not a forecast.') + '</div></div>' +
-        '<div class="rg-pane' + (tabLab ? '' : ' on') + '" data-pane="sim"><div class="lw"><div class="lc">' + fanSvg(M) +
+        '<div class="rg-pane' + (tabLab ? '' : ' on') + '" data-pane="sim"><div class="lw"><div class="lc"' + fewAttr + '>' + fanSvg(M) +
           '<div class="rg-3"><div class="rg-k"><span class="rg-kl">' + t('MEDIANĂ +40', 'MEDIAN +40') + '</span><b class="rg-kv ' + cls(M.p50[M.N] - M.bank) + '">' + sgn(M.p50[M.N] - M.bank, 0) + '</b></div>' +
           '<div class="rg-k"><span class="rg-kl">P10 – P90</span><b class="rg-kv" style="font-size:15px">' + fmt(M.p10[M.N] - M.bank, 0) + ' / ' + sgn(M.p90[M.N] - M.bank, 0) + '</b></div>' +
           '<div class="rg-k"><span class="rg-kl">' + t('SUB 50% BANCĂ', 'BELOW 50% BANK') + '</span><b class="rg-kv ' + (M.below > .1 ? 'neg' : '') + '">' + fmt(M.below * 100, 1) + '<small>%</small></b></div></div></div>' +
@@ -565,7 +585,7 @@
     var b = document.getElementById('upgradeBtn'); if (b) { b.classList.remove('rg-pro'); upgradeButton(); }
     if (!el) return;
     var sc = document.getElementById('rg-sc'), top = sc ? sc.scrollTop : 0, pv = el.classList.contains('pv');
-    var D = load(), S = stats(D.src, D.capital), M = simulate(S, Math.max(1, D.capital + (D.demo ? 0 : S.profit)));
+    var D = load(), S = stats(D.src, D.capital), M = simulate(S, Math.max(1, D.capital + S.profit - D.withdrawn));
     el.innerHTML = build(D, S, M, curFeature);
     el.classList.add('rg-done'); el.classList.toggle('pv', pv || D.pro); if (D.pro) el.classList.add('pv');
     crosshair(el, S); heatTip(el); animate();
@@ -589,7 +609,7 @@
     css();
     if (el) el.remove();
     lastFocus = document.activeElement; curFeature = feature || 'general';
-    var D = load(), S = stats(D.src, D.capital), M = simulate(S, Math.max(1, D.capital + (D.demo ? 0 : S.profit)));
+    var D = load(), S = stats(D.src, D.capital), M = simulate(S, Math.max(1, D.capital + S.profit - D.withdrawn));
     el = document.createElement('div'); el.id = 'rg-up';
     el.innerHTML = build(D, S, M, feature);
     if (D.pro) el.classList.add('pv');

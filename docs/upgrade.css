@@ -519,3 +519,18 @@ body.rg-up-open > *:not(#rg-up) *::after { animation-play-state: paused !importa
 #rg-up .rg-hm3 .hm-tip { position: absolute; top: 2px; display: none; z-index: 3; padding: 4px 9px; border-radius: 8px; font-size: 12px; color: #fff; pointer-events: none;
   background: rgba(4,12,18,.94); border: 1px solid rgba(54,230,242,.5); white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) { #rg-up .rg-hm3 .hb { animation: none !important; } }
+
+/* ═══ v11: evidența reală + stări „date insuficiente” ═══ */
+#rg-up .lw .lc[data-few] > * { display: none; }
+#rg-up .lw .lc[data-few] { opacity: 1; padding: 26px 12px; text-align: center; border: 1px dashed rgba(54,230,242,.3); border-radius: 12px; }
+#rg-up .lw .lc[data-few]::before { content: attr(data-few); color: #9fc4cf; font-size: 14px; letter-spacing: .4px; }
+#rg-up .rg-rec .bar { display: flex; height: 10px; border-radius: 6px; overflow: hidden; background: rgba(255,255,255,.07); margin-bottom: 12px; }
+#rg-up .rg-rec .bar i { display: block; height: 100%; transform-origin: left; }
+#rg-up.rg-in .rg-rec .bar i { animation: rgGrow .9s ease-out both; }
+@keyframes rgGrow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+#rg-up .rg-rec .bar .w { background: linear-gradient(90deg, #14a870, #2dffa6); } #rg-up .rg-rec .bar .c { background: #ffc857; } #rg-up .rg-rec .bar .l { background: linear-gradient(90deg, #ff5c7a, #b52a47); }
+#rg-up .rg-ev { display: flex; justify-content: space-between; gap: 6px; margin-top: 8px; }
+#rg-up .rg-ev > div { flex: 1; text-align: center; padding: 8px 2px; border-radius: 10px; background: rgba(255,255,255,.04); }
+#rg-up .rg-ev span { display: block; font-family: 'Syncopate', sans-serif; font-size: 6.5px; letter-spacing: 1px; color: #6f98a6; }
+#rg-up .rg-ev b { display: block; margin-top: 3px; font-size: 18px; color: #fff; } #rg-up .rg-ev b small { font-size: 10px; color: #9fc4cf; margin-left: 2px; }
+#rg-up .rg-ev b.pos { color: #2dffa6; } #rg-up .rg-ev b.neg { color: #ff5c7a; } #rg-up .rg-ev b.warn { color: #ffc857; }

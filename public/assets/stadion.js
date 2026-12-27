@@ -234,9 +234,9 @@ async function start() {
     if (GO && GO.activ) GO.deseneaza(vedere());
   };
 
-  const badge = document.getElementById('gol'); let gt = 0, goluri = 0, GO = null;
+  const badge = document.getElementById('gol'); let gt = 0, goluri = 0, GO = null, greu = false; const cuConfetti = n => n % 4 === 1;
   const vedere = () => ({ W, H, cx, cy, s, ex, ey, mx, my, B, foc, text, low, q });
-  const goal = p => { net = [p[0], p[1], 1, 0]; nextFlash = T; if (!badge) return; goluri++; if (GO && GO.bun) GO.gol(goluri % 4 === 1); else { badge.classList.add('on'); clearTimeout(gt); gt = setTimeout(() => badge.classList.remove('on'), 1500); } };
+  const goal = p => { net = [p[0], p[1], 1, 0]; nextFlash = T; if (!badge) return; goluri++; if (GO && GO.bun) GO.gol(cuConfetti(goluri)); else { badge.classList.add('on'); clearTimeout(gt); gt = setTimeout(() => badge.classList.remove('on'), 1500); } };
   const bounce = k => { const n = 7.5625, d = 2.75; return k < 1 / d ? n * k * k : k < 2 / d ? n * (k -= 1.5 / d) * k + .75 : k < 2.5 / d ? n * (k -= 2.25 / d) * k + .9375 : n * (k -= 2.625 / d) * k + .984375; };
   const step = dt => {
     T += dt; B0 = act ? project(B) : null; if (NP) NP.pas(dt, act && act.k === 'plasa' && far ? B : null); const f = r => Math.min(1, dt * r); if (KP) KP.pas(dt, { minge: B, calm }); if (GO && GO.activ) GO.pas(dt);
@@ -268,10 +268,11 @@ async function start() {
   const loop = now => {
     raf = 0; if (!vis || document.hidden) { last = 0; return; }
     const brut = last ? Math.min(.05, (now - last) / 1000) : .016; ritm = Math.abs(brut - ritm) < .004 ? ritm * .9 + brut * .1 : brut; const dt = ritm;   // pas neted: fără tremurul ceasului
-    if (last && T > 1) { slow = slow * .94 + Math.min(60, now - last) * .06; if (slow > 20.5 && q > .55 && T > cool - 2) { if (ups) ups = 9; q = Math.max(.55, q - .12); slow = 16; cool = T + 4; size(); }
+    if (GO && GO.confetti) { slow = 16; cool = Math.max(cool, T + 2); sarite = 0; }   // schimbarea rezoluției oprește imaginea o clipă; cât cade confettiul rămâne aceeași
+    else if (last && T > 1) { slow = slow * .94 + Math.min(60, now - last) * .06; if (slow > 20.5 && q > .55 && T > cool - 2) { if (ups) ups = 9; q = Math.max(.55, q - .12); slow = 16; cool = T + 4; size(); }
       else if (q < 1 && ups < 3 && T > cool && slow < 17.4) { q = Math.min(1, q + .12); ups++; cool = T + 8; size(); } }   // calculatorul s-a eliberat: revine la rezoluția plină
     /* la șut e cel mai mult de lucru: dacă se sar cadre, după el scena rămâne puțin mai mică și curge lin */
-    if (act && last && now - last > 25) sarite++; else if (!act && sarite) { if (sarite > 5 && q > .6) { q = Math.max(.55, q - .12); ups = 9; slow = 16; cool = T + 4; size(); } sarite = 0; }
+    if (act && last && now - last > 25 && !(GO && GO.confetti)) sarite++; else if (!act && sarite) { if (sarite > 5 && q > .6) { q = Math.max(.55, q - .12); ups = 9; slow = 16; cool = T + 4; size(); } sarite = 0; }
     last = now; step(dt); paint();
     if (!calm || drag || act || (NP && NP.activ) || (KP && KP.activ) || (GO && GO.activ) || lum > .01 || Math.abs(vx) + Math.abs(vy - .28) > .05) raf = requestAnimationFrame(loop); else last = 0;
   };
@@ -279,7 +280,7 @@ async function start() {
 
   /* ținta: mereu departe de portar, în partea opusă celei în care e trasă mingea */
   const kick = (dx, dy) => { if (act) return; const d = dx || Math.random() - .5, x = vizibil((KP ? KP.x : GOAL.x + .9) - Math.sign(d) * (2.7 + Math.min(1, Math.abs(d)) * .9)), tinta = { x, y: clamp(1.25 - dy * 1.2, .35, 2.05), c: clamp(dx, -1, 1) * .5 };
-    act = { k: 'sut', t: 0, ...tinta, d: -Math.sign(d) }; vx = -15; vy = -dx * 9; if (KP) KP.sut(t => zbor(tinta, t), TC); sharp(); go(); };
+    act = { k: 'sut', t: 0, ...tinta, d: -Math.sign(d) }; vx = -15; vy = -dx * 9; if (greu && GO && cuConfetti(goluri + 1) && q > .7) { q = .7; slow = 16; cool = T + 6; size(); } if (KP) KP.sut(t => zbor(tinta, t), TC); sharp(); go(); };
   const at = e => { const r = hero.getBoundingClientRect(); return [(e.clientX - r.left - cx) / s, (cy - (e.clientY - r.top)) / s]; };
   const free = e => !e.target.closest('a,button,input,label,.auth-card,.copy h1,.copy p');
   let lx = 0, ly = 0;
@@ -296,7 +297,8 @@ async function start() {
   const b = document.getElementById('sut'); if (b) { b.hidden = false; b.onclick = () => kick(Math.random() * 1.5 - .75, Math.random() * 1.4 - .7); }
   /* imaginea focalizată pe poartă vine doar când e nevoie de ea */
   let asked = false, cerut = false; const sharp = () => {
-    if (badge && !cerut) { cerut = true; import(DIR + 'gol.js' + V).then(m => m.creeaza({ hero, dupa: cv, cuvant: () => badge.textContent, calm, mic: narrow })).then(g => { g.incalzeste(vedere()); GO = g; }).catch(e => console.warn('[stadion] gol', e && e.message)); }   // fără el rămâne textul din pagină
+    if (badge && !cerut) { cerut = true; import(DIR + 'gol.js' + V).then(m => m.creeaza({ hero, dupa: cv, cuvant: () => badge.textContent, calm, mic: narrow })).then(g => { g.incalzeste(vedere()); GO = g; const px = new Uint8Array(4), cat = () => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); paint(); cat(); const t = performance.now(); paint(); cat(); greu = performance.now() - t > 7; })   // cât durează o imagine: pe plăcile video slabe, la golul cu confetti scena se desenează puțin mai mic
+      .catch(e => console.warn('[stadion] gol', e && e.message)); }   // fără el rămâne textul din pagină
     if (asked || !M.departe) return; asked = true; pic(set + 'departe').then(i => { const u = unit.find(x => x[0] === 'tF'); gl.activeTexture(gl.TEXTURE15); u[1] = tex(i, { mip: 1 }); bindAll(); far = 1; }).catch(() => {}); };
   EV.addEventListener('pointermove', sharp, { once: true, signal: stop.signal }); if (window.requestIdleCallback) requestIdleCallback(() => setTimeout(sharp, 2500));
 

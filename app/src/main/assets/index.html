@@ -886,8 +886,10 @@ function navigateTo(pageId, btnEl, fromPopState) {
 (function () {
   var KEY = 'rg_resume', MAX_AGE = 12 * 3600 * 1000, okPages = ['home','lab','addbet','match','social','info','messages','profile'];
   window.rgSaveResume = function () {
-    try { localStorage.setItem(KEY, JSON.stringify({ p: currentPage, y: Math.round(window.scrollY || 0), t: Date.now() })); } catch (e) {}
+    try { localStorage.setItem(KEY, JSON.stringify({ p: currentPage, y: Math.round(window.scrollY || 0), t: Date.now(), u: who() })); } catch (e) {}
   };
+  /* pagina salvată aparține contului curent: după delogare / alt cont nu se redeschide */
+  function who() { try { var s = typeof authGetSession === 'function' ? authGetSession() : null; return s && s.username ? String(s.username).toLowerCase() : ''; } catch (e) { return ''; } }
   var tmr = 0;
   window.addEventListener('scroll', function () { if (tmr) return; tmr = setTimeout(function () { tmr = 0; window.rgSaveResume(); }, 400); }, { passive: true });
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') window.rgSaveResume(); });
@@ -895,6 +897,7 @@ function navigateTo(pageId, btnEl, fromPopState) {
   function restore() {
     var r = null; try { r = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
     if (!r || !r.p || Date.now() - r.t > MAX_AGE || okPages.indexOf(r.p) < 0) return;
+    if ((r.u || '') !== who()) return;
     var tries = 0, iv = setInterval(function () {
       if (++tries > 40) return clearInterval(iv);
       if (typeof navigateTo !== 'function' || !document.getElementById('page-' + r.p)) return;
@@ -1088,7 +1091,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
 <script src="identity.js?v=6"></script>
 <script src="premium.js"></script>
 <script src="entitlements.js"></script>
-<script src="bh-info.js?v=2"></script>
+<script src="bh-info.js?v=3"></script>
 <script src="bio.js?v=1"></script>
 <script src="profile-futuro.js?v=8"></script>
 <script src="account-delete.js?v=2"></script>
@@ -1096,11 +1099,11 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
 <script src="account-verify.js?v=3"></script>
 <script src="account-export.js?v=2"></script>
 <script src="profile-season.js?v=3"></script>
-<script src="upgrade.js?v=10"></script>
+<script src="upgrade.js?v=11"></script>
 <script src="verdict-calc.js?v=1"></script>
 <script src="verdict-ui.js?v=1"></script>
 <script src="info-data.js?v=2"></script>
-<script src="info.js?v=2"></script>
+<script src="info.js?v=3"></script>
 <script src="gamification.js"></script>
 <script src="quests.js?v=3"></script>
 <script src="dna-engine.js"></script>

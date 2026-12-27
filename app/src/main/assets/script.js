@@ -890,7 +890,8 @@ function scheduleRender() {
       }
 
       function cashoutBet(id) {
-        const amount = prompt(t('prompt_cashout'));
+        const amountRaw = prompt(t('prompt_cashout'));
+        const amount = amountRaw === null ? null : String(amountRaw).trim().replace(/\s/g, '').replace(',', '.');   // „12,5” = 12.5, nu 12
         if (amount !== null && !isNaN(parseFloat(amount)) && parseFloat(amount) > 0) {
           const bet = bets.find(b => b.id === id);
           if (bet) {
@@ -954,8 +955,11 @@ function scheduleRender() {
         win.document.write(`<iframe src="${base64Str}" frameborder="0" style="border:0; top:0px; left:0px; bottom:0px; right:0px; width:100%; height:100%; background-color: #080b10;" allowfullscreen></iframe>`);
       }
 
-      function globalCashoutReset() {
-        alert(t('alert_bal'));
+      async function globalCashoutReset() {
+        /* acțiune greu de anulat: banca se resetează și biletele decise se marchează ca retrase */
+        const msg = currentLang === 'ro' ? 'Retragi profitul? Banca se resetează la 0, iar biletele decise se marchează ca retrase. Acțiunea nu se poate anula.' : 'Withdraw the profit? The bank resets to 0 and settled tickets are marked as withdrawn. This cannot be undone.';
+        if (typeof window.rgAskConfirm === 'function') { if (!(await window.rgAskConfirm(msg))) return; }
+        else if (!confirm(msg)) return;
         let netProfit = 0;
         getCurrentBets().forEach(b => {
           if(b.status === 'win') {

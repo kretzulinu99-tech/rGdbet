@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rgdbet-v50.16-cache';
+const CACHE_NAME = 'rgdbet-v50.17-cache';
 /* Lista e generată din fișierele din assets (fără video/fonturi mari). Activ doar pe http(s) — nu pe file:///android_asset. */
 const ASSETS = [
   './',

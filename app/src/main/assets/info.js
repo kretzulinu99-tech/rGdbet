@@ -46,13 +46,33 @@
     }).join('') : '<div class="inf-cnt">Niciun rezultat pentru „' + esc(q) + '”.</div>';
   }
 
+  /* cifrele și răspunsurile din formularul de verdict rămân doar în memorie cât timp aplicația e deschisă (nu se salvează nicăieri) */
+  var draft = null;
+  function keepDraft() {
+    var f = document.getElementById('verdict'); if (!f) return;
+    draft = {}; Array.prototype.forEach.call(f.elements, function (e) {
+      if (!e.name) return;
+      if (e.type === 'radio') { if (e.checked) draft[e.name] = e.value; } else if (e.type !== 'submit' && e.type !== 'reset' && e.type !== 'button') draft[e.name] = e.value;
+    });
+  }
+  function restoreDraft() {
+    var f = document.getElementById('verdict'); if (!f || !draft) return;
+    Object.keys(draft).forEach(function (n) {
+      var el = f.elements[n]; if (!el) return;
+      if (el.length && el[0] && el[0].type === 'radio') { Array.prototype.forEach.call(el, function (x) { x.checked = x.value === draft[n]; }); }
+      else el.value = draft[n];
+    });
+    var sr = f.querySelector('input[name="sursa"]:checked'); if (sr) sr.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+
   function render() {
     var r = root(); if (!r) return;
+    keepDraft();
     var t = view !== 'home' ? topic(view) : null;
     r.innerHTML = '<div class="inf-wrap">' + (t ? page(t) : home()) + '</div>';
     if (t && openId) setTimeout(function () { var n = document.getElementById('inf-' + openId); if (n) n.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 80);
     else window.scrollTo(0, 0);
-    if (!t) { results(); try { if (typeof window.rgVerdictInit === 'function' && document.getElementById('verdict')) window.rgVerdictInit(); } catch (e) {} }
+    if (!t) { results(); try { if (typeof window.rgVerdictInit === 'function' && document.getElementById('verdict')) { window.rgVerdictInit(); restoreDraft(); } } catch (e) {} }
   }
   function go(id, sec) { view = id; openId = sec || null; render(); }
 

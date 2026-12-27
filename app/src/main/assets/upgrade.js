@@ -125,7 +125,7 @@
     } catch (e) {}
     D.xp = parseInt(localStorage.getItem('rgb_xp'), 10) || 0;
     D.lvl = typeof getUserLevelData === 'function' ? getUserLevelData(D.xp) : { level: 1, progressPct: 0, progressXP: 0, requiredXP: 0, isMax: false };
-    D.capital = D.ports.reduce(function (a, p) { return a + Math.max(0, num(p.budget)); }, 0) || 1000;
+    D.capital = D.ports.length ? D.ports.reduce(function (a, p) { return a + Math.max(0, num(p.budget)); }, 0) : 1000;   /* 0 după „Retrage profitul” e o valoare reală; 1000 doar când nu există portofolii */
     D.ym = window.rgZiuaLocala().slice(0, 7);
     D.monthN = D.bets.filter(function (b) { return window.rgLunaAdaugarii(b) === D.ym; }).length + (typeof window.rgDeletedInMonth === 'function' ? window.rgDeletedInMonth(D.ym) : 0);   // biletele șterse contează la limită
     try { var srv = typeof window.rgServerTicketsUsed === 'function' ? window.rgServerTicketsUsed() : 0; if (srv > D.monthN) D.monthN = srv; D.server = srv; } catch (e) {}
@@ -161,7 +161,7 @@
       cum += p; S.eq.push(cum); if (cum > peak) peak = cum; S.pk.push(peak);
       if (cum - peak < S.maxDD) S.maxDD = cum - peak;
       S.staked += stake; S.sumOdds += o; S.stakes.push(stake);
-      if (p > 0) { S.wins++; S.sumWinOdds += o; cw++; cl = 0; if (cw > S.bestW) S.bestW = cw; }
+      if (p > 0) { S.wins++; S.sumWinOdds += (stake > 0 ? 1 + p / stake : o);   /* la cashout contează cota efectivă, nu cea a biletului */ cw++; cl = 0; if (cw > S.bestW) S.bestW = cw; }
       else if (p < 0) { cl++; cw = 0; if (cl > S.bestL) S.bestL = cl; } else { cw = 0; cl = 0; }
       var k = b.sport || 'other'; sp[k] = sp[k] || { n: 0, p: 0, s: 0 }; sp[k].n++; sp[k].p += p; sp[k].s += stake;
       for (var i = 0; i < bands.length; i++) if (o >= bands[i].lo && o < bands[i].hi) { bands[i].n++; bands[i].p += p; bands[i].s += stake; if (p > 0) bands[i].w++; break; }
@@ -275,12 +275,12 @@
     var WEEKS = 12, map = {}, i, w, r;
     src.forEach(function (b) { if (!isSettled(b) || !b.date) return; map[b.date] = (map[b.date] || 0) + pnlOf(b); });
     var today = new Date(); today.setHours(12, 0, 0, 0);
-    var tKey = today.toISOString().slice(0, 10);
+    var tKey = window.rgZiuaLocala(today);
     var dow = (today.getDay() + 6) % 7;                       /* 0 = luni */
     var start = new Date(today.getTime() - (dow + (WEEKS - 1) * 7) * 864e5);
     var max = 1, active = 0, total = 0, best = null, run = 0, bestRun = 0, vals = [];
     for (i = 0; i < WEEKS * 7; i++) {
-      var d = new Date(start.getTime() + i * 864e5), k = d.toISOString().slice(0, 10), fut = d.getTime() > today.getTime() + 36e5;
+      var d = new Date(start.getTime() + i * 864e5), k = window.rgZiuaLocala(d), fut = d.getTime() > today.getTime() + 36e5;
       var v = fut ? null : map[k];
       if (v != null) { active++; total += v; if (Math.abs(v) > max) max = Math.abs(v); if (!best || v > best.v) best = { v: v, k: k }; }
       if (v != null && v > 0) { run++; if (run > bestRun) bestRun = run; } else if (!fut) run = 0;
@@ -592,7 +592,7 @@
     var D = load(), S = stats(D.src, D.capital), M = simulate(S, Math.max(1, D.capital + S.profit - D.withdrawn));
     el.innerHTML = build(D, S, M, curFeature);
     el.classList.add('rg-done'); el.classList.toggle('pv', pv || D.pro); if (D.pro) el.classList.add('pv');
-    crosshair(el, S); heatTip(el); animate();
+    tilt(el); crosshair(el, S); heatTip(el); animate();
     sc = document.getElementById('rg-sc'); if (sc) sc.scrollTop = top;
   };
   window.addEventListener('online', function () { window.rgUpgradeRefresh(); });

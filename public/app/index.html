@@ -50,7 +50,7 @@
   
   
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="web-stil.css?v=ba3e779974">
+  <link rel="stylesheet" href="web-stil.css?v=2561a93a73">
 </head>
 <body class="theme-neon mode-standard" data-page="home">
 
@@ -18362,14 +18362,6 @@ Se deconectează…|Signing out…|Disconnessione…|Cerrando sesión…|Abmeldu
     }
     throw { code: 'unavailable' };
   }
-  /* Google acceptă conectarea doar de pe adresele autorizate în Firebase; de pe copia de pe GitHub trimitem la adresa principală */
-  function peAdresaPrincipala() {
-    var u = 'https://' + FIREBASE_CONFIG.projectId + '.web.app/app/' + location.search;
-    if (location.hostname === FIREBASE_CONFIG.projectId + '.web.app') return authShowError(why({ code: 'auth/unauthorized-domain' }));
-    rgDialog({ titlu: 'Continuă pe adresa principală', text: 'Conectarea cu Google funcționează pe ' + FIREBASE_CONFIG.projectId + '.web.app. Te ducem acolo, apoi apasă din nou „Continuă cu Google”.\nBiletele adăugate aici fără cont rămân doar pe această adresă.', da: 'Continuă' })
-      .then(function (v) { if (v) location.href = u; });
-  }
-
   async function google() {
     var reg = $('panel-register'); if (!agreed(reg && reg.classList.contains('active') ? 'reg-tc' : 'login-tc')) return;
     try {
@@ -18388,7 +18380,6 @@ Se deconectează…|Signing out…|Disconnessione…|Cerrando sesión…|Abmeldu
       }
       await finish(fu);
     } catch (e) {
-      if (e && e.code === 'auth/unauthorized-domain') return peAdresaPrincipala();
       console.warn('[web] Google:', (e && e.code) || e); authShowError(why(e));
     }
   }

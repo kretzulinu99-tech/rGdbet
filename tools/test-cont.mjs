@@ -162,7 +162,7 @@ const D12 = (() => { const w = {}; w.window = w; vm.createContext(w); vm.runInCo
   const lipsa = [], ALTELE = /^(Content-Type|Mozilla|Inter |Email confirmat: $|Linkul ajunge la $|Linkul tocmai a plecat|Trimite din nou în $|A apărut o eroare \($|Domeniul pare incomplet \(ex: $|Ai vrut $|Numele „$)/;
   const cauta = (f, set, s = citeste(f)) => siruri(s).filter(t => !set.has(t) && !ALTELE.test(t)).forEach(t => lipsa.push(f + ': ' + t));
   cauta('web/cont/cont.js', are); cauta('app/src/main/assets/account-mail.js', are); cauta('app/src/main/assets/account-verify.js', toate);
-  const w = citeste('web/shell.js'); cauta('web/shell.js', toate, w.slice(0, w.indexOf('Continuă pe adresa principală')));
+  const w = citeste('web/shell.js'); cauta('web/shell.js', toate, w.slice(0, w.indexOf('async function google()')));
   for (const m of HTML.matchAll(/data-t[^>]*>([^<]+)</g)) if (!are.has(m[1].trim())) lipsa.push('public/cont/index.html: ' + m[1]);
   const u = citeste('app/src/main/assets/utils.js'); cauta('utils.js', are, u.slice(u.indexOf('window.rgEmailCheck'), u.indexOf('window.rgPassCheck') + 1200));
   assert.deepEqual(lipsa, []); ok(`${D12.length} texte în 12 limbi; niciun text al contului fără traducere`); }

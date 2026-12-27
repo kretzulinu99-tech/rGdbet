@@ -8,7 +8,7 @@ if (/[?&]share=/.test(location.search) && acasa) { location.replace('app/' + loc
 /* secțiunile vechii prime pagini s-au mutat pe pagina aplicației */
 const vechi = { '#ecrane': '#ecrane', '#bilete': '#bilete', '#laborator': '#laborator', '#simulator': '#simulator', '#desktop': '#calculator', '#comunitate': '#comunitate', '#abonament': '#premium' };
 if (acasa && vechi[location.hash]) { location.replace('aplicatia.html' + vechi[location.hash]); return; }
-if (acasa && location.hash === '#responsabil') { location.replace('verdict.html'); return; }
+if (acasa && location.hash === '#responsabil') location.replace('#cazul-tau');
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 document.documentElement.classList.add('js');
@@ -63,12 +63,6 @@ if ('IntersectionObserver' in window) {
 /* o întrebare la care duce linkul se deschide singură */
 const arata = () => { const d = location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1))); if (d && d.tagName === 'DETAILS') { d.open = true; d.scrollIntoView(); } };
 addEventListener('hashchange', arata); arata();
-
-/* verdictul scurt de pe prima pagină: cifrele trec mai departe după „#”, deci nu ajung la server */
-const scurt = $('#scurt'); if (scurt) scurt.addEventListener('submit', e => {
-  e.preventDefault(); const q = new URLSearchParams(); for (const c of scurt.elements) if (c.name && c.value.trim()) q.set(c.name, c.value.trim());
-  location.href = window.RGLimba.adresa(scurt.dataset.tinta) + '#' + q;
-});
 
 /* căutarea din Ajutor: fără diacritice, toate cuvintele trebuie să apară; pagina tradusă se caută și în limba ei */
 const q = $('#cauta'); if (q) {

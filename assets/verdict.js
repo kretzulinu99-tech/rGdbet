@@ -1,4 +1,4 @@
-/* verdict.js — pagina „Verdictul tău”: citește formularul, cheamă calcul.js și scrie răspunsul în cuvinte. Nimic nu se trimite și nu se salvează. */
+/* verdict.js — „Și în cazul tău?”, de pe prima pagină: citește formularul, cheamă calcul.js și scrie răspunsul în cuvinte. Nimic nu se trimite și nu se salvează. */
 (() => {
 'use strict';
 const C = window.RGCalcul, f = document.getElementById('verdict'), out = document.getElementById('raspuns'); if (!C || !f) return;
@@ -124,12 +124,4 @@ function arata(v) {
 
 f.addEventListener('submit', e => { e.preventDefault(); const d = citeste(); if (d) arata(C.verdict(d)); });
 f.addEventListener('reset', () => { out.hidden = true; out.replaceChildren(); Object.keys(REGULI).forEach(k => greseala(camp(k), '')); setTimeout(() => { if (dinCont) arataSursa(); camp('n').focus(); }); });
-
-/* cifrele venite de pe prima pagină: le punem în câmpuri și le ștergem din adresă */
-if (location.hash.includes('=')) {
-  const q = new URLSearchParams(location.hash.slice(1)); history.replaceState(null, '', location.href.split('#')[0]);
-  if (dinCont) { camp('sursa').value = 'manual'; arataSursa(); }
-  let gata = true; for (const k of ['n', 'mizat', 'primit', 'luni', 'fel']) { const v = q.get(k); if (v === null) { if (k !== 'fel') gata = false; continue; } if (k !== 'fel' || C.FEL[v]) camp(k).value = v; }
-  if (gata) { const d = citeste(); if (d) arata(C.verdict(d)); }
-}
 })();

@@ -137,6 +137,8 @@ h = swap(h, '<title>rGdbet — Bankroll Tracker &amp; Community</title>', `<titl
 h = swap(h, '<meta property="og:title" content="rGdbet — Bankroll Tracker &amp; Community">', '<meta property="og:title" content="rGdbet: biletele tale, la vedere">\n  <meta property="og:site_name" content="rGdbet">\n  <meta name="twitter:card" content="summary_large_image">');
 h = swap(h, 'content="Urmărește și partajează bilete de pariuri cu prietenii tăi."', `content="${ABOUT}"`);
 h = swap(h, 'https://kretzulinu99-tech.github.io/rGdbet/rGdbet_bg.png', CFG.adresa + asset('og.jpg').slice(2));
+/* linkurile din termeni arată adresa publică a site-ului */
+h = h.replace(/rgdbet-rgd1495\.web\.app\/(?=(?:privacy|data-deletion)\.html)/g, new URL(CFG.adresa).host + '/');
 h = h.replace(/\n\s*<link rel="stylesheet" [^>]*>/g, '');
 h = swap(h, '</head>', `  <link rel="manifest" href="manifest.webmanifest">\n  <link rel="stylesheet" href="web-stil.css?v=${ver}">\n</head>`);
 /* fără videoclip de pornire și fără fundaluri pe fiecare pagină: în spate stă o singură scenă, de la conectare până în cont */
@@ -194,7 +196,7 @@ await (await import('./build-site.mjs')).buildSite(ROOT);
 /* pagina pe care se deschid linkurile din emailurile contului: web/cont → public/cont. Verificările, pauza dintre emailuri și traducerile le ia din /app/ */
 const simbol = n => { const m = new RegExp(`<symbol id="${n}"[\\s\\S]*?</symbol>`).exec(fs.readFileSync(path.join(ROOT, 'public/assets/icoane.svg'), 'utf8')); if (!m) throw new Error('icoane.svg: lipsește ' + n); return m[0]; };
 const CONT = path.join(ROOT, 'public/cont'), valori = {
-  CHEIE: /apiKey:\s*"([^"]+)"/.exec(fs.readFileSync(path.join(SRC, 'firebase-auth.js'), 'utf8'))[1], ADRESA: CFG.adresa,
+  CHEIE: /apiKey:\s*"([^"]+)"/.exec(fs.readFileSync(path.join(SRC, 'firebase-auth.js'), 'utf8'))[1], ADRESA: `https://${/projectId:\s*"([^"]+)"/.exec(fs.readFileSync(path.join(SRC, 'firebase-auth.js'), 'utf8'))[1]}.web.app`,   // ca în account-mail.js: Firebase primește mereu această adresă de întoarcere
   INTENT: `intent://deschide#Intent;scheme=rgdbet;package=com.rgdbet.app;S.browser_fallback_url=${encodeURIComponent(CFG.adresa + '/app/')};end`,      // filtrul „rgdbet://deschide” din AndroidManifest.xml
   SIMBOLURI: ['plic', 'lacat', 'bifa', 'atentie', 'clepsidra'].map(simbol).join('')
 };

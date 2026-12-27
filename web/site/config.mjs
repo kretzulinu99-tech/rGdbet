@@ -1,6 +1,6 @@
 /* Datele care apar pe tot site-ul. Se schimbă DOAR aici, apoi se rulează: node tools/build-web.mjs */
 export default {
-  adresa: 'https://rgdbet-rgd1495.web.app',   // domeniul public, fără „/” la final
+  adresa: 'https://rgdbet.ro',                // domeniul public, fără „/” la final; rgdbet-rgd1495.web.app arată același site
   googlePlay: '',                             // linkul din magazin; cât e gol, site-ul scrie „În curând pe Google Play”
   pret: '5 €',                                // prețul afișat; suma finală o arată Google Play
   premiumPeWeb: false,                        // true DOAR după ce funcția verifyPremium este publicată și testată

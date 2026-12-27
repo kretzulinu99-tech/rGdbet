@@ -185,7 +185,7 @@
   function inject() {
     var page = document.getElementById('page-profile'); if (!page || page.querySelector('.pfs-card')) return;
     var anchor = page.querySelector('.prof-section-card'); if (!anchor) return;
-    var chips = ORDER.map(function (g) { var G = GENDER[g]; return '<button class="pfs-chip" data-id="' + g + '" onclick="setProfileTheme(\'' + g + '\')"><span class="ic">' + G.ico + '</span><span class="t">' + G.label + '</span><span class="sub">' + G.sub + '</span></button>'; }).join('');
+    var chips = ORDER.map(function (g) { var G = GENDER[g]; return '<button class="pfs-chip" data-id="' + g + '" onclick="setProfileTheme(\'' + g + '\')"><span class="ic">' + G.ico + '</span><span class="t">' + G.label + '</span></button>'; }).join('');
     anchor.insertAdjacentHTML('beforebegin', '<div class="pfs-card"><div class="pfs-h">TEMA PROFILULUI</div><div class="pfs-chips">' + chips + '</div></div>');
     paintChips();
   }

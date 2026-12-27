@@ -214,17 +214,18 @@ window.buildProfilePage = function() {
         <div class="theme-section-body" id="theme-section-body" style="display:none">
         <div class="theme-selector-grid">
           ${themesToRender.map(t => `
-            <div class="theme-option-card ${t.id === currentThemeId ? 'active' : ''}" data-theme="${t.id}" onclick="setTheme('${t.id}');updateThemeName('${t.id}')" style="--tp-a:${t.vars['--nb']};--tp-b:${t.vars['--ng']};--tp-c:${t.vars['--gold']};--tp-g:${t.vars['--glow']};--tp-bg:${(t.bgGradient || '').replace(/"/g, '')};--tp-t:${t.vars['--text']}">
+            <div class="theme-option-card ${t.id === currentThemeId ? 'active' : ''}${(window.rgThemeLocked && rgThemeLocked(t.id)) ? ' locked' : ''}" data-theme="${t.id}" onclick="setTheme('${t.id}');updateThemeName('${t.id}')" style="--tp-a:${t.vars['--nb']};--tp-b:${t.vars['--ng']};--tp-c:${t.vars['--gold']};--tp-g:${t.vars['--glow']};--tp-bg:${(t.bgGradient || '').replace(/"/g, '')};--tp-t:${t.vars['--text']}">
               <div class="tx-scene">
                 <div class="tx-art"></div><div class="tx-art2"></div>
                 <svg class="tx-chart" viewBox="0 0 200 60" preserveAspectRatio="none"><defs><linearGradient id="txg-${t.id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${t.vars['--nb']}" stop-opacity=".55"/><stop offset="1" stop-color="${t.vars['--nb']}" stop-opacity="0"/></linearGradient></defs><path d="M0 48 L25 40 L50 44 L80 24 L110 30 L140 12 L170 18 L200 4 L200 60 L0 60Z" fill="url(#txg-${t.id})"/><path d="M0 48 L25 40 L50 44 L80 24 L110 30 L140 12 L170 18 L200 4" fill="none" stroke="${t.vars['--nb']}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="200" cy="4" r="3.2" fill="#fff"/></svg>
                 <div class="tx-gloss"></div>
                 <span class="tx-icon">${t.icon}</span>
                 <span class="tx-badge"><i class="fa-solid fa-check"></i> ACTIV</span>
+                <span class="tx-lock"><i class="fa-solid fa-lock"></i><b>PREMIUM</b></span>
               </div>
               <div class="tx-plate">
                 <div class="tx-name">${t.label}</div>
-                <div class="tx-tag">${({neon:'Futurist · Electric · Digital',obsidian:'Lux · Aur · Exclusivist',emerald:'Prosperitate · Smarald · Calm',inferno:'Putere · Foc · Intensitate',vortex:'Cosmic · Mistic · Infinit'})[t.id] || ''}</div>
+                <div class="tx-tag">${({neon:'Futurist · Electric · Digital',obsidian:'Lux · Aur · Exclusivist',emerald:'Prosperitate · Smarald · Calm',inferno:'Putere · Foc · Intensitate',vortex:'Cosmic · Mistic · Infinit'})[t.id] || t.tag || ''}</div>
                 <div class="tx-sw"><i style="background:${t.vars['--nb']}"></i><i style="background:${t.vars['--ng']}"></i><i style="background:${t.vars['--gold']}"></i><i style="background:${t.vars['--np']}"></i></div>
               </div>
             </div>
@@ -238,13 +239,13 @@ window.buildProfilePage = function() {
         ${typeof rgVerifyRowHtml === 'function' ? rgVerifyRowHtml() : ''}
         <div class="prof-row" onclick="this.querySelector('span').textContent=(rgbFx.toggle('sound')?'Sunete: pornite':'Sunete: oprite');this.querySelector('i').className='fa-solid '+(rgbFx.isSound()?'fa-volume-high':'fa-volume-xmark')"><div style="display:flex;align-items:center;gap:12px"><i class="fa-solid ${(window.rgbFx && !rgbFx.isSound()) ? 'fa-volume-xmark' : 'fa-volume-high'}" style="color:var(--nb)"></i><span>${(window.rgbFx && !rgbFx.isSound()) ? 'Sunete: oprite' : 'Sunete: pornite'}</span></div><i class="fa-solid fa-chevron-right"></i></div>
         <div class="prof-row" onclick="this.querySelector('span').textContent=(rgbFx.toggle('haptic')?'Vibrații: pornite':'Vibrații: oprite')"><div style="display:flex;align-items:center;gap:12px"><i class="fa-solid fa-mobile-screen-button" style="color:var(--nb)"></i><span>${(window.rgbFx && !rgbFx.isHaptic()) ? 'Vibrații: oprite' : 'Vibrații: pornite'}</span></div><i class="fa-solid fa-chevron-right"></i></div>
-        <div class="prof-row" onclick="if(window.rgThemeEngine)this.querySelector('span').textContent=rgThemeEngine.cycleLevel()"><div style="display:flex;align-items:center;gap:12px"><i class="fa-solid fa-wand-magic-sparkles" style="color:var(--nb)"></i><span>${window.rgThemeEngine ? rgThemeEngine.levelLabel() : 'Efecte: complete'}</span></div><i class="fa-solid fa-chevron-right"></i></div>
+        <div class="prof-row prof-row-fx" onclick="if(window.rgThemeEngine)this.querySelector('span').textContent=rgThemeEngine.cycleLevel()"><div style="display:flex;align-items:center;gap:12px"><i class="fa-solid fa-wand-magic-sparkles" style="color:var(--nb)"></i><span>${window.rgThemeEngine ? rgThemeEngine.levelLabel() : 'Efecte: complete'}</span></div><i class="fa-solid fa-chevron-right"></i></div>
         <div class="prof-row" onclick="showTerms()"><div style="display:flex;align-items:center;gap:12px"><i class="fa-solid fa-file-contract" style="color:var(--nb)"></i><span>Termeni și Condiții</span></div><i class="fa-solid fa-chevron-right"></i></div>
+        <div class="prof-row" onclick="authConfirmDeleteAccount()" style="border-color:rgb(var(--l) / .2)"><div style="display:flex;align-items:center;gap:12px"><i class="fa-solid fa-trash" style="color:var(--danger)"></i><span style="color:var(--danger)">Șterge contul</span></div><i class="fa-solid fa-chevron-right"></i></div>
         <div class="prof-row" onclick="showPrivacy()"><div style="display:flex;align-items:center;gap:12px"><i class="fa-solid fa-user-shield" style="color:var(--nb)"></i><span>Confidențialitate</span></div><i class="fa-solid fa-chevron-right"></i></div>
         <div class="prof-row" onclick="openGamblingTest()"><div style="display:flex;align-items:center;gap:12px"><i class="fa-solid fa-brain" style="color:var(--nb)"></i><span>Test Joc Responsabil</span></div><i class="fa-solid fa-chevron-right"></i></div>
         <div class="prof-row" onclick="exportAccountData()"><div style="display:flex;align-items:center;gap:12px"><i class="fa-solid fa-cloud-download" style="color:var(--ng)"></i><span>Export Date Cont</span></div><i class="fa-solid fa-chevron-right"></i></div>
         <div class="prof-row" onclick="authLogout()" style="margin-top:20px;border-color:rgb(var(--l) / .2)"><div style="display:flex;align-items:center;gap:12px"><i class="fa-solid fa-power-off" style="color:var(--danger)"></i><span style="color:var(--danger)">Deconectare</span></div><i class="fa-solid fa-chevron-right"></i></div>
-        <div class="prof-row" onclick="authConfirmDeleteAccount()" style="border-color:rgb(var(--l) / .2)"><div style="display:flex;align-items:center;gap:12px"><i class="fa-solid fa-trash" style="color:var(--danger)"></i><span style="color:var(--danger)">Șterge contul</span></div><i class="fa-solid fa-chevron-right"></i></div>
       </div>
     `;
 

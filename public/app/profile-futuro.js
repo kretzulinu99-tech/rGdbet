@@ -65,9 +65,9 @@
     function pick(re) { for (var j = 0; j < rows.length; j++) { var o = rows[j].getAttribute('onclick') || '', id = rows[j].id || ''; if (re.test(o) || re.test(id)) return rows[j]; } return null; }
     var groups = [
       ['CONT', '#2dffa6', [pick(/rg-verify-row|rgVerifyOpen/), pick(/rgPassOpen/), pick(/exportAccountData/)]],
-      ['PREFERINȚE', '#36e6f2', [pick(/toggle\('sound'\)/), pick(/toggle\('haptic'\)/)]],
+      ['PREFERINȚE', '#36e6f2', [pick(/toggle\('sound'\)/), pick(/toggle\('haptic'\)/), pick(/authConfirmDeleteAccount/)]],
       ['INFORMAȚII', '#bf5fff', [pick(/showTerms/), pick(/showPrivacy/), pick(/openGamblingTest/)]],
-      ['SESIUNE', '#ff3366', [pick(/authLogout/), pick(/authConfirmDeleteAccount/)]]
+      ['SESIUNE', '#ff3366', [pick(/authLogout/)]]
     ];
     var cols = { 'rg-verify-row': null }, palette = ['#36e6f2', '#bf5fff', '#ffcc00', '#ff7ad9', '#2dffa6', '#ff3366'], k = 0, d = 0;
     var wrap = document.createElement('div'); wrap.className = 'pf2-body';

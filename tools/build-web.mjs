@@ -9,8 +9,8 @@ const SRC = path.join(ROOT, 'app/src/main/assets'), WEB = path.join(ROOT, 'web')
 const SKIP = new Set(['splash_video.mp4', 'privacy.html', 'termeni.html', 'data-deletion.html', 'upgrade/README.txt',
   'rGdbet_bg.webp', 'simulator_bg.webp', 'addbet_bg.webp', 'social_bg.webp', 'vendor/fonts.css', 'vendor/fonts-themes.css']);
 const FONTURI = /^vendor\/fonts\//;                                // aplicația web folosește fonturile site-ului, din public/assets
-/* foile de stil ale aplicației, în ordinea din index.html; cele patru de decor sunt înlocuite de scena comună și de meniul din web/stil */
-const STIL_APP = ['style', 'profile-futuro', 'ugc-safety', 'goal-3d', 'cal-3d', 'messages-futuro', 'home-text', 'lab-futuro', 'sim-futuro', 'upgrade', 'info'], STIL_SCOS = ['nav-neon', 'themes-futuro', 'themes-scenes', 'profile-season', 'grafic-profit'];   // grafic-profit = copia pentru telefon a lui web/stil/grafic.css
+/* foile de stil ale aplicației, în ordinea din index.html; cele de decor (meniu, scene, teme) sunt înlocuite de scena comună și de meniul din web/stil */
+const STIL_APP = ['style', 'profile-futuro', 'ugc-safety', 'goal-3d', 'cal-3d', 'messages-futuro', 'home-text', 'lab-futuro', 'sim-futuro', 'upgrade', 'info'], STIL_SCOS = ['nav-neon', 'themes-futuro', 'themes-scenes', 'themes-premium3', 'profile-season', 'grafic-profit'];   // grafic-profit = copia pentru telefon a lui web/stil/grafic.css
 const STIL_WEB = ['tokens', 'baza', 'asezare', 'scena', 'cont', 'carduri', 'acasa', 'grafic', 'bilete', 'lab', 'social', 'mesaje', 'profil', 'ferestre', 'premium', 'viu', 'lumini', 'holo', 'calendar', 'intrare'];
 const JS_WEB = ['texte', 'motion', 'scena', 'layout-shell', 'lumini', 'holo', 'calendar-neon', 'sport-cards', 'dialoguri', 'auth-continuity', 'intrare', 'rezultate'];   // web/js → un singur web-app.js, după scripturile aplicației
 
@@ -73,6 +73,9 @@ edit('profile-viewer.js', ['>ELITE PROFILE<', '>Profil<']);                // pr
 edit('themes.js', ['const map = (theme.deco && theme.deco.nav) || null;', 'const map = null;   // pe web pictogramele meniului sunt aceleași în toate temele']);
 edit('theme-engine.js',                                           // tema schimbă lumina scenei, fără uși, flăcări și explozii la fiecare clic
   ["if (busy || !TT[id] || getLevel() === 'off' || id === currentId()) { raw(id); fxOnTheme(id); return; }", '{ raw(id); fxOnTheme(id); return; }'], ['const id = currentId(), b = BURST[id];', 'const id = currentId(), b = null;']);
+edit('themes-premium3.js',                                        // temele premium își schimbă aspectul doar pe telefon; pe web rămân în listă, ca tema aleasă acolo să nu fie înlocuită la sincronizare
+  ['function checkRevert() {\n', 'function checkRevert() {\n    return;   // pe web abonamentul nu se vede mereu: revenirea la Neon ar ajunge prin cont și pe telefon\n'],
+  ['function init() { mountWanted(); register();', 'function init() { register();']);     // stelele din bara de sus țin de foaia de stil a telefonului
 edit('profile-season.js',                                         // zăpada și petalele cad în scena comună (scena.js)
   ['function shouldRun() { return cur !==', 'function shouldRun() { return false && cur !=='], ['  function ensureLayer() {\n    if (layer) return;', "  function ensureLayer() {\n    if (!layer) { layer = document.createElement('div'); cv = document.createElement('canvas'); ctx = cv.getContext('2d'); }\n    return;"]);
 /* graficul profitului are pe web desenul lui (web/js/grafic-profit.js): o singură curbă de lumină, fără coloanele biletelor din aplicația de pe telefon */

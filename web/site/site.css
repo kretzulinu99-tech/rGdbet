@@ -630,33 +630,27 @@ details>.lat{margin:0 14px 16px;padding:6px 16px 8px}
 .goog-text-highlight{background:none!important;box-shadow:none!important}
 #goog-gt-tt,.goog-te-balloon-frame{display:none!important}
 
-/* ── donatorii: podiumul randat (tools/donatori), cu numele pe plăcuțe; lumina, umbrele și monedele le mișcă donatori.js ──
-   Plăcuțele stau în procente din cadru, calculate cu aceeași cameră ca scena; pe telefon cadrul e doar mijlocul ei */
-.donatori{overflow:hidden;background:radial-gradient(60% 420px at 50% 62%,rgb(255 190 60 / .13),#0000),linear-gradient(176deg,rgb(120 180 255 / .13),rgb(10 18 38 / .6) 120px,rgb(5 10 22 / .8)),rgb(5 10 22 / .8)}
-.donatori>.podium{position:relative;container-type:inline-size;aspect-ratio:2.2;margin:4px calc(-1*clamp(18px,3vw,44px)) 0}
-.podium>picture,.podium>canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.podium>picture{-webkit-mask:linear-gradient(90deg,#0000,#000 7%,#000 93%,#0000);mask:linear-gradient(90deg,#0000,#000 7%,#000 93%,#0000);transition:opacity .5s}
-.podium>picture img{width:100%;height:100%;object-fit:cover;-webkit-mask:linear-gradient(#0000,#000 16%,#000 90%,#0000);mask:linear-gradient(#0000,#000 16%,#000 90%,#0000)}
-.viu>.podium>picture{opacity:0}
-.donatori .locuri{position:absolute;inset:0;display:block;margin:0;padding:0;max-width:none}
-.donatori .locuri>li{position:absolute;left:calc(var(--x) - var(--lp)/2);top:var(--y);bottom:17.1%;width:var(--lp);display:grid;align-content:center;justify-items:center;gap:.35cqw;min-height:0;padding:0 .5cqw;text-align:center;line-height:1.1;--lp:14.44%}
-.donatori .locuri>li:nth-child(1){--x:50%;--y:55.7%;--met:linear-gradient(180deg,#fff6cf,#ffd24a 38%,#b87500 56%,#ffe79a 78%,#c98a10);--lum:255 200 70}
-.donatori .locuri>li:nth-child(2){--x:32.58%;--y:62.8%;--met:linear-gradient(180deg,#fff,#cfd9e6 38%,#76869b 56%,#f4f8ff 78%,#93a3b8);--lum:190 214 245}
-.donatori .locuri>li:nth-child(3){--x:67.42%;--y:67.2%;--met:linear-gradient(180deg,#ffe6d3,#f0a070 38%,#8a4318 56%,#ffc9a4 78%,#a8592b);--lum:255 160 100}
-.donatori .locuri>li::before{content:none}
-.locuri b{font:700 3.1cqw/1 var(--titlu);color:#ffd24a;background:var(--met);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 .16cqw .1cqw #000) drop-shadow(0 0 .8cqw rgb(var(--lum) / .55))}
-.locuri li:first-child b{font-size:5.2cqw}
-.locuri strong{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:700 max(16px,1.75cqw)/1.15 var(--text);color:#fff;text-shadow:0 1px 2px #000,0 0 14px rgb(var(--lum) / .7)}
-.locuri span{font:700 max(15px,1.5cqw)/1.1 var(--text);color:rgb(var(--lum));text-shadow:0 1px 2px #000;white-space:nowrap;font-variant-numeric:tabular-nums lining-nums}
-.locuri .liber strong{color:#c3d0e2;text-shadow:0 1px 2px #000}
-/* butonul: un lingou randat, așezat în fața podiumului; moneda din el se rostogolește */
-.donatori>.dona{position:relative;z-index:2;display:flex;justify-content:center;max-width:none;margin-top:clamp(-58px,-4vw,-26px)}
+/* ── susținerea: scena randată (tools/sustine), cu mesajul în litere 3D; lumina, umbrele, undele și monedele le mișcă sustine.js ──
+   Titlul adevărat stă ascuns sub litere; în pagina tradusă scena vine fără litere și titlul se vede, în limba cititorului. Pe telefon cadrul e doar mijlocul scenei */
+.sustine{overflow:hidden;background:radial-gradient(60% 420px at 50% 58%,rgb(20 150 255 / .16),#0000),linear-gradient(176deg,rgb(120 180 255 / .13),rgb(8 17 36 / .7) 120px,rgb(4 9 20 / .9)),rgb(4 9 20 / .9)}
+.sustine>.scena-don{position:relative;container-type:inline-size;aspect-ratio:2.2;margin:calc(-1*clamp(24px,2.9vw,42px)) calc(-1*clamp(18px,3vw,44px)) 0}
+.scena-don>picture,.scena-don>canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.scena-don>picture,.tradus .scena-don::before{-webkit-mask:linear-gradient(90deg,#0000,#000 7%,#000 93%,#0000);mask:linear-gradient(90deg,#0000,#000 7%,#000 93%,#0000);transition:opacity .5s}
+.scena-don>picture img{width:100%;height:100%;object-fit:cover;-webkit-mask:linear-gradient(#0000,#000 16%,#000 90%,#0000);mask:linear-gradient(#0000,#000 16%,#000 90%,#0000)}
+.viu>.scena-don>picture,.tradus .viu>.scena-don::before{opacity:0}
+.scena-don>h2{position:absolute;inset:25% 21% 44%;display:grid;place-items:center;margin:0;text-align:center;font:700 5.6cqw/1.08 var(--text);text-transform:uppercase;text-wrap:balance}
+:root:not(.tradus) .scena-don>h2{color:#0000;-webkit-text-fill-color:#0000;text-shadow:none;background:none;filter:none;user-select:none;pointer-events:none}
+.tradus .scena-don>picture{display:none}
+.tradus .scena-don::before{content:"";position:absolute;inset:0;background:url(sustine/df-fix.webp) 50%/cover}
+.tradus .scena-don>h2{z-index:1;inset:20% 11% 43%;font-size:5cqw;overflow-wrap:anywhere;background:linear-gradient(180deg,#fff,#cfe9ff 40%,#ffd04a 58%,#ff9d0a);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 .12cqw 0 #0a5f9c) drop-shadow(0 .22cqw 0 #06365c) drop-shadow(0 .8cqw .7cqw #000) drop-shadow(0 0 1.4cqw rgb(30 160 255 / .6))}
+/* butonul: un lingou randat, așezat în fața terenului; moneda din el se rostogolește */
+.sustine>.dona{position:relative;z-index:2;display:flex;justify-content:center;max-width:none;margin-top:clamp(-58px,-4vw,-26px)}
 .doneaza{--mo:54px;position:relative;isolation:isolate;display:inline-flex;align-items:center;justify-content:center;gap:16px;min-width:min(330px,100%);min-height:92px;border:solid #0000;border-width:36px 40px 40px;border-image:url(lingou.webp) 108 120 120 fill/36px 40px 40px;padding:0;color:#2b1500;font:700 1.5rem/1 var(--titlu);text-transform:uppercase;letter-spacing:.02em;text-decoration:none;cursor:pointer;transition:transform .18s cubic-bezier(.2,.9,.3,1.4),filter .2s}
 .doneaza,.doneaza:hover{text-decoration:none}
 .doneaza>*{margin-block:-30px -26px;translate:0 -5px}
 .doneaza span{text-shadow:0 1px 0 rgb(255 246 200 / .85),0 -1px 0 rgb(110 60 0 / .35)}
 .doneaza i{flex:none;width:var(--mo);height:var(--mo);background:url(moneda-mic.webp) 0 0/100% 100%;filter:drop-shadow(0 5px 3px rgb(70 30 0 / .7));transition:transform .3s cubic-bezier(.2,.9,.3,1.6)}
-.donatori{--rostogol:url(moneda.webp)}
+.sustine{--rostogol:url(moneda.webp)}
 .viu .doneaza i{background:var(--rostogol) 0 0/calc(var(--mo)*32) calc(var(--mo)*2);animation:rostogol 1.5s steps(32) 4}
 .doneaza::before{content:"";position:absolute;z-index:-1;left:calc(-34px + var(--ux,0px));right:calc(-34px - var(--ux,0px));bottom:-58px;height:42px;border-radius:50%;background:radial-gradient(closest-side,rgb(0 0 0 / .95),rgb(0 0 0 / .5) 55%,#0000)}
 .doneaza::after{content:"";position:absolute;z-index:-2;inset:-60px -80px -70px;background:radial-gradient(closest-side,rgb(255 186 40 / .42),rgb(255 150 20 / .12) 60%,#0000);transition:opacity .25s;opacity:.75}
@@ -668,30 +662,25 @@ details>.lat{margin:0 14px 16px;padding:6px 16px 8px}
 .doneaza:focus-visible{outline-offset:10px;border-radius:20px}
 @keyframes rostogol{to{background-position-x:calc(var(--mo)*-32)}}
 @keyframes rostogol-h{to{background-position-x:calc(var(--mo)*-32)}}
-.donatori .restul{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:10px;max-width:none;margin-top:30px}
-.donatori .restul>li{display:flex;align-items:center;gap:12px;min-height:54px;max-width:none;padding:8px 16px;border-radius:12px;background:linear-gradient(180deg,rgb(255 214 120 / .13),rgb(10 16 32 / .7));box-shadow:inset 0 0 0 1px rgb(255 200 90 / .28),inset 0 1px 0 rgb(255 255 255 / .2),0 8px 16px rgb(0 0 0 / .35)}
-.donatori .restul>li::before{content:none}
-.restul b{min-width:1.5em;font:700 1.15rem/1 var(--titlu);color:#ffd24a}.restul strong{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#fff}.restul span{color:#ffd98a;font-weight:700;white-space:nowrap}
-.donatori>.nota{margin-inline:auto;text-align:center}
-.donatori>.dona+.nota,.donatori>.restul+.nota{margin-top:26px}
-.donatori>.nota+.nota{margin-top:8px}
+.sustine>.nota{margin-inline:auto;text-align:center}
+.sustine>.dona+.nota{margin-top:26px}
+.sustine>.nota+.nota{margin-top:8px}
 @media (max-width:760px){
-  .donatori>.podium{aspect-ratio:1.21}
-  .donatori .locuri>li{--lp:27%;gap:1px;padding:0 2px}
-  .donatori .locuri>li:nth-child(2){--x:18.3%}.donatori .locuri>li:nth-child(3){--x:81.7%}
-  .locuri li:first-child b{font-size:8cqw}.locuri li+li b{display:none}
-  .donatori>.dona{margin-top:-14px}
+  .sustine>.scena-don{aspect-ratio:1.452}
+  .scena-don>h2{inset:23% 9% 43%;font-size:8.4cqw}
+  .tradus .scena-don>h2{inset:16% 8% 41%;font-size:6.6cqw}
+  .sustine>.dona{margin-top:-14px}
 }
 /* moneda din meniu; între 1161 și 1330 px nu are loc, dar rămâne în subsol */
-#meniu a.spre-donatori:not([data-cont])::before{background:url(moneda-mic.webp) 0 0/100% 100%}
-#meniu a.spre-donatori:hover::before{animation:moneda-meniu .9s cubic-bezier(.3,.6,.3,1) 1!important}
+#meniu a.spre-sustine:not([data-cont])::before{background:url(moneda-mic.webp) 0 0/100% 100%}
+#meniu a.spre-sustine:hover::before{animation:moneda-meniu .9s cubic-bezier(.3,.6,.3,1) 1!important}
 /* după ce a venit și foaia monedei (site.js), ea se învârte cu grosimea ei adevărată, fără oprire; se folosesc doar cadrele cu fața (24…32, 0…8), fiindcă pe revers coroana e întoarsă */
-.moneda-gata #meniu a.spre-donatori:not([data-cont]):hover::before{background:var(--foaie-m) 0 100%/3200% 200%;animation:moneda-tur .8s -.4s steps(16) infinite!important}
+.moneda-gata #meniu a.spre-sustine:not([data-cont]):hover::before{background:var(--foaie-m) 0 100%/3200% 200%;animation:moneda-tur .8s -.4s steps(16) infinite!important}
 @keyframes moneda-tur{from{background-position-x:calc(var(--m) * -24)}to{background-position-x:calc(var(--m) * -40)}}
 @keyframes moneda-meniu{from{transform:perspective(200px) rotateY(0)}60%{transform:perspective(200px) translate3d(0,-7px,0) scale(1.25) rotateY(1.4turn)}to{transform:perspective(200px) translate3d(0,-6px,0) scale(1.22) rotateY(2turn)}}
-@media (min-width:1161px) and (max-width:1330px){:root:not(.strans) #meniu a.spre-donatori{display:none}}
-@media print{.podium>picture,.podium>canvas,.dona{display:none!important}.podium{aspect-ratio:auto!important}.locuri,.locuri>li{position:static!important}}
-@media (forced-colors:active){.locuri b{-webkit-text-fill-color:currentColor}.doneaza{border:2px solid;padding:20px}}
+@media (min-width:1161px) and (max-width:1330px){:root:not(.strans) #meniu a.spre-sustine{display:none}}
+@media print{.scena-don>picture,.scena-don>canvas,.dona{display:none!important}.scena-don{aspect-ratio:auto!important;margin:0!important}.scena-don>h2{position:static!important;color:#000!important;-webkit-text-fill-color:#000!important}}
+@media (forced-colors:active){.doneaza{border:2px solid;padding:20px}}
 
 @media (prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition:none!important}}
 @media (forced-colors:active){.varsta{forced-color-adjust:none}.s,.ghid,details,.btn,.camp input{border:1px solid}}

@@ -2,7 +2,7 @@
 import sys, os
 from PIL import Image
 D, w = sys.argv[1], [float(x) for x in sys.argv[3:6]] or [1, 1, 1]
-s = [Image.open(os.path.join(D, f'podium-{n}.png')).convert('RGB') for n in ('fond', 'stanga', 'dreapta')]
+s = [Image.open(os.path.join(D, f'scena-{n}.png')).convert('RGB') for n in ('fond', 'stanga', 'dreapta')]
 sq = [[4 * k * (i / 255) ** 2 for i in range(256)] for k in w]
 def ton(v): return round(255 * min(1, (v * (v * 2.51 + .03)) / (v * (v * 2.43 + .59) + .14)) ** (1 / 2.2))
 T = [ton(i / 1000) for i in range(12001)]

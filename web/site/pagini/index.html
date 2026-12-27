@@ -2,7 +2,7 @@
 titlu: Merită să mai pariezi? – rGdbet
 descriere: Răspunsul calculat pe meciuri reale și pe cifrele tale. Cum funcționează cotele, tipurile de pariuri, mentalitatea și când e cazul să te oprești. Doar 18+.
 cale: /
-js: stadion.js tribuna.js donatori.js calcul.js verdict.js
+js: stadion.js tribuna.js sustine.js calcul.js verdict.js
 scena: da
 lumina: 34 211 255
 -->
@@ -107,15 +107,13 @@ lumina: 34 211 255
  <div class="scena-tel"><div class="tel"><img loading="lazy" src="/assets/ecran-acasa.webp" width="640" height="1385" alt="Ecranul Acasă din aplicație: profit net, rată de reușită și formă recentă"></div></div>
 </section>
 
-<section class="s larg donatori auriu" id="donatori">
- <h2 ic="trofeu">Top donatori</h2>
- <p>rGdbet nu este casă de pariuri și nu primește mize. Dacă îți este de folos, îl poți susține cu o donație. Cei mai generoși trei urcă pe podium.</p>
- <div class="podium">
-  <picture><source media="(max-width:760px)" srcset="/assets/donatori/m-fix.webp"><img loading="lazy" src="/assets/donatori/d-fix.webp" width="1920" height="873" alt=""></picture>
-  {{{h_podium}}}
+<section class="s larg sustine auriu" id="sustine">
+ <div class="scena-don">
+  <picture><source media="(max-width:760px)" srcset="/assets/sustine/m-fix.webp"><img loading="lazy" src="/assets/sustine/d-fix.webp" width="1920" height="873" alt=""></picture>
+  <h2>Susține parierea responsabilă!</h2>
  </div>
  <p class="dona"><a class="doneaza" href="{{donatii_link}}"{{#donatii}} target="_blank" rel="noopener"{{/donatii}}><i aria-hidden="true"></i><span>Donează</span></a></p>
- {{{h_donatori}}}
+ <p class="nota">rGdbet nu este casă de pariuri și nu primește mize. Dacă îți este de folos, îl poți susține cu orice sumă. Nu facem clasamente și nu afișăm cine a donat sau cât.</p>
  {{^donatii}}<p class="nota">Plata online se activează în curând. Până atunci, butonul deschide un email către noi.</p>
- {{/donatii}}<p class="nota">Numele tău apare doar dacă vrei tu. Donația nu îți aduce ponturi, cote sau avantaje la pariuri. Nu dona bani de care ai nevoie.</p>
+ {{/donatii}}<p class="nota">Donația nu îți aduce ponturi, cote sau avantaje la pariuri. Nu dona bani de care ai nevoie.</p>
 </section>

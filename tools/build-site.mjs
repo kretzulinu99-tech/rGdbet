@@ -102,13 +102,8 @@ export async function buildSite(ROOT) {
   if (cfg.googlePlay && !/^https:\/\/play\.google\.com\/store\/apps\/details\?id=com\.rgdbet\.app/.test(cfg.googlePlay)) throw new Error('config.mjs: linkul Google Play nu este al aplicației com.rgdbet.app');
   const price = parseFloat(String(cfg.pret).replace(',', '.')); if (!(price > 0) || !/€|EUR/.test(cfg.pret)) throw new Error('config.mjs: prețul trebuie scris ca „5 €”');
 
-  /* donatorii: sumele cu același nume se adună, primii trei urcă pe podium; un loc gol rămâne gol, nu se completează cu nume inventate */
   if (cfg.donatii && !/^https:\/\/[^\s"'<>]+$/.test(cfg.donatii)) throw new Error('config.mjs: linkul pentru donații trebuie să înceapă cu https://');
-  const donatori = new Map(); for (const d of (await import(pathToFileURL(path.join(SITE, 'donatori.mjs')).href)).default) { const n = String(d.nume || '').trim(); if (!n || n.length > 30 || !(d.suma > 0)) throw new Error('donatori.mjs: fiecare rând are nevoie de nume (cel mult 30 de litere) și de o sumă mai mare ca 0: ' + JSON.stringify(d)); donatori.set(n, (donatori.get(n) || 0) + d.suma); }
-  const top = [...donatori].sort((a, b) => b[1] - a[1]), lei = n => n === 1 ? '1\u00a0leu' : n.toLocaleString('ro-RO', { maximumFractionDigits: 2 }) + '\u00a0' + (n >= 20 && (n % 100 < 1 || n % 100 >= 20) ? 'de\u00a0' : '') + 'lei';
-  const donatii = { donatii: cfg.donatii || '', donatii_link: cfg.donatii || `mailto:${cfg.email}?subject=${encodeURIComponent('Vreau să donez pentru rGdbet')}`,
-    h_podium: `<ol class="locuri" aria-label="Primii trei donatori">${[0, 1, 2].map(i => top[i] ? `<li><b>${i + 1}</b><strong translate="no">${esc(top[i][0])}</strong><span>${lei(top[i][1])}</span></li>` : `<li class="liber"><b>${i + 1}</b><strong>Loc liber</strong>${top.length || i ? '' : '<span>Fii primul</span>'}</li>`).join('')}</ol>`,
-    h_donatori: top.length > 3 ? `<ol class="restul" start="4" aria-label="Ceilalți donatori">${top.slice(3, 10).map(([n, s], i) => `<li><b>${i + 4}</b><strong translate="no">${esc(n)}</strong><span>${lei(s)}</span></li>`).join('')}</ol>` : '' };
+  const donatii = { donatii: cfg.donatii || '', donatii_link: cfg.donatii || `mailto:${cfg.email}?subject=${encodeURIComponent('Vreau să donez pentru rGdbet')}` };
 
   /* versiunea = amprenta fișierelor din assets: la orice schimbare browserele descarcă din nou */
   const CSS = path.join(PUB, 'assets/site.css'), gata = new Map();   // fișierele se scriu toate la sfârșit: o greșeală nu lasă site-ul pe jumătate

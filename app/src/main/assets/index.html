@@ -862,6 +862,7 @@ function navigateTo(pageId, btnEl, fromPopState) {
   }
 
   currentPage = pageId;
+  if (typeof window.rgSaveResume === 'function') window.rgSaveResume();
   document.body.setAttribute('data-page', pageId);
   document.body.classList.toggle('page-profile-active', pageId === 'profile');
 
@@ -877,6 +878,32 @@ function navigateTo(pageId, btnEl, fromPopState) {
   if (pageId==='info'     && typeof buildInfoPage   ==='function') buildInfoPage();
   if (pageId==='messages' && typeof buildMessagesPage==='function') buildMessagesPage();
 }
+
+/* ══ CONTINUĂ DE UNDE AI RĂMAS ══
+   Pagina curentă și poziția se salvează la fiecare schimbare și când aplicația trece în fundal.
+   La revenire (chiar dacă sistemul a oprit procesul) se deschide aceeași pagină, la aceeași poziție. */
+(function () {
+  var KEY = 'rg_resume', MAX_AGE = 12 * 3600 * 1000, okPages = ['home','lab','addbet','match','social','info','messages','profile'];
+  window.rgSaveResume = function () {
+    try { localStorage.setItem(KEY, JSON.stringify({ p: currentPage, y: Math.round(window.scrollY || 0), t: Date.now() })); } catch (e) {}
+  };
+  var tmr = 0;
+  window.addEventListener('scroll', function () { if (tmr) return; tmr = setTimeout(function () { tmr = 0; window.rgSaveResume(); }, 400); }, { passive: true });
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') window.rgSaveResume(); });
+  window.addEventListener('pagehide', window.rgSaveResume);
+  function restore() {
+    var r = null; try { r = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
+    if (!r || !r.p || Date.now() - r.t > MAX_AGE || okPages.indexOf(r.p) < 0) return;
+    var tries = 0, iv = setInterval(function () {
+      if (++tries > 40) return clearInterval(iv);
+      if (typeof navigateTo !== 'function' || !document.getElementById('page-' + r.p)) return;
+      clearInterval(iv);
+      if (r.p !== 'home') navigateTo(r.p, null, true);
+      if (r.y > 0) setTimeout(function () { window.scrollTo(0, r.y); }, r.p === 'home' ? 250 : 650);
+    }, 150);
+  }
+  if (document.readyState === 'complete') setTimeout(restore, 300); else window.addEventListener('load', function () { setTimeout(restore, 300); });
+})();
 
 /* Tasta fizica Inapoi (Android/Chrome) — daca suntem in Profil, navigam la Acasa
    in loc sa lasam browserul sa iasa din aplicatie. */

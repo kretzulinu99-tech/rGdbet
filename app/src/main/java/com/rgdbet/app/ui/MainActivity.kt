@@ -215,7 +215,11 @@ class MainActivity : AppCompatActivity() {
 
     /** Aplicația în fundal: WebView-ul își oprește randarea și animațiile (baterie, GPU); la revenire reia. */
     override fun onPause() {
-        if (::binding.isInitialized) binding.webView.onPause()
+        if (::binding.isInitialized) {
+            // memorează pagina și poziția, ca aplicația să continue exact de unde a rămas (și dacă sistemul îi oprește procesul în fundal)
+            binding.webView.evaluateJavascript("try{window.rgSaveResume&&window.rgSaveResume();}catch(e){}", null)
+            binding.webView.onPause()
+        }
         super.onPause()
     }
 

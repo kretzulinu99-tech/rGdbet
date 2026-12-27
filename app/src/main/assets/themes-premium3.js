@@ -73,10 +73,16 @@
   /* ═══════════════ SCENE DE FUNDAL ═══════════════ */
   function sceneGta6() {
     const palm = side => {
-      const fr = [-70, -38, -8, 24, 56, 88].map((a, i) =>
-        '<g transform="rotate(' + a + ' 60 70)"><path class="g6-frond" style="transform-origin:60px 70px;animation-delay:-' + (i * 0.7).toFixed(1) + 's" d="M60 70C86 40 120 38 150 58C120 52 92 60 60 70Z"/></g>').join('');
-      return '<svg class="g6-palm ' + side + '" viewBox="0 0 200 420" aria-hidden="true"><path d="M62 420C64 330 56 220 60 70" fill="none" stroke="#0a0216" stroke-width="9" stroke-linecap="round"/>' +
-        '<g fill="#0a0216">' + fr + '</g><circle cx="56" cy="76" r="5" fill="#0a0216"/><circle cx="68" cy="80" r="5" fill="#0a0216"/></svg>';
+      /* coroană simetrică: 11 frunze (5 de fiecare parte + una în sus), cu vârful aplecat, pornite din același punct (100,100) */
+      const blade = 'M0 0C26 -36 68 -34 98 8C66 -12 30 -10 0 0Z';
+      const ang = [-78, -52, -26, 0, 26];
+      let fr = '', n = 0;
+      [1, -1].forEach(sx => ang.forEach(a => {
+        fr += '<g transform="translate(100 100) scale(' + sx + ' 1) rotate(' + a + ')"><path class="g6-frond" style="animation-delay:-' + ((n++) * 0.45).toFixed(2) + 's" d="' + blade + '"/></g>';
+      }));
+      fr += '<g transform="translate(100 100) rotate(-90)"><path class="g6-frond" d="M0 0C20 -22 52 -22 74 0C52 -8 22 -8 0 0Z"/></g>';
+      return '<svg class="g6-palm ' + side + '" viewBox="0 0 200 420" overflow="visible" aria-hidden="true"><path d="M104 420C106 330 96 230 100 100" fill="none" stroke="#0a0216" stroke-width="9" stroke-linecap="round"/>' +
+        '<g fill="#0a0216">' + fr + '</g><circle cx="94" cy="106" r="6" fill="#0a0216"/><circle cx="108" cy="108" r="6" fill="#0a0216"/><circle cx="100" cy="114" r="5" fill="#0a0216"/></svg>';
     };
     let bld = '', x = 0, k = 0;
     const heights = [60, 96, 74, 128, 88, 150, 70, 110, 140, 82, 120, 66, 100, 132, 78];

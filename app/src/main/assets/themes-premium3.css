@@ -30,9 +30,10 @@ body.theme-gta6 .theme-fx-layer, body.theme-arena .theme-fx-layer, body.theme-an
 .g6-city { left: 0; bottom: 22vh; width: 100%; height: 24vh; opacity: .97; }
 .g6-win { animation: g6Win 5s ease-in-out infinite; }
 .g6-palm { bottom: 16vh; width: 46vw; max-width: 210px; }
-.g6-palm.l { left: -5vw; }
-.g6-palm.r { right: -5vw; transform: scaleX(-1); }
-.g6-frond { will-change: transform; animation: g6Sway 5.5s ease-in-out infinite; }
+.g6-palm.l { left: 0; }
+.g6-palm.r { right: 0; transform: scaleX(-1); }
+.g6-palm { overflow: visible; }
+.g6-frond { transform-origin: 0 0; will-change: transform; animation: g6Sway 5.5s ease-in-out infinite; }
 .g6-road { left: -35%; right: -35%; bottom: 0; height: 23vh; overflow: hidden; perspective: 260px; background: linear-gradient(180deg, #1a0536, #0a0118); -webkit-mask-image: linear-gradient(transparent, #000 18%); mask-image: linear-gradient(transparent, #000 18%); }
 .g6-grid { position: absolute; left: 0; right: 0; top: 0; height: 220%; transform-origin: 50% 0; transform: rotateX(64deg);
   background: linear-gradient(rgba(255,46,147,.85) 2px, transparent 2px) 0 0 / 100% 38px, linear-gradient(90deg, rgba(0,240,208,.6) 2px, transparent 2px) 0 0 / 64px 100%;
@@ -52,7 +53,7 @@ body.theme-gta6:not(.fx-off):not(.fx-low) .g6-wanted { display: flex; }
 @keyframes g6SunBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-1.2vh); } }
 @keyframes g6Flare { 0%, 100% { opacity: .15; transform: translateX(-6%); } 50% { opacity: .75; transform: translateX(6%); } }
 @keyframes g6Win { 0%, 100% { opacity: 1; } 50% { opacity: .25; } }
-@keyframes g6Sway { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(5deg); } }
+@keyframes g6Sway { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
 @keyframes g6Road { to { transform: rotateX(64deg) translateY(38px); } }
 @keyframes g6Car { 0% { transform: translateX(-90px); opacity: 0; } 10% { opacity: .9; } 90% { opacity: .9; } 100% { transform: translateX(110vw); opacity: 0; } }
 @keyframes g6Star { 0%, 100% { opacity: .22; } 40%, 60% { opacity: 1; } }

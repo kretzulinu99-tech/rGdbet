@@ -266,6 +266,7 @@ window.socConfirmPost = async function() {
   const user = getCurrentUser(); if (!user) return;
   const checks = document.querySelectorAll('.soc-pick-check:checked');
   if (checks.length === 0) return;
+  if (checks.length > 7) { const m = currentLang === 'ro' ? 'Poți atașa cel mult 7 bilete la o postare.' : 'You can attach at most 7 tickets to a post.'; if (typeof showMsgToast === 'function') showMsgToast(m, 'error'); else alert(m); return; }
   const bets = JSON.parse(localStorage.getItem('rgb_bets') || '[]');
   const selected = Array.from(checks).map(cb => bets.find(b => b.id === parseInt(cb.value))).filter(b => b);
   const newPost = { id: 'post_' + Date.now() + '_' + user.username, author: user.username, postedAt: Date.now(), tickets: selected.map(b => ({ name: b.name, odds: b.odds, status: b.status, confidence: b.confidence || 0, events: b.events || [] })), likes: [], dislikes: [], comments: [] };

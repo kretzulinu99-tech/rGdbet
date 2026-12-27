@@ -10,7 +10,7 @@ const SKIP = new Set(['splash_video.mp4', 'privacy.html', 'termeni.html', 'data-
   'rGdbet_bg.webp', 'simulator_bg.webp', 'addbet_bg.webp', 'social_bg.webp', 'vendor/fonts.css', 'vendor/fonts-themes.css']);
 const FONTURI = /^vendor\/fonts\//;                                // aplicația web folosește fonturile site-ului, din public/assets
 /* foile de stil ale aplicației, în ordinea din index.html; cele patru de decor sunt înlocuite de scena comună și de meniul din web/stil */
-const STIL_APP = ['style', 'profile-futuro', 'ugc-safety', 'goal-3d', 'cal-3d', 'messages-futuro', 'home-text', 'lab-futuro', 'sim-futuro', 'upgrade'], STIL_SCOS = ['nav-neon', 'themes-futuro', 'themes-scenes', 'profile-season', 'grafic-profit'];   // grafic-profit = copia pentru telefon a lui web/stil/grafic.css
+const STIL_APP = ['style', 'profile-futuro', 'ugc-safety', 'goal-3d', 'cal-3d', 'messages-futuro', 'home-text', 'lab-futuro', 'sim-futuro', 'upgrade', 'info'], STIL_SCOS = ['nav-neon', 'themes-futuro', 'themes-scenes', 'profile-season', 'grafic-profit'];   // grafic-profit = copia pentru telefon a lui web/stil/grafic.css
 const STIL_WEB = ['tokens', 'baza', 'asezare', 'scena', 'cont', 'carduri', 'acasa', 'grafic', 'bilete', 'lab', 'social', 'mesaje', 'profil', 'ferestre', 'premium', 'viu', 'lumini', 'holo', 'calendar', 'intrare'];
 const JS_WEB = ['texte', 'motion', 'scena', 'layout-shell', 'lumini', 'holo', 'calendar-neon', 'sport-cards', 'dialoguri', 'auth-continuity', 'intrare', 'rezultate'];   // web/js → un singur web-app.js, după scripturile aplicației
 

@@ -153,7 +153,7 @@ const CLOUD_KEYS = [
   const essence = o => { const e = {}; LISTS.concat(VALUES, DAILY, 'rgb_xp_bonus', 'rgb_deleted_bets').forEach(k => { if (o[k] !== undefined) e[k] = LISTS.includes(k) && Array.isArray(o[k]) ? o[k].map(bare) : o[k]; }); if (o.rgb_user) e.rgb_user = strip(o.rgb_user); return e; };
 
   /* ── limita lunară (aceleași formule ca în firestore.rules → ticket_usage) ── */
-  const FREE = (window.rgEntitlements && window.rgEntitlements.limits.freeTicketsPerMonth) || 20;
+  const FREE = (window.rgEntitlements && window.rgEntitlements.limits.freeTicketsPerMonth) || 7;
   const monthNow = () => { const d = new Date(); return d.getUTCFullYear() * 100 + d.getUTCMonth() + 1; };   // UTC, ca request.time
   const total = d => (Array.isArray(d.rgb_bets) ? d.rgb_bets.length : 0) + Object.keys(gone(d.rgb_deleted_bets)).length;
   /* ce încape în cloud: întâi biletele cele mai vechi; restul (waiting) rămân doar pe dispozitiv */

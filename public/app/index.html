@@ -50,7 +50,7 @@
   
   
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="web-stil.css?v=db503b1ced">
+  <link rel="stylesheet" href="web-stil.css?v=4c19605110">
 </head>
 <body class="theme-neon mode-standard" data-page="home">
 
@@ -505,6 +505,8 @@
   <div id="page-messages" class="spa-page"><!-- buildMessagesPage() --></div>
 
   <!-- PROFIL -->
+  <div id="page-info" class="spa-page"><!-- buildInfoPage() --></div>
+
   <div id="page-profile" class="spa-page"><!-- buildProfilePage() --></div>
 
   <!-- NAV — 6 butoane + central -->
@@ -534,6 +536,10 @@
       <div class="nav-icon-wrap"><i class="fa-solid fa-users"></i><div class="nav-active-dot"></div></div>
       <span class="nav-label-text">SOCIAL</span>
     </button>
+    <button class="nav-btn" data-page="info" onclick="navigateTo('info',this)">
+      <div class="nav-icon-wrap"><i class="fa-solid fa-circle-info"></i><div class="nav-active-dot"></div></div>
+      <span class="nav-label-text" data-no-i18n>INFO</span>
+    </button>
   </nav>
 </div><!-- /app-wrapper -->
 
@@ -546,7 +552,7 @@
     <div class="modal-header"><span class="modal-title">📄 TERMENI ȘI CONDIȚII</span><button class="modal-close" onclick="closeModal('terms-modal')"><i class="fa-solid fa-xmark"></i></button></div>
     <div class="modal-body tc-body" style="text-align:left;font-size:13px;line-height:1.6;max-height:60vh;overflow-y:auto;padding-right:10px">
 <p><strong>Data intrării în vigoare:</strong> 2026-12-24</p>
-<p><strong>Ultima actualizare:</strong> 2026-12-25</p>
+<p><strong>Ultima actualizare:</strong> 2026-12-27</p>
 <h4>1. Identitatea și rolul aplicației</h4>
 <p>1.1. <strong>Rgdbet</strong> („Aplicația”) este exclusiv o platformă de <strong>analiză statistică sportivă, educare, simulare virtuală, laborator de probabilități și interacțiune socială</strong>.</p>
 <p>1.2. Aplicația <strong>NU</strong> este casă de pariuri sau operator de jocuri de noroc și <strong>NU</strong> deține licență ONJN, deoarece nu organizează jocuri de noroc. Aplicația:</p>
@@ -589,6 +595,7 @@
 <p>6.1. Unele funcții (de exemplu <strong>Laboratorul</strong> sau <strong>Simulatorul</strong>) pot fi, în prezent sau pe viitor, disponibile contra cost. Aceste funcții sunt disponibile prin abonament lunar, achiziționat prin Google Play, la prețul afișat în Aplicație în momentul achiziției.</p>
 <p>6.2. Plata se face <strong>exclusiv pentru servicii digitale de analiză și software</strong>, prin <strong>Google Play Billing</strong>, conform politicilor Google Play. Plata nu are legătură cu mize, depuneri sau premii în bani.</p>
 <p>6.3. Abonamentele se reînnoiesc automat până la anulare. Le poți gestiona și anula din contul Google Play. Rambursările se fac conform politicilor Google Play și legislației aplicabile.</p>
+<p>6.4. Ești consumator în sensul legii. Serviciul digital se furnizează imediat după plată, cu acordul tău expres; drepturile tale (inclusiv dreptul de retragere, dacă se aplică) sunt cele din <strong>OUG nr. 34/2014</strong> și din politicile Google Play. Prețul final, moneda, taxele și documentul de plată sunt cele afișate și emise de Google Play, care procesează plata.</p>
 <h4>7. Joc responsabil</h4>
 <p class="tc-note">⚠️ <strong>Jocurile de noroc pot crea dependență și pot duce la pierderi financiare și probleme personale. Joacă doar cu sume pe care îți permiți să le pierzi și nu considera pariurile o sursă de venit.</strong></p>
 <p>7.1. Rgdbet promovează analiza, controlul bugetului și conștientizarea riscului, nu pariatul.</p>
@@ -596,7 +603,8 @@
 <ul>
 <li><strong>jocresponsabil.ro</strong> (resurse și linie de ajutor pentru jocul responsabil din România);</li>
 <li>medicul de familie sau un specialist în sănătate mintală;</li>
-<li>instrumentele de <strong>autoexcludere</strong> și de limitare disponibile în Aplicație (Profil) și la operatorii licențiați.</li>
+<li>formularul de <strong>autoexcludere</strong> de la <strong>ONJN</strong> (<a href="https://onjn.gov.ro/relatii-publice/autoexcludere/" target="_blank" rel="noopener">onjn.gov.ro</a>), care se depune la autoritate și se aplică la operatorii licențiați, și limitele de depunere oferite de operatori. Aplicația nu oferă autoexcludere și nu poate bloca accesul la casele de pariuri.</li>
+<li>în Aplicație: <strong>testul de joc responsabil</strong> (Profil → Informații) și explicațiile din pagina Info.</li>
 </ul>
 <p>7.3. Aplicația nu este adresată minorilor (vezi Secțiunea 2).</p>
 <h4>8. Date personale</h4>
@@ -618,7 +626,12 @@
 <p>14.1. Acești Termeni sunt guvernați de <strong>legea română</strong>.</p>
 <p>14.2. Litigiile se rezolvă amiabil, iar în caz contrar de instanțele române competente.</p>
 <p>14.3. Consumatorii se pot adresa ANPC și pot folosi procedurile de soluționare alternativă a litigiilor (SAL), conform legii. Platforma europeană SOL a fost închisă la 20 iulie 2025.</p>
-<h4>15. Contact</h4>
+<h4>15. Aspecte fiscale și de reglementare (ONJN, ANAF)</h4>
+<p>15.1. Rgdbet nu organizează, nu intermediază și nu promovează jocuri de noroc. Nu primește comisioane de la operatori și nu conține reclame sau linkuri de afiliere către operatori. Conținutul care promovează operatori nelicențiați este interzis (secțiunea 4.3).</p>
+<p>15.2. În România, operatorii de jocuri de noroc trebuie să fie autorizați de <strong>ONJN</strong> (Oficiul Național pentru Jocuri de Noroc). Înainte să depui bani la un operator, verifică pe <a href="https://onjn.gov.ro" target="_blank" rel="noopener">onjn.gov.ro</a> că este licențiat.</p>
+<p>15.3. Informațiile despre impozitul pe câștigurile din jocuri de noroc (Codul fiscal, art. 110 alin. (2), modificat prin Legea nr. 141/2025), din secțiunea Info a aplicației și de pe site, sunt orientative și se pot schimba. Aplicația nu calculează oficial, nu reține, nu declară și nu plătește impozite în numele tău, nu emite documente fiscale pentru câștigurile tale și nu înlocuiește <strong>ANAF</strong> sau un consultant fiscal autorizat. Sumele din Aplicație sunt introduse de tine și nu reprezintă dovada unor venituri sau câștiguri în fața autorităților. Obligațiile fiscale personale rămân ale tale.</p>
+<p>15.4. Abonamentul Pro este un serviciu digital de analiză și software. Impozitele și obligațiile de facturare aferente încasărilor dezvoltatorului sunt îndeplinite de acesta, conform legii.</p>
+<h4>16. Contact</h4>
 <p>Pentru întrebări, sesizări sau solicitări legate de acești Termeni, de cont sau de datele tale, ne poți scrie la: <a href="mailto:rotarugabrieldanut@yahoo.com">rotarugabrieldanut@yahoo.com</a>.</p>
     </div>
     <button class="modal-confirm-btn" onclick="closeModal('terms-modal')">AM LUAT LA CUNOȘTINȚĂ</button>
@@ -627,16 +640,58 @@
 
 <!-- Privacy -->
 <div id="privacy-modal" class="modal-overlay" style="display:none">
-  <div class="modal-box">
+  <div class="modal-box" style="max-width:480px;width:95%">
     <div class="modal-header"><span class="modal-title">🔒 CONFIDENȚIALITATE</span><button class="modal-close" onclick="closeModal('privacy-modal')"><i class="fa-solid fa-xmark"></i></button></div>
-    <div class="modal-body">
-      <p><strong>Pe scurt</strong><br>O parte din date rămâne pe telefon, iar o parte se trimite în cloud (Google Firebase), ca să funcționeze contul, copia de siguranță și comunitatea.</p>
-      <p><strong>Ce se trimite în cloud</strong><br>Emailul, numele de utilizator și ID-ul contului; copia de siguranță (bilete, portofolii, XP, insigne, preferințe, avatar, bio); profilul public; postările, comentariile, reacțiile și biletele partajate; mesajele și pozele din conversații; cererile de prietenie; blocările și rapoartele; momentul ultimei activități; identificatorul telefonului pentru notificări; statistici de utilizare (Google Analytics pentru Firebase).</p>
-      <p><strong>Cine vede</strong><br>Profilul și postările sunt vizibile celorlalți utilizatori conectați. Mesajele sunt afișate doar celor doi participanți; nu sunt criptate cap la cap, iar un mesaj raportat poate fi verificat de noi.</p>
-      <p><strong>Ce rămâne pe telefon</strong><br>Pozele scanate pentru citirea biletelor se procesează pe telefon. Răspunsurile la testul de joc responsabil nu se trimit.</p>
-      <p><strong>Plăți și reclame</strong><br>Abonamentul se plătește prin Google Play; nu primim datele cardului. Nu vindem datele și nu afișăm reclame.</p>
-      <p><strong>Drepturile tale</strong><br>Poți exporta datele și poți șterge contul din Profil → Setări cont. Pentru orice cerere: <a href="mailto:rotarugabrieldanut@yahoo.com">rotarugabrieldanut@yahoo.com</a>.</p>
-      <p>Politica completă: <a href="https://rgdbet-rgd1495.web.app/privacy.html" target="_blank" rel="noopener">rgdbet-rgd1495.web.app/privacy.html</a></p>
+    <div class="modal-body tc-body" style="text-align:left;font-size:13px;line-height:1.6;max-height:60vh;overflow-y:auto;padding-right:10px">
+<p><strong>Ultima actualizare:</strong> 2026-12-27</p>
+<p>rGdbet este o aplicație de evidență, analiză statistică și simulare pentru pasionații de sport. Nu primește mize, nu plasează pariuri și nu plătește câștiguri. Este destinată exclusiv persoanelor de peste 18 ani. Sumele, cotele și biletele din aplicație sunt introduse de tine și sunt virtuale: nu sunt tranzacții financiare.</p>
+<h4>1. Cine prelucrează datele</h4>
+<p><b>Operator:</b> dezvoltatorul aplicației rGdbet. <b>Contact pentru date personale și pentru exercitarea drepturilor:</b> <a href="mailto:rotarugabrieldanut@yahoo.com">rotarugabrieldanut@yahoo.com</a>. Nu avem desemnat un responsabil cu protecția datelor (DPO), deoarece legea nu îl cere pentru activitatea noastră.</p>
+<h4>2. Ce date prelucrăm, de unde provin și de ce</h4>
+<ul>
+<li><b>Cont</b> (le furnizezi tu la înregistrare sau vin de la Google, dacă te conectezi cu Google): adresa de email, numele de utilizator, ID-ul contului, data creării și a ultimei conectări; de la Google primim numele, emailul și identificatorul contului. Folosim emailul pentru conectare și pentru mesajele contului (confirmarea adresei, schimbarea ei, parola nouă). <i>Temei: executarea contractului (art. 6 alin. 1 lit. b GDPR).</i></li>
+<li><b>Copia de siguranță a contului</b>: biletele și sumele introduse de tine, portofoliile, XP-ul, insignele, tema, limba, moneda, avatarul și bio. Rămân pe telefon și, când ești conectat, se copiază în contul tău din cloud. <i>Temei: contract.</i></li>
+<li><b>Contorul lunar de bilete</b> (luna și câte bilete ai adăugat): îl ține serverul, ca limita contului gratuit să fie aceeași pe toate telefoanele tale. <i>Temei: contract.</i></li>
+<li><b>Conținut social</b>: profilul public, postările, imaginile, comentariile, reacțiile, biletele partajate și cererile de prietenie. Sunt vizibile celorlalți utilizatori conectați, după cum alegi să publici. <i>Temei: contract.</i></li>
+<li><b>Mesaje</b>: textul, imaginile și biletele trimise în conversații, starea „citit” și „scrie…”. Sunt afișate doar celor doi participanți. <i>Temei: contract.</i></li>
+<li><b>Siguranță</b>: utilizatorii pe care îi blochezi și rapoartele pe care le trimiți sau care te privesc. <i>Temei: interesul legitim de a proteja comunitatea (art. 6 alin. 1 lit. f) și obligațiile legale privind conținutul ilegal.</i></li>
+<li><b>Activitate și dispozitiv</b>: momentul ultimei activități (vizibil celorlalți utilizatori), identificatorul de notificări al telefonului (Firebase Cloud Messaging) și statistici de utilizare cu date tehnice despre dispozitiv (Google Analytics pentru Firebase). Notificările se trimit doar dacă permiți notificările în Android (consimțământ). Statisticile de utilizare au ca temei interesul legitim de a menține și îmbunătăți aplicația.</li>
+<li><b>Abonament Pro</b>: plata se face prin Google Play; nu primim datele cardului. Trimitem la Google Play un identificator codificat al contului, ca abonamentul să fie legat de contul tău, și primim de la Google confirmarea că abonamentul este activ. <i>Temei: contract și obligații legale (documente de plată ținute de Google).</i></li>
+<li><b>Vârsta</b>: data nașterii introdusă la prima pornire se folosește doar pentru verificarea vârstei, nu se salvează și nu se trimite; păstrăm pe telefon doar rezultatul (dacă ai sub 18 ani, data de la care poți folosi aplicația). <i>Temei: obligația de a nu oferi serviciul minorilor și interesul legitim.</i></li>
+</ul>
+<p><b>Nu colectăm</b>: locația, contactele, microfonul, identificatorul de publicitate, datele cardului sau ale conturilor bancare, CNP-ul sau documente de identitate. Nu cerem date despre sănătate. Nu vindem datele și nu afișăm reclame.</p>
+<h4>3. Ce rămâne pe telefon</h4>
+<p>Pozele folosite la scanarea biletelor sunt procesate pe telefon (recunoaștere de text locală) și nu se trimit nicăieri; poza unui bilet ajunge în cloud doar dacă o atașezi unei postări sau unui mesaj. Răspunsurile la testul de joc responsabil și cifrele din calculatorul de verdict din pagina Info se calculează pe telefon și nu se salvează și nu se trimit.</p>
+<h4>4. Cine are acces la date</h4>
+<ul>
+<li><b>Alți utilizatori</b>: văd profilul public, postările, comentariile, reacțiile și ultima activitate. Mesajele sunt afișate doar celor doi participanți.</li>
+<li><b>Noi</b>: putem accesa datele din cloud când e necesar pentru suport, securitate sau verificarea unui raport. Mesajele nu sunt criptate cap la cap.</li>
+<li><b>Google</b>, ca furnizor de servicii (împuternicit): Firebase (autentificare, bază de date, funcții, notificări, Analytics), Google Sign-In și Google Play. Datele pot fi prelucrate și în afara Spațiului Economic European (inclusiv în SUA); transferul se bazează pe garanțiile oferite de Google (clauze contractuale standard și/sau cadrul UE–SUA pentru confidențialitatea datelor).</li>
+<li><b>Traducere</b>: dacă alegi în aplicație altă limbă decât româna, unele texte ale interfeței se trimit la Google Translate. Postările și mesajele sunt excluse.</li>
+<li><b>Resurse externe</b>: unele sunete și pictograme se încarcă de pe servere externe (Mixkit, Flaticon), iar biblioteci ale aplicației de la Google (gstatic.com). Acestea primesc adresa IP a dispozitivului.</li>
+<li><b>Autorități</b>: putem comunica date autorităților când legea ne obligă (de exemplu, la o solicitare legală a unei instanțe sau a poliției).</li>
+</ul>
+<p>Datele sunt transmise criptat (HTTPS). Accesul la baza de date este limitat prin reguli de securitate: fiecare cont poate scrie doar propriile date.</p>
+<h4>5. Cât păstrăm datele</h4>
+<ul>
+<li>Datele contului, copia de siguranță și conținutul tău: cât timp ai cont.</li>
+<li>La ștergerea contului (Profil → Setări cont → Șterge contul) ștergem din cloud copia de siguranță, jetoanele de notificare, postările, biletele partajate, cererile de prietenie, mesajele trimise de tine, blocările tale, profilul public, contorul lunar și contul de autentificare, iar la final contul. Detalii pe pagina <a href="https://rgdbet-rgd1495.web.app/data-deletion.html">Ștergerea datelor</a>.</li>
+<li>Mesajele pe care alții le-au primit de la tine pot rămâne vizibile pentru ei doar dacă nu au fost șterse; cele trimise de tine se șterg odată cu contul. Rapoartele de abuz privind un cont pot fi păstrate cât e necesar pentru siguranța comunității sau pentru apărarea unui drept.</li>
+<li>Copiile de rezervă și jurnalele furnizorului (Google) pot persista o perioadă limitată, stabilită de acesta, după ștergere.</li>
+<li>Datele rămase pe telefon se șterg dezinstalând aplicația sau ștergând datele ei din Android.</li>
+</ul>
+<h4>6. Drepturile tale</h4>
+<p>Ai dreptul de acces, rectificare, ștergere, restricționare, portabilitate și opoziție, precum și dreptul de a-ți retrage oricând consimțământul (de exemplu, dezactivând notificările în Android), fără să afecteze prelucrările făcute înainte. <b>Exportul datelor și ștergerea contului</b> se fac direct în aplicație: Profil → Setări cont. Pentru orice altă cerere scrie la <a href="mailto:rotarugabrieldanut@yahoo.com">rotarugabrieldanut@yahoo.com</a>; răspundem în cel mult o lună (prelungibilă cu două luni, dacă cererea este complexă, după ce te anunțăm). Nu luăm decizii automate cu efect juridic asupra ta: verdictul și statisticile sunt calcule informative, făcute local.</p>
+<p>Dacă crezi că ți-am încălcat drepturile, poți depune plângere la <b>Autoritatea Națională de Supraveghere a Prelucrării Datelor cu Caracter Personal (ANSPDCP)</b>, B-dul G-ral Gheorghe Magheru nr. 28-30, sector 1, București, <a href="https://www.dataprotection.ro" target="_blank" rel="noopener">dataprotection.ro</a>, anspdcp@dataprotection.ro, și te poți adresa instanței competente.</p>
+<h4>7. Site-ul și versiunea web</h4>
+<p>În varianta originală, în română, paginile site-ului nu folosesc cookie-uri de urmărire, nu au statistici de trafic și nu încarcă nimic de pe alte servere. Cifrele și răspunsurile din calculatorul de verdict rămân în browser: nu se trimit și nu se salvează. Aplicația web păstrează în browser sesiunea și o copie a datelor contului, ca să poată funcționa (stocare necesară funcționării). Site-ul este găzduit de Google (Firebase Hosting), care prelucrează adresa IP pentru livrare și securitate. Dacă alegi altă limbă din butonul de sus, pagina se deschide printr-o adresă Google (translate.goog), iar Google primește adresa IP, date despre browser și textul afișat, inclusiv verdictul calculat; poate folosi și cookie-uri proprii, după <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">politica Google</a>.</p>
+<h4>8. Donații și „Top donatori”</h4>
+<p>Numele unui donator apare în „Top donatori” de pe site doar dacă îți dai acordul (poate fi și o poreclă), împreună cu suma donată. Poți cere oricând retragerea numelui, la adresa de contact. Donația nu aduce ponturi, cote sau avantaje la pariuri. Datele de plată ale donațiilor sunt prelucrate de serviciul de plată prin care donezi, nu de rGdbet.</p>
+<h4>9. Minori</h4>
+<p>Aplicația nu este destinată persoanelor sub 18 ani. Dacă aflăm că un cont aparține unui minor, îl ștergem.</p>
+<h4>10. Modificări</h4>
+<p>Putem actualiza această politică. Versiunea curentă este publicată în aplicație și pe site, cu data ultimei actualizări; la modificări importante te anunțăm în aplicație.</p>
+<p>Versiunea completă (și în engleză): <a href="https://rgdbet-rgd1495.web.app/privacy.html" target="_blank" rel="noopener">rgdbet-rgd1495.web.app/privacy.html</a></p>
     </div>
     <button class="modal-confirm-btn" onclick="closeModal('privacy-modal')">AM ÎNȚELES</button>
   </div>
@@ -722,7 +777,7 @@
 /* ══ SPA NAVIGATION ══ */
 let currentPage = 'home';
 let _navLock    = false;
-const NAV_ORDER = ['home','lab','addbet','match','social','messages','profile'];
+const NAV_ORDER = ['home','lab','addbet','match','social','info','messages','profile'];
 
 function navigateTo(pageId, btnEl, fromPopState) {
   if (_navLock) return;
@@ -781,7 +836,9 @@ function navigateTo(pageId, btnEl, fromPopState) {
     }
   }
 
+  if (!window._rgBacking && currentPage !== pageId) { (window.rgNavStack = window.rgNavStack || []).push(currentPage); if (window.rgNavStack.length > 30) window.rgNavStack.shift(); }
   currentPage = pageId;
+  if (typeof window.rgSaveResume === 'function') window.rgSaveResume();
   document.body.setAttribute('data-page', pageId);
   document.body.classList.toggle('page-profile-active', pageId === 'profile');
 
@@ -794,8 +851,56 @@ function navigateTo(pageId, btnEl, fromPopState) {
   if (pageId==='match'    && typeof buildMatchUI    ==='function') buildMatchUI();
   if (pageId==='profile'  && typeof buildProfilePage==='function') buildProfilePage();
   if (pageId==='social'   && typeof buildSocialPage ==='function') buildSocialPage();
+  if (pageId==='info'     && typeof buildInfoPage   ==='function') buildInfoPage();
   if (pageId==='messages' && typeof buildMessagesPage==='function') buildMessagesPage();
 }
+
+/* ══ CONTINUĂ DE UNDE AI RĂMAS ══
+   Pagina curentă și poziția se salvează la fiecare schimbare și când aplicația trece în fundal.
+   La revenire (chiar dacă sistemul a oprit procesul) se deschide aceeași pagină, la aceeași poziție. */
+(function () {
+  var KEY = 'rg_resume', MAX_AGE = 12 * 3600 * 1000, okPages = ['home','lab','addbet','match','social','info','messages','profile'];
+  window.rgSaveResume = function () {
+    try { localStorage.setItem(KEY, JSON.stringify({ p: currentPage, y: Math.round(window.scrollY || 0), t: Date.now(), u: who() })); } catch (e) {}
+  };
+  /* pagina salvată aparține contului curent: după delogare / alt cont nu se redeschide */
+  function who() { try { var s = typeof authGetSession === 'function' ? authGetSession() : null; return s && s.username ? String(s.username).toLowerCase() : ''; } catch (e) { return ''; } }
+  var tmr = 0;
+  window.addEventListener('scroll', function () { if (tmr) return; tmr = setTimeout(function () { tmr = 0; window.rgSaveResume(); }, 400); }, { passive: true });
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') window.rgSaveResume(); });
+  window.addEventListener('pagehide', window.rgSaveResume);
+  function restore() {
+    var r = null; try { r = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
+    if (!r || !r.p || Date.now() - r.t > MAX_AGE || okPages.indexOf(r.p) < 0) return;
+    if ((r.u || '') !== who()) return;
+    var tries = 0, iv = setInterval(function () {
+      if (++tries > 40) return clearInterval(iv);
+      if (typeof navigateTo !== 'function' || !document.getElementById('page-' + r.p)) return;
+      clearInterval(iv);
+      if (r.p !== 'home') navigateTo(r.p, null, true);
+      if (r.y > 0) setTimeout(function () { window.scrollTo(0, r.y); }, r.p === 'home' ? 250 : 650);
+    }, 150);
+  }
+  if (document.readyState === 'complete') setTimeout(restore, 300); else window.addEventListener('load', function () { setTimeout(restore, 300); });
+})();
+
+/* ══ BUTONUL ÎNAPOI AL TELEFONULUI ══
+   Întâi închide ce e deschis deasupra (fereastra Pro, ferestre modale, un ghid din Info), apoi se întoarce la pagina anterioară.
+   Întoarce true dacă a tratat apăsarea; la false (pe Acasă, fără nimic deschis) aplicația se închide normal. */
+window.rgBack = function () {
+  try {
+    var up = document.getElementById('rg-up');
+    if (up) { var c = up.querySelector('.rg-close'); if (c) { c.click(); return true; } }
+    var ovs = Array.prototype.filter.call(document.querySelectorAll('.modal-overlay'), function (o) { return o.style.display && o.style.display !== 'none'; });
+    if (ovs.length) { var o = ovs[ovs.length - 1], x = o.querySelector('.modal-close'); if (x) x.click(); else o.style.display = 'none'; return true; }
+    if (currentPage === 'info' && typeof window.rgInfoBack === 'function' && window.rgInfoBack()) return true;
+    var st = window.rgNavStack || [], prev = null;
+    while (st.length) { var p = st.pop(); if (p && p !== currentPage) { prev = p; break; } }
+    if (!prev && currentPage !== 'home') prev = 'home';
+    if (prev) { window._rgBacking = true; navigateTo(prev, null); setTimeout(function () { window._rgBacking = false; }, 400); return true; }
+  } catch (e) {}
+  return false;
+};
 
 /* Tasta fizica Inapoi (Android/Chrome) — daca suntem in Profil, navigam la Acasa
    in loc sa lasam browserul sa iasa din aplicatie. */
@@ -3003,7 +3108,7 @@ else
    Nu schimbă premiumGetTier() (deblocarea de test rămâne controlată în premium.js). */
 (function () {
   'use strict';
-  var FREE_TICKETS_PER_MONTH = 20;
+  var FREE_TICKETS_PER_MONTH = 7;
 
   window.rgEntitlements = {
     limits: { freeTicketsPerMonth: FREE_TICKETS_PER_MONTH },
@@ -4260,11 +4365,11 @@ else
 </script>
 <script>/* upgrade.js v2 — Rgdbet PRO: ecran de upgrade construit din datele contului.
    Toate cifrele (profit, ROI, drawdown, simulare Monte Carlo, EV/Kelly, utilizare limită) sunt calculate local
-   din biletele utilizatorului; fără date suficiente se folosește un set demonstrativ, marcat clar.
+   din biletele utilizatorului; nu se folosesc date inventate: fără bilete decise, secțiunile arată „date insuficiente”.
    Plata reală: Android.purchasePremium() (Google Play Billing). Prețurile afișate sunt de prezentare. */
 (function () {
   'use strict';
-  var PRICE_NOW = 5, FREE_LIMIT = 20, MIN_BETS = 5;
+  var PRICE_NOW = 5, FREE_LIMIT = 7, MIN_BETS = 5;
   var reduce = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   var el = null, lastFocus = null, uid = 0;
 
@@ -4279,7 +4384,7 @@ else
   function cls(v) { return v > 0 ? 'pos' : v < 0 ? 'neg' : ''; }
   function css() {
     if (document.getElementById('rg-up-css')) return;
-    var l = document.createElement('link'); l.id = 'rg-up-css'; l.rel = 'stylesheet'; l.href = 'upgrade.css?v=8';
+    var l = document.createElement('link'); l.id = 'rg-up-css'; l.rel = 'stylesheet'; l.href = 'upgrade.css?v=12';
   }
 
   /* ───────── plata ───────── */
@@ -4303,6 +4408,7 @@ else
   }
   function isSettled(b) { return b.status === 'win' || b.status === 'loss' || b.status === 'cashout'; }
   function pnlOf(b) {
+    if (typeof window.rgPnl === 'function') return num(window.rgPnl(b));
     var st = num(b.stake), o = num(b.odds);
     if (b.status === 'win') return st * o - st;
     if (b.status === 'loss') return -st;
@@ -4317,6 +4423,61 @@ else
     return out;
   }
 
+  /* utilizare pe ultimele 6 luni (din biletele reale; luna curentă include și cele șterse) */
+  function monthHistory(D) {
+    var out = [], now = new Date(), i, m, k;
+    for (i = 5; i >= 0; i--) {
+      m = new Date(now.getFullYear(), now.getMonth() - i, 1);
+      k = m.getFullYear() + '-' + ('0' + (m.getMonth() + 1)).slice(-2);
+      out.push({ k: k, n: 0, label: m.toLocaleDateString(loc(), { month: 'short' }).replace('.', '') });
+    }
+    D.bets.forEach(function (b) { var ym = window.rgLunaAdaugarii(b); out.forEach(function (o) { if (o.k === ym) o.n++; }); });
+    out[5].n = Math.max(out[5].n, D.monthN);
+    return out;
+  }
+  /* cumulat zilnic în luna curentă */
+  function dailyUsage(D) {
+    var days = new Date(new Date().getFullYear(), new Date().getMonth() + 1, 0).getDate(), today = new Date().getDate(), arr = [], i, c = 0;
+    var per = {}; D.bets.forEach(function (b) {
+      if (window.rgLunaAdaugarii(b) !== D.ym) return;
+      var t = Number(b.id), d = t > 1e12 ? new Date(t).getDate() : parseInt(String(b.date || '').slice(8, 10), 10);
+      if (d >= 1 && d <= 31) per[d] = (per[d] || 0) + 1;
+    });
+    for (i = 1; i <= days; i++) { c += per[i] || 0; arr.push(i <= today ? c : null); }
+    var gap = D.monthN - c; if (gap > 0) for (i = today - 1; i < today; i++) arr[i] = (arr[i] || 0) + gap;   // bilete șterse / din alte dispozitive
+    return { days: days, today: today, v: arr };
+  }
+  function usageSvg(D) {
+    var W = 320, H = 150, L = 22, R = 8, T = 10, B = 22, mx = Math.max(FREE_LIMIT + 1, Math.max.apply(null, D.hist.map(function (h) { return h.n; })) + 1);
+    var bw = (W - L - R) / 6, Y = function (v) { return T + (1 - v / mx) * (H - T - B); }, id = 'u' + (++uid);
+    var g = '<defs><linearGradient id="' + id + 'a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7ff6ff"/><stop offset="1" stop-color="#1a8f9a"/></linearGradient>' +
+      '<linearGradient id="' + id + 'r" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8aa0"/><stop offset="1" stop-color="#c02a4a"/></linearGradient>' +
+      '<linearGradient id="' + id + 'g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7dffc6"/><stop offset="1" stop-color="#14935f"/></linearGradient></defs>';
+    var grid = [0, 1, 2, 3, 4].map(function (f) { var v = Math.round(mx * f / 4), y = Y(v).toFixed(1); return '<line class="ax" x1="' + L + '" x2="' + (W - R) + '" y1="' + y + '" y2="' + y + '"/><text class="al" x="' + (L - 4) + '" y="' + (+y + 3) + '" text-anchor="end">' + v + '</text>'; }).join('');
+    var bars = D.hist.map(function (h, i) {
+      var x = L + i * bw + bw * .2, w = bw * .6, y = Y(h.n), hh = Math.max(1, H - B - y), over = h.n >= FREE_LIMIT, cur = i === 5;
+      return '<rect class="bar' + (cur ? ' cur' : '') + '" style="--d:' + i * 70 + 'ms" x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + hh.toFixed(1) + '" rx="3" fill="url(#' + id + (over ? 'r' : cur ? 'a' : 'g') + ')"/>' +
+        '<text class="bv" x="' + (x + w / 2).toFixed(1) + '" y="' + (y - 3).toFixed(1) + '" text-anchor="middle">' + h.n + '</text>' +
+        '<text class="al" x="' + (x + w / 2).toFixed(1) + '" y="' + (H - 7) + '" text-anchor="middle">' + esc(h.label) + '</text>';
+    }).join('');
+    var ly = Y(FREE_LIMIT).toFixed(1);
+    return '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + t('Utilizare pe ultimele 6 luni', 'Usage over the last 6 months') + '">' + g + grid + bars +
+      '<line class="lim" x1="' + L + '" x2="' + (W - R) + '" y1="' + ly + '" y2="' + ly + '"/><text class="lt" x="' + (W - R) + '" y="' + (+ly - 4) + '" text-anchor="end">' + t('LIMITĂ FREE ', 'FREE LIMIT ') + FREE_LIMIT + '</text></svg>';
+  }
+  function dailySvg(D) {
+    var W = 320, H = 96, L = 6, R = 6, T = 8, B = 14, dd = D.daily, mx = Math.max(FREE_LIMIT + 1, D.monthN + 1), id = 'd' + (++uid);
+    var X = function (i) { return L + i / (dd.days - 1) * (W - L - R); }, Y = function (v) { return T + (1 - v / mx) * (H - T - B); };
+    var pts = [], i; for (i = 0; i < dd.today; i++) pts.push([X(i), Y(dd.v[i] || 0)]);
+    var line = pts.map(function (q, k) { return (k ? 'L' : 'M') + q[0].toFixed(1) + ',' + q[1].toFixed(1); }).join(' ');
+    var area = line + ' L' + pts[pts.length - 1][0].toFixed(1) + ',' + (H - B) + ' L' + pts[0][0].toFixed(1) + ',' + (H - B) + ' Z', last = pts[pts.length - 1];
+    var col = D.monthN >= FREE_LIMIT ? '#ff5c7a' : D.monthN >= 5 ? '#ffc857' : '#36e6f2', ly = Y(FREE_LIMIT).toFixed(1);
+    return '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + t('Bilete cumulate în luna aceasta', 'Cumulative tickets this month') + '"><defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + col + '" stop-opacity=".45"/><stop offset="1" stop-color="' + col + '" stop-opacity="0"/></linearGradient></defs>' +
+      '<line class="lim" x1="' + L + '" x2="' + (W - R) + '" y1="' + ly + '" y2="' + ly + '"/>' +
+      '<path d="' + area + '" fill="url(#' + id + ')"/><path class="ln dr" d="' + line + '" stroke="' + col + '" pathLength="1"/>' +
+      '<circle class="pulse" cx="' + last[0].toFixed(1) + '" cy="' + last[1].toFixed(1) + '" r="3.6" fill="#fff" stroke="' + col + '" stroke-width="2"/>' +
+      '<text class="al" x="' + L + '" y="' + (H - 2) + '">1</text><text class="al" x="' + (W - R) + '" y="' + (H - 2) + '" text-anchor="end">' + dd.days + '</text></svg>';
+  }
+
   function load() {
     var D = { bets: [], ports: [], sess: null, user: null };
     try { D.bets = JSON.parse(localStorage.getItem('rgb_bets') || '[]'); if (!Array.isArray(D.bets)) D.bets = []; } catch (e) {}
@@ -4328,12 +4489,28 @@ else
     } catch (e) {}
     D.xp = parseInt(localStorage.getItem('rgb_xp'), 10) || 0;
     D.lvl = typeof getUserLevelData === 'function' ? getUserLevelData(D.xp) : { level: 1, progressPct: 0, progressXP: 0, requiredXP: 0, isMax: false };
-    D.capital = D.ports.reduce(function (a, p) { return a + Math.max(0, num(p.budget)); }, 0) || 1000;
+    D.capital = D.ports.length ? D.ports.reduce(function (a, p) { return a + Math.max(0, num(p.budget)); }, 0) : 1000;   /* 0 după „Retrage profitul” e o valoare reală; 1000 doar când nu există portofolii */
     D.ym = window.rgZiuaLocala().slice(0, 7);
     D.monthN = D.bets.filter(function (b) { return window.rgLunaAdaugarii(b) === D.ym; }).length + (typeof window.rgDeletedInMonth === 'function' ? window.rgDeletedInMonth(D.ym) : 0);   // biletele șterse contează la limită
+    try { var srv = typeof window.rgServerTicketsUsed === 'function' ? window.rgServerTicketsUsed() : 0; if (srv > D.monthN) D.monthN = srv; D.server = srv; } catch (e) {}
+    D.pro = typeof window.isPremium === 'function' && window.isPremium();
+    D.online = navigator.onLine !== false;
+    D.hist = monthHistory(D);
+    D.daily = dailyUsage(D);
     D.settledN = D.bets.filter(isSettled).length;
-    D.demo = D.settledN < MIN_BETS;
-    D.src = D.demo ? demoBets() : D.bets;
+    D.pending = D.bets.filter(function (b) { return b.status === 'pending'; }).length;
+    D.few = D.settledN < MIN_BETS;          /* prea puține bilete pentru modele statistice; nu se inventează nimic */
+    D.demo = false;
+    D.src = D.bets;
+    /* retragerile de profit făcute în aplicație scad din bancă */
+    D.withdrawn = 0;
+    try {
+      var pl = D.ports.length ? D.ports : [null];
+      pl.forEach(function (pp) {
+        var mine = D.bets.filter(function (b) { return !pp || (b.portfolioId || 'default') === pp.id || (!b.portfolioId && pp.id === 'default'); });
+        if (typeof window.rgRetragere === 'function') D.withdrawn += num(window.rgRetragere(pp, mine).suma);
+      });
+    } catch (e) {}
     return D;
   }
 
@@ -4348,7 +4525,7 @@ else
       cum += p; S.eq.push(cum); if (cum > peak) peak = cum; S.pk.push(peak);
       if (cum - peak < S.maxDD) S.maxDD = cum - peak;
       S.staked += stake; S.sumOdds += o; S.stakes.push(stake);
-      if (p > 0) { S.wins++; S.sumWinOdds += o; cw++; cl = 0; if (cw > S.bestW) S.bestW = cw; }
+      if (p > 0) { S.wins++; S.sumWinOdds += (stake > 0 ? 1 + p / stake : o);   /* la cashout contează cota efectivă, nu cea a biletului */ cw++; cl = 0; if (cw > S.bestW) S.bestW = cw; }
       else if (p < 0) { cl++; cw = 0; if (cl > S.bestL) S.bestL = cl; } else { cw = 0; cl = 0; }
       var k = b.sport || 'other'; sp[k] = sp[k] || { n: 0, p: 0, s: 0 }; sp[k].n++; sp[k].p += p; sp[k].s += stake;
       for (var i = 0; i < bands.length; i++) if (o >= bands[i].lo && o < bands[i].hi) { bands[i].n++; bands[i].p += p; bands[i].s += stake; if (p > 0) bands[i].w++; break; }
@@ -4438,7 +4615,7 @@ else
 
   function ringSvg(used) {
     var r = 40, c = 2 * Math.PI * r, ratio = Math.min(1, used / FREE_LIMIT);
-    var col = used >= FREE_LIMIT ? '#ff5c7a' : used >= 15 ? '#ffc857' : '#36e6f2';
+    var col = used >= FREE_LIMIT ? '#ff5c7a' : used >= 5 ? '#ffc857' : '#36e6f2';
     return '<svg viewBox="0 0 100 100"><circle class="tr" cx="50" cy="50" r="' + r + '"/>' +
       '<circle class="pg" id="rg-pg" cx="50" cy="50" r="' + r + '" stroke="' + col + '" stroke-dasharray="' + c.toFixed(1) + '" stroke-dashoffset="' + (reduce ? (c * (1 - ratio)).toFixed(1) : c.toFixed(1)) + '" data-off="' + (c * (1 - ratio)).toFixed(1) + '"/>' +
       '<text class="on-free" x="50" y="56" text-anchor="middle" font-size="26">' + used + '/' + FREE_LIMIT + '</text>' +
@@ -4462,32 +4639,38 @@ else
     var WEEKS = 12, map = {}, i, w, r;
     src.forEach(function (b) { if (!isSettled(b) || !b.date) return; map[b.date] = (map[b.date] || 0) + pnlOf(b); });
     var today = new Date(); today.setHours(12, 0, 0, 0);
-    var tKey = today.toISOString().slice(0, 10);
+    var tKey = window.rgZiuaLocala(today);
     var dow = (today.getDay() + 6) % 7;                       /* 0 = luni */
     var start = new Date(today.getTime() - (dow + (WEEKS - 1) * 7) * 864e5);
     var max = 1, active = 0, total = 0, best = null, run = 0, bestRun = 0, vals = [];
     for (i = 0; i < WEEKS * 7; i++) {
-      var d = new Date(start.getTime() + i * 864e5), k = d.toISOString().slice(0, 10), fut = d.getTime() > today.getTime() + 36e5;
+      var d = new Date(start.getTime() + i * 864e5), k = window.rgZiuaLocala(d), fut = d.getTime() > today.getTime() + 36e5;
       var v = fut ? null : map[k];
       if (v != null) { active++; total += v; if (Math.abs(v) > max) max = Math.abs(v); if (!best || v > best.v) best = { v: v, k: k }; }
       if (v != null && v > 0) { run++; if (run > bestRun) bestRun = run; } else if (!fut) run = 0;
       vals.push({ k: k, v: v, fut: fut, d: d });
     }
-    var cells = vals.map(function (c) {
-      if (c.fut) return '<i class="f"></i>';
-      var tdy = c.k === tKey ? ' t' : '';
-      if (c.v == null) return '<i class="e' + tdy + '"></i>';
-      var a = (0.35 + Math.min(1, Math.abs(c.v) / max) * 0.65).toFixed(2);
-      return '<i class="' + (c.v >= 0 ? 'p' : 'l') + tdy + '" style="--a:' + a + '" title="' + c.k + ': ' + sgn(c.v, 0) + '"></i>';
-    }).join('');
-    var months = '', prev = -1;
-    for (w = 0; w < WEEKS; w++) {
-      var md = vals[w * 7].d, m = md.getMonth();
-      months += '<span>' + (m !== prev ? md.toLocaleDateString(loc(), { month: 'short' }).replace('.', '') : '') + '</span>'; prev = m;
-    }
-    var dn = en() ? ['M', 'T', 'W', 'T', 'F', 'S', 'S'] : ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
-    var days = dn.map(function (x) { return '<span>' + x + '</span>'; }).join('');
-    var html = '<div class="rg-hm"><div class="hm-m">' + months + '</div><div class="hm-d">' + days + '</div><div class="hm-g">' + cells + '</div></div>' +
+    /* hartă izometrică 3D: o coloană pe zi, înălțimea = profitul/pierderea zilei, cu lumină pe trei fețe și umbră */
+    var A = 8.6, Bq = 4.3, OX = 138.5, OY = 62, HMAX = 46, uidh = 'h' + (++uid), parts = [], w2, d2;
+    function dia(cx, cy, dx) { return (cx).toFixed(1) + ',' + (cy - Bq).toFixed(1) + ' ' + (cx + A).toFixed(1) + ',' + cy.toFixed(1) + ' ' + cx.toFixed(1) + ',' + (cy + Bq).toFixed(1) + ' ' + (cx - A).toFixed(1) + ',' + cy.toFixed(1); }
+    var order = []; for (w2 = 0; w2 < WEEKS; w2++) for (d2 = 0; d2 < 7; d2++) order.push([w2, d2]);
+    order.sort(function (a, b) { return (a[0] + a[1]) - (b[0] + b[1]) || a[0] - b[0]; });
+    var floor = [[OX, OY - Bq], [OX + WEEKS * A, OY + (WEEKS - 1) * Bq], [OX + (WEEKS - 7) * A, OY + (WEEKS + 6) * Bq], [OX - 7 * A, OY + 6 * Bq]].map(function (q) { return q[0].toFixed(1) + ',' + q[1].toFixed(1); }).join(' ');
+    order.forEach(function (o) {
+      var c = vals[o[0] * 7 + o[1]], cx = OX + (o[0] - o[1]) * A, cy = OY + (o[0] + o[1]) * Bq, tdy = c.k === tKey;
+      if (c.fut) { parts.push('<polygon class="hf" points="' + dia(cx, cy) + '"/>'); return; }
+      if (c.v == null) { parts.push('<polygon class="he' + (tdy ? ' ht' : '') + '" points="' + dia(cx, cy) + '"/>'); return; }
+      var h = Math.max(3, Math.abs(c.v) / max * HMAX), up = c.v >= 0, ty = cy - h, a = (0.55 + Math.min(1, Math.abs(c.v) / max) * 0.45).toFixed(2);
+      var cT = up ? '#5bffc0' : '#ff8aa0', cL = up ? '#14a870' : '#b52a47', cR = up ? '#0c6e49' : '#7a1a30';
+      parts.push('<g class="hb" style="--d:' + ((o[0] + o[1]) * 28) + 'ms;opacity:' + a + '" data-k="' + c.k + '" data-v="' + Math.round(c.v) + '">' +
+        '<polygon points="' + (cx - A) + ',' + cy + ' ' + cx + ',' + (cy + Bq) + ' ' + cx + ',' + (ty + Bq).toFixed(1) + ' ' + (cx - A) + ',' + ty.toFixed(1) + '" fill="' + cL + '"/>' +
+        '<polygon points="' + cx + ',' + (cy + Bq) + ' ' + (cx + A) + ',' + cy + ' ' + (cx + A) + ',' + ty.toFixed(1) + ' ' + cx + ',' + (ty + Bq).toFixed(1) + '" fill="' + cR + '"/>' +
+        '<polygon points="' + dia(cx, ty) + '" fill="' + cT + '"' + (tdy ? ' stroke="#fff" stroke-width="1.2"' : '') + '/></g>');
+    });
+    var hmSvg = '<svg viewBox="0 0 320 ' + (OY + (WEEKS + 7) * Bq + 10) + '" role="img" aria-label="' + t('Hartă izometrică a profitului zilnic', 'Isometric map of daily profit') + '">' +
+      '<defs><linearGradient id="' + uidh + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f2a36"/><stop offset="1" stop-color="#06131a"/></linearGradient></defs>' +
+      '<polygon class="hfl" points="' + floor + '" fill="url(#' + uidh + ')"/>' + parts.join('') + '</svg>';
+    var html = '<div class="rg-hm3"><div class="hm-tip"></div>' + hmSvg + '<div class="hm-ax"><span>← ' + t('mai vechi', 'older') + '</span><span>' + t('azi', 'today') + ' →</span></div></div>' +
       '<div class="rg-hs">' +
         '<div><span>' + t('NET PERIOADĂ', 'PERIOD NET') + '</span><b class="' + cls(total) + '">' + sgn(total, 0) + '<small>' + esc(cur) + '</small></b></div>' +
         '<div><span>' + t('CEA MAI BUNĂ ZI', 'BEST DAY') + '</span><b class="' + (best ? cls(best.v) : '') + '">' + (best ? sgn(best.v, 0) : '—') + '</b></div>' +
@@ -4538,7 +4721,7 @@ else
 
     /* analiză lab */
     var p = S.wr, o = S.avgOdds, ev = (p * o - 1) * 100, kelly = o > 1 ? Math.max(0, (p * o - 1) / (o - 1)) : 0;
-    var bank = Math.max(1, D.capital + (D.demo ? 0 : S.profit));
+    var bank = Math.max(1, D.capital + S.profit - D.withdrawn);
     var bandRows = S.bands.map(function (b, k) {
       var lab = k === 0 ? '< 1.50' : k === 1 ? '1.50–1.99' : k === 2 ? '2.00–2.99' : '≥ 3.00';
       var wr = b.n ? Math.round(b.w / b.n * 100) + '%' : '—', roi = b.s ? b.p / b.s * 100 : null;
@@ -4551,7 +4734,8 @@ else
     var bi = bestBand ? S.bands.indexOf(bestBand) : -1;
     var wdBest = -1; S.wd.forEach(function (v, d) { if (S.wdN[d] >= 2 && (wdBest < 0 || v > S.wd[wdBest])) wdBest = d; });
     var days = en() ? DAYS_EN : DAYS_RO;
-    function ins(ic, ttl, sub, val, locked) { return '<div class="rg-ins"><div class="ic"><i class="fa-solid ' + ic + '"></i></div><div class="tx">' + ttl + '<small>' + sub + '</small></div><div class="vl">' + (locked ? lk(val) : val) + '</div></div>'; }
+    var fewAttr = D.few ? ' data-few="' + esc(t('Date insuficiente: ' + D.settledN + ' din ' + MIN_BETS + ' bilete decise', 'Not enough data: ' + D.settledN + ' of ' + MIN_BETS + ' settled tickets')) + '"' : '';
+    function ins(ic, ttl, sub, val, locked) { if (D.few && locked) val = '—'; return '<div class="rg-ins"><div class="ic"><i class="fa-solid ' + ic + '"></i></div><div class="tx">' + ttl + '<small>' + sub + '</small></div><div class="vl">' + (locked ? lk(val) : val) + '</div></div>'; }
     var insights =
       ins('fa-trophy', t('Cel mai profitabil sport', 'Most profitable sport'), t('după ROI pe miză', 'by ROI on stake'), best ? esc(sportName(best.k)) + ' <span class="' + cls(best.roi) + '">' + sgn(best.roi, 1) + '%</span>' : '—', false) +
       ins('fa-crosshairs', t('Intervalul de cote optim', 'Best odds range'), t('unde ai cel mai bun randament', 'where your return is best'), bi >= 0 ? ['< 1.50', '1.50–1.99', '2.00–2.99', '≥ 3.00'][bi] : '—', true) +
@@ -4568,7 +4752,7 @@ else
     }).join('') : '<div class="rg-note">—</div>';
 
     var changes = [];
-    changes.push(D.monthN >= 15 ? t('Bilete nelimitate: ai folosit ' + D.monthN + '/' + FREE_LIMIT + ' luna aceasta.', 'Unlimited tickets: you have used ' + D.monthN + '/' + FREE_LIMIT + ' this month.')
+    changes.push(D.monthN >= 5 ? t('Bilete nelimitate: ai folosit ' + D.monthN + '/' + FREE_LIMIT + ' luna aceasta.', 'Unlimited tickets: you have used ' + D.monthN + '/' + FREE_LIMIT + ' this month.')
                                 : t('Bilete nelimitate, fără plafonul de ' + FREE_LIMIT + '/lună.', 'Unlimited tickets, no ' + FREE_LIMIT + '/month cap.'));
     if (S.maxDD < 0) changes.push(t('Vezi exact unde ai pierdut ' + fmt(S.maxDD, 0) + ' ' + cur + ' față de vârf, cu linia de vârf și zonele de scădere.', 'See exactly where you fell ' + fmt(S.maxDD, 0) + ' ' + cur + ' from peak, with the peak line and drawdown zones.'));
     changes.push(t('Simulator extins: scenarii pornite din rata ta de câștig (' + fmt(S.wr * 100, 0) + '%) și cota medie ' + fmt(S.avgOdds, 2) + '.', 'Extended simulator: scenarios based on your win rate (' + fmt(S.wr * 100, 0) + '%) and average odds ' + fmt(S.avgOdds, 2) + '.'));
@@ -4584,33 +4768,49 @@ else
       [t('Social', 'Social'), '—', t('Badge + export', 'Badge + export')]
     ].map(function (r) { return '<div class="r"><span>' + r[0] + '</span><span class="fr">' + r[1] + '</span><span class="pro">' + r[2] + '</span></div>'; }).join('');
 
-    var tabLab = feature !== 'sim';
+
+    var nW = 0, nL = 0, nC = 0; D.bets.forEach(function (b) { if (b.status === 'win') nW++; else if (b.status === 'loss') nL++; else if (b.status === 'cashout') nC++; });
+    var tot = Math.max(1, nW + nL + nC), rec = '<div class="rg-rec"><div class="bar"><i class="w" style="width:' + (nW / tot * 100).toFixed(1) + '%"></i><i class="c" style="width:' + (nC / tot * 100).toFixed(1) + '%"></i><i class="l" style="width:' + (nL / tot * 100).toFixed(1) + '%"></i></div>' +
+      '<div class="rg-ev"><div><span>' + t('TOTAL', 'TOTAL') + '</span><b>' + D.bets.length + '</b></div><div><span>' + t('CÂȘTIGATE', 'WON') + '</span><b class="pos">' + nW + '</b></div><div><span>' + t('PIERDUTE', 'LOST') + '</span><b class="neg">' + nL + '</b></div><div><span>CASHOUT</span><b>' + nC + '</b></div><div><span>' + t('ÎN AȘTEPTARE', 'PENDING') + '</span><b class="warn">' + D.pending + '</b></div></div>' +
+      '<div class="rg-ev"><div><span>' + t('BANCĂ ACTUALĂ', 'CURRENT BANK') + '</span><b>' + fmt(bank, 0) + '<small>' + esc(cur) + '</small></b></div><div><span>' + t('BANCĂ INIȚIALĂ', 'STARTING BANK') + '</span><b>' + fmt(D.capital, 0) + '<small>' + esc(cur) + '</small></b></div><div><span>' + t('MIZĂ ÎN JOC', 'AT STAKE') + '</span><b>' + fmt(D.bets.filter(function (b) { return b.status === 'pending'; }).reduce(function (a, b) { return a + num(b.stake); }, 0), 0) + '<small>' + esc(cur) + '</small></b></div></div></div>';
+    var tabLab = feature !== 'sim', pro = D.pro, full = !pro && D.monthN >= FREE_LIMIT, near = !pro && !full && D.monthN >= 5;
+    var daysLeft = (function () { var n = new Date(); return new Date(n.getFullYear(), n.getMonth() + 1, 0).getDate() - n.getDate(); })();
+    var gate = pro ? '' : '<div ' + s('rg-gate ' + (full ? 'full' : near ? 'near' : 'ok')) + '><i class="fa-solid ' + (full ? 'fa-ban' : near ? 'fa-triangle-exclamation' : 'fa-bolt') + '"></i><div><b>' +
+      (full ? t('Ai atins limita de ' + FREE_LIMIT + ' bilete', 'You hit the ' + FREE_LIMIT + '-ticket limit') : near ? t('Mai ai ' + left + (left === 1 ? ' bilet' : ' bilete') + ' luna aceasta', left + ' ticket' + (left === 1 ? '' : 's') + ' left this month') : t('Contul FREE: ' + FREE_LIMIT + ' bilete / lună', 'FREE account: ' + FREE_LIMIT + ' tickets / month')) + '</b><small>' +
+      (full ? t('Nu mai poți adăuga bilete încă ' + daysLeft + ' zile. Cu Pro: bilete nelimitate, Laborator și Simulator.', 'You cannot add tickets for ' + daysLeft + ' more days. With Pro: unlimited tickets, Lab and Simulator.')
+            : t('Laboratorul și Simulatorul sunt incluse doar în Pro.', 'The Lab and the Simulator are included only in Pro.')) + '</small></div></div>';
+    var live = '<div class="rg-live"><span class="d ' + (D.online ? 'on' : 'off') + '"></span><b>' + (D.online ? t('CONECTAT', 'ONLINE') : t('OFFLINE', 'OFFLINE')) + '</b>' +
+      '<span class="sep"></span><span>' + (D.sess ? t('cont autentificat', 'signed in') : t('cont local', 'local account')) + '</span>' +
+      '<span class="sep"></span><span>' + t('sincronizat ', 'synced ') + (D.server != null && D.server >= 0 && D.sess ? '✓' : '—') + '</span></div>';
     return '' +
       '<div class="rg-scroll" id="rg-sc" role="dialog" aria-modal="true" aria-label="Rgdbet PRO">' +
       '<div class="rg-top"><div class="rg-brand">RGDBET <i>PRO</i></div><button class="rg-close" aria-label="' + t('Închide', 'Close') + '">✕</button></div>' +
 
       '<div ' + s('rg-card') + '><div class="rg-op"><div class="rg-av">' + av + '</div><div class="rg-who"><div class="rg-name">' + esc(name) + '</div>' +
         '<div class="rg-meta">' + t('Membru din ', 'Member since ') + esc(since) + ' · ' + D.bets.length + ' ' + t('bilete', 'tickets') + '</div></div>' +
-        '<span class="rg-chip ' + (test ? 't' : '') + '">' + (test ? t('FREE · TEST PRO', 'FREE · PRO TEST') : 'FREE') + '</span></div>' +
+        '<span class="rg-chip ' + (pro || test ? 't' : '') + '">' + (pro ? (test ? t('PRO · TEST', 'PRO · TEST') : t('PRO · ACTIV', 'PRO · ACTIVE')) : 'FREE') + '</span></div>' + live +
         '<div class="rg-xp"><div class="rg-xpbar"><i style="width:' + (D.lvl.progressPct || 0) + '%"></i></div>' +
         '<div class="rg-xpl"><span>' + t('NIVEL ', 'LEVEL ') + D.lvl.level + '</span><span>' + (D.lvl.isMax ? 'MAX' : (D.lvl.progressXP + ' / ' + D.lvl.requiredXP + ' XP')) + '</span></div></div></div>' +
 
-      '<div ' + s('rg-hero') + '><div class="rg-crest"><div class="rg-crown"><i class="fa-solid fa-crown"></i></div><div class="rg-crest-t">RGDBET <b>PRO</b></div><div class="rg-crest-s">' + t('SUITĂ ANALITICĂ ELITE', 'ELITE ANALYTICS SUITE') + '</div></div><h2>' + (D.demo ? t('Vezi cum ar arăta <em>analiza</em> contului tău', 'See what your account <em>analysis</em> could look like')
-          : t('Ai ' + S.n + ' bilete decise și <em>' + sgn(S.profit, 0) + ' ' + cur + '</em> profit net', 'You have ' + S.n + ' settled tickets and <em>' + sgn(S.profit, 0) + ' ' + cur + '</em> net profit')) + '</h2>' +
+      gate +
+      '<div ' + s('rg-hero') + '><div class="rg-crest"><div class="rg-crown"><i class="fa-solid fa-crown"></i></div><div class="rg-crest-t">RGDBET <b>PRO</b></div><div class="rg-crest-s">' + t('SUITĂ ANALITICĂ ELITE', 'ELITE ANALYTICS SUITE') + '</div></div><h2>' + (D.settledN === 0 ? t('Contul tău este gata. <em>Adaugă primul bilet</em> pentru analiză', 'Your account is ready. <em>Add your first ticket</em> for analysis')
+          : t('Ai ' + D.bets.length + ' bilete (' + S.n + ' decise) și <em>' + sgn(S.profit, 0) + ' ' + cur + '</em> profit net', 'You have ' + D.bets.length + ' tickets (' + S.n + ' settled) and <em>' + sgn(S.profit, 0) + ' ' + cur + '</em> net profit')) + '</h2>' +
         '<p>' + t('Pro transformă istoricul tău în indicatori, scenarii și alerte — calculate din biletele tale, nu din promisiuni.', 'Pro turns your history into metrics, scenarios and alerts — computed from your tickets, not promises.') + '</p>' +
-        (D.demo ? '<div class="rg-demo">' + t('Ai sub ' + MIN_BETS + ' bilete decise. Cifrele de mai jos sunt demonstrative; adaugă bilete pentru analiză personalizată.', 'You have fewer than ' + MIN_BETS + ' settled tickets. Figures below are demonstrative; add tickets for a personalised analysis.') + '</div>' : '') + '</div>' +
+        (D.few ? '<div class="rg-demo">' + t('Ai ' + D.settledN + ' din ' + MIN_BETS + ' bilete decise necesare pentru modelele statistice (Laborator, Simulator, insight-uri). Cifrele de mai jos sunt calculate exact din biletele tale.', 'You have ' + D.settledN + ' of the ' + MIN_BETS + ' settled tickets needed for the statistical models (Lab, Simulator, insights). Figures below are computed exactly from your tickets.'): '') + '</div>' +
 
       '<div ' + s('rg-seg') + ' ><button class="on" data-v="free">' + t('CONTUL TĂU · FREE', 'YOUR ACCOUNT · FREE') + '</button><button data-v="pro">' + t('CU PRO', 'WITH PRO') + '</button></div>' +
 
       trustRow() +
       '<div ' + s('rg-card rg-gold') + '><div class="rg-h"><span>' + t('CE DEBLOCHEZI CU PRO', 'WHAT PRO UNLOCKS') + '</span><b>8 ' + t('FUNCȚII', 'FEATURES') + '</b></div>' + featureTiles() + '</div>' +
 
-      '<div ' + s('rg-card') + '><div class="rg-h"><span>' + t('INDICATORI CONT', 'ACCOUNT METRICS') + '</span><b>' + (D.demo ? 'DEMO' : 'LIVE') + '</b></div><div class="rg-kpis">' +
+      '<div ' + s('rg-card') + '><div class="rg-h"><span>' + t('INDICATORI CONT', 'ACCOUNT METRICS') + '</span><b>' + 'LIVE' + '</b></div><div class="rg-kpis">' +
         kpi(t('PROFIT NET', 'NET PROFIT'), S.profit, 0, true, cur) + kpi('ROI', S.roi, 1, true, '%') + kpi('YIELD', S.yld, 1, true, '%') +
         kpi(t('RATĂ CÂȘTIG', 'WIN RATE'), S.wr * 100, 0, false, '%') + kpi(t('COTĂ MEDIE', 'AVG ODDS'), S.avgOdds, 2, false) + kpi(t('MIZĂ MEDIE', 'AVG STAKE'), S.avgStake, 0, false, cur) +
         kpi('MAX DRAWDOWN', S.maxDD, 0, true, cur) + kpi(t('TOTAL MIZAT', 'TOTAL STAKED'), S.staked, 0, false, cur) + '</div></div>' +
 
-      '<div ' + s('rg-card') + '><div class="rg-h"><span>' + t('CURBA PROFITULUI', 'PROFIT CURVE') + '</span><b>' + S.n + ' ' + t('BILETE', 'TICKETS') + '</b></div>' + equitySvg(S) +
+      '<div ' + s('rg-card') + '><div class="rg-h"><span>' + t('EVIDENȚA PARIURILOR', 'BETTING RECORD') + '</span><b>' + t('DIN CONTUL TĂU', 'FROM YOUR ACCOUNT') + '</b></div>' + rec + '</div>' +
+
+      '<div ' + s('rg-card') + '><div class="rg-h"><span>' + t('CURBA PROFITULUI', 'PROFIT CURVE') + '</span><b>' + S.n + ' ' + t('BILETE', 'TICKETS') + '</b></div><div class="rg-eqw">' + equitySvg(S) + '</div>' +
         '<div class="lg"><span><i style="background:rgb(var(--a))"></i>' + t('Profit cumulat', 'Cumulative profit') + '</span>' +
         '<span class="on-pro"><i style="background:rgb(var(--w))"></i>' + t('Medie mobilă', 'Moving average') + '</span><span class="on-pro"><i style="background:rgb(var(--g))"></i>' + t('Vârf', 'Peak') + '</span><span class="on-pro"><i style="background:rgb(var(--l))"></i>Drawdown</span></div>' +
         '<div class="rg-note on-free">' + t('Cu Pro apar linia de vârf, zonele de drawdown și media mobilă.', 'Pro adds the peak line, drawdown zones and moving average.') + '</div></div>' +
@@ -4618,26 +4818,29 @@ else
       '<div ' + s('rg-card defer') + '><div class="rg-h"><span>' + t('HARTĂ DE ACTIVITATE', 'ACTIVITY MAP') + '</span><b>' + t('12 SĂPTĂMÂNI', '12 WEEKS') + '</b></div>' +
         HM.html + '</div>' +
 
-      '<div id="rg-s-use" ' + s('rg-card') + '><div class="rg-h"><span>' + t('UTILIZARE LUNARĂ', 'MONTHLY USAGE') + '</span><b class="' + (D.monthN >= FREE_LIMIT ? 'neg' : D.monthN >= 15 ? 'warn' : '') + '">' +
-        (D.monthN >= FREE_LIMIT ? t('LIMITĂ ATINSĂ', 'LIMIT REACHED') : D.monthN >= 15 ? t('APROAPE DE LIMITĂ', 'NEAR LIMIT') : 'OK') + '</b></div>' +
+      '<div id="rg-s-use" ' + s('rg-card') + '><div class="rg-h"><span>' + t('UTILIZARE LUNARĂ', 'MONTHLY USAGE') + '</span><b class="' + (D.monthN >= FREE_LIMIT ? 'neg' : D.monthN >= 5 ? 'warn' : '') + '">' +
+        (D.monthN >= FREE_LIMIT ? t('LIMITĂ ATINSĂ', 'LIMIT REACHED') : D.monthN >= 5 ? t('APROAPE DE LIMITĂ', 'NEAR LIMIT') : 'OK') + '</b></div>' +
         '<div class="rg-use"><div class="rg-ring">' + ringSvg(D.monthN) + '</div><div class="rg-ul">' +
         '<div><span>' + t('Bilete luna aceasta', 'Tickets this month') + '</span><b>' + D.monthN + '</b></div>' +
         '<div><span>' + t('Rămase în Free', 'Left on Free') + '</span><b class="on-free">' + left + '</b><b class="on-pro pos">∞</b></div>' +
         '<div><span>' + t('În așteptare', 'Pending') + '</span><b>' + D.bets.filter(function (b) { return b.status === 'pending'; }).length + '</b></div>' +
-        '<div><span>' + t('Portofolii', 'Portfolios') + '</span><b>' + Math.max(1, D.ports.length) + '</b></div></div></div></div>' +
+        '<div><span>' + t('Portofolii', 'Portfolios') + '</span><b>' + Math.max(1, D.ports.length) + '</b></div></div></div>' +
+        '<div class="rg-sub">' + t('LUNA ACEASTA, ZI DE ZI', 'THIS MONTH, DAY BY DAY') + '</div><div class="rg-ch">' + dailySvg(D) + '</div>' +
+        '<div class="rg-sub">' + t('ULTIMELE 6 LUNI', 'LAST 6 MONTHS') + '</div><div class="rg-ch">' + usageSvg(D) + '</div>' +
+        '<div class="rg-note">' + (pro ? t('Cu Pro nu există plafon: graficul arată doar istoricul.', 'With Pro there is no cap: the chart shows history only.') : t('Contorul se resetează în ' + daysLeft + ' zile. Biletele șterse contează la limită.', 'The counter resets in ' + daysLeft + ' days. Deleted tickets still count.')) + '</div></div>' +
 
       '<div ' + s('rg-card defer') + '><div class="rg-h"><span>PRO INSIGHTS</span><b>' + t('DIN DATELE TALE', 'FROM YOUR DATA') + '</b></div>' + insights + '</div>' +
 
       '<div id="rg-s-lab" ' + s('rg-card defer') + '><div class="rg-h"><span>' + t('LABORATOR · SIMULATOR', 'LAB · SIMULATOR') + '</span><b>' + t('PE CONTUL TĂU', 'ON YOUR ACCOUNT') + '</b></div>' +
         '<div class="rg-tabs"><button class="rg-tab' + (tabLab ? ' on' : '') + '" data-tab="lab">' + t('LABORATOR', 'LAB') + '</button><button class="rg-tab' + (tabLab ? '' : ' on') + '" data-tab="sim">' + t('SIMULATOR', 'SIMULATOR') + '</button></div>' +
-        '<div class="rg-pane' + (tabLab ? ' on' : '') + '" data-pane="lab"><div class="lw"><div class="lc">' +
+        '<div class="rg-pane' + (tabLab ? ' on' : '') + '" data-pane="lab"><div class="lw"><div class="lc"' + fewAttr + '>' +
           '<div class="rg-3"><div class="rg-k"><span class="rg-kl">EV / ' + t('BILET', 'TICKET') + '</span><b class="rg-kv ' + cls(ev) + '">' + sgn(ev, 1) + '<small>%</small></b></div>' +
           '<div class="rg-k"><span class="rg-kl">KELLY</span><b class="rg-kv">' + fmt(kelly * 100, 1) + '<small>%</small></b></div>' +
           '<div class="rg-k"><span class="rg-kl">¼ KELLY · ' + t('TEORETIC', 'THEORETICAL') + '</span><b class="rg-kv">' + fmt(bank * kelly / 4, 0) + '<small>' + cur + '</small></b></div></div>' +
           '<table style="margin-top:10px"><tr><th>' + t('COTE', 'ODDS') + '</th><th>' + t('BILETE', 'TICKETS') + '</th><th>' + t('CÂȘTIG', 'WIN') + '</th><th>ROI</th></tr>' + bandRows + '</table></div>' +
           '<div class="lo"><i class="fa-solid fa-lock"></i>' + t('LABORATOR PRO', 'LAB PRO') + '</div></div>' +
           '<div class="rg-note">' + t('EV = rata ta de câștig × cota medie − 1; Kelly = (p·cotă − 1)/(cotă − 1). Calcul orientativ din istoric, nu o previziune.', 'EV = your win rate × average odds − 1; Kelly = (p·odds − 1)/(odds − 1). Indicative, from history; not a forecast.') + '</div></div>' +
-        '<div class="rg-pane' + (tabLab ? '' : ' on') + '" data-pane="sim"><div class="lw"><div class="lc">' + fanSvg(M) +
+        '<div class="rg-pane' + (tabLab ? '' : ' on') + '" data-pane="sim"><div class="lw"><div class="lc"' + fewAttr + '>' + fanSvg(M) +
           '<div class="rg-3"><div class="rg-k"><span class="rg-kl">' + t('MEDIANĂ +40', 'MEDIAN +40') + '</span><b class="rg-kv ' + cls(M.p50[M.N] - M.bank) + '">' + sgn(M.p50[M.N] - M.bank, 0) + '</b></div>' +
           '<div class="rg-k"><span class="rg-kl">P10 – P90</span><b class="rg-kv" style="font-size:15px">' + fmt(M.p10[M.N] - M.bank, 0) + ' / ' + sgn(M.p90[M.N] - M.bank, 0) + '</b></div>' +
           '<div class="rg-k"><span class="rg-kl">' + t('SUB 50% BANCĂ', 'BELOW 50% BANK') + '</span><b class="rg-kv ' + (M.below > .1 ? 'neg' : '') + '">' + fmt(M.below * 100, 1) + '<small>%</small></b></div></div></div>' +
@@ -4669,8 +4872,13 @@ else
           'Monthly subscription at €5/month. Renews automatically each month until cancelled. Cancel anytime in Google Play → Subscriptions; access continues until the end of the paid period. The final price and currency are those shown by Google Play. Figures on this page are computed locally from your tickets and are not a guarantee of winnings. Rgdbet is a statistical analysis and simulation tool, not a gambling platform, and does not place bets; intended for adults aged 18+.') +
       '</div></div>' +
 
-      '<div class="rg-bar"><div><div class="rg-bp"><b>' + PRICE_NOW + ' €<small>/' + t('lună', 'mo') + '</small></b></div>' +
-      '<button class="rg-cta" id="rg-buy">' + t('ACTIVEAZĂ PRO', 'ACTIVATE PRO') + '</button></div></div>';
+      '<div class="rg-bar"><div class="rg-dock' + (pro ? ' pro' : full ? ' hot' : '') + '"><i class="rg-sheen" aria-hidden="true"></i>' +
+        '<div class="rg-dk-l"><span class="rg-dk-t"><i class="fa-solid fa-crown"></i>' + (pro ? t('PRO ACTIV', 'PRO ACTIVE') : 'RGDBET PRO') + '</span>' +
+        '<div class="rg-dk-p"><b>' + PRICE_NOW + '</b><em>€</em><small>/' + t('lună', 'month') + '</small></div>' +
+        '<span class="rg-dk-s">' + (pro ? t('reînnoire lunară · din Google Play', 'renews monthly · via Google Play') : t('Laborator + Simulator incluse · anulezi oricând', 'Lab + Simulator included · cancel anytime')) + '</span></div>' +
+        (pro ? '<button class="rg-cta ok" id="rg-manage">' + t('GESTIONEAZĂ ABONAMENTUL', 'MANAGE SUBSCRIPTION') + '</button>'
+             : '<button class="rg-cta' + (full ? ' hot' : '') + '" id="rg-buy">' + (full ? t('DEBLOCHEAZĂ PRO ACUM', 'UNLOCK PRO NOW') : t('ACTIVEAZĂ PRO', 'ACTIVATE PRO')) + '</button>') +
+      '</div></div>';
   }
 
   /* ───────── animații ușoare, o singură dată ───────── */
@@ -4709,6 +4917,51 @@ else
     var sc = document.getElementById('rg-sc'); if (sc) sc.addEventListener('scroll', function () { r = null; }, { passive: true });
   }
 
+  /* cursor interactiv pe curba profitului: valoarea cumulată la fiecare bilet */
+  function crosshair(root, S) {
+    var svg = root.querySelector('.rg-eqw svg'); if (!svg || S.eq.length < 2) return;
+    var box = svg.parentNode, tip = document.createElement('div'), cur = (typeof getCurrency === 'function' ? getCurrency() : 'RON');
+    tip.className = 'rg-tip'; box.appendChild(tip);
+    var lo = Math.min.apply(null, S.eq.concat([0])), hi = Math.max.apply(null, S.pk.concat([0])); if (hi === lo) { hi += 1; lo -= 1; }
+    var ln = document.createElementNS('http://www.w3.org/2000/svg', 'line'); ln.setAttribute('class', 'xh'); ln.style.display = 'none'; svg.appendChild(ln);
+    function mv(e) {
+      var r = svg.getBoundingClientRect(), f = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)), i = Math.round(f * (S.eq.length - 1));
+      var x = 6 + i / (S.eq.length - 1) * 308;
+      ln.setAttribute('x1', x); ln.setAttribute('x2', x); ln.setAttribute('y1', 4); ln.setAttribute('y2', 120); ln.style.display = '';
+      tip.innerHTML = '<b>' + t('Bilet ', 'Ticket ') + i + '</b> ' + sgn(S.eq[i], 0) + ' ' + esc(cur); tip.style.display = 'block';
+      tip.style.left = Math.max(4, Math.min(r.width - 120, f * r.width - 50)) + 'px';
+    }
+    function out() { tip.style.display = 'none'; ln.style.display = 'none'; }
+    svg.addEventListener('pointermove', mv); svg.addEventListener('pointerdown', mv); svg.addEventListener('pointerleave', out); svg.addEventListener('pointerup', out);
+  }
+
+  function heatTip(root) {
+    var box = root.querySelector('.rg-hm3'); if (!box) return;
+    var tip = box.querySelector('.hm-tip'), cur = (typeof getCurrency === 'function' ? getCurrency() : 'RON');
+    function show(e) {
+      var g = e.target.closest && e.target.closest('.hb'); if (!g) { tip.style.display = 'none'; return; }
+      var r = box.getBoundingClientRect(), v = +g.getAttribute('data-v');
+      tip.innerHTML = '<b>' + esc(g.getAttribute('data-k')) + '</b> <span class="' + cls(v) + '">' + sgn(v, 0) + ' ' + esc(cur) + '</span>';
+      tip.style.display = 'block'; tip.style.left = Math.max(4, Math.min(r.width - 150, e.clientX - r.left - 60)) + 'px';
+    }
+    box.addEventListener('pointermove', show); box.addEventListener('pointerdown', show); box.addEventListener('pointerleave', function () { tip.style.display = 'none'; });
+  }
+
+  /* stare live: se redesenează când se schimbă abonamentul / conexiunea / numărul de bilete */
+  var curFeature = 'general';
+  window.rgUpgradeRefresh = function () {
+    var b = document.getElementById('upgradeBtn'); if (b) { b.classList.remove('rg-pro'); upgradeButton(); }
+    if (!el) return;
+    var sc = document.getElementById('rg-sc'), top = sc ? sc.scrollTop : 0, pv = el.classList.contains('pv');
+    var D = load(), S = stats(D.src, D.capital), M = simulate(S, Math.max(1, D.capital + S.profit - D.withdrawn));
+    el.innerHTML = build(D, S, M, curFeature);
+    el.classList.add('rg-done'); el.classList.toggle('pv', pv || D.pro); if (D.pro) el.classList.add('pv');
+    tilt(el); crosshair(el, S); heatTip(el); animate();
+    sc = document.getElementById('rg-sc'); if (sc) sc.scrollTop = top;
+  };
+  window.addEventListener('online', function () { window.rgUpgradeRefresh(); });
+  window.addEventListener('offline', function () { window.rgUpgradeRefresh(); });
+
   function closeModal() {
     if (!el) return;
     var m = el; el = null;
@@ -4723,10 +4976,11 @@ else
   window.openUpgradeModal = function (feature) {
     css();
     if (el) el.remove();
-    lastFocus = document.activeElement;
-    var D = load(), S = stats(D.src, D.capital), M = simulate(S, Math.max(1, D.capital + (D.demo ? 0 : S.profit)));
+    lastFocus = document.activeElement; curFeature = feature || 'general';
+    var D = load(), S = stats(D.src, D.capital), M = simulate(S, Math.max(1, D.capital + S.profit - D.withdrawn));
     el = document.createElement('div'); el.id = 'rg-up';
     el.innerHTML = build(D, S, M, feature);
+    if (D.pro) el.classList.add('pv');
     document.body.appendChild(el);
     document.body.classList.add('rg-up-open');
 
@@ -4734,6 +4988,7 @@ else
       var g = e.target;
       if (g.closest('.rg-close')) return closeModal();
       if (g.closest('#rg-buy')) return window.rgStartPurchase();
+      if (g.closest('#rg-manage')) { try { window.open('https://play.google.com/store/account/subscriptions', '_blank'); } catch (e) {} return; }
       var vb = g.closest('[data-v]');
       if (vb) {
         el.querySelectorAll('[data-v]').forEach(function (x) { x.classList.toggle('on', x === vb); });
@@ -4747,7 +5002,7 @@ else
       }
     });
     document.addEventListener('keydown', onKey);
-    tilt(el);
+    tilt(el); crosshair(el, S); heatTip(el);
     requestAnimationFrame(function () {
       requestAnimationFrame(function () {
         if (!el) return;
@@ -4801,6 +5056,330 @@ else
 })();
 
 //# sourceURL=upgrade.js
+</script>
+<script>/* calcul.js — matematica site-ului, fără nimic legat de pagină: verdictul, marja cotelor, biletele combinate.
+   Se testează cu: node tools/test-calcul.mjs. Explicațiile pentru cititori sunt pe pagina „Surse și metodă”. */
+(function (g) {
+'use strict';
+/* fiecare selecție costă în medie 5% din miză (pe meciurile reale din „Dovada”: 3,4% la favorite, 6,3% la întâmplare) */
+var COST = 0.05;
+/* pentru cine completează singur: câte selecții are biletul obișnuit și ce cotă totală are de regulă */
+var FEL = { simplu: { sel: 1, cota: 1.9 }, scurt: { sel: 2.5, cota: 4 }, mediu: { sel: 5, cota: 14 }, lung: { sel: 8, cota: 70 } };
+
+function intoarce(sel) { return Math.pow(1 - COST, sel); }                         // cât se întoarce în medie dintr-un leu pus pe un bilet cu „sel” selecții
+function sansa(sel, cota) { return Math.min(0.97, intoarce(sel) / cota); }        // șansa reală a biletului, la cota aceea
+
+/* câte bilete câștigă un jucător care alege la întâmplare: distribuția binomială, calculată pornind din vârf ca să nu se piardă cifre */
+function binomial(n, p) {
+  var f = new Float64Array(n + 1), v = Math.min(n, Math.floor((n + 1) * p)), i, s = 0; f[v] = 1;
+  for (i = v; i < n; i++) f[i + 1] = f[i] * (n - i) / (i + 1) * p / (1 - p);
+  for (i = v; i > 0; i--) f[i - 1] = f[i] * i / (n - i + 1) * (1 - p) / p;
+  for (i = 0; i <= n; i++) s += f[i]; for (i = 0; i <= n; i++) f[i] /= s;
+  return f;
+}
+/* bilete egale: n bilete, miză totală, cotă, selecții, suma primită înapoi */
+function dinTotaluri(n, mizat, primit, cota, sel) {
+  var p = sansa(sel, cota), f = binomial(n, p), miza = mizat / n, net = function (k) { return miza * cota * k - mizat; };
+  var prag = Math.floor(primit / (miza * cota) + 1e-9), a = 0, b = 0, plus = 0, i, q = {};
+  for (i = 0; i <= n; i++) { a += f[i]; if (q.jos === undefined && a >= 0.05) q.jos = net(i); if (q.mijloc === undefined && a >= 0.5) q.mijloc = net(i); if (q.sus === undefined && a >= 0.95) q.sus = net(i); if (i >= prag) b += f[i]; if (net(i) > 0) plus += f[i]; }
+  return { noroc: Math.min(1, b), plus: plus, jos: q.jos, mijloc: q.mijloc, sus: q.sus, asteptat: mizat * (p * cota - 1) };
+}
+/* funcția de repartiție normală (aproximarea Abramowitz-Stegun, eroare sub 0,0000001) */
+function normala(z) { var t = 1 / (1 + .2316419 * Math.abs(z)), d = .3989422804 * Math.exp(-z * z / 2), p = d * t * (.31938153 + t * (-.356563782 + t * (1.781477937 + t * (-1.821255978 + t * 1.330274429)))); return z > 0 ? 1 - p : p; }
+/* bilete diferite: le jucăm la întâmplare de mii de ori, la aceleași mize și cote. Generatorul are sămânță fixă: același istoric dă mereu același răspuns.
+   Peste PREA_MULTE bilete, suma lor urmează curba normală, deci ajung media și abaterea */
+var PREA_MULTE = 1500;
+function dinBilete(bilete) {
+  var n = bilete.length, mizat = 0, primit = 0, asteptat = 0, disp = 0, i, t, imul = Math.imul;
+  bilete.forEach(function (b) { var p = sansa(b.sel, b.cota), c = b.miza * b.cota; mizat += b.miza; primit += b.primit; asteptat += p * c - b.miza; disp += p * (1 - p) * c * c; });
+  var al = primit - mizat, r = { n: n, mizat: mizat, primit: primit, asteptat: asteptat };
+  if (n > PREA_MULTE) { var ab = Math.sqrt(disp); r.noroc = 1 - normala((al - asteptat) / ab); r.plus = 1 - normala(-asteptat / ab); r.jos = asteptat - 1.644854 * ab; r.mijloc = asteptat; r.sus = asteptat + 1.644854 * ab; return r; }
+  var T = Math.max(4000, Math.min(20000, Math.floor(6e6 / n))), net = new Float64Array(T), s = 20261226, x, sub = 0, minus = 0;
+  bilete.forEach(function (b) { var p = sansa(b.sel, b.cota) * 4294967296, cu = b.miza * b.cota - b.miza, fara = -b.miza; for (t = 0; t < T; t++) { s = s + 0x6D2B79F5 | 0; x = imul(s ^ s >>> 15, 1 | s); x = x + imul(x ^ x >>> 7, 61 | x) ^ x; net[t] += ((x ^ x >>> 14) >>> 0) < p ? cu : fara; } });
+  net.sort(); for (i = 0; i < T; i++) { if (net[i] < al - 1e-6) sub++; if (net[i] <= 1e-9) minus++; }
+  r.noroc = (T - sub) / T; r.plus = (T - minus) / T; r.jos = net[Math.floor(T * .05)]; r.mijloc = net[Math.floor(T * .5)]; r.sus = net[Math.floor(T * .95)];
+  return r;
+}
+
+/* semnele de pierdere a controlului. grav: ajunge un singur „uneori”. Restul contează împreună */
+var SEMNE = [
+  { id: 'nevoie', grav: true }, { id: 'imprumut', grav: true }, { id: 'oprire', grav: true },
+  { id: 'recuperare' }, { id: 'ascuns' }, { id: 'marire' }, { id: 'stare' }, { id: 'lipsa' }
+];
+function semne(r) {   // r = { id: 0 niciodată, 1 uneori, 2 des }
+  var grave = [], altele = [], total = 0, fara = 0;
+  SEMNE.forEach(function (x) { var v = r ? r[x.id] : undefined; if (v === undefined || v === null) { fara++; return; } if (!v) return; total += v; (x.grav ? grave : altele).push(x.id); });
+  return { grave: grave, altele: altele, total: total, fara: fara, opreste: grave.length > 0 || total >= 4 };
+}
+
+/* d: { n, mizat, primit, fel, cota, luni, venit, raspunsuri } sau { bilete, luni, venit, raspunsuri } */
+function verdict(d) {
+  var c, n, mizat, primit, s = semne(d.raspunsuri), luni = Math.max(1, d.luni || 1);
+  if (d.bilete) { c = dinBilete(d.bilete); n = c.n; mizat = c.mizat; primit = c.primit; }
+  else { var f = FEL[d.fel] || FEL.simplu; n = d.n; mizat = d.mizat; primit = d.primit; c = dinTotaluri(n, mizat, primit, d.cota || f.cota, f.sel); }
+  var net = primit - mizat, r = { n: n, mizat: mizat, primit: primit, net: net, randament: net / mizat, noroc: c.noroc, plus: c.plus, jos: c.jos, mijloc: c.mijloc, sus: c.sus, asteptat: c.asteptat, luni: luni, semne: s };
+  r.peLuna = net / luni; r.mizaLunara = mizat / luni; r.costAnual = -c.asteptat / luni * 12;
+  r.dinVenit = d.venit > 0 && net < 0 ? -r.peLuna / d.venit : null;
+  r.cod = s.opreste ? 'semne' : r.dinVenit !== null && r.dinVenit > 0.1 ? 'venit' : net < 0 ? 'pierdere' : net > 0 && n >= 300 && c.noroc <= 0.01 ? 'rar' : 'noroc';
+  return r;
+}
+
+/* marja unei piețe, din cotele tuturor rezultatelor posibile */
+function marja(cote) { var s = cote.reduce(function (a, o) { return a + 1 / o; }, 0); return { suma: s, marja: s - 1, inapoi: 1 / s, sanse: cote.map(function (o) { return 1 / o / s; }) }; }
+/* un bilet cu „sel” selecții la aceeași cotă */
+function bilet(sel, cota) { var t = Math.pow(cota, sel); return { cota: t, sansa: Math.min(1, intoarce(sel) / t), inapoi: intoarce(sel) }; }
+
+/* cifrele scrise cu altă tastatură (arabă, persană, hindi) → 0–9; cifrele stau mereu la rând în Unicode, deci valoarea este distanța până la zero */
+function cifre(t) { return String(t).replace(/[^\x00-\x7f]/g, function (c) { if (!/\p{Nd}/u.test(c)) return c; var k = c.charCodeAt(0), v = 0; while (v < 9 && /\p{Nd}/u.test(String.fromCharCode(k - v - 1))) v++; return v; }); }
+/* „1.250,50”, „1250.5”, „1 250” → număr; gol sau altceva → NaN. punct: limba paginii scrie zecimalele cu punct, deci „2,400” înseamnă două mii patru sute */
+function numar(t, punct) {
+  t = cifre(t).replace(/[\s\u00a0\u202f'’٬]|lei|ron/gi, '').replace(/٫/g, ',');
+  if (punct && /^\d{1,3}(,\d{3})+(\.\d+)?$/.test(t)) t = t.replace(/,/g, '');
+  else if (t.indexOf(',') >= 0) t = t.replace(/\./g, '').replace(',', '.');
+  else if (/^\d{1,3}(\.\d{3})+$/.test(t)) t = t.replace(/\./g, '');
+  return /^\d+(\.\d+)?$/.test(t) ? parseFloat(t) : NaN;
+}
+
+var api = { COST: COST, FEL: FEL, SEMNE: SEMNE, intoarce: intoarce, binomial: binomial, dinTotaluri: dinTotaluri, dinBilete: dinBilete, semne: semne, verdict: verdict, marja: marja, bilet: bilet, cifre: cifre, numar: numar };
+if (typeof module === 'object' && module.exports) module.exports = api; else g.RGCalcul = api;
+})(typeof window === 'undefined' ? globalThis : window);
+
+//# sourceURL=verdict-calc.js
+</script>
+<script>/* adaptat de tools/build-info.py din site (public/assets/verdict.js) */
+/* verdict.js — „Și în cazul tău?”, de pe prima pagină: citește formularul, cheamă calcul.js și scrie răspunsul în cuvinte. Nimic nu se trimite și nu se salvează. */
+window.rgVerdictInit = () => {
+'use strict';
+const C = window.RGCalcul, f = document.getElementById('verdict'), out = document.getElementById('raspuns'); if (!C || !f) return;
+const $ = s => f.querySelector(s), camp = n => f.elements[n];
+let unitate = 'lei';
+
+/* ── cifre scrise românește ── */
+const nf = (x, z = 0) => Math.abs(x).toLocaleString('ro-RO', { minimumFractionDigits: z, maximumFractionDigits: z });
+const de = n => { n = Math.round(Math.abs(n)); return n !== 0 && (n % 100 === 0 || n % 100 > 19) ? ' de ' : ' '; };
+const bani = x => { const n = Math.round(Math.abs(x)); return n === 1 && unitate === 'lei' ? 'un leu' : nf(n) + (unitate === 'lei' ? de(n) : ' ') + unitate; };
+const semnat = x => (Math.round(x) < 0 ? '−' : Math.round(x) > 0 ? '+' : '') + nf(Math.round(x)) + ' ' + unitate;
+const bilete = n => n === 1 ? 'un bilet' : nf(n) + de(n) + 'bilete';
+const pro = x => nf(100 * x, Math.abs(100 * x) < 10 ? 1 : 0) + '%';
+/* în varianta tradusă, cifrele se scriu ca în limba paginii (traducere.js) */
+const numar = t => C.numar(t, (window.RGLimba || {}).punct);
+
+/* ── biletele din aplicația web, dacă există pe acest dispozitiv ── */
+const dinCont = (() => {
+  try {
+    
+    const L = (JSON.parse(localStorage.getItem('rgb_bets') || '[]') || []).filter(b => b && ['win', 'loss', 'cashout'].includes(b.status) && +b.stake > 0 && +b.odds > 1); if (!L.length) return null;
+    const zile = L.map(b => Date.parse(b.date)).filter(isFinite), luni = zile.length ? Math.max(1, Math.round((Math.max(...zile) - Math.min(...zile)) / 2629800000)) : 1, mon = localStorage.getItem('rgb_manual_currency');
+    return { luni, unitate: !mon || mon === 'RON' ? 'lei' : mon, bilete: L.map(b => ({ miza: +b.stake, cota: +b.odds, sel: Math.max(1, (b.events || []).length), primit: b.status === 'win' ? b.stake * b.odds : b.status === 'cashout' ? +b.cashoutAmount || 0 : 0 })) };
+  } catch (e) { return null; }
+})();
+const folosescCont = () => !!dinCont && camp('sursa').value === 'cont';
+const arataSursa = () => { document.getElementById('manual').hidden = folosescCont(); };
+if (dinCont) { document.getElementById('sursa').hidden = false; document.getElementById('cate').textContent = bilete(dinCont.bilete.length) + (dinCont.bilete.length === 1 ? ' terminat' : ' terminate'); f.addEventListener('change', e => { if (e.target.name === 'sursa') arataSursa(); }); arataSursa(); }
+
+/* ── citirea și verificarea câmpurilor ── */
+const REGULI = {
+  n: [x => Number.isInteger(x) && x >= 1 && x <= 100000, 'Scrie câte bilete ai pus: un număr întreg, de la 1 la 100.000.'],
+  mizat: [x => x > 0 && x <= 1e9, 'Scrie cât ai mizat în total, mai mult decât zero.'],
+  primit: [x => x >= 0 && x <= 1e9, 'Scrie cât ai primit înapoi. Dacă nu ai câștigat nimic, scrie 0.'],
+  luni: [x => x > 0 && x <= 600, 'Scrie în câte luni, de exemplu 6.'],
+  cota: [x => x > 1 && x <= 10000, 'Cota medie trebuie să fie mai mare decât 1, de exemplu 1,85.', true],
+  venit: [x => x > 0 && x <= 1e9, 'Venitul trebuie să fie mai mare decât zero. Poți lăsa câmpul gol.', true]
+};
+const greseala = (c, text) => { const e = document.getElementById('e-' + c.name); e.textContent = text; e.hidden = !text; if (text) c.setAttribute('aria-invalid', 'true'); else c.removeAttribute('aria-invalid'); };
+function citeste() {
+  const d = {}, rele = [];
+  for (const k of folosescCont() ? ['venit'] : Object.keys(REGULI)) { const c = camp(k), x = numar(c.value), [bun, text, optional] = REGULI[k]; if (optional && !c.value.trim()) { greseala(c, ''); continue; } if (bun(x)) { d[k] = x; greseala(c, ''); } else { greseala(c, text); rele.push(c); } }
+  if (rele.length) { rele[0].focus(); return null; }
+  d.raspunsuri = {}; C.SEMNE.forEach(s => { const v = camp(s.id).value; if (v !== '') d.raspunsuri[s.id] = +v; });
+  if (folosescCont()) { d.bilete = dinCont.bilete; d.luni = dinCont.luni; unitate = dinCont.unitate; } else { d.fel = camp('fel').value; unitate = 'lei'; }
+  return d;
+}
+
+/* ── răspunsul în cuvinte ── */
+const SPUS = {
+  nevoie: 'Pariezi bani de care ai nevoie pentru trai.', imprumut: 'Te-ai împrumutat sau ai vândut ceva ca să pariezi.', oprire: 'Ai încercat să te oprești și nu ai reușit.',
+  recuperare: 'Pariezi din nou ca să recuperezi ce ai pierdut.', ascuns: 'Ascunzi cât pariezi.', marire: 'Mărești miza ca să simți aceeași emoție.', stare: 'Pariurile îți strică starea sau somnul.', lipsa: 'Lipsești din viața ta ca să pariezi.'
+};
+const bilant = v => v.net < 0 ? `Ai pierdut ${bani(v.net)} din ${bani(v.mizat)} mizați, adică ${pro(v.randament)}.` : v.net > 0 ? `Ai câștigat ${bani(v.net)} la ${bani(v.mizat)} mizați, adică ${pro(v.randament)}.` : `Ai primit înapoi exact cât ai mizat: ${bani(v.mizat)}.`;
+const viitor = v => `Dacă păstrezi ritmul, următoarele 12 luni te costă în medie ${bani(v.costAnual)}, la un noroc obișnuit.` + (v.net < 0 && v.n >= 30 && 12 * Math.abs(v.peLuna) > 1.1 * v.costAnual ? ` Dacă îți merge ca până acum, te costă ${bani(12 * v.peLuna)}.` : '') + ' Dacă te oprești, te costă zero.';
+const usoare = v => v.semne.altele.length ? 'Ai recunoscut și ' + (v.semne.altele.length === 1 ? 'un semn' : v.semne.altele.length + ' semne') + ' de risc. ' + v.semne.altele.map(x => SPUS[x]).join(' ') + ' Ia-le în serios înainte să se adune.' : '';
+
+function scris(v) {
+  const r = { stop: false, motive: [], pasi: [], ajutor: false, axa: true };
+  if (v.cod === 'semne') {
+    r.titlu = 'Oprește-te acum.'; r.stop = r.ajutor = true; r.axa = false;
+    r.motive = [...v.semne.grave, ...v.semne.altele].map(x => SPUS[x]);
+    r.motive.push((v.net > 0 ? 'Ești pe plus, dar asta nu schimbă răspunsul. ' : bilant(v) + ' ') + (r.motive.length > 1 ? 'Semnele de mai sus arată' : 'Semnul de mai sus arată') + ' că pariul a început să decidă în locul tău.');
+  } else if (v.cod === 'venit') {
+    r.titlu = 'Oprește-te.'; r.stop = r.ajutor = true;
+    r.motive = [`Pierzi în medie ${bani(v.peLuna)} pe lună, adică ${pro(v.dinVenit)} din venit. Pragul din ghidurile canadiene de joc cu risc redus este 1%.`, bilant(v), viitor(v)];
+  } else if (v.cod === 'pierdere') {
+    const tu = -v.net, la = -v.asteptat;
+    r.titlu = 'Nu merită să continui.'; r.stop = true;
+    r.motive = [bilant(v) + ` Pe lună, înseamnă ${bani(v.peLuna)}.`,
+      `Cineva care ar fi ales la întâmplare, cu aceleași mize și cote, ar fi pierdut în medie ${bani(la)}. ` + (v.n < 30 ? '' : tu > la * 1.1 ? 'Alegerile tale nu te-au ajutat cu nimic față de noroc.' : tu < la * .9 ? 'Ai pierdut mai puțin decât media, dar tot ai plătit ca să joci.' : 'Ai ajuns aproape în același loc.'), viitor(v)];
+    if (v.n < 30) r.motive.push(`${v.n === 1 ? 'Un bilet este' : bilete(v.n)[0].toUpperCase() + bilete(v.n).slice(1) + ' sunt'} prea puțin ca să judeci cât de bine alegi. Costul ascuns în cote este însă același de la primul bilet.`);
+    r.pasi = [`Dacă pariezi doar ca distracție, prețul ei este ${bani(v.peLuna)} pe lună. Întreabă-te dacă ai plăti suma asta pentru alt hobby.`, 'Dacă pariezi ca să câștigi bani, cifrele tale spun că mergi în direcția opusă.'];
+  } else if (v.cod === 'noroc') {
+    r.titlu = v.net > 0 ? 'Ești pe plus, dar nu e un motiv să continui.' : 'Ești pe zero. Nu e un motiv să continui.';
+    r.motive = [bilant(v), v.noroc <= .01 ? `Un rezultat ca al tău apare rar din noroc, cel mult la unul din 100 de jucători, dar ${bilete(v.n)} ${v.n === 1 ? 'nu dovedește' : 'nu dovedesc'} nimic. Un șir norocos la început este ce îi ține pe cei mai mulți în joc.`
+      : `Din 100 de jucători care aleg la întâmplare aceleași cote, ${v.noroc > .99 ? 'aproape toți ajung' : Math.max(1, Math.round(100 * v.noroc)) + (Math.round(100 * v.noroc) <= 1 ? ' ajunge' : ' ajung')} cel puțin unde ești tu. Rezultatul se explică prin noroc.`,
+      `Norocul nu se păstrează pentru biletele următoare. În același ritm, următoarele 12 luni te costă în medie ${bani(v.costAnual)}, oricât ai fi câștigat până acum.`];
+    r.pasi = ['Singurul mod sigur de a rămâne pe plus este să te oprești cât ești pe plus.'];
+  } else {
+    r.titlu = 'Rezultatul tău e rar. Nu e o garanție.';
+    r.motive = [bilant(v), `Cel mult unul din 100 de jucători care aleg la întâmplare ajunge atât de sus după ${bilete(v.n)}. Se poate să alegi mai bine decât media.`,
+      'Verifică întâi dacă ai trecut toate biletele, mai ales pe cele pierdute. Ele se uită cel mai ușor.', 'Un avantaj trecut nu ține la nesfârșit: cotele se corectează, iar casele limitează des conturile care câștigă constant.'];
+    r.pasi = ['Dacă mergi mai departe, hotărăște dinainte suma pe care o poți pierde și oprește-te când ai atins-o.', 'Păstrează miza fixă, cel mult 1% din suma pusă deoparte.', 'Refă verdictul după fiecare 200 de bilete. Dacă rezultatul nu mai e rar, ai primit răspunsul.'];
+  }
+  const u = v.cod === 'semne' ? '' : usoare(v); if (u) r.motive.push(u);
+  if (v.semne.fara && v.cod !== 'semne') r.motive.push(v.semne.fara === 8 ? 'Verdictul ține cont doar de cifre. Răspunde și la cele opt întrebări: pot schimba răspunsul.' : `Ai lăsat ${v.semne.fara === 1 ? 'o întrebare' : v.semne.fara + ' întrebări'} fără răspuns. Răspunsurile pot schimba verdictul.`);
+  return r;
+}
+
+const el = (n, text, atr) => { const e = document.createElement(n); if (text) e.textContent = text; for (const k in atr) e.setAttribute(k, atr[k]); return e; };
+/* iconițele vin din același fișier ca în pagină */
+const iconita = n => { const NS = 'http://www.w3.org/2000/svg', s = document.createElementNS(NS, 'svg'), u = document.createElementNS(NS, 'use'); s.setAttribute('class', 'ic'); s.setAttribute('aria-hidden', 'true'); u.setAttribute('href', '#' + n); s.append(u); return s; };
+/* axa: unde te afli față de jucătorii care aleg la întâmplare */
+function axa(v) {
+  const a = Math.min(v.jos, v.net, 0), b = Math.max(v.sus, v.net, 0), l = b - a || 1, x = y => 1.5 + 97 * (y - a) / l, NS = 'http://www.w3.org/2000/svg';
+  const fig = el('figure', '', { class: 'axa' }), s = document.createElementNS(NS, 'svg'); s.setAttribute('role', 'img');
+  s.setAttribute('aria-label', `Tu: ${semnat(v.net)}. Nouă din zece jucători la întâmplare termină între ${semnat(v.jos)} și ${semnat(v.sus)}.`);
+  const linie = (x1, x2, y1, y2, w, c) => { const e = document.createElementNS(NS, 'line'); e.setAttribute('x1', x1 + '%'); e.setAttribute('x2', x2 + '%'); e.setAttribute('y1', y1); e.setAttribute('y2', y2); e.style.cssText = `stroke:var(${c});stroke-width:${w}`; s.appendChild(e); return e; };
+  const scrie = (y, t, p, gros) => { const e = document.createElementNS(NS, 'text'), q = x(p); e.setAttribute('x', q + '%'); e.setAttribute('y', y); e.setAttribute('text-anchor', q < 12 ? 'start' : q > 88 ? 'end' : 'middle'); e.textContent = t; e.style.cssText = `fill:var(${gros ? '--cerneala' : '--secundar'});font:${gros ? '700 23px' : '600 17px'} var(--text)`; s.appendChild(e); };
+  linie(0, 100, 42, 42, 1, '--linie'); linie(x(v.jos), x(v.sus), 42, 42, 8, '--contur').setAttribute('class', 'banda'); linie(x(v.mijloc), x(v.mijloc), 34, 50, 3, '--cerneala'); linie(x(0), x(0), 32, 56, 1.5, '--secundar');
+  const p = document.createElementNS(NS, 'circle'); p.setAttribute('cx', x(v.net) + '%'); p.setAttribute('cy', 42); p.setAttribute('r', 9); p.setAttribute('class', 'tu'); p.style.cssText = `fill:var(${v.net < 0 ? '--minus' : '--plus'});color:var(${v.net < 0 ? '--minus' : '--plus'});stroke:#fff;stroke-width:2.5`; s.appendChild(p);
+  scrie(20, 'tu', v.net, true); scrie(74, 'zero', 0, false);
+  const dl = el('dl'); [[semnat(v.net), 'rezultatul tău'], [semnat(v.mijloc), 'jucătorul de la mijloc: jumătate termină sub el'], [`${semnat(v.jos)} … ${semnat(v.sus)}`, 'aici termină nouă din zece jucători, cu mai mult sau mai puțin noroc']].forEach(([t, d]) => dl.append(el('dt', t), el('dd', d)));
+  fig.append(el('figcaption', 'Unde te afli față de cineva care ar fi ales la întâmplare, cu aceleași mize și cote. Bara groasă cuprinde nouă din zece jucători.'), s, dl); return fig;
+}
+function arata(v) {
+  const r = scris(v), h = el('h2', r.titlu, { tabindex: '-1', ...(r.stop ? { class: 'stop' } : {}) }), ul = el('ul', '', { class: 'motive' }); r.motive.forEach(m => ul.append(el('li', m)));
+  out.replaceChildren(h, ul); if (r.axa) out.append(axa(v));
+  const u = el('div', '', { class: 'urmeaza' }), baza = f.dataset.baza;
+  if (r.ajutor) {
+    const chat = el('p', 'Sună gratuit, de luni până vineri, între 09:00 și 17:00. În restul timpului, scrie pe chatul de la '); chat.append(el('a', 'jocresponsabil.ro', { href: 'https://jocresponsabil.ro', target: '_blank', rel: 'noopener', translate: 'no' }), ', unde răspund psihologi zi și noapte.');
+    u.append(el('h3', 'Ce faci în următoarele zece minute'), chat);
+    const p = el('p'); const nr = el('a', '', { class: 'telefon', href: 'tel:0800800099' }); nr.append(iconita('telefon'), '0800 800 099'); p.append(nr); u.append(p);
+    const q = el('p', 'Apoi închide-ți accesul. '); q.append(el('a', 'Cererea de autoexcludere la ONJN', { href: 'https://onjn.gov.ro/relatii-publice/autoexcludere/', target: '_blank', rel: 'noopener' }), '.'); u.append(q);
+  } else {
+    u.append(el('h3', 'Ce poți face cu răspunsul')); const l = el('ul'); r.pasi.forEach(x => l.append(el('li', x))); u.append(l);
+    const q = el('p'); q.append(el('a', 'Cum îți pui limite pe care să le respecți', { href: '#', 'data-info': 'bani' }), '.'); u.append(q);
+  }
+  out.append(u); out.dataset.fel = v.cod;   // culoarea panoului, din site.css
+  out.hidden = false; h.focus({ preventScroll: true }); out.scrollIntoView();
+}
+
+f.addEventListener('submit', e => { e.preventDefault(); const d = citeste(); if (d) arata(C.verdict(d)); });
+f.addEventListener('reset', () => { out.hidden = true; out.replaceChildren(); Object.keys(REGULI).forEach(k => greseala(camp(k), '')); setTimeout(() => { if (dinCont) arataSursa(); camp('n').focus(); }); });
+};
+
+//# sourceURL=verdict-ui.js
+</script>
+<script>/* generat de tools/build-info.py din paginile site-ului; nu se editează manual */
+window.RG_INFO = [{"id":"bani","title":"Bani","icon":"fa-sack-dollar","color":"255 186 58","lead":"Suma pe care ți-o permiți, impozitul la retragere, evidența și limitele care te opresc singure.","sections":[{"id":"intai-suma-pe-care-o-poti-pierde","title":"Întâi suma pe care o poți pierde","cls":[],"html":"<p>Pariază doar bani a căror dispariție completă nu schimbă nimic: nici chiria, nici mâncarea, nici ratele, nici planurile altcuiva. Dacă nu există o astfel de sumă, răspunsul la „cât să pariez?” este zero.</p>\n <p>Ca reper, ghidurile canadiene de joc cu risc redus recomandă sub 1% din venitul lunar. La un venit de 5.000 de lei, înseamnă mai puțin de 50 de lei pe lună, pierderi cu tot.</p>\n <ul>\n  <li>Pune suma pe un card separat, nu pe cel de salariu.</li>\n  <li>Când s-a terminat, s-a terminat până luna viitoare.</li>\n  <li>Nu paria niciodată pe credit, descoperit de cont sau bani împrumutați.</li>\n </ul>"},{"id":"impozitul-pe-castiguri","title":"Impozitul pe câștiguri","cls":["albastru"],"html":"<p>Din august 2025, impozitul se oprește automat la fiecare plată. Pentru jocurile online, plată înseamnă fiecare transfer din contul de joc în contul tău bancar.</p>\n <div class=\"lat\"><table>\n  <thead><tr><th scope=\"col\">Suma retrasă</th><th scope=\"col\">Impozit</th></tr></thead>\n  <tbody>\n   <tr><th scope=\"row\">până la 10.000 de lei</th><td>4%</td></tr>\n   <tr><th scope=\"row\">10.000 – 66.750 de lei</th><td>400 de lei + 20% din ce depășește 10.000</td></tr>\n   <tr><th scope=\"row\">peste 66.750 de lei</th><td>11.750 de lei + 40% din ce depășește 66.750</td></tr>\n  </tbody>\n </table></div>\n <p>Se calculează din suma retrasă, nu din profit. Dacă depui 500 de lei și retragi 500, primești 480, deși nu ai câștigat nimic. La o pierdere de 5% pe selecție se mai adaugă deci până la 4% la ieșire.</p>\n <p class=\"nota\">Baza legală: Codul fiscal, art. 110 alin. (2), modificat prin Legea 141/2025. Regulile se pot schimba; verifică la ANAF înainte să te bazezi pe ele.</p>"},{"id":"evidenta-care-nu-te-minte","title":"Evidența care nu te minte","cls":["verde"],"html":"<p>Scrie fiecare bilet înainte de meci, nu după. Ajung șase lucruri: data, pariul, cota, miza, rezultatul și motivul într-o propoziție.</p>\n <p>La sfârșitul lunii citește doar două cifre: cât ai mizat și cât s-a întors. Apoi recitește motivele biletelor pierdute. Poți folosi un caiet, un tabel sau aplicația rGdbet.</p>"},{"id":"limitele-care-se-respecta-singure","title":"Limitele care se respectă singure","cls":["verde"],"html":"<p>O limită pe care o poți ridica pe loc nu te oprește. Pune-le acolo unde nu ai acces imediat:</p>\n <ul>\n  <li>limită de depunere, din setările contului de la casa de pariuri; scade-o acum, cât ești calm;</li>\n  <li>limită la card pentru plăți online sau blocarea plăților către jocuri de noroc, dacă banca ta o oferă;</li>\n  <li>o persoană de încredere care știe suma lunară și te poate întreba.</li>\n </ul>\n <p>Dacă ai ridicat o limită ca să mai joci, nu mai e o problemă de miză. Vezi ce spune verdictul.</p>"}]},{"id":"mize","title":"Mize","icon":"fa-coins","color":"255 142 80","lead":"Ce miză pui, cât de des pierzi la rând și de ce dublarea mizei te golește.","sections":[{"id":"miza-fixa","title":"Miza fixă","cls":[],"html":"<p>Aceeași miză la fiecare pariu, în jur de 1% din suma pusă deoparte. La 500 de lei, 5 lei. Pare puțin tocmai pentru că trebuie să supraviețuiască unui șir prost.</p>\n <p>„Sunt mai sigur pe asta, pun mai mult” este regula care golește conturile. Pariurile de care ești cel mai sigur au și ele marjă, iar siguranța ta crește după câștiguri, nu după analize mai bune.</p>"},{"id":"sirurile-de-pierderi-sunt-normale","title":"Șirurile de pierderi sunt normale","cls":["rosu"],"html":"<p>La cote în jur de 2,00, șansa să pierzi de mai multe ori la rând este mult mai mare decât pare.</p>\n <div class=\"lat\"><table>\n  <caption>Probabilitatea ca un astfel de șir să apară cel puțin o dată.</caption>\n  <thead><tr><th scope=\"col\">Pierderi la rând</th><th scope=\"col\" class=\"nr\">În 100 de pariuri</th><th scope=\"col\" class=\"nr\">În 500 de pariuri</th></tr></thead>\n  <tbody>\n   <tr><th scope=\"row\">5</th><td class=\"nr\">87%</td><td class=\"nr\">aproape sigur</td></tr>\n   <tr><th scope=\"row\">6</th><td class=\"nr\">64%</td><td class=\"nr\">99%</td></tr>\n   <tr><th scope=\"row\">7</th><td class=\"nr\">40%</td><td class=\"nr\">93%</td></tr>\n   <tr><th scope=\"row\">8</th><td class=\"nr\">23%</td><td class=\"nr\">75%</td></tr>\n   <tr><th scope=\"row\">10</th><td class=\"nr\">7%</td><td class=\"nr\">31%</td></tr>\n  </tbody>\n </table></div>\n <p>Dacă pui câte 10% din bani pe bilet, un șir de șapte pierderi îți ia peste jumătate. Cu 1% pe bilet, îți ia sub 7%.</p>"},{"id":"dublarea-mizei-martingala","title":"Dublarea mizei (martingala)","cls":["rosu"],"html":"<p>Regula spune: la cota 2,00, dublezi miza după fiecare pierdere, iar primul câștig acoperă tot și îți lasă miza de început. Funcționează până la șirul de mai sus.</p>\n <div class=\"lat\"><table>\n  <caption>Pornești cu 10 lei și urmărești un câștig de 10 lei.</caption>\n  <thead><tr><th scope=\"col\">Pasul</th><th scope=\"col\" class=\"nr\">Miza</th><th scope=\"col\" class=\"nr\">Pierdut până acum, dacă nu iese</th></tr></thead>\n  <tbody>\n   <tr><th scope=\"row\">1</th><td class=\"nr\">10 lei</td><td class=\"nr\">10 lei</td></tr>\n   <tr><th scope=\"row\">2</th><td class=\"nr\">20 lei</td><td class=\"nr\">30 lei</td></tr>\n   <tr><th scope=\"row\">4</th><td class=\"nr\">80 lei</td><td class=\"nr\">150 lei</td></tr>\n   <tr><th scope=\"row\">6</th><td class=\"nr\">320 lei</td><td class=\"nr\">630 lei</td></tr>\n   <tr><th scope=\"row\">8</th><td class=\"nr\">1.280 lei</td><td class=\"nr minus\">2.550 lei</td></tr>\n  </tbody>\n </table></div>\n <p>La pasul opt riști 1.280 de lei ca să rămâi cu 10. Mai devreme sau mai târziu dai de limita casei sau de fundul contului. Același lucru se întâmplă cu orice sistem care mărește miza după pierderi, indiferent cum se numește.</p>"},{"id":"formula-kelly-pe-scurt","title":"Formula Kelly, pe scurt","cls":["albastru"],"html":"<p>Kelly calculează miza în funcție de avantaj. Este corectă matematic și periculoasă în practică, pentru că cere șansa reală, pe care nu o știi. Dacă o supraestimezi puțin, formula îți spune să mizezi mult exact acolo unde nu ai niciun avantaj. Când avantajul este zero sau negativ, Kelly spune să nu pariezi.</p>"}]},{"id":"verdict","title":"Verdict","icon":"fa-gavel","color":"34 211 255","lead":"Merită să mai pariezi? Răspunsul scurt, cum se calculează și când e cazul să te oprești.","sections":[{"id":"raspuns","title":"Răspunsul, calculat pe meciuri reale","cls":["auriu"],"html":"<p><span class=\"accent\">Pentru aproape oricine, nu.</span> Am luat 12.454 de meciuri din cele mai puternice cinci campionate și am pus aceeași sumă pe fiecare rezultat posibil. Din fiecare 100 de lei mizați s-au întors 93,7.</p><div class=\"inf-bars\"><div class=\"inf-bt\">Din 100 de lei mizați, ce rămâne după câte ture</div><div class=\"inf-br\"><span>start</span><div><i style=\"width:100%\"></i></div><b>100</b></div><div class=\"inf-br\"><span>1×</span><div><i style=\"width:94%\"></i></div><b>94</b></div><div class=\"inf-br\"><span>5×</span><div><i style=\"width:72%\"></i></div><b>72</b></div><div class=\"inf-br\"><span>10×</span><div><i style=\"width:52%\"></i></div><b>52</b></div><div class=\"inf-br\"><span>20×</span><div><i style=\"width:27%\"></i></div><b>27</b></div><div class=\"inf-br\"><span>30×</span><div><i style=\"width:14%\"></i></div><b>14</b></div><div class=\"inf-br\"><span>50×</span><div><i style=\"width:4%\"></i></div><b>4</b></div></div>"},{"id":"cazul-tau","title":"Cum îți calculează verdictul","cls":["albastru"],"html":"<p>Pe site scrii cifrele aproximative și răspunzi la opt întrebări despre obiceiuri. Calculul se face în browser: nimic nu se trimite și nu se salvează.</p><ul><li>Avem deja biletele tale</li><li>Ai pariat bani de care aveai nevoie pentru mâncare, chirie sau facturi?</li><li>Te-ai împrumutat sau ai vândut ceva ca să ai cu ce paria?</li><li>Ai încercat să te oprești sau să reduci și nu ai reușit?</li><li>Ai pus încă un bilet repede, ca să recuperezi ce tocmai pierduseși?</li><li>Ai ascuns de cineva apropiat cât pariezi sau cât ai pierdut?</li><li>Ai mărit miza pentru că suma obișnuită nu te mai făcea să simți nimic?</li><li>Ai dormit prost, te-ai simțit vinovat sau ai avut stări rele din cauza pariurilor?</li><li>Ai lipsit de la muncă, de la școală sau de lângă ai tăi ca să pariezi?</li></ul><p class=\"nota\">Întrebările descriu semne cunoscute ale pierderii controlului. Nu sunt un test clinic și nu pun un diagnostic.</p><p>Întâi se uită la obiceiuri. Dacă pariezi bani de trai, te-ai împrumutat sau nu reușești să te oprești, răspunsul este să te oprești, indiferent de profit.</p>\n   <p>Apoi îți pune rezultatul lângă cel al unor jucători care ar alege la întâmplare, cu aceleași mize și cote. Dacă mulți dintre ei ajung la fel de sus, câștigul tău se explică prin noroc. Abia sub unul din 100, pe cel puțin 300 de bilete, rezultatul merită luat în serios.</p>\n   <p>La final calculează cât te costă următoarele 12 luni în același ritm, cu un cost mediu de 5% pentru fiecare selecție. Metoda completă și limitele ei.</p>"},{"id":"verdict-2","title":"De ce știi pe cineva care câștigă","cls":[],"html":"<p>Pentru că pe termen scurt norocul e mai mare decât costul. Am simulat 1.000 de jucători care pun câte 10 lei pe pariuri simple, alese la întâmplare din aceleași meciuri reale. În tribuna de mai jos, fiecare om este un jucător și ține telefonul aprins cât timp e pe plus.</p>\n <div class=\"inf-bars\"><div class=\"inf-bt\">Din 1.000 de jucători, câți sunt încă pe plus</div><div class=\"inf-br\"><span>10 pariuri</span><div><i style=\"width:43.4%\"></i></div><b>434</b><em class=\"minus\">−6 lei</em></div><div class=\"inf-br\"><span>50 pariuri</span><div><i style=\"width:36.6%\"></i></div><b>366</b><em class=\"minus\">−26 lei</em></div><div class=\"inf-br\"><span>100 pariuri</span><div><i style=\"width:31.4%\"></i></div><b>314</b><em class=\"minus\">−51 lei</em></div><div class=\"inf-br\"><span>250 pariuri</span><div><i style=\"width:22.7%\"></i></div><b>227</b><em class=\"minus\">−126 lei</em></div><div class=\"inf-br\"><span>500 pariuri</span><div><i style=\"width:14.7%\"></i></div><b>147</b><em class=\"minus\">−252 lei</em></div><div class=\"inf-br\"><span>1.000 pariuri</span><div><i style=\"width:7.1%\"></i></div><b>71</b><em class=\"minus\">−499 lei</em></div><div class=\"inf-br\"><span>2.000 pariuri</span><div><i style=\"width:1.9%\"></i></div><b>19</b><em class=\"minus\">−986 lei</em></div><div class=\"inf-br\"><span>5.000 pariuri</span><div><i style=\"width:0.1%\"></i></div><b>1</b><em class=\"minus\">−2471 lei</em></div><div class=\"inf-bn\">Ultima coloană: rezultatul jucătorului de la mijloc, cu miza de 10 lei.</div></div>\n <p>După 100 de pariuri, 314 sunt încă pe plus și povestesc despre asta. După 1.000 au rămas 71. <a href=\"#\" data-info=\"dovada\">Vezi toată demonstrația: pe cote, pe strategii și pe bilete combinate</a>.</p>"},{"id":"verdict-3","title":"Când e cazul să te oprești","cls":["rosu"],"html":"<p>Un singur semn din lista asta ajunge, chiar dacă ești pe plus:</p>\n <ul class=\"semne\">\n  <li>pariezi bani de care ai nevoie pentru mâncare, chirie sau facturi;</li>\n  <li>te-ai împrumutat ori ai vândut ceva ca să pariezi;</li>\n  <li>ai încercat să te oprești și nu ai reușit.</li>\n </ul>\n <p>Poți vorbi gratuit cu un psiholog la <a href=\"tel:0800800099\">0800 800 099</a>, de luni până vineri, între 09:00 și 17:00. În restul timpului, găsești ajutor pe chat la <a href=\"https://jocresponsabil.ro\" target=\"_blank\" rel=\"noopener\">jocresponsabil.ro</a><span>.</span></p>"}]},{"id":"capcane","title":"Capcane","icon":"fa-triangle-exclamation","color":"255 142 80","lead":"Toate încep cu aceeași promisiune: cineva știe sigur ce urmează și îți spune ție, contra unei sume mici. Iată cum câștigă fiecare, fără să știe nimic.","sections":[{"id":"vanzatorul-care-a-ghicit-cinci-la-rand","title":"Vânzătorul care a ghicit cinci la rând","cls":[],"html":"<p>Scrie la 1.024 de oameni. Jumătate primesc „câștigă gazdele”, jumătate „nu câștigă”. După meci îi păstrează doar pe cei cărora le-a nimerit și repetă.</p>\n <div class=\"lat\"><table>\n  <thead><tr><th scope=\"col\">După meciul</th><th scope=\"col\" class=\"nr\">Oameni care au văzut doar ponturi reușite</th></tr></thead>\n  <tbody>\n   <tr><th scope=\"row\">1</th><td class=\"nr\">512</td></tr>\n   <tr><th scope=\"row\">2</th><td class=\"nr\">256</td></tr>\n   <tr><th scope=\"row\">3</th><td class=\"nr\">128</td></tr>\n   <tr><th scope=\"row\">4</th><td class=\"nr\">64</td></tr>\n   <tr><th scope=\"row\">5</th><td class=\"nr\">32</td></tr>\n  </tbody>\n </table></div>\n <p>Cei 32 au primit cinci ponturi corecte din cinci. Pentru ei dovada pare de netrecut, așa că plătesc pentru al șaselea. Vânzătorul nu a avut nevoie de nicio informație.</p>"},{"id":"meciuri-aranjate","title":"„Meciuri aranjate”","cls":[],"html":"<p>Cine știe cu adevărat rezultatul unui meci trucat riscă dosar penal și pierde avantajul dacă îl află și alții. Nu are niciun motiv să-l vândă cu 200 de lei pe Telegram.</p>\n <p>De obicei ți se arată bilete vechi modificate, apoi ți se cere avans. După plată urmează tăcerea sau o a doua taxă, „pentru garanție”. Nu plăti, nu trimite acte și raportează contul.</p>"},{"id":"capturi-de-ecran-cu-castiguri","title":"Capturi de ecran cu câștiguri","cls":[],"html":"<p>Un bilet câștigat se poate modifica în două minute. Și cele reale spun doar jumătate din poveste: nu vezi biletele pierdute din aceeași zi.</p>\n <p>Cere istoricul complet, cu dată, cotă și miză, publicat înainte de meciuri. Cine are cu adevărat un avantaj îl poate arăta așa. Aproape nimeni nu o face.</p>"},{"id":"grupul-gratuit-cu-link-de-inscriere","title":"Grupul gratuit cu link de înscriere","cls":[],"html":"<p>Dacă ponturile sunt gratuite, dar trebuie să-ți faci cont prin linkul lor, plata vine de la casa de pariuri. Mulți afiliați primesc un procent din ce pierd jucătorii aduși. Cu cât pierzi mai mult, cu atât câștigă ei.</p>\n <p>Verifică trei lucruri: dacă linkul are un cod personal, dacă ți se cer bilete cu multe selecții și dacă te îndeamnă să depui din nou după o pierdere.</p>"},{"id":"sisteme-si-programe-care-nu-pierd","title":"Sisteme și programe care „nu pierd”","cls":["albastru"],"html":"<p>Tabele de mize, roboți, „inteligență artificială” care alege biletele. Un sistem de miză nu poate schimba marja, doar ordinea în care pierzi. Iar un program care ar bate piața ar valora mai mult folosit în tăcere decât vândut cu abonament.</p>\n <p>Asta este valabil și pentru noi. Laboratorul din aplicația rGdbet calculează probabilități teoretice, pe datele introduse de tine. Nu prezice viitorul și nu garantează nimic.</p>"},{"id":"arbitrajul-castig-sigur","title":"Arbitrajul, „câștig sigur”","cls":[],"html":"<p>Când două case au cote foarte diferite, poți acoperi ambele rezultate cu un mic profit. Matematic este corect. În practică, diferențele sunt mici și țin puțin, o cotă se schimbă după ce ai pus prima jumătate, iar conturile care fac asta sunt limitate repede. Iar 4% din fiecare retragere pot lua tot profitul.</p>"},{"id":"bonusul-care-te-tine-in-joc","title":"Bonusul care te ține în joc","cls":["mov"],"html":"<p>Bonusul este real, dar condițiile lui te obligă să pariezi de multe ori suma primită. Citește patru lucruri înainte să accepți: rulajul, cota minimă, termenul și dacă îți blochează propriii bani până îl termini. Dacă nu le înțelegi, refuză-l. Depunerea merge și fără bonus. <a href=\"#\" data-info=\"tipuri\">Exemplu de calcul</a>.</p>"},{"id":"site-uri-fara-licenta","title":"Site-uri fără licență","cls":["rosu"],"html":"<p>O casă fără licență în România poate refuza plata, iar tu nu ai cui să te plângi. Nu respectă nici autoexcluderea. Înainte să depui, caută numele firmei în lista operatorilor licențiați de pe <a href=\"https://onjn.gov.ro\" target=\"_blank\" rel=\"noopener\">onjn.gov.ro</a>, nu te lua după sigla din josul paginii.</p>"},{"id":"iti-recuperam-banii-pierduti","title":"„Îți recuperăm banii pierduți”","cls":["rosu"],"html":"<p>După o pierdere mare pot apărea mesaje de la „avocați” sau „firme de recuperare” care cer o taxă în avans. Este a doua înșelătorie, făcută pe aceiași oameni. Dacă ai plătit cuiva pentru ponturi false, sună banca pentru contestarea plății și depune plângere la poliție. Niciuna nu cere avans.</p>"}]},{"id":"dovada","title":"Dovada","icon":"fa-chart-line","color":"45 255 166","lead":"Am luat toate meciurile din Anglia, Spania, Italia, Germania și Franța din ultimele 7 sezoane (2019–2026), cu cotele afișate înainte de meci de o casă mare și cu rezultatele finale. Apoi am verificat ce se întâmpla cu banii.","sections":[{"id":"dovada-0","title":"Orice ai fi ales, costul era acolo","cls":["auriu"],"html":"<p>Cu aceeași miză pe fiecare dintre cele 37.362 de pariuri posibile la 1, X și 2 pierdeai 6,3% din tot ce puneai. Nu contează că unele au ieșit: cotele sunt făcute în așa fel încât câștigurile să nu acopere pierderile.</p>\n <p>Motivul se vede înainte de meci. Dacă aduni șansele ascunse în cele trei cote, nu dau 100%, ci în medie cu 5,5% mai mult. Diferența este marja casei.</p>"},{"id":"dovada-1","title":"„Dar eu joc mereu favorita”","cls":[],"html":"<p>Regulile simple pierd toate. Favoritele costă mai puțin, dar tot costă.</p>\n <div class=\"lat\"><table>\n  <caption>Aceeași miză la fiecare meci.<span class=\"doar-lat\"> Bara arată pierderea.</span></caption>\n  <thead><tr><th scope=\"col\">Strategia</th><th scope=\"col\" class=\"nr doar-lat\">Pariuri</th><th scope=\"col\" class=\"nr\">Ieșite</th><th scope=\"col\" class=\"nr\">Rezultat</th><th scope=\"col\" class=\"nr\">Eroare</th><th scope=\"col\" class=\"cu-bara\"><span class=\"ascuns\">Grafic</span></th></tr></thead>\n  <tbody><tr><th scope=\"row\">Mereu favorita</th><td class=\"nr doar-lat\">12.454</td><td class=\"nr\">53,6%</td><td class=\"nr minus\">−3,4%</td><td class=\"nr\">±1,7%</td></tr>\n<tr><th scope=\"row\">Mereu gazdele</th><td class=\"nr doar-lat\">12.454</td><td class=\"nr\">43,1%</td><td class=\"nr minus\">−8,2%</td><td class=\"nr\">±2,3%</td></tr>\n<tr><th scope=\"row\">Mereu egalul</th><td class=\"nr doar-lat\">12.454</td><td class=\"nr\">25,2%</td><td class=\"nr minus\">−3,9%</td><td class=\"nr\">±3,0%</td></tr>\n<tr><th scope=\"row\">Mereu oaspeții</th><td class=\"nr doar-lat\">12.454</td><td class=\"nr\">31,7%</td><td class=\"nr minus\">−6,8%</td><td class=\"nr\">±3,1%</td></tr>\n<tr><th scope=\"row\">Peste 2,5 goluri</th><td class=\"nr doar-lat\">12.449</td><td class=\"nr\">53,2%</td><td class=\"nr minus\">−4,2%</td><td class=\"nr\">±1,6%</td></tr>\n<tr><th scope=\"row\">Sub 2,5 goluri</th><td class=\"nr doar-lat\">12.449</td><td class=\"nr\">46,8%</td><td class=\"nr minus\">−6,2%</td><td class=\"nr\">±1,8%</td></tr></tbody>\n </table></div>\n <p class=\"nota\">Eroarea arată cât poate varia rezultatul din pură întâmplare, cu o încredere de 95%.</p>"},{"id":"dovada-2","title":"Cota mică nu e sigură, cota mare nu e chilipir","cls":[],"html":"<p>Echipele cu cote sub 1,30 au câștigat 79,9% din meciuri. Pare mult, dar la o cotă medie de 1,20 îți trebuie 83,3% doar ca să ieși pe zero.</p>\n <div class=\"lat\"><table>\n  <caption>Toate pariurile pe 1, X și 2, împărțite după cotă.</caption>\n  <thead><tr><th scope=\"col\">Cota</th><th scope=\"col\" class=\"nr doar-lat\">Pariuri</th><th scope=\"col\" class=\"nr\">Ieșite</th><th scope=\"col\" class=\"nr\">Rezultat</th><th scope=\"col\" class=\"nr\">Eroare</th></tr></thead>\n  <tbody><tr><th scope=\"row\">sub 1,30</th><td class=\"nr doar-lat\">905</td><td class=\"nr\">79,9%</td><td class=\"nr minus\">−4,2%</td><td class=\"nr\">±3,2%</td></tr>\n<tr><th scope=\"row\">1,30 – 1,50</th><td class=\"nr doar-lat\">1.563</td><td class=\"nr\">72,0%</td><td class=\"nr minus\">−0,4%</td><td class=\"nr\">±3,1%</td></tr>\n<tr><th scope=\"row\">1,50 – 2,00</th><td class=\"nr doar-lat\">4.481</td><td class=\"nr\">56,1%</td><td class=\"nr minus\">−3,9%</td><td class=\"nr\">±2,5%</td></tr>\n<tr><th scope=\"row\">2,00 – 3,00</th><td class=\"nr doar-lat\">7.442</td><td class=\"nr\">39,5%</td><td class=\"nr minus\">−5,6%</td><td class=\"nr\">±2,7%</td></tr>\n<tr><th scope=\"row\">3,00 – 5,00</th><td class=\"nr doar-lat\">16.725</td><td class=\"nr\">25,9%</td><td class=\"nr minus\">−6,3%</td><td class=\"nr\">±2,4%</td></tr>\n<tr><th scope=\"row\">5,00 – 10,00</th><td class=\"nr doar-lat\">5.264</td><td class=\"nr\">14,1%</td><td class=\"nr minus\">−13,6%</td><td class=\"nr\">±5,9%</td></tr>\n<tr><th scope=\"row\">peste 10,00</th><td class=\"nr doar-lat\">982</td><td class=\"nr\">8,0%</td><td class=\"nr \">+3,8%</td><td class=\"nr\">±22,7%</td></tr></tbody>\n </table></div>\n <p>Două rânduri cer atenție. Între 1,30 și 1,50 pierderea e aproape de zero, iar peste 10,00 apare chiar un plus. În ambele cazuri eroarea este mai mare decât rezultatul, deci nu poți spune că acolo se câștigă. Exact așa arată și un șir personal de câteva zeci de bilete: pare o rețetă, dar e zgomot.</p>"},{"id":"dovada-3","title":"Biletul combinat înmulțește costul","cls":["rosu"],"html":"<p>Fiecare selecție adăugată plătește marja încă o dată. Aici am pus pe bilet doar favorite, cea mai ieftină dintre strategiile de mai sus.</p>\n <div class=\"lat\"><table>\n  <caption>Din 100 de lei jucați pe bilete formate numai din favorite.</caption>\n  <thead><tr><th scope=\"col\">Selecții</th><th scope=\"col\" class=\"nr\">Bilete ieșite</th><th scope=\"col\" class=\"nr\">Se întorc</th><th scope=\"col\" class=\"nr\">Rezultat</th><th scope=\"col\" class=\"cu-bara\"><span class=\"ascuns\">Grafic</span></th></tr></thead>\n  <tbody><tr><th scope=\"row\">1</th><td class=\"nr\">54%</td><td class=\"nr\">97 lei</td><td class=\"nr minus\">−3,4%</td></tr>\n<tr><th scope=\"row\">2</th><td class=\"nr\">29%</td><td class=\"nr\">93 lei</td><td class=\"nr minus\">−6,7%</td></tr>\n<tr><th scope=\"row\">3</th><td class=\"nr\">15%</td><td class=\"nr\">90 lei</td><td class=\"nr minus\">−9,9%</td></tr>\n<tr><th scope=\"row\">5</th><td class=\"nr\">4%</td><td class=\"nr\">84 lei</td><td class=\"nr minus\">−15,9%</td></tr>\n<tr><th scope=\"row\">8</th><td class=\"nr\">0,7%</td><td class=\"nr\">76 lei</td><td class=\"nr minus\">−24,2%</td></tr>\n<tr><th scope=\"row\">10</th><td class=\"nr\">0,2%</td><td class=\"nr\">71 lei</td><td class=\"nr minus\">−29,2%</td></tr></tbody>\n </table></div>\n <p>La zece favorite iese cam un bilet din 500. Câștigul mare de pe afiș este real, dar îl plătesc celelalte 499.</p>"},{"id":"dovada-4","title":"Timpul lucrează împotriva ta","cls":[],"html":"<p>Am simulat 1.000 de jucători cu miza de 10 lei, pe pariuri simple cu cote între 1,50 și 3,00, trase la întâmplare din aceleași meciuri.</p>\n <div class=\"inf-bars\"><div class=\"inf-bt\">Din 1.000 de jucători, câți sunt încă pe plus</div><div class=\"inf-br\"><span>10 pariuri</span><div><i style=\"width:43.4%\"></i></div><b>434</b><em class=\"minus\">−6 lei</em></div><div class=\"inf-br\"><span>50 pariuri</span><div><i style=\"width:36.6%\"></i></div><b>366</b><em class=\"minus\">−26 lei</em></div><div class=\"inf-br\"><span>100 pariuri</span><div><i style=\"width:31.4%\"></i></div><b>314</b><em class=\"minus\">−51 lei</em></div><div class=\"inf-br\"><span>250 pariuri</span><div><i style=\"width:22.7%\"></i></div><b>227</b><em class=\"minus\">−126 lei</em></div><div class=\"inf-br\"><span>500 pariuri</span><div><i style=\"width:14.7%\"></i></div><b>147</b><em class=\"minus\">−252 lei</em></div><div class=\"inf-br\"><span>1.000 pariuri</span><div><i style=\"width:7.1%\"></i></div><b>71</b><em class=\"minus\">−499 lei</em></div><div class=\"inf-br\"><span>2.000 pariuri</span><div><i style=\"width:1.9%\"></i></div><b>19</b><em class=\"minus\">−986 lei</em></div><div class=\"inf-br\"><span>5.000 pariuri</span><div><i style=\"width:0.1%\"></i></div><b>1</b><em class=\"minus\">−2471 lei</em></div><div class=\"inf-bn\">Ultima coloană: rezultatul jucătorului de la mijloc, cu miza de 10 lei.</div></div>\n <p>După 50 de pariuri, mai mult de o treime sunt pe plus și cred că au o metodă. Toți au ales la întâmplare.</p>"},{"id":"dovada-5","title":"În Superligă costă mai mult","cls":[],"html":"<p>Pe 4.341 de meciuri din campionatul României, din 2012 până în decembrie 2026, marja medie a fost 8,4%, iar pariul la întâmplare a pierdut 9,7%. Să cunoști mai bine echipele de acasă nu ajunge: trebuie să acoperi întâi o marjă mai mare.</p>"},{"id":"dovada-6","title":"Ce arată conturile adevărate","cls":[],"html":"<p>Cercetători de la Universitatea California din San Diego au urmărit plățile a peste 700.000 de americani care joacă online, la pariuri și cazinou. 96% au pierdut bani, 4% au câștigat. Unul dintre autori spune că platformele îi blochează sau îi limitează des pe cei care câștigă constant.</p>\n <p>Există deci și excepții. Întrebarea corectă nu este „se poate?”, ci „am vreo dovadă că sunt eu excepția?”. La asta răspunde verdictul.</p>\n <p class=\"nota\">Sursele, datele și formulele sunt pe pagina Surse și metodă.</p>"}]},{"id":"tipuri","title":"Tipuri de pariuri","icon":"fa-ticket","color":"128 166 255","lead":"Fiecare piață de pariuri pune aceeași întrebare în altă formă: ce se întâmplă în meci și cât primești dacă ai dreptate. Aici vezi când se câștigă fiecare și ce te costă.","sections":[{"id":"rezultatul-meciului","title":"Rezultatul meciului","cls":[],"html":"<dl class=\"termeni\">\n  <div><dt>1X2 (final)</dt><dd>1 înseamnă că ies gazdele, X egal, 2 că ies oaspeții. Contează scorul după 90 de minute, cu minutele adăugate de arbitru, dar fără prelungirile de cupă și penaltiuri.</dd></div>\n  <div><dt>Șansă dublă (1X, X2, 12)</dt><dd>Acoperi două rezultate din trei. Câștigi mai des, dar cota scade în aceeași măsură. Costul rămâne: nu ai cumpărat siguranță, ai cumpărat o cotă mai mică.</dd></div>\n  <div><dt>Egal, pariu anulat (DNB)</dt><dd>Alegi o echipă. Dacă iese egal, primești miza înapoi. Este același lucru cu handicap asiatic 0.</dd></div>\n  <div><dt>Pauză sau final</dt><dd>Ghicești cine conduce la pauză și cine câștigă la final. Sunt nouă variante, iar pe piețele cu multe variante marja este de obicei mai mare.</dd></div>\n </dl>"},{"id":"goluri","title":"Goluri","cls":["verde"],"html":"<dl class=\"termeni\">\n  <div><dt>Peste sau sub 2,5 goluri</dt><dd>Peste 2,5 câștigă de la 3 goluri în sus, sub 2,5 la cel mult 2. Jumătatea de gol există ca să nu poată ieși egalitate. La o linie întreagă, cum e 3, exact 3 goluri înseamnă miza înapoi.</dd></div>\n  <div><dt>Ambele marchează (GG sau NGG)</dt><dd>GG câștigă dacă fiecare echipă dă cel puțin un gol, oricare ar fi scorul. NGG câștigă dacă măcar una nu marchează.</dd></div>\n  <div><dt>Scor corect</dt><dd>Cote mari pentru că șansa e mică: chiar și cel mai probabil scor dintr-un meci iese rar mai des de o dată din opt. Marja se întinde pe zeci de variante și nu se mai vede cu ochiul liber.</dd></div>\n  <div><dt>Marcatori</dt><dd>Primul marcator, marchează oricând, două goluri. Verifică regula casei pentru cazul în care jucătorul nu intră pe teren: la unele pariul se anulează, la altele e pierdut.</dd></div>\n </dl>"},{"id":"handicap-european-si-asiatic","title":"Handicap european și asiatic","cls":[],"html":"<p>Handicapul adaugă sau scade goluri unei echipe înainte de start, doar pentru calculul pariului. În varianta europeană rămân trei rezultate posibile, deci și egalul cu handicap. În varianta asiatică egalul dispare: ori câștigi, ori pierzi, ori primești miza înapoi, uneori pe jumătate.</p>\n <div class=\"lat\"><table>\n  <caption>Ai pariat pe favorită cu handicap asiatic. Ce se întâmplă după diferența de goluri:</caption>\n  <thead><tr><th scope=\"col\">Linia</th><th scope=\"col\">Egal</th><th scope=\"col\">Câștigă la un gol</th><th scope=\"col\">Câștigă la două sau mai multe</th></tr></thead>\n  <tbody>\n   <tr><th scope=\"row\">0</th><td class=\"jum\">miza înapoi</td><td class=\"da\">câștigat</td><td class=\"da\">câștigat</td></tr>\n   <tr><th scope=\"row\">−0,25</th><td class=\"jum\">pierzi jumătate</td><td class=\"da\">câștigat</td><td class=\"da\">câștigat</td></tr>\n   <tr><th scope=\"row\">−0,5</th><td class=\"nu\">pierdut</td><td class=\"da\">câștigat</td><td class=\"da\">câștigat</td></tr>\n   <tr><th scope=\"row\">−0,75</th><td class=\"nu\">pierdut</td><td class=\"jum\">câștigi jumătate</td><td class=\"da\">câștigat</td></tr>\n   <tr><th scope=\"row\">−1</th><td class=\"nu\">pierdut</td><td class=\"jum\">miza înapoi</td><td class=\"da\">câștigat</td></tr>\n   <tr><th scope=\"row\">−1,5</th><td class=\"nu\">pierdut</td><td class=\"nu\">pierdut</td><td class=\"da\">câștigat</td></tr>\n  </tbody>\n </table></div>\n <p>Liniile cu sfert împart miza în două. La −0,75, jumătate merge pe −0,5 și jumătate pe −1. Dacă favorita pierde meciul, pierzi la toate liniile din tabel.</p>\n <p>În campionatele mari, handicapul asiatic e mai ieftin: pe aceleași meciuri din <a href=\"#\" data-info=\"dovada\">dovadă</a>, marja medie a fost 2,9%, față de 5,5% la 1X2. Tot o marjă rămâne.</p>"},{"id":"biletul-combinat","title":"Biletul combinat","cls":[],"html":"<p>Mai multe selecții pe același bilet, cu cotele înmulțite. Trebuie să iasă toate. O singură greșeală și pierzi tot, inclusiv selecțiile ghicite.</p>\n <p>Atrage pentru că promite mult din puțin. Dar odată cu cotele se înmulțește și marja. La 5% cost pentru o selecție, un bilet cu cinci te costă în medie 23% din miză, iar unul cu zece, 40%. Calculează pentru biletul tău.</p>\n <p>Bonusul „acumulator” sau „o selecție în plus gratuit” dă înapoi o parte din costul ăsta. Casa îl oferă fiindcă îi rămâne destul și după bonus.</p>"},{"id":"biletul-de-sistem","title":"Biletul de sistem","cls":[],"html":"<p>Împarte selecțiile în mai multe bilete mai mici, ca o greșeală să nu piardă tot. La un sistem 2 din 3 joci trei bilete a câte două selecții, deci plătești de trei ori miza.</p>\n <div class=\"lat\"><table>\n  <caption>Sistem 2 din 3, cu 10 lei pe combinație (30 de lei în total) și cota 1,80 la fiecare selecție.</caption>\n  <thead><tr><th scope=\"col\">Selecții ghicite</th><th scope=\"col\" class=\"nr\">Bilete câștigate</th><th scope=\"col\" class=\"nr\">Primești</th><th scope=\"col\" class=\"nr\">Rămâi cu</th></tr></thead>\n  <tbody>\n   <tr><th scope=\"row\">3 din 3</th><td class=\"nr\">3</td><td class=\"nr\">97,20 lei</td><td class=\"nr plus\">+67,20 lei</td></tr>\n   <tr><th scope=\"row\">2 din 3</th><td class=\"nr\">1</td><td class=\"nr\">32,40 lei</td><td class=\"nr plus\">+2,40 lei</td></tr>\n   <tr><th scope=\"row\">1 din 3</th><td class=\"nr\">0</td><td class=\"nr\">0 lei</td><td class=\"nr minus\">−30,00 lei</td></tr>\n   <tr><th scope=\"row\">0 din 3</th><td class=\"nr\">0</td><td class=\"nr\">0 lei</td><td class=\"nr minus\">−30,00 lei</td></tr>\n  </tbody>\n </table></div>\n <p>Sistemul face rezultatele mai puțin extreme. Nu face pariul mai ieftin: pe fiecare combinație plătești marja a două selecții.</p>"},{"id":"pariul-live","title":"Pariul live","cls":["rosu"],"html":"<p>Se pune în timpul meciului, la cote care se schimbă la fiecare fază. Imaginea de la televizor sau de pe telefon vine cu întârziere, iar casa primește datele de pe stadion mai repede decât tine. Când ceva se întâmplă, piața se închide câteva secunde și se redeschide la cota nouă.</p>\n <p>Problema mai mare este ritmul. În același meci poți pune zece pariuri în loc de unul, fiecare cu marja lui, și le pui repede, cu emoția pe ultima fază. Dintre toate, aici se pierde cel mai ușor controlul.</p>"},{"id":"pariul-construit-pe-un-singur-meci","title":"Pariul construit pe un singur meci","cls":[],"html":"<p>Combini mai multe lucruri din același meci: gazdele câștigă, peste 2,5 goluri, un anume jucător marchează. Cota nu mai este înmulțirea simplă a celor trei, pentru că evenimentele se leagă între ele. Casa îți dă direct cota finală, iar tu nu ai cu ce s-o compari. O marjă pe care nu o poți verifica e, de regulă, mai mare.</p>"},{"id":"cash-out","title":"Cash-out","cls":["auriu"],"html":"<p>Casa îți cumpără biletul înapoi înainte să se termine. Exemplu: ai pus 10 lei la cota totală 8,00 și a mai rămas un meci, cu șansă de jumătate. Biletul valorează 40 de lei. Oferta va fi mai mică, să zicem 36. Diferența de 4 lei este încă o marjă, plătită pentru liniște.</p>\n <p>Uneori liniștea merită banii. Dar dacă ai nevoie des de cash-out, mizele sunt prea mari pentru tine.</p>"},{"id":"pariu-gratuit-bonus-si-rulaj","title":"Pariu gratuit, bonus și rulaj","cls":["mov"],"html":"<p>La un pariu gratuit de 50 de lei primești de obicei doar câștigul, nu și miza. La cota 2,00 încasezi 50 de lei, nu 100, deci pariul valorează cam jumătate din cât scrie.</p>\n <p>Bonusul de bun venit vine cu rulaj, adică suma pe care trebuie s-o pariezi înainte să poți retrage. La 100 de lei bonus cu rulaj de 10 ori, trebuie să pariezi 1.000 de lei. Cu 5% cost pe selecție, cam 50 de lei se duc doar pe rulaj. Dacă regulile cer bilete combinate, costul poate depăși bonusul.</p>"},{"id":"pariuri-pe-termen-lung","title":"Pariuri pe termen lung","cls":[],"html":"<p>Câștigătoarea campionatului, golgheterul, retrogradarea. Banii stau blocați luni întregi, iar marja se adună pe toate echipele din listă. Adună șansele din cote cu metoda din pagina despre cote. La listele lungi, diferența față de 100% îți arată cât plătești.</p>"}]},{"id":"mentalitate","title":"Mentalitate","icon":"fa-brain","color":"180 146 255","lead":"Marja casei îți ia o parte din bani. Restul se pierde de obicei în zece minute proaste, după un gol în prelungiri. Partea asta depinde de tine.","sections":[{"id":"intreaba-te-intai-de-ce-pariezi","title":"Întreabă-te întâi de ce pariezi","cls":[],"html":"<p>Dacă răspunsul este „ca să mă distrez”, tratează banii ca pe un bilet la meci: i-ai cheltuit în clipa în care ai apăsat. Orice se întoarce este o surpriză.</p>\n <p>Dacă răspunsul este „ca să fac bani”, ai nevoie de dovezi, nu de speranță. Fără sute de pariuri notate și un rezultat pe care norocul nu-l explică, nu ai o sursă de venit, ci o cheltuială. Verifică aici.</p>\n <p>Dacă răspunsul este „ca să scap de datorii” sau „ca să nu mă gândesc la altceva”, nu paria deloc. Sunt cele două motive care duc cel mai repede la pierderi mari.</p>"},{"id":"goana-dupa-pierderi","title":"Goana după pierderi","cls":["rosu"],"html":"<p>Ai pierdut 100 de lei și mai pui 100 ca să fii pe zero. Biletul următor nu știe că ai pierdut. Are aceeași marjă ca oricare altul, doar că acum miza e mai mare și alegerea mai grăbită.</p>\n <p>Semnul clar: alegi meciul după ora de start, nu după ce știi despre el. Când te trezești căutând „ceva care începe acum”, închide aplicația până mâine.</p>"},{"id":"era-sa-iasa","title":"„Era să iasă”","cls":[],"html":"<p>Patru din cinci selecții ghicite se simt ca un aproape-câștig. Pentru cont, este o pierdere întreagă. Senzația că ai fost aproape te împinge să mai încerci, deși nu îți spune nimic despre biletul următor.</p>\n <p>La un bilet de cinci favorite cu șansa de 54% fiecare, cazul „a căzut unul singur” apare cam de patru ori mai des decât câștigul. Nu este ghinion, este rezultatul obișnuit.</p>"},{"id":"sirurile-nu-au-memorie","title":"Șirurile nu au memorie","cls":[],"html":"<p>„Au pierdut patru la rând, acum trebuie să câștige.” „Sunt pe val.” Sunt aceeași greșeală, privită din două direcții. Un șir trecut se vede deja în cotă, iar norocul de ieri nu schimbă șansa de azi.</p>\n <p>După un șir bun, cel mai mare risc este să mărești miza. Primul rezultat normal îți ia înapoi mai mult decât ai strâns.</p>"},{"id":"memoria-tine-cu-tine","title":"Memoria ține cu tine","cls":[],"html":"<p>Biletul de 1.000 de lei îl ții minte ani întregi. Cele patruzeci de bilete de 20 de lei pierdute înainte de el, nu. De aceea aproape toată lumea crede că e „cam pe zero”.</p>\n <p>Deschide istoricul contului și adună depunerile și retragerile din ultimele 12 luni. Scrie înainte pe o foaie cât crezi că ai pierdut. Diferența dintre cele două cifre merită toată atenția ta.</p>"},{"id":"sa-stii-fotbal-nu-e-destul","title":"Să știi fotbal nu e destul","cls":["verde"],"html":"<p>Poți cunoaște lotul, antrenorul și forma. Le știe și cel care a pus cota. Întrebarea nu este cine câștigă, ci dacă prețul este greșit. Cineva care ghicește 60% din meciuri la cota 1,60 pierde: are nevoie de 62,5%.</p>\n <p>Cu echipa ta e și mai greu. O supraestimezi când îți place și îi subestimezi pe rivali. Cea mai simplă regulă: nu paria la meciurile ei, nici pentru, nici împotrivă.</p>"},{"id":"judeca-decizia-nu-rezultatul","title":"Judecă decizia, nu rezultatul","cls":[],"html":"<p>Un bilet prost poate ieși, unul bun poate pica. Dacă înveți doar din rezultat, înveți lucruri greșite: repeți pariul norocos și renunți la cel gândit bine.</p>\n <p>După meci pune-ți o singură întrebare: dacă ai lua de la capăt aceeași decizie, cu ce știai atunci, la aceeași cotă, ai mai lua-o? Notează răspunsul lângă bilet.</p>"},{"id":"cand-sa-nu-pariezi-niciodata","title":"Când să nu pariezi niciodată","cls":["rosu"],"html":"<ul>\n  <li>după ce ai băut;</li>\n  <li>noaptea târziu, obosit sau când nu poți dormi;</li>\n  <li>imediat după o ceartă, o veste proastă sau o pierdere;</li>\n  <li>când te grăbești să prinzi startul;</li>\n  <li>când ai spune altcuiva o sumă mai mică decât cea reală.</li>\n </ul>"},{"id":"sapte-reguli-stabilite-dinainte","title":"Șapte reguli stabilite dinainte","cls":["verde"],"html":"<p>Scrie-le când ești calm și ține-le la vedere. Dacă încalci una, ziua s-a încheiat.</p>\n <ol>\n  <li>Știu suma pe care o pot pierde luna asta și nu o depășesc.</li>\n  <li>Miza este aceeași la fiecare bilet.</li>\n  <li>Hotărăsc biletul cu cel puțin o oră înainte de meci.</li>\n  <li>Scriu motivul într-o propoziție. Dacă nu pot, nu pun biletul.</li>\n  <li>Nu pun alt bilet în aceeași zi după o pierdere.</li>\n  <li>Nu pariez live.</li>\n  <li>În fiecare lună iau o săptămână întreagă de pauză.</li>\n </ol>\n <p>Regula a șaptea este și un test. Dacă săptămâna aceea trece greu, fă testul din verdict.</p>"}]}];
+window.RG_VERDICT_FORM = "<form id=\"verdict\" novalidate >\n <section class=\"s\" id=\"cazul-tau\">\n  <h2>Și în cazul tău?</h2>\n  <p>Scrie cifrele aproximative și răspunde la opt întrebări despre obiceiuri. Calculul se face aici, în browser: nimic nu se trimite și nu se salvează.</p>\n  \n  <fieldset id=\"sursa\" hidden><legend>Avem deja biletele tale</legend>\n   <div class=\"alegere\"><label><input type=\"radio\" name=\"sursa\" value=\"cont\" checked> Folosește <span id=\"cate\"></span> din contul rGdbet</label><label><input type=\"radio\" name=\"sursa\" value=\"manual\"> Scriu eu cifrele</label></div>\n  </fieldset>\n  <div class=\"campuri\" id=\"manual\">\n   <div class=\"camp\"><label for=\"n\">Câte bilete ai pus <small>Ajunge un număr aproximativ.</small></label><input id=\"n\" name=\"n\" inputmode=\"numeric\" autocomplete=\"off\" placeholder=\"120\" aria-describedby=\"e-n\"><p class=\"eroare\" id=\"e-n\" hidden></p></div>\n   <div class=\"camp\"><label for=\"luni\">În câte luni <small>De când numeri biletele de mai sus.</small></label><input id=\"luni\" name=\"luni\" inputmode=\"decimal\" autocomplete=\"off\" placeholder=\"6\" aria-describedby=\"e-luni\"><p class=\"eroare\" id=\"e-luni\" hidden></p></div>\n   <div class=\"camp\"><label for=\"mizat\">Cât ai mizat în total, în lei <small>Suma tuturor mizelor. Dacă nu o știi, pune depunerile.</small></label><input id=\"mizat\" name=\"mizat\" inputmode=\"decimal\" autocomplete=\"off\" placeholder=\"2400\" aria-describedby=\"e-mizat\"><p class=\"eroare\" id=\"e-mizat\" hidden></p></div>\n   <div class=\"camp\"><label for=\"primit\">Cât ai primit înapoi, în lei <small>Suma biletelor câștigate. Dacă nu o știi, pune retragerile.</small></label><input id=\"primit\" name=\"primit\" inputmode=\"decimal\" autocomplete=\"off\" placeholder=\"1900\" aria-describedby=\"e-primit\"><p class=\"eroare\" id=\"e-primit\" hidden></p></div>\n   <div class=\"camp\"><label for=\"fel\">Ce bilete joci de obicei</label><select id=\"fel\" name=\"fel\"><option value=\"simplu\">Simple, un pariu</option><option value=\"scurt\">Cu 2–3 selecții</option><option value=\"mediu\">Cu 4–6 selecții</option><option value=\"lung\">Cu 7 sau mai multe</option></select></div>\n   <div class=\"camp\"><label for=\"cota\">Cota medie a biletelor <small>Opțional. Face calculul mai exact.</small></label><input id=\"cota\" name=\"cota\" inputmode=\"decimal\" autocomplete=\"off\" placeholder=\"1,85\" aria-describedby=\"e-cota\"><p class=\"eroare\" id=\"e-cota\" hidden></p></div>\n  </div>\n  <div class=\"campuri\">\n   <div class=\"camp\"><label for=\"venit\">Venitul tău pe lună, în lei <small>Opțional. Arată cât din el se duce pe pariuri.</small></label><input id=\"venit\" name=\"venit\" inputmode=\"decimal\" autocomplete=\"off\" aria-describedby=\"e-venit\"><p class=\"eroare\" id=\"e-venit\" hidden></p></div>\n  </div>\n </section>\n\n <section class=\"s rosu\">\n  <h2>Obiceiurile tale</h2>\n  <p>Gândește-te la ultimele 12 luni. Răspunsurile rămân doar pe ecranul tău.</p>\n  <div>\n   <fieldset class=\"intreb\"><legend>Ai pariat bani de care aveai nevoie pentru mâncare, chirie sau facturi?</legend><div class=\"optiuni\"><label><input type=\"radio\" name=\"nevoie\" value=\"0\"> Niciodată</label><label><input type=\"radio\" name=\"nevoie\" value=\"1\"> Uneori</label><label><input type=\"radio\" name=\"nevoie\" value=\"2\"> Des</label></div></fieldset>\n   <fieldset class=\"intreb\"><legend>Te-ai împrumutat sau ai vândut ceva ca să ai cu ce paria?</legend><div class=\"optiuni\"><label><input type=\"radio\" name=\"imprumut\" value=\"0\"> Niciodată</label><label><input type=\"radio\" name=\"imprumut\" value=\"1\"> Uneori</label><label><input type=\"radio\" name=\"imprumut\" value=\"2\"> Des</label></div></fieldset>\n   <fieldset class=\"intreb\"><legend>Ai încercat să te oprești sau să reduci și nu ai reușit?</legend><div class=\"optiuni\"><label><input type=\"radio\" name=\"oprire\" value=\"0\"> Niciodată</label><label><input type=\"radio\" name=\"oprire\" value=\"1\"> Uneori</label><label><input type=\"radio\" name=\"oprire\" value=\"2\"> Des</label></div></fieldset>\n   <fieldset class=\"intreb\"><legend>Ai pus încă un bilet repede, ca să recuperezi ce tocmai pierduseși?</legend><div class=\"optiuni\"><label><input type=\"radio\" name=\"recuperare\" value=\"0\"> Niciodată</label><label><input type=\"radio\" name=\"recuperare\" value=\"1\"> Uneori</label><label><input type=\"radio\" name=\"recuperare\" value=\"2\"> Des</label></div></fieldset>\n   <fieldset class=\"intreb\"><legend>Ai ascuns de cineva apropiat cât pariezi sau cât ai pierdut?</legend><div class=\"optiuni\"><label><input type=\"radio\" name=\"ascuns\" value=\"0\"> Niciodată</label><label><input type=\"radio\" name=\"ascuns\" value=\"1\"> Uneori</label><label><input type=\"radio\" name=\"ascuns\" value=\"2\"> Des</label></div></fieldset>\n   <fieldset class=\"intreb\"><legend>Ai mărit miza pentru că suma obișnuită nu te mai făcea să simți nimic?</legend><div class=\"optiuni\"><label><input type=\"radio\" name=\"marire\" value=\"0\"> Niciodată</label><label><input type=\"radio\" name=\"marire\" value=\"1\"> Uneori</label><label><input type=\"radio\" name=\"marire\" value=\"2\"> Des</label></div></fieldset>\n   <fieldset class=\"intreb\"><legend>Ai dormit prost, te-ai simțit vinovat sau ai avut stări rele din cauza pariurilor?</legend><div class=\"optiuni\"><label><input type=\"radio\" name=\"stare\" value=\"0\"> Niciodată</label><label><input type=\"radio\" name=\"stare\" value=\"1\"> Uneori</label><label><input type=\"radio\" name=\"stare\" value=\"2\"> Des</label></div></fieldset>\n   <fieldset class=\"intreb\"><legend>Ai lipsit de la muncă, de la școală sau de lângă ai tăi ca să pariezi?</legend><div class=\"optiuni\"><label><input type=\"radio\" name=\"lipsa\" value=\"0\"> Niciodată</label><label><input type=\"radio\" name=\"lipsa\" value=\"1\"> Uneori</label><label><input type=\"radio\" name=\"lipsa\" value=\"2\"> Des</label></div></fieldset>\n  </div>\n  <p class=\"nota\">Întrebările descriu semne cunoscute ale pierderii controlului. Nu sunt un test clinic și nu pun un diagnostic.</p>\n  <div class=\"act\"><button class=\"btn\" type=\"submit\">Arată-mi verdictul</button><button class=\"simplu\" type=\"reset\">Șterge tot</button></div>\n  <details><summary>Cum ajunge la verdict</summary>\n   <p>Întâi se uită la obiceiuri. Dacă pariezi bani de trai, te-ai împrumutat sau nu reușești să te oprești, răspunsul este să te oprești, indiferent de profit.</p>\n   <p>Apoi îți pune rezultatul lângă cel al unor jucători care ar alege la întâmplare, cu aceleași mize și cote. Dacă mulți dintre ei ajung la fel de sus, câștigul tău se explică prin noroc. Abia sub unul din 100, pe cel puțin 300 de bilete, rezultatul merită luat în serios.</p>\n   <p>La final calculează cât te costă următoarele 12 luni în același ritm, cu un cost mediu de 5% pentru fiecare selecție. Metoda completă și limitele ei.</p>\n  </details>\n </section>\n</form><section class=\"s\" id=\"raspuns\" aria-live=\"polite\" hidden></section>";
+
+//# sourceURL=info-data.js
+</script>
+<script>/* info.js — pagina INFO din bara de jos: ghidul din site (bani, mize, verdict, capcane, dovada, tipuri de pariuri, mentalitate).
+   Conținutul vine din info-data.js, generat din paginile site-ului (tools/build-info.py). Doar citire; nimic nu se trimite nicăieri. */
+(function () {
+  'use strict';
+  var DATA = window.RG_INFO || [], view = 'home', openId = null, q = '';
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function plain(h) { return String(h).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(); }
+  function norm(s) { return String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+  function topic(id) { return DATA.filter(function (t) { return t.id === id; })[0]; }
+  function root() { return document.getElementById('page-info'); }
+
+  function home() {
+    var cards = DATA.map(function (t, i) {
+      return '<button class="inf-card" style="--c:' + t.color + ';--i:' + i + '" data-open="' + t.id + '"><span class="ic"><i class="fa-solid ' + t.icon + '"></i></span>' +
+        '<b>' + esc(t.title) + '</b><small>' + esc(plain(t.lead)) + '</small><em>' + t.sections.length + ' secțiuni <i class="fa-solid fa-chevron-right"></i></em></button>';
+    }).join('');
+    return '<div class="inf-hero"><div class="inf-k">INFO</div><h1>Ghid pentru jucători</h1><p>Tot ce spune site-ul rGdbet, în aplicație: bani, mize, verdict, capcane, dovada, tipuri de pariuri și mentalitate.</p></div>' +
+      '<div class="inf-search"><i class="fa-solid fa-magnifying-glass"></i><input id="inf-q" type="search" placeholder="Caută: martingală, cash-out, impozit…" value="' + esc(q) + '" autocomplete="off"></div>' +
+      '<div id="inf-res"></div><div class="inf-grid" id="inf-grid">' + cards + '</div>' +
+      '<div class="inf-verdict" id="inf-verdict">' + (window.RG_VERDICT_FORM || '') + '</div>';
+  }
+
+  function page(t) {
+    var secs = t.sections.map(function (s, i) {
+      return '<details class="inf-s ' + s.cls.join(' ') + '" id="inf-' + esc(s.id) + '"' + (s.id === openId || (openId == null && i === 0) ? ' open' : '') + '><summary><span>' + esc(s.title) + '</span><i class="fa-solid fa-chevron-down"></i></summary><div class="inf-b">' + s.html + '</div></details>';
+    }).join('');
+    return '<div class="inf-top" style="--c:' + t.color + '"><button class="inf-back" data-back aria-label="Înapoi"><i class="fa-solid fa-arrow-left"></i></button>' +
+      '<span class="ic"><i class="fa-solid ' + t.icon + '"></i></span><div><div class="inf-k">INFO</div><h1>' + esc(t.title) + '</h1></div></div>' +
+      '<p class="inf-lead">' + t.lead + '</p><div class="inf-secs" style="--c:' + t.color + '">' + secs + '</div>' +
+      '<div class="inf-next">' + DATA.map(function (x) { return x.id === t.id ? '' : '<button data-open="' + x.id + '" style="--c:' + x.color + '"><i class="fa-solid ' + x.icon + '"></i>' + esc(x.title) + '</button>'; }).join('') + '</div>';
+  }
+
+  function results() {
+    var box = document.getElementById('inf-res'), grid = document.getElementById('inf-grid'); if (!box) return;
+    var k = norm(q.trim());
+    if (k.length < 2) { box.innerHTML = ''; if (grid) grid.style.display = ''; return; }
+    var hits = [];
+    DATA.forEach(function (t) { t.sections.forEach(function (s) {
+      var tx = norm(s.title + ' ' + plain(s.html)), p = tx.indexOf(k);
+      if (p >= 0) { var raw = plain(s.html), at = norm(raw).indexOf(k); hits.push({ t: t, s: s, snip: at >= 0 ? raw.substr(Math.max(0, at - 40), 120) : plain(s.html).substr(0, 110), w: norm(s.title).indexOf(k) >= 0 ? 0 : 1 }); }
+    }); });
+    hits.sort(function (a, b) { return a.w - b.w; });
+    if (grid) grid.style.display = 'none';
+    box.innerHTML = hits.length ? '<div class="inf-cnt">' + hits.length + ' rezultate</div>' + hits.slice(0, 30).map(function (h) {
+      return '<button class="inf-hit" style="--c:' + h.t.color + '" data-open="' + h.t.id + '" data-sec="' + esc(h.s.id) + '"><b>' + esc(h.s.title) + '</b><small>' + esc(h.t.title) + '</small><span>…' + esc(h.snip) + '…</span></button>';
+    }).join('') : '<div class="inf-cnt">Niciun rezultat pentru „' + esc(q) + '”.</div>';
+  }
+
+  /* cifrele și răspunsurile din formularul de verdict rămân doar în memorie cât timp aplicația e deschisă (nu se salvează nicăieri) */
+  var draft = null;
+  function keepDraft() {
+    var f = document.getElementById('verdict'); if (!f) return;
+    draft = {}; Array.prototype.forEach.call(f.elements, function (e) {
+      if (!e.name) return;
+      if (e.type === 'radio') { if (e.checked) draft[e.name] = e.value; } else if (e.type !== 'submit' && e.type !== 'reset' && e.type !== 'button') draft[e.name] = e.value;
+    });
+  }
+  function restoreDraft() {
+    var f = document.getElementById('verdict'); if (!f || !draft) return;
+    Object.keys(draft).forEach(function (n) {
+      var el = f.elements[n]; if (!el) return;
+      if (el.length && el[0] && el[0].type === 'radio') { Array.prototype.forEach.call(el, function (x) { x.checked = x.value === draft[n]; }); }
+      else el.value = draft[n];
+    });
+    var sr = f.querySelector('input[name="sursa"]:checked'); if (sr) sr.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+
+  function render() {
+    var r = root(); if (!r) return;
+    keepDraft();
+    var t = view !== 'home' ? topic(view) : null;
+    r.innerHTML = '<div class="inf-wrap">' + (t ? page(t) : home()) + '</div>';
+    if (t && openId) setTimeout(function () { var n = document.getElementById('inf-' + openId); if (n) n.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 80);
+    else window.scrollTo(0, 0);
+    if (!t) { results(); try { if (typeof window.rgVerdictInit === 'function' && document.getElementById('verdict')) { window.rgVerdictInit(); restoreDraft(); } } catch (e) {} }
+  }
+  function go(id, sec) { view = id; openId = sec || null; render(); }
+
+  window.rgInfoBack = function () { if (view === 'home') return false; q = ''; go('home'); return true; };
+
+  window.buildInfoPage = function () {
+    var r = root(); if (!r) return;
+    if (!r._wired) {
+      r._wired = true;
+      r.addEventListener('click', function (e) {
+        var o = e.target.closest('[data-open]'); if (o) return go(o.getAttribute('data-open'), o.getAttribute('data-sec'));
+        if (e.target.closest('[data-back]')) { q = ''; return go('home'); }
+        var a = e.target.closest('a[data-info]');
+        if (a) { e.preventDefault(); var m = { bani: 'bani', mentalitate: 'mentalitate', capcane: 'capcane', dovada: 'dovada', tipuri: 'tipuri' }; return go(m[a.getAttribute('data-info')] || 'bani'); }
+      });
+      r.addEventListener('input', function (e) { if (e.target.id === 'inf-q') { q = e.target.value; results(); } });
+    }
+    render();
+  };
+})();
+
+//# sourceURL=info.js
 </script>
 <script>/* ═══════════════════════════════════════════════════════════════
    gamification.js — Sistem XP Profesional (v8.7 Platinum)
@@ -5410,6 +5989,7 @@ window.socConfirmPost = async function() {
   const user = getCurrentUser(); if (!user) return;
   const checks = document.querySelectorAll('.soc-pick-check:checked');
   if (checks.length === 0) return;
+  if (checks.length > 7) { const m = currentLang === 'ro' ? 'Poți atașa cel mult 7 bilete la o postare.' : 'You can attach at most 7 tickets to a post.'; if (typeof showMsgToast === 'function') showMsgToast(m, 'error'); else alert(m); return; }
   const bets = JSON.parse(localStorage.getItem('rgb_bets') || '[]');
   const selected = Array.from(checks).map(cb => bets.find(b => b.id === parseInt(cb.value))).filter(b => b);
   const newPost = { id: 'post_' + Date.now() + '_' + user.username, author: user.username, postedAt: Date.now(), tickets: selected.map(b => ({ name: b.name, odds: b.odds, status: b.status, confidence: b.confidence || 0, events: b.events || [] })), likes: [], dislikes: [], comments: [] };
@@ -6325,6 +6905,7 @@ window.updateThemeName = function (id) {
 
   function confirmTickets() {
     const ids = Array.from(document.querySelectorAll('.sf-pick:checked')).map(c => c.value);
+    if (ids.length > 7) return toast(ro() ? 'Poți atașa cel mult 7 bilete la o postare.' : 'You can attach at most 7 tickets to a post.', 'error');
     const bets = JSON.parse(localStorage.getItem('rgb_bets') || '[]');
     S.draft.tickets = bets.filter(b => ids.includes(String(b.id))).map(b => ({
       name: b.name || '', odds: b.odds, stake: b.stake, status: b.status, cashoutAmount: b.cashoutAmount || 0, confidence: b.confidence || 0,
@@ -8412,11 +8993,11 @@ function scheduleRender() {
           /* contorul verificat de server (toate dispozitivele contului); limita reală o impun regulile Firestore */
           const usedThisMonth = Math.max(usedLocal, typeof window.rgServerTicketsUsed === 'function' ? window.rgServerTicketsUsed() : 0);
 
-          if (usedThisMonth >= 20) {
+          if (usedThisMonth >= ((window.rgEntitlements && window.rgEntitlements.limits.freeTicketsPerMonth) || 7)) {
             if (typeof showMsgToast === 'function') {
-                showMsgToast('Ai atins limita de 20 bilete/lună (Cont FREE)', 'error');
+                showMsgToast('Ai atins limita de 7 bilete/lună (Cont FREE)', 'error');
             } else {
-                alert('Ai atins limita de 20 bilete/lună pentru contul FREE. Fă upgrade pentru nelimitat!');
+                alert('Ai atins limita de 7 bilete/lună pentru contul FREE. Fă upgrade pentru nelimitat!');
             }
             if (typeof openUpgradeAction === 'function') openUpgradeAction('tickets');
             return;
@@ -8553,7 +9134,8 @@ function scheduleRender() {
       }
 
       function cashoutBet(id) {
-        const amount = prompt(t('prompt_cashout'));
+        const amountRaw = prompt(t('prompt_cashout'));
+        const amount = amountRaw === null ? null : String(amountRaw).trim().replace(/\s/g, '').replace(',', '.');   // „12,5” = 12.5, nu 12
         if (amount !== null && !isNaN(parseFloat(amount)) && parseFloat(amount) > 0) {
           const bet = bets.find(b => b.id === id);
           if (bet) {
@@ -8617,8 +9199,11 @@ function scheduleRender() {
         win.document.write(`<iframe src="${base64Str}" frameborder="0" style="border:0;top:0px;left:0px;bottom:0px;right:0px;width:100%;height:100%;background-color:rgb(var(--k2))" allowfullscreen></iframe>`);
       }
 
-      function globalCashoutReset() {
-        alert(t('alert_bal'));
+      async function globalCashoutReset() {
+        /* acțiune greu de anulat: banca se resetează și biletele decise se marchează ca retrase */
+        const msg = currentLang === 'ro' ? 'Retragi profitul? Banca se resetează la 0, iar biletele decise se marchează ca retrase. Acțiunea nu se poate anula.' : 'Withdraw the profit? The bank resets to 0 and settled tickets are marked as withdrawn. This cannot be undone.';
+        if (typeof window.rgAskConfirm === 'function') { if (!(await window.rgAskConfirm(msg))) return; }
+        else if (!confirm(msg)) return;
         let netProfit = 0;
         getCurrentBets().forEach(b => {
           if(b.status === 'win') {
@@ -12548,7 +13133,7 @@ const CLOUD_KEYS = [
   const essence = o => { const e = {}; LISTS.concat(VALUES, DAILY, 'rgb_xp_bonus', 'rgb_deleted_bets').forEach(k => { if (o[k] !== undefined) e[k] = LISTS.includes(k) && Array.isArray(o[k]) ? o[k].map(bare) : o[k]; }); if (o.rgb_user) e.rgb_user = strip(o.rgb_user); return e; };
 
   /* ── limita lunară (aceleași formule ca în firestore.rules → ticket_usage) ── */
-  const FREE = (window.rgEntitlements && window.rgEntitlements.limits.freeTicketsPerMonth) || 20;
+  const FREE = (window.rgEntitlements && window.rgEntitlements.limits.freeTicketsPerMonth) || 7;
   const monthNow = () => { const d = new Date(); return d.getUTCFullYear() * 100 + d.getUTCMonth() + 1; };   // UTC, ca request.time
   const total = d => (Array.isArray(d.rgb_bets) ? d.rgb_bets.length : 0) + Object.keys(gone(d.rgb_deleted_bets)).length;
   /* ce încape în cloud: întâi biletele cele mai vechi; restul (waiting) rămân doar pe dispozitiv */
@@ -17406,7 +17991,7 @@ Se deconectează…|Signing out…|Disconnessione…|Cerrando sesión…|Abmeldu
   /* ── meniul ── */
   var nav = $('bottomNav'), pr = el('button', 'web-only', '<span><i class="fa-solid fa-crown" aria-hidden="true"></i> Premium</span><i class="fa-solid fa-chevron-right" aria-hidden="true"></i>'); pr.id = 'sina-premium'; pr.type = 'button';
   pr.onclick = function () { openUpgradeAction(); }; nav.appendChild(pr); nav.setAttribute('aria-label', 'Meniul principal');
-  [['home', 'Acasă'], ['lab', 'Laborator'], ['match', 'Simulator'], ['social', 'Social']].forEach(function (x) { var t = q('.nav-btn[data-page=' + x[0] + '] .nav-label-text', nav); t.removeAttribute('data-no-i18n'); t.textContent = x[1]; });
+  [['home', 'Acasă'], ['lab', 'Laborator'], ['match', 'Simulator'], ['social', 'Social'], ['info', 'Info']].forEach(function (x) { var t = q('.nav-btn[data-page=' + x[0] + '] .nav-label-text', nav); t.removeAttribute('data-no-i18n'); t.textContent = x[1]; });
   q('.nav-center-lbl', nav).textContent = 'Bilete';
   /* pe telefon, abonamentul se deschide din bara de sus */
   (function () { var b = el('button', 'top-premium', '<i class="fa-solid fa-crown" aria-hidden="true"></i>'); b.type = 'button'; b.title = 'Premium'; b.setAttribute('aria-label', 'Premium'); b.onclick = function () { openUpgradeAction(); }; q('.top-bar-right').prepend(b); })();
@@ -17586,6 +18171,7 @@ Se deconectează…|Signing out…|Disconnessione…|Cerrando sesión…|Abmeldu
     ['m-social', '.bottom-nav .nav-btn[data-page=social]', '236 110 210', ''],
     ['m-mesaje', '.bottom-nav .nav-btn[data-page=messages]', '45 212 220', ''],
     ['m-profil', '.bottom-nav .nav-btn[data-page=profile]', '90 160 255', ''],
+    ['m-info', '.bottom-nav .nav-btn[data-page=info]', '120 190 255', ''],
     ['m-premium', '#sina-premium', '255 204 0', ''],
     ['m-mic', '.top-badges-btn,.lang-selector', '110 190 255', '']
   ];
@@ -18579,11 +19165,11 @@ Se deconectează…|Signing out…|Disconnessione…|Cerrando sesión…|Abmeldu
     }
     if (window.fbLoadSDK) window.fbLoadSDK().catch(function () {});
   });
-  /* taste rapide: 1–7 schimbă pagina, când nu se scrie într-un câmp */
+  /* taste rapide: 1–8 schimbă pagina, când nu se scrie într-un câmp */
   document.addEventListener('keydown', function (e) {
     if (e.ctrlKey || e.altKey || e.metaKey || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || e.target.isContentEditable || !rgAge.ok()) return;
     if (document.documentElement.dataset.stare === 'login' || document.querySelector('dialog[open],.modal-overlay.active,.modal-overlay.show')) return;
-    var p = { 1: 'home', 2: 'addbet', 3: 'lab', 4: 'match', 5: 'social', 6: 'messages', 7: 'profile' }[e.key];     // în ordinea din meniu
+    var p = { 1: 'home', 2: 'addbet', 3: 'lab', 4: 'match', 5: 'social', 6: 'messages', 7: 'profile', 8: 'info' }[e.key];     // în ordinea din meniu
     if (p && (getCurrentUser() || e.key < 6)) navigateTo(p, null);
   });
 })();

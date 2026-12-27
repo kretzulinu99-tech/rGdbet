@@ -5,7 +5,7 @@
 .spa-page{contain:none;min-height:0;padding:0;background:none}
 @layer fort{
   .spa-page{display:none!important;opacity:1!important;transform:none!important;transition:none!important}
-  body[data-page=home] #page-home,body[data-page=social] #page-social,body[data-page=lab] #page-lab,body[data-page=match] #page-match,body[data-page=messages] #page-messages,body[data-page=profile] #page-profile,body[data-page=addbet] #page-addbet{display:block!important}
+  body[data-page=home] #page-home,body[data-page=social] #page-social,body[data-page=lab] #page-lab,body[data-page=match] #page-match,body[data-page=messages] #page-messages,body[data-page=profile] #page-profile,body[data-page=addbet] #page-addbet,body[data-page=info] #page-info{display:block!important}
 }
 .spa-page.active{z-index:auto;animation:pagina .32s ease-out}
 @keyframes pagina{from{opacity:0}}
@@ -71,7 +71,7 @@ body:is([data-page=home],[data-page=profile]) #lateral{display:block}
   .bottom-nav :is(.nav-btn,.nav-btn-center):hover{color:#fff;background:rgb(var(--n) / .07)}
   .bottom-nav .activ,.bottom-nav .activ:hover{background:linear-gradient(90deg,rgb(var(--a) / .22),rgb(var(--a) / .05));box-shadow:inset 3px 0 0 rgb(var(--a))}
   /* aceeași ordine ca în schiță, fără să mutăm butoanele în pagină */
-  .web-logo{order:0}.nav-btn[data-page=home]{order:1}.nav-btn-center{order:2}.nav-btn[data-page=lab]{order:3}.nav-btn[data-page=match]{order:4}.nav-btn[data-page=social]{order:5}.nav-btn[data-page=messages]{order:6}.nav-btn[data-page=profile]{order:7}
+  .web-logo{order:0}.nav-btn[data-page=home]{order:1}.nav-btn-center{order:2}.nav-btn[data-page=lab]{order:3}.nav-btn[data-page=match]{order:4}.nav-btn[data-page=social]{order:5}.nav-btn[data-page=messages]{order:6}.nav-btn[data-page=profile]{order:7}.nav-btn[data-page=info]{order:8}
   #sina-premium,#web-install,#web-sync{order:9}
   #sina-premium{margin:auto 0 110px;min-height:44px;align-items:center;justify-content:space-between;gap:8px;padding:0 14px;border:1px solid rgb(var(--g) / .45);border-radius:10px;background:rgb(var(--g) / .08);color:var(--g-hex);font:600 17px/1 var(--f-t);cursor:pointer}
   #sina-premium:hover{background:rgb(var(--g) / .16)}

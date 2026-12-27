@@ -502,6 +502,7 @@
 
   function confirmTickets() {
     const ids = Array.from(document.querySelectorAll('.sf-pick:checked')).map(c => c.value);
+    if (ids.length > 7) return toast(ro() ? 'Poți atașa cel mult 7 bilete la o postare.' : 'You can attach at most 7 tickets to a post.', 'error');
     const bets = JSON.parse(localStorage.getItem('rgb_bets') || '[]');
     S.draft.tickets = bets.filter(b => ids.includes(String(b.id))).map(b => ({
       name: b.name || '', odds: b.odds, stake: b.stake, status: b.status, cashoutAmount: b.cashoutAmount || 0, confidence: b.confidence || 0,

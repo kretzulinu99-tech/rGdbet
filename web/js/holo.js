@@ -75,6 +75,7 @@
     ['m-social', '.bottom-nav .nav-btn[data-page=social]', '236 110 210', ''],
     ['m-mesaje', '.bottom-nav .nav-btn[data-page=messages]', '45 212 220', ''],
     ['m-profil', '.bottom-nav .nav-btn[data-page=profile]', '90 160 255', ''],
+    ['m-info', '.bottom-nav .nav-btn[data-page=info]', '120 190 255', ''],
     ['m-premium', '#sina-premium', '255 204 0', ''],
     ['m-mic', '.top-badges-btn,.lang-selector', '110 190 255', '']
   ];

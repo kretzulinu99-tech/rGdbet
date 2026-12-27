@@ -166,7 +166,7 @@
   /* ── meniul ── */
   var nav = $('bottomNav'), pr = el('button', 'web-only', '<span><i class="fa-solid fa-crown" aria-hidden="true"></i> Premium</span><i class="fa-solid fa-chevron-right" aria-hidden="true"></i>'); pr.id = 'sina-premium'; pr.type = 'button';
   pr.onclick = function () { openUpgradeAction(); }; nav.appendChild(pr); nav.setAttribute('aria-label', 'Meniul principal');
-  [['home', 'Acasă'], ['lab', 'Laborator'], ['match', 'Simulator'], ['social', 'Social']].forEach(function (x) { var t = q('.nav-btn[data-page=' + x[0] + '] .nav-label-text', nav); t.removeAttribute('data-no-i18n'); t.textContent = x[1]; });
+  [['home', 'Acasă'], ['lab', 'Laborator'], ['match', 'Simulator'], ['social', 'Social'], ['info', 'Info']].forEach(function (x) { var t = q('.nav-btn[data-page=' + x[0] + '] .nav-label-text', nav); t.removeAttribute('data-no-i18n'); t.textContent = x[1]; });
   q('.nav-center-lbl', nav).textContent = 'Bilete';
   /* pe telefon, abonamentul se deschide din bara de sus */
   (function () { var b = el('button', 'top-premium', '<i class="fa-solid fa-crown" aria-hidden="true"></i>'); b.type = 'button'; b.title = 'Premium'; b.setAttribute('aria-label', 'Premium'); b.onclick = function () { openUpgradeAction(); }; q('.top-bar-right').prepend(b); })();

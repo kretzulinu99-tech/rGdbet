@@ -46,6 +46,7 @@
   }
 
   async function login() {
+    if (!rgAge.cere()) return;
     var email = rgNormEmail(val('login-user')), pass = val('login-pass');
     if (!email) return authShowError('Introdu adresa de email.');
     if (email.indexOf('@') < 0) return authShowError('Folosește adresa de email a contului, nu numele de utilizator.');
@@ -63,6 +64,7 @@
   }
 
   async function register() {
+    if (!rgAge.cere()) return;
     var name = val('reg-username').trim(), email = rgNormEmail(val('reg-email')), pass = val('reg-pass');
     var err = rgNameCheck(name) || rgEmailNew(email) || rgPassCheck(pass) || (pass !== val('reg-pass2') ? 'Parolele nu coincid.' : '');
     if (err) return authShowError(err);
@@ -110,6 +112,7 @@
     throw { code: 'unavailable' };
   }
   async function google() {
+    if (!rgAge.cere()) return;
     var reg = $('panel-register'); if (!agreed(reg && reg.classList.contains('active') ? 'reg-tc' : 'login-tc')) return;
     try {
       await fbLoadSDK();
@@ -150,6 +153,7 @@
     $('forgot-msg').innerHTML = ''; $('forgot-email').value = email.indexOf('@') > 0 ? email : ''; $('forgot-email').focus();
   }
   async function trimiteParola() {
+    if (!rgAge.cere()) return;
     var email = rgNormEmail(val('forgot-email')), err = rgEmailCheck(email), b = $('btn-forgot'), m = $('forgot-msg'); authHideError();
     if (err) return authShowError(err);
     if (b.disabled) return;
@@ -278,7 +282,7 @@
   });
   /* taste rapide: 1–7 schimbă pagina, când nu se scrie într-un câmp */
   document.addEventListener('keydown', function (e) {
-    if (e.ctrlKey || e.altKey || e.metaKey || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || e.target.isContentEditable) return;
+    if (e.ctrlKey || e.altKey || e.metaKey || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || e.target.isContentEditable || !rgAge.ok()) return;
     if (document.documentElement.dataset.stare === 'login' || document.querySelector('dialog[open],.modal-overlay.active,.modal-overlay.show')) return;
     var p = { 1: 'home', 2: 'addbet', 3: 'lab', 4: 'match', 5: 'social', 6: 'messages', 7: 'profile' }[e.key];     // în ordinea din meniu
     if (p && (getCurrentUser() || e.key < 6)) navigateTo(p, null);

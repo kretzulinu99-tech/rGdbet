@@ -1,0 +1,14 @@
+/* Vârsta minimă pe web (age-gate.js), aceleași cazuri ca AgeCheckTest.kt. Rulare: node tools/test-varsta.mjs */
+import fs from 'fs'; import vm from 'vm'; import assert from 'assert';
+const cod = fs.readFileSync(new URL('../app/src/main/assets/age-gate.js', import.meta.url), 'utf8'), citeste = f => fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8');
+const pagina = (salvat, Android) => { const m = new Map(salvat ? [['rgb_age_verified', salvat]] : []), w = { Android, document: { getElementById: () => null, addEventListener() {} }, localStorage: { getItem: k => m.get(k) ?? null, setItem: (k, v) => m.set(k, v) } }; w.window = w; vm.runInContext(cod, vm.createContext(w)); return w.rgAge; };
+const A = pagina(), la = (y, m, d) => new Date(y, m, d, 12).getTime(), adult = (s, t) => t >= A.adultFrom(A.parse(s)); let n = 0; const ok = s => console.log(`  ✓ ${++n}. ${s}`);
+assert(adult('27.12.2008', la(2026, 11, 27))); assert(!adult('28.12.2008', la(2026, 11, 27))); assert.equal(A.adultFrom(A.parse('27.12.2008')), new Date(2026, 11, 27).getTime()); ok('exact de ziua lui intră, cu o zi înainte nu');
+assert(!adult('29.02.2008', la(2026, 1, 28))); assert(adult('29.02.2008', la(2026, 2, 1))); ok('născut pe 29 februarie: de la 1 martie');
+for (const x of ['', '31.02.2000', '29.02.2001', '00.01.2000', '10.13.2000', '1.1.99', '15-03-1990', 'ab.cd.efgh', '15.03.19900', '15.03', '01.01.0000']) assert.equal(A.parse(x), null, x); assert(A.parse('29.02.2000')); assert(A.parse('1.3.1990')); ok('datele care nu există sunt refuzate');
+const acum = la(2026, 11, 25); assert(!A.plausible(A.parse('01.01.2027'), acum)); assert(!A.plausible(A.parse('01.01.1900'), acum)); assert(A.plausible(A.parse('15.06.1990'), acum)); ok('nici în viitor, nici peste 120 de ani');
+for (const [s, r] of [[null, false], ['1', false], ['denied', false], ['sub:' + (Date.now() + 1e6), false], ['sub:1', false], ['2', true]]) { const p = pagina(s); assert.equal(p.ok(), r, s); assert.equal(p.cere(), r, s); } ok('fără vârsta confirmată nu se intră, nici cu vechiul „DA” dintr-un clic');
+assert(pagina(null, { isAgeConfirmed: () => true }).ok()); assert(!pagina(null, { isAgeConfirmed: () => false }).ok()); ok('în aplicația Android contează răspunsul dat la prima pornire');
+const sh = citeste('web/shell.js'); for (const f of ['login', 'register', 'google', 'trimiteParola']) assert.match(sh, new RegExp(`async function ${f}\\(\\) \\{\\r?\\n    if \\(!rgAge\\.cere\\(\\)\\) return;`), f);
+const ac = citeste('web/js/auth-continuity.js'); assert.match(ac, /window\.authSkip = function \(\) \{ if \(rgAge\.cere\(\)\) intrat\(true\); \}/); assert.match(ac, /w = function \(\) \{\r?\n\s+if \(!rgAge\.cere\(\)\) return;/); ok('conectarea, contul nou, Google, parola uitată, intrarea fără cont și sesiunea întreabă toate de vârstă');
+console.log(`Toate cele ${n} verificări au trecut.`);

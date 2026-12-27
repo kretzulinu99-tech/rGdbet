@@ -173,16 +173,27 @@ class="bg-fix bg-home" alt="">
 <img src="social_bg.webp" class="bg-fix bg-social" alt="">
 <div class="bg-overlay"></div>
 <div id="theme-fx-layer" class="theme-fx-layer"></div>
-<div id="age-gate" class="age-gate-overlay" role="dialog" aria-modal="true">
+<div id="age-gate" class="age-gate-overlay" role="dialog" aria-modal="true" aria-labelledby="age-gate-title">
   <div class="age-gate-box">
     <div class="age-gate-icon">🔞</div>
-    <div class="age-gate-title">VERIFICARE VÂRSTĂ</div>
-    <div class="age-gate-sub">Această aplicație este destinată exclusiv<br>persoanelor cu vârsta de <strong>peste 18 ani</strong>.</div>
-    <div class="age-gate-q">Ai împlinit 18 ani?</div>
-    <div class="age-gate-btns">
-      <button class="age-gate-yes" onclick="ageGateConfirm(true)"><i class="fa-solid fa-check"></i> DA, am peste 18 ani</button>
-      <button class="age-gate-no"  onclick="ageGateConfirm(false)"><i class="fa-solid fa-xmark"></i> NU, am sub 18 ani</button>
+    <div class="age-gate-title" id="age-gate-title">VERIFICARE VÂRSTĂ</div>
+    <div class="age-gate-sub">Această aplicație este destinată exclusiv persoanelor cu vârsta de peste 18 ani.</div>
+    <form class="age-gate-form" novalidate>
+      <label class="age-gate-q" for="age-gate-birth">Data nașterii</label>
+      <input class="age-gate-input" id="age-gate-birth" type="text" inputmode="numeric" autocomplete="bday" maxlength="10" placeholder="ZZ.LL.AAAA" aria-describedby="age-gate-err">
+      <p class="age-gate-error" id="age-gate-err" role="alert" hidden></p>
+      <div class="age-gate-btns"><button type="submit" class="age-gate-yes-step">Continuă</button></div>
+      <p class="age-gate-note">Data nașterii nu se salvează și nu se trimite nicăieri.</p>
+    </form>
+    <div class="age-gate-confirm" hidden>
+      <div class="age-gate-q">Confirmă data nașterii</div>
+      <div class="age-gate-date" data-no-i18n></div>
+      <div class="age-gate-btns">
+        <button type="button" class="age-gate-yes">Confirm</button>
+        <button type="button" class="age-gate-no">Modifică</button>
+      </div>
     </div>
+    <div class="age-gate-denied" tabindex="-1" hidden>Nu ai împlinit 18 ani, deci nu poți folosi rGdbet. Accesul rămâne blocat până în ziua în care împlinești 18 ani.</div>
     <p class="age-gate-disclaimer">Pariurile pot crea dependență. Joacă responsabil.<br>
       <a href="https://jocresponsabil.ro" target="_blank">jocresponsabil.ro</a></p>
   </div>

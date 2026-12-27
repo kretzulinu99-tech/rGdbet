@@ -50,7 +50,7 @@
   
   
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="web-stil.css?v=2561a93a73">
+  <link rel="stylesheet" href="web-stil.css?v=db503b1ced">
 </head>
 <body class="theme-neon mode-standard" data-page="home">
 
@@ -100,16 +100,27 @@
 </script>
 
 <div id="scena" aria-hidden="true"></div>
-<div id="age-gate" class="age-gate-overlay" role="dialog" aria-modal="true">
+<div id="age-gate" class="age-gate-overlay" role="dialog" aria-modal="true" aria-labelledby="age-gate-title">
   <div class="age-gate-box">
     <div class="age-gate-icon">🔞</div>
-    <div class="age-gate-title">VERIFICARE VÂRSTĂ</div>
-    <div class="age-gate-sub">Această aplicație este destinată exclusiv<br>persoanelor cu vârsta de <strong>peste 18 ani</strong>.</div>
-    <div class="age-gate-q">Ai împlinit 18 ani?</div>
-    <div class="age-gate-btns">
-      <button class="age-gate-yes" onclick="ageGateConfirm(true)"><i class="fa-solid fa-check"></i> DA, am peste 18 ani</button>
-      <button class="age-gate-no"  onclick="ageGateConfirm(false)"><i class="fa-solid fa-xmark"></i> NU, am sub 18 ani</button>
+    <div class="age-gate-title" id="age-gate-title">VERIFICARE VÂRSTĂ</div>
+    <div class="age-gate-sub">Această aplicație este destinată exclusiv persoanelor cu vârsta de peste 18 ani.</div>
+    <form class="age-gate-form" novalidate>
+      <label class="age-gate-q" for="age-gate-birth">Data nașterii</label>
+      <input class="age-gate-input" id="age-gate-birth" type="text" inputmode="numeric" autocomplete="bday" maxlength="10" placeholder="ZZ.LL.AAAA" aria-describedby="age-gate-err">
+      <p class="age-gate-error" id="age-gate-err" role="alert" hidden></p>
+      <div class="age-gate-btns"><button type="submit" class="age-gate-yes-step">Continuă</button></div>
+      <p class="age-gate-note">Data nașterii nu se salvează și nu se trimite nicăieri.</p>
+    </form>
+    <div class="age-gate-confirm" hidden>
+      <div class="age-gate-q">Confirmă data nașterii</div>
+      <div class="age-gate-date" data-no-i18n></div>
+      <div class="age-gate-btns">
+        <button type="button" class="age-gate-yes">Confirm</button>
+        <button type="button" class="age-gate-no">Modifică</button>
+      </div>
     </div>
+    <div class="age-gate-denied" tabindex="-1" hidden>Nu ai împlinit 18 ani, deci nu poți folosi rGdbet. Accesul rămâne blocat până în ziua în care împlinești 18 ani.</div>
     <p class="age-gate-disclaimer">Pariurile pot crea dependență. Joacă responsabil.<br>
       <a href="https://jocresponsabil.ro" target="_blank">jocresponsabil.ro</a></p>
   </div>
@@ -1311,47 +1322,89 @@ window.rgNormEmail = function (v) { return String(v || '').replace(/[\s\u200B\u2
 //# sourceURL=feedback.js
 </script>
 <script>/* ═══════════════════════════════════════════════════════════════
-   age-gate.js — Verificare vârstă +18
-   Prima deschidere: overlay obligatoriu
-   Confirmare salvată în localStorage
-   Refuz: se memorează; ecranul rămâne blocat (nu se poate reveni și apăsa „DA”)
-   În aplicația Android vârsta și termenii se cer nativ, înainte de cont (ConsentActivity)
+   age-gate.js — Verificare vârstă 18+
+   Aceeași regulă ca în aplicația Android (legal/AgeCheck.kt, ConsentActivity.kt):
+   • se cere data nașterii, cu un pas de confirmare, ca o greșeală de scriere să nu blocheze pe nimeni
+   • data nu se salvează și nu se trimite; rămâne doar rezultatul: „2” = are 18 ani, „sub:<moment>” = blocat până atunci
+   • cât timp vârsta nu e confirmată, restul paginii e „inert” (nici tasta Tab nu ajunge la el),
+     iar conectarea, contul nou, Google și intrarea fără cont întreabă rgAge.cere() înainte de orice
+   În aplicația Android vârsta și termenii se cer nativ, înainte de cont, deci ecranul acesta nu mai apare.
 ═══════════════════════════════════════════════════════════════ */
 'use strict';
 
-const AG_KEY  = 'rgb_age_verified';  // localStorage key
-const AG_VER  = '1';                 // incrementează dacă vrei să re-afișezi
+window.rgAge = (function () {
+  const KEY = 'rgb_age_verified', DA = '2', MIN = 18;      // vechiul „1” însemna doar un clic pe „DA”: se cere o dată data nașterii
 
-function ageGateDenied() {
-  const box = document.querySelector('#age-gate .age-gate-box');
-  if (!box) return;
-  box.querySelector('.age-gate-btns')?.remove();
-  const q = box.querySelector('.age-gate-q');
-  if (q) q.textContent = 'Aplicația este disponibilă doar persoanelor de peste 18 ani.';
-}
+  /* „ZZ.LL.AAAA” → { y, m (0..11), d }; null dacă formatul sau data (ex. 31.02.2000) nu sunt valide */
+  function parse(text) {
+    const p = /^(\d{1,2})\.(\d{1,2})\.(\d{4})$/.exec(String(text).trim()); if (!p) return null;
+    const d = +p[1], m = +p[2] - 1, y = +p[3], t = new Date(y, m, d);
+    return y >= 1000 && t.getFullYear() === y && t.getMonth() === m && t.getDate() === d ? { y: y, m: m, d: d } : null;
+  }
+  /* ora 00:00 a zilei în care împlinește 18 ani; 29 februarie → 1 martie în anii obișnuiți */
+  const adultFrom = (b) => new Date(b.y + MIN, b.m, b.d).getTime();
+  /* nu e în viitor și nu e mai veche de 120 de ani */
+  function plausible(b, now) { const t = new Date(now); t.setFullYear(t.getFullYear() - 120); const n = new Date(b.y, b.m, b.d).getTime(); return n >= t.getTime() && n <= now; }
 
-window.ageGateConfirm = function (confirmed) {
-  if (localStorage.getItem(AG_KEY) === 'denied') return;
-  if (!confirmed) {
-    localStorage.setItem(AG_KEY, 'denied');
-    ageGateDenied();
-    return;
+  function nativ() { try { return !!(window.Android && typeof window.Android.isAgeConfirmed === 'function' && window.Android.isAgeConfirmed()); } catch (e) { return false; } }
+  function ok() { return localStorage.getItem(KEY) === DA || nativ(); }
+  function blocat() { const v = /^sub:(\d+)$/.exec(localStorage.getItem(KEY) || ''); return !!v && +v[1] > Date.now(); }
+
+  const G = document.getElementById('age-gate'), $ = (s) => G.querySelector(s);
+  let paza = null, oprite = [], nascut = null;
+
+  /* restul paginii: vizibil estompat, dar de neatins cu mouse-ul, tastatura sau cititorul de ecran */
+  function opreste() { for (const e of document.body.children) if (e !== G && !e.inert && !/^(SCRIPT|STYLE|LINK)$/.test(e.tagName)) { e.inert = true; oprite.push(e); } }
+  function pas(n) {
+    G.dataset.pas = n; $('.age-gate-form').hidden = n !== 'data'; $('.age-gate-confirm').hidden = n !== 'confirma'; $('.age-gate-denied').hidden = n !== 'blocat';
+    const f = n === 'data' ? $('.age-gate-input') : n === 'confirma' ? $('.age-gate-yes') : $('.age-gate-denied'); if (f) f.focus({ preventScroll: true });
+  }
+  function eroare(m) { const e = $('.age-gate-error'); e.textContent = m; e.hidden = !m; $('.age-gate-input').setAttribute('aria-invalid', m ? 'true' : 'false'); }
+
+  function deschide() {
+    if (!G) return;
+    if (!G.isConnected) document.body.prepend(G);
+    G.style.display = ''; G.classList.remove('hiding'); opreste();
+    if (!paza) { paza = new MutationObserver(() => { if (!G.isConnected) document.body.prepend(G); opreste(); }); paza.observe(document.body, { childList: true }); }
+    if (blocat()) pas('blocat'); else if (!G.dataset.pas || G.dataset.pas === 'blocat') pas('data');
+  }
+  function inchide() {
+    if (paza) { paza.disconnect(); paza = null; }
+    oprite.forEach((e) => { e.inert = false; }); oprite = [];
   }
 
-  // Salvăm confirmarea
-  localStorage.setItem(AG_KEY, AG_VER);
+  if (G) {
+    const inp = $('.age-gate-input');
+    /* scrii doar cifrele (15031990); punctele se pun singure */
+    inp.addEventListener('input', () => {
+      const d = inp.value.replace(/\D/g, '').slice(0, 8);
+      /* la scrierea în mijloc sau cu puncte puse de mână (1.3.1990) nu ne amestecăm */
+      if (inp.selectionStart === inp.value.length && !/^\d\.|\.\d\./.test(inp.value)) inp.value = d.slice(0, 2) + (d.length > 2 ? '.' + d.slice(2, 4) : '') + (d.length > 4 ? '.' + d.slice(4) : '');
+      eroare('');
+    });
+    $('.age-gate-form').addEventListener('submit', (e) => {
+      e.preventDefault(); if (blocat()) return pas('blocat');
+      nascut = parse(inp.value);
+      if (!nascut) return eroare('Scrie data nașterii în formatul ZZ.LL.AAAA (ex. 15.03.1990).');
+      if (!plausible(nascut, Date.now())) return eroare('Data nașterii nu este validă.');
+      const n2 = (n) => String(n).padStart(2, '0');
+      $('.age-gate-date').textContent = n2(nascut.d) + '.' + n2(nascut.m + 1) + '.' + nascut.y; pas('confirma');
+    });
+    $('.age-gate-no').addEventListener('click', () => pas('data'));
+    $('.age-gate-yes').addEventListener('click', () => {
+      if (!nascut || blocat()) return deschide();
+      const de = adultFrom(nascut); nascut = null; inp.value = ''; $('.age-gate-date').textContent = '';
+      if (Date.now() < de) { localStorage.setItem(KEY, 'sub:' + de); return pas('blocat'); }
+      localStorage.setItem(KEY, DA); inchide(); G.classList.add('hiding'); G.dataset.pas = '';
+      setTimeout(() => { if (ok()) G.remove(); const u = document.getElementById('login-user'); if (u && u.offsetParent) u.focus({ preventScroll: true }); if (typeof window._appReady === 'function') window._appReady(); }, 420);
+    });
+    if (ok()) { localStorage.setItem(KEY, DA); G.remove(); } else deschide();
+  }
 
-  // Animăm dispariția
-  const overlay = document.getElementById('age-gate');
-  if (!overlay) return;
-  overlay.classList.add('hiding');
-  setTimeout(() => {
-    overlay.style.display = 'none';
-    overlay.remove();
-    // Pornim aplicația
-    if (typeof window._appReady === 'function') window._appReady();
-  }, 420);
-};
+  return { ok: ok, parse: parse, adultFrom: adultFrom, plausible: plausible,
+    /* întrebarea pusă la orice intrare: true = are 18 ani; altfel deschide ecranul de vârstă */
+    cere: function () { if (ok()) return true; deschide(); return false; } };
+})();
 
 // Modal helpers
 window.showTerms = function () {
@@ -1376,24 +1429,6 @@ document.addEventListener('click', function (e) {
     }
   });
 });
-
-// ── Verificare la pornire ──
-(function checkAgeGate() {
-  const overlay = document.getElementById('age-gate');
-  if (!overlay) return;
-
-  let native = false;
-  try { native = !!(window.Android && typeof window.Android.isAgeConfirmed === 'function' && window.Android.isAgeConfirmed()); } catch (e) {}
-  if (native) localStorage.setItem(AG_KEY, AG_VER);
-  const verified = localStorage.getItem(AG_KEY);
-  if (verified === 'denied') { ageGateDenied(); return; }
-  if (verified === AG_VER) {
-    // Deja confirmat — ascundem imediat fără animație
-    overlay.style.display = 'none';
-    if (overlay.parentNode) overlay.parentNode.removeChild(overlay);
-  }
-  // Dacă nu e verificat, overlay-ul rămâne vizibil (default din HTML)
-})();
 
 //# sourceURL=age-gate.js
 </script>
@@ -14727,6 +14762,16 @@ TOTAL MIZAT | TOTAL STAKED | TOTALE PUNTATO | TOTAL APOSTADO | GESAMTEINSATZ | T
 MAX DRAWDOWN | MAX DRAWDOWN | DRAWDOWN MASSIMO | DRAWDOWN MÁXIMO | MAX. DRAWDOWN | DRAWDOWN MÁXIMO | МАКС. ПРОСАДКА | 最大回撤 | DRAWDOWN MAX | MAKS. DÜŞÜŞ | МАКС. СПАД | MAX. POKLES
 Ticket | Ticket | Biglietto | Boleto | Ticket | Bilhete | Билет | 投注单 | Pari | Kupon | Фиш | Tiket
 Bilet | Ticket | Biglietto | Boleto | Ticket | Bilhete | Билет | 投注单 | Pari | Kupon | Фиш | Tiket
+Continuă | Continue | Continua | Continuar | Weiter | Continuar | Продолжить | 继续 | Continuer | Devam et | Продължи | Pokračovat
+Data nașterii | Date of birth | Data di nascita | Fecha de nacimiento | Geburtsdatum | Data de nascimento | Дата рождения | 出生日期 | Date de naissance | Doğum tarihi | Дата на раждане | Datum narození
+ZZ.LL.AAAA | DD.MM.YYYY | GG.MM.AAAA | DD.MM.AAAA | TT.MM.JJJJ | DD.MM.AAAA | ДД.ММ.ГГГГ | 日.月.年 | JJ.MM.AAAA | GG.AA.YYYY | ДД.ММ.ГГГГ | DD.MM.RRRR
+Data nașterii nu se salvează și nu se trimite nicăieri. | Your date of birth is not saved or sent anywhere. | La data di nascita non viene salvata né inviata. | Tu fecha de nacimiento no se guarda ni se envía. | Dein Geburtsdatum wird weder gespeichert noch gesendet. | A data de nascimento não é guardada nem enviada. | Дата рождения не сохраняется и никуда не отправляется. | 出生日期不会被保存或发送。 | Votre date de naissance n'est ni enregistrée ni envoyée. | Doğum tarihiniz kaydedilmez ve hiçbir yere gönderilmez. | Датата на раждане не се запазва и не се изпраща никъде. | Datum narození se neukládá ani nikam neodesílá.
+Confirmă data nașterii | Confirm your date of birth | Conferma la data di nascita | Confirma tu fecha de nacimiento | Bestätige dein Geburtsdatum | Confirme a data de nascimento | Подтвердите дату рождения | 确认出生日期 | Confirmez votre date de naissance | Doğum tarihinizi onaylayın | Потвърдете датата на раждане | Potvrďte datum narození
+Confirm | Confirm | Confermo | Confirmar | Bestätigen | Confirmar | Подтвердить | 确认 | Confirmer | Onayla | Потвърждавам | Potvrdit
+Modifică | Edit | Modifica | Modificar | Ändern | Alterar | Изменить | 修改 | Modifier | Düzenle | Промени | Upravit
+Scrie data nașterii în formatul ZZ.LL.AAAA (ex. 15.03.1990). | Enter your date of birth as DD.MM.YYYY (e.g. 15.03.1990). | Scrivi la data di nascita nel formato GG.MM.AAAA (es. 15.03.1990). | Escribe tu fecha de nacimiento como DD.MM.AAAA (p. ej. 15.03.1990). | Gib dein Geburtsdatum als TT.MM.JJJJ ein (z. B. 15.03.1990). | Escreva a data de nascimento no formato DD.MM.AAAA (ex.: 15.03.1990). | Введите дату рождения в формате ДД.ММ.ГГГГ (например, 15.03.1990). | 请按 日.月.年 格式输入出生日期（例如 15.03.1990）。 | Saisissez votre date de naissance au format JJ.MM.AAAA (ex. 15.03.1990). | Doğum tarihinizi GG.AA.YYYY biçiminde yazın (örn. 15.03.1990). | Въведете датата на раждане във формат ДД.ММ.ГГГГ (напр. 15.03.1990). | Zadejte datum narození ve formátu DD.MM.RRRR (např. 15.03.1990).
+Data nașterii nu este validă. | The date of birth is not valid. | La data di nascita non è valida. | La fecha de nacimiento no es válida. | Das Geburtsdatum ist ungültig. | A data de nascimento não é válida. | Дата рождения недействительна. | 出生日期无效。 | La date de naissance n'est pas valide. | Doğum tarihi geçerli değil. | Датата на раждане не е валидна. | Datum narození není platné.
+Nu ai împlinit 18 ani, deci nu poți folosi rGdbet. Accesul rămâne blocat până în ziua în care împlinești 18 ani. | You are under 18, so you cannot use rGdbet. Access stays blocked until the day you turn 18. | Non hai ancora 18 anni, quindi non puoi usare rGdbet. L'accesso resta bloccato fino al giorno in cui compi 18 anni. | Aún no tienes 18 años, así que no puedes usar rGdbet. El acceso queda bloqueado hasta el día en que los cumplas. | Du bist noch nicht 18 und kannst rGdbet daher nicht nutzen. Der Zugang bleibt bis zu deinem 18. Geburtstag gesperrt. | Ainda não tem 18 anos, por isso não pode usar o rGdbet. O acesso fica bloqueado até ao dia em que fizer 18 anos. | Вам ещё нет 18 лет, поэтому вы не можете пользоваться rGdbet. Доступ закрыт до дня вашего 18-летия. | 您未满18岁，因此不能使用 rGdbet。在您年满18岁之前，访问将一直被阻止。 | Vous n'avez pas encore 18 ans et ne pouvez donc pas utiliser rGdbet. L'accès reste bloqué jusqu'au jour de vos 18 ans. | 18 yaşını doldurmadığınız için rGdbet'i kullanamazsınız. Erişim, 18 yaşını dolduracağınız güne kadar kapalı kalır. | Нямате навършени 18 години и не можете да използвате rGdbet. Достъпът остава блокиран до деня, в който навършите 18 години. | Ještě vám není 18 let, proto rGdbet nemůžete používat. Přístup zůstane zablokovaný do dne vašich 18. narozenin.
 `.trim().split('\n').map(l => l.split(' | ')));
 
 //# sourceURL=i18n-d1.js
@@ -17961,9 +18006,10 @@ Se deconectează…|Signing out…|Disconnessione…|Cerrando sesión…|Abmeldu
       trece('login', function () { var s = $('auth-screen'); s.classList.remove('hiding'); s.style.display = ''; scrollTo({ top: 0, behavior: 'instant' }); });
       setTimeout(function () { var i = $('login-user'); if (i && rgMotion.activ) i.focus({ preventScroll: true }); }, 700);
     };
-    window.authSkip = function () { intrat(true); };
+    window.authSkip = function () { if (rgAge.cere()) intrat(true); };
     if (typeof window.authStartSession === 'function' && !window.authStartSession._ac) {
       var o = window.authStartSession, w = function () {
+        if (!rgAge.cere()) return;
         var fara = !(get('rgb_bets') || '').length, r = o.apply(this, arguments);
         var s = $('auth-screen'); if (s) s.classList.remove('hiding');
         if (!(JSON.parse(get('rgb_bets') || '[]') || []).length && fara && !window.__rgNewUser) schelet(true);
@@ -18299,6 +18345,7 @@ Se deconectează…|Signing out…|Disconnessione…|Cerrando sesión…|Abmeldu
   }
 
   async function login() {
+    if (!rgAge.cere()) return;
     var email = rgNormEmail(val('login-user')), pass = val('login-pass');
     if (!email) return authShowError('Introdu adresa de email.');
     if (email.indexOf('@') < 0) return authShowError('Folosește adresa de email a contului, nu numele de utilizator.');
@@ -18316,6 +18363,7 @@ Se deconectează…|Signing out…|Disconnessione…|Cerrando sesión…|Abmeldu
   }
 
   async function register() {
+    if (!rgAge.cere()) return;
     var name = val('reg-username').trim(), email = rgNormEmail(val('reg-email')), pass = val('reg-pass');
     var err = rgNameCheck(name) || rgEmailNew(email) || rgPassCheck(pass) || (pass !== val('reg-pass2') ? 'Parolele nu coincid.' : '');
     if (err) return authShowError(err);
@@ -18363,6 +18411,7 @@ Se deconectează…|Signing out…|Disconnessione…|Cerrando sesión…|Abmeldu
     throw { code: 'unavailable' };
   }
   async function google() {
+    if (!rgAge.cere()) return;
     var reg = $('panel-register'); if (!agreed(reg && reg.classList.contains('active') ? 'reg-tc' : 'login-tc')) return;
     try {
       await fbLoadSDK();
@@ -18403,6 +18452,7 @@ Se deconectează…|Signing out…|Disconnessione…|Cerrando sesión…|Abmeldu
     $('forgot-msg').innerHTML = ''; $('forgot-email').value = email.indexOf('@') > 0 ? email : ''; $('forgot-email').focus();
   }
   async function trimiteParola() {
+    if (!rgAge.cere()) return;
     var email = rgNormEmail(val('forgot-email')), err = rgEmailCheck(email), b = $('btn-forgot'), m = $('forgot-msg'); authHideError();
     if (err) return authShowError(err);
     if (b.disabled) return;
@@ -18531,7 +18581,7 @@ Se deconectează…|Signing out…|Disconnessione…|Cerrando sesión…|Abmeldu
   });
   /* taste rapide: 1–7 schimbă pagina, când nu se scrie într-un câmp */
   document.addEventListener('keydown', function (e) {
-    if (e.ctrlKey || e.altKey || e.metaKey || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || e.target.isContentEditable) return;
+    if (e.ctrlKey || e.altKey || e.metaKey || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || e.target.isContentEditable || !rgAge.ok()) return;
     if (document.documentElement.dataset.stare === 'login' || document.querySelector('dialog[open],.modal-overlay.active,.modal-overlay.show')) return;
     var p = { 1: 'home', 2: 'addbet', 3: 'lab', 4: 'match', 5: 'social', 6: 'messages', 7: 'profile' }[e.key];     // în ordinea din meniu
     if (p && (getCurrentUser() || e.key < 6)) navigateTo(p, null);

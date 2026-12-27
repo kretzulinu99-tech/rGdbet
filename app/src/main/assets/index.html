@@ -22,6 +22,7 @@
   <link rel="stylesheet" href="home-text.css?v=2"/>
   <link rel="stylesheet" href="profile-season.css?v=4"/>
   <link rel="stylesheet" href="nav-neon.css?v=2"/>
+  <link rel="stylesheet" href="info.css?v=1"/>
   <link rel="stylesheet" href="lab-futuro.css?v=1"/>
   <link rel="stylesheet" href="sim-futuro.css?v=1"/>
   <link rel="stylesheet" href="vendor/fonts-themes.css"/>
@@ -578,6 +579,8 @@ class="bg-fix bg-home" alt="">
   <div id="page-messages" class="spa-page"><!-- buildMessagesPage() --></div>
 
   <!-- PROFIL -->
+  <div id="page-info" class="spa-page"><!-- buildInfoPage() --></div>
+
   <div id="page-profile" class="spa-page"><!-- buildProfilePage() --></div>
 
   <!-- NAV — 6 butoane + central -->
@@ -606,6 +609,10 @@ class="bg-fix bg-home" alt="">
     <button class="nav-btn" data-page="social" onclick="navigateTo('social',this)">
       <div class="nav-icon-wrap"><i class="fa-solid fa-users"></i><div class="nav-active-dot"></div></div>
       <span class="nav-label-text">SOCIAL</span>
+    </button>
+    <button class="nav-btn" data-page="info" onclick="navigateTo('info',this)">
+      <div class="nav-icon-wrap"><i class="fa-solid fa-circle-info"></i><div class="nav-active-dot"></div></div>
+      <span class="nav-label-text" data-no-i18n>INFO</span>
     </button>
   </nav>
 </div><!-- /app-wrapper -->
@@ -795,7 +802,7 @@ class="bg-fix bg-home" alt="">
 /* ══ SPA NAVIGATION ══ */
 let currentPage = 'home';
 let _navLock    = false;
-const NAV_ORDER = ['home','lab','addbet','match','social','messages','profile'];
+const NAV_ORDER = ['home','lab','addbet','match','social','info','messages','profile'];
 
 function navigateTo(pageId, btnEl, fromPopState) {
   if (_navLock) return;
@@ -867,6 +874,7 @@ function navigateTo(pageId, btnEl, fromPopState) {
   if (pageId==='match'    && typeof buildMatchUI    ==='function') buildMatchUI();
   if (pageId==='profile'  && typeof buildProfilePage==='function') buildProfilePage();
   if (pageId==='social'   && typeof buildSocialPage ==='function') buildSocialPage();
+  if (pageId==='info'     && typeof buildInfoPage   ==='function') buildInfoPage();
   if (pageId==='messages' && typeof buildMessagesPage==='function') buildMessagesPage();
 }
 
@@ -1043,6 +1051,8 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
 <script src="account-export.js?v=2"></script>
 <script src="profile-season.js?v=3"></script>
 <script src="upgrade.js?v=10"></script>
+<script src="info-data.js?v=1"></script>
+<script src="info.js?v=1"></script>
 <script src="gamification.js"></script>
 <script src="quests.js?v=3"></script>
 <script src="dna-engine.js"></script>

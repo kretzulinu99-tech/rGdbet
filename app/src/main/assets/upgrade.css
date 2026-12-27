@@ -503,3 +503,19 @@ body.rg-up-open > *:not(#rg-up) *::after { animation-play-state: paused !importa
   #rg-up .rg-live .d, #rg-up .rg-ch .pulse, #rg-up .rg-cta.hot { animation: none; }
   #rg-up .rg-ch .bar, #rg-up .rg-ch .dr, #rg-up .rg-eqw .ln { animation: none !important; stroke-dashoffset: 0; transform: none; }
 }
+
+/* ═══ v10: hartă de activitate izometrică 3D ═══ */
+#rg-up .rg-hm3 { position: relative; border-radius: 12px; padding: 4px 0 0; background: radial-gradient(80% 70% at 50% 40%, rgba(54,230,242,.10), transparent 75%); }
+#rg-up .rg-hm3 svg { display: block; width: 100%; height: auto; touch-action: pan-y; }
+#rg-up .rg-hm3 .hfl { stroke: rgba(54,230,242,.35); stroke-width: 1; filter: drop-shadow(0 8px 10px rgba(0,0,0,.55)); }
+#rg-up .rg-hm3 .he { fill: rgba(120,200,220,.07); stroke: rgba(120,200,220,.14); stroke-width: .5; }
+#rg-up .rg-hm3 .hf { fill: none; stroke: rgba(120,200,220,.07); stroke-width: .5; }
+#rg-up .rg-hm3 .ht { stroke: #36e6f2; stroke-width: 1.2; fill: rgba(54,230,242,.18); }
+#rg-up .rg-hm3 .hb { transform-box: fill-box; transform-origin: 50% 100%; filter: drop-shadow(1px 2px 1.5px rgba(0,0,0,.6)); cursor: pointer; }
+#rg-up.rg-in .rg-hm3 .hb { animation: rgRise .6s cubic-bezier(.2,.9,.2,1) both; animation-delay: var(--d, 0ms); }
+@keyframes rgRise { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+#rg-up .rg-hm3 .hb:hover { filter: brightness(1.35) drop-shadow(0 0 6px rgba(255,255,255,.5)); }
+#rg-up .rg-hm3 .hm-ax { display: flex; justify-content: space-between; font-size: 11px; letter-spacing: .6px; color: #6f98a6; padding: 0 4px 2px; }
+#rg-up .rg-hm3 .hm-tip { position: absolute; top: 2px; display: none; z-index: 3; padding: 4px 9px; border-radius: 8px; font-size: 12px; color: #fff; pointer-events: none;
+  background: rgba(4,12,18,.94); border: 1px solid rgba(54,230,242,.5); white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { #rg-up .rg-hm3 .hb { animation: none !important; } }

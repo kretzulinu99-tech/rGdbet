@@ -19,7 +19,7 @@
   function cls(v) { return v > 0 ? 'pos' : v < 0 ? 'neg' : ''; }
   function css() {
     if (document.getElementById('rg-up-css')) return;
-    var l = document.createElement('link'); l.id = 'rg-up-css'; l.rel = 'stylesheet'; l.href = 'upgrade.css?v=9';
+    var l = document.createElement('link'); l.id = 'rg-up-css'; l.rel = 'stylesheet'; l.href = 'upgrade.css?v=10';
     document.head.appendChild(l);
   }
 
@@ -274,21 +274,27 @@
       if (v != null && v > 0) { run++; if (run > bestRun) bestRun = run; } else if (!fut) run = 0;
       vals.push({ k: k, v: v, fut: fut, d: d });
     }
-    var cells = vals.map(function (c) {
-      if (c.fut) return '<i class="f"></i>';
-      var tdy = c.k === tKey ? ' t' : '';
-      if (c.v == null) return '<i class="e' + tdy + '"></i>';
-      var a = (0.35 + Math.min(1, Math.abs(c.v) / max) * 0.65).toFixed(2);
-      return '<i class="' + (c.v >= 0 ? 'p' : 'l') + tdy + '" style="--a:' + a + '" title="' + c.k + ': ' + sgn(c.v, 0) + '"></i>';
-    }).join('');
-    var months = '', prev = -1;
-    for (w = 0; w < WEEKS; w++) {
-      var md = vals[w * 7].d, m = md.getMonth();
-      months += '<span>' + (m !== prev ? md.toLocaleDateString(loc(), { month: 'short' }).replace('.', '') : '') + '</span>'; prev = m;
-    }
-    var dn = en() ? ['M', 'T', 'W', 'T', 'F', 'S', 'S'] : ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
-    var days = dn.map(function (x) { return '<span>' + x + '</span>'; }).join('');
-    var html = '<div class="rg-hm"><div class="hm-m">' + months + '</div><div class="hm-d">' + days + '</div><div class="hm-g">' + cells + '</div></div>' +
+    /* hartă izometrică 3D: o coloană pe zi, înălțimea = profitul/pierderea zilei, cu lumină pe trei fețe și umbră */
+    var A = 8.6, Bq = 4.3, OX = 138.5, OY = 62, HMAX = 46, uidh = 'h' + (++uid), parts = [], w2, d2;
+    function dia(cx, cy, dx) { return (cx).toFixed(1) + ',' + (cy - Bq).toFixed(1) + ' ' + (cx + A).toFixed(1) + ',' + cy.toFixed(1) + ' ' + cx.toFixed(1) + ',' + (cy + Bq).toFixed(1) + ' ' + (cx - A).toFixed(1) + ',' + cy.toFixed(1); }
+    var order = []; for (w2 = 0; w2 < WEEKS; w2++) for (d2 = 0; d2 < 7; d2++) order.push([w2, d2]);
+    order.sort(function (a, b) { return (a[0] + a[1]) - (b[0] + b[1]) || a[0] - b[0]; });
+    var floor = [[OX, OY - Bq], [OX + WEEKS * A, OY + (WEEKS - 1) * Bq], [OX + (WEEKS - 7) * A, OY + (WEEKS + 6) * Bq], [OX - 7 * A, OY + 6 * Bq]].map(function (q) { return q[0].toFixed(1) + ',' + q[1].toFixed(1); }).join(' ');
+    order.forEach(function (o) {
+      var c = vals[o[0] * 7 + o[1]], cx = OX + (o[0] - o[1]) * A, cy = OY + (o[0] + o[1]) * Bq, tdy = c.k === tKey;
+      if (c.fut) { parts.push('<polygon class="hf" points="' + dia(cx, cy) + '"/>'); return; }
+      if (c.v == null) { parts.push('<polygon class="he' + (tdy ? ' ht' : '') + '" points="' + dia(cx, cy) + '"/>'); return; }
+      var h = Math.max(3, Math.abs(c.v) / max * HMAX), up = c.v >= 0, ty = cy - h, a = (0.55 + Math.min(1, Math.abs(c.v) / max) * 0.45).toFixed(2);
+      var cT = up ? '#5bffc0' : '#ff8aa0', cL = up ? '#14a870' : '#b52a47', cR = up ? '#0c6e49' : '#7a1a30';
+      parts.push('<g class="hb" style="--d:' + ((o[0] + o[1]) * 28) + 'ms;opacity:' + a + '" data-k="' + c.k + '" data-v="' + Math.round(c.v) + '">' +
+        '<polygon points="' + (cx - A) + ',' + cy + ' ' + cx + ',' + (cy + Bq) + ' ' + cx + ',' + (ty + Bq).toFixed(1) + ' ' + (cx - A) + ',' + ty.toFixed(1) + '" fill="' + cL + '"/>' +
+        '<polygon points="' + cx + ',' + (cy + Bq) + ' ' + (cx + A) + ',' + cy + ' ' + (cx + A) + ',' + ty.toFixed(1) + ' ' + cx + ',' + (ty + Bq).toFixed(1) + '" fill="' + cR + '"/>' +
+        '<polygon points="' + dia(cx, ty) + '" fill="' + cT + '"' + (tdy ? ' stroke="#fff" stroke-width="1.2"' : '') + '/></g>');
+    });
+    var hmSvg = '<svg viewBox="0 0 320 ' + (OY + (WEEKS + 7) * Bq + 10) + '" role="img" aria-label="' + t('Hartă izometrică a profitului zilnic', 'Isometric map of daily profit') + '">' +
+      '<defs><linearGradient id="' + uidh + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f2a36"/><stop offset="1" stop-color="#06131a"/></linearGradient></defs>' +
+      '<polygon class="hfl" points="' + floor + '" fill="url(#' + uidh + ')"/>' + parts.join('') + '</svg>';
+    var html = '<div class="rg-hm3"><div class="hm-tip"></div>' + hmSvg + '<div class="hm-ax"><span>← ' + t('mai vechi', 'older') + '</span><span>' + t('azi', 'today') + ' →</span></div></div>' +
       '<div class="rg-hs">' +
         '<div><span>' + t('NET PERIOADĂ', 'PERIOD NET') + '</span><b class="' + cls(total) + '">' + sgn(total, 0) + '<small>' + esc(cur) + '</small></b></div>' +
         '<div><span>' + t('CEA MAI BUNĂ ZI', 'BEST DAY') + '</span><b class="' + (best ? cls(best.v) : '') + '">' + (best ? sgn(best.v, 0) : '—') + '</b></div>' +
@@ -541,6 +547,18 @@
     svg.addEventListener('pointermove', mv); svg.addEventListener('pointerdown', mv); svg.addEventListener('pointerleave', out); svg.addEventListener('pointerup', out);
   }
 
+  function heatTip(root) {
+    var box = root.querySelector('.rg-hm3'); if (!box) return;
+    var tip = box.querySelector('.hm-tip'), cur = (typeof getCurrency === 'function' ? getCurrency() : 'RON');
+    function show(e) {
+      var g = e.target.closest && e.target.closest('.hb'); if (!g) { tip.style.display = 'none'; return; }
+      var r = box.getBoundingClientRect(), v = +g.getAttribute('data-v');
+      tip.innerHTML = '<b>' + esc(g.getAttribute('data-k')) + '</b> <span class="' + cls(v) + '">' + sgn(v, 0) + ' ' + esc(cur) + '</span>';
+      tip.style.display = 'block'; tip.style.left = Math.max(4, Math.min(r.width - 150, e.clientX - r.left - 60)) + 'px';
+    }
+    box.addEventListener('pointermove', show); box.addEventListener('pointerdown', show); box.addEventListener('pointerleave', function () { tip.style.display = 'none'; });
+  }
+
   /* stare live: se redesenează când se schimbă abonamentul / conexiunea / numărul de bilete */
   var curFeature = 'general';
   window.rgUpgradeRefresh = function () {
@@ -550,7 +568,7 @@
     var D = load(), S = stats(D.src, D.capital), M = simulate(S, Math.max(1, D.capital + (D.demo ? 0 : S.profit)));
     el.innerHTML = build(D, S, M, curFeature);
     el.classList.add('rg-done'); el.classList.toggle('pv', pv || D.pro); if (D.pro) el.classList.add('pv');
-    crosshair(el, S); animate();
+    crosshair(el, S); heatTip(el); animate();
     sc = document.getElementById('rg-sc'); if (sc) sc.scrollTop = top;
   };
   window.addEventListener('online', function () { window.rgUpgradeRefresh(); });
@@ -596,7 +614,7 @@
       }
     });
     document.addEventListener('keydown', onKey);
-    tilt(el); crosshair(el, S);
+    tilt(el); crosshair(el, S); heatTip(el);
     requestAnimationFrame(function () {
       requestAnimationFrame(function () {
         if (!el) return;

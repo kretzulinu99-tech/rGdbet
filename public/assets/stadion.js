@@ -1,6 +1,7 @@
 /* stadion.js — deschiderea paginii: stadion fotografic cu minge 3D în timp real (WebGL2, fără biblioteci).
    Stadionul și iarba sunt randate dinainte (assets/scena/*), cu profunzime de câmp. Aici se mișcă: mingea (reflexii, umbre),
    portarul 3D din poartă (plonjează după fiecare șut; scena/portar.js), vântul prin iarbă, panourile LED, blițurile din tribună, ceața, focalizarea și plasa (scena/plasa.js).
+   La gol apar literele 3D, iar la fiecare al patrulea gol și confetti (scena/gol.js).
    Imaginile stadionului se fac cu tools/stadion.
    Unitatea „r” = 1/1630 m în planul mingii; originea este centrul mingii, y în sus.
    Fără WebGL2 rămâne imaginea fixă din CSS. Se oprește când nu e pe ecran și respectă „reduce motion”. */
@@ -230,13 +231,15 @@ async function start() {
     gl.disable(gl.BLEND); gl.drawArrays(gl.TRIANGLES, 0, 3);
     if (KP) { KP.praf(fx, fy, k, cv.width, cv.height, ex); gl.bindVertexArray(VAO); }
     if (!calm) { gl.useProgram(pd); gl.uniform3f(ud.uFit, fx, fy, k); gl.uniform2f(ud.uRes, cv.width, cv.height); gl.uniform2f(ud.uEye, ex, ey); gl.uniform1f(ud.uT, T % 3600); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.drawArrays(gl.POINTS, 0, narrow ? 34 : 64); }
+    if (GO && GO.activ) GO.deseneaza(vedere());
   };
 
-  const badge = document.getElementById('gol'); let gt = 0;
-  const goal = p => { net = [p[0], p[1], 1, 0]; nextFlash = T; if (badge) { badge.classList.add('on'); clearTimeout(gt); gt = setTimeout(() => badge.classList.remove('on'), 1500); } };
+  const badge = document.getElementById('gol'); let gt = 0, goluri = 0, GO = null;
+  const vedere = () => ({ W, H, cx, cy, s, ex, ey, mx, my, B, foc, text, low, q });
+  const goal = p => { net = [p[0], p[1], 1, 0]; nextFlash = T; if (!badge) return; goluri++; if (GO && GO.bun) GO.gol(goluri % 4 === 0); else { badge.classList.add('on'); clearTimeout(gt); gt = setTimeout(() => badge.classList.remove('on'), 1500); } };
   const bounce = k => { const n = 7.5625, d = 2.75; return k < 1 / d ? n * k * k : k < 2 / d ? n * (k -= 1.5 / d) * k + .75 : k < 2.5 / d ? n * (k -= 2.25 / d) * k + .9375 : n * (k -= 2.625 / d) * k + .984375; };
   const step = dt => {
-    T += dt; B0 = act ? project(B) : null; if (NP) NP.pas(dt, act && act.k === 'plasa' && far ? B : null); const f = r => Math.min(1, dt * r); if (KP) KP.pas(dt, { minge: B, calm });
+    T += dt; B0 = act ? project(B) : null; if (NP) NP.pas(dt, act && act.k === 'plasa' && far ? B : null); const f = r => Math.min(1, dt * r); if (KP) KP.pas(dt, { minge: B, calm }); if (GO && GO.activ) GO.pas(dt);
     ex += (mx * .020 - ex) * f(3); ey += (-my * .010 - ey) * f(3); lum += (lumTo - lum) * f(5); push *= Math.exp(-dt * 2.2); foc += (focTo - foc) * f(5.5); if (foc < .004 && !focTo) foc = 0;
     if (net[2] > 0) { net[3] += dt; net[2] = Math.max(0, 1 - net[3] / 1.9); }
     if (!drag) { const k = Math.exp(-dt * 1.3); vx *= k; vy = .28 + (vy - .28) * k; turn(vx * dt, vy * dt); }
@@ -270,7 +273,7 @@ async function start() {
     /* la șut e cel mai mult de lucru: dacă se sar cadre, după el scena rămâne puțin mai mică și curge lin */
     if (act && last && now - last > 25) sarite++; else if (!act && sarite) { if (sarite > 5 && q > .6) { q = Math.max(.55, q - .12); ups = 9; slow = 16; cool = T + 4; size(); } sarite = 0; }
     last = now; step(dt); paint();
-    if (!calm || drag || act || (NP && NP.activ) || (KP && KP.activ) || lum > .01 || Math.abs(vx) + Math.abs(vy - .28) > .05) raf = requestAnimationFrame(loop); else last = 0;
+    if (!calm || drag || act || (NP && NP.activ) || (KP && KP.activ) || (GO && GO.activ) || lum > .01 || Math.abs(vx) + Math.abs(vy - .28) > .05) raf = requestAnimationFrame(loop); else last = 0;
   };
   const go = () => { if (!raf && vis && !document.hidden) raf = requestAnimationFrame(loop); };
 
@@ -292,16 +295,18 @@ async function start() {
   EV.addEventListener('pointerleave', () => { over = false; lumTo = 0; mx = my = 0; }, ON);
   const b = document.getElementById('sut'); if (b) { b.hidden = false; b.onclick = () => kick(Math.random() * 1.5 - .75, Math.random() * 1.4 - .7); }
   /* imaginea focalizată pe poartă vine doar când e nevoie de ea */
-  let asked = false; const sharp = () => { if (asked || !M.departe) return; asked = true; pic(set + 'departe').then(i => { const u = unit.find(x => x[0] === 'tF'); gl.activeTexture(gl.TEXTURE15); u[1] = tex(i, { mip: 1 }); bindAll(); far = 1; }).catch(() => {}); };
+  let asked = false, cerut = false; const sharp = () => {
+    if (badge && !cerut) { cerut = true; import(DIR + 'gol.js' + V).then(m => m.creeaza({ hero, dupa: cv, cuvant: () => badge.textContent, calm, mic: narrow })).then(g => { g.incalzeste(vedere()); GO = g; }).catch(e => console.warn('[stadion] gol', e && e.message)); }   // fără el rămâne textul din pagină
+    if (asked || !M.departe) return; asked = true; pic(set + 'departe').then(i => { const u = unit.find(x => x[0] === 'tF'); gl.activeTexture(gl.TEXTURE15); u[1] = tex(i, { mip: 1 }); bindAll(); far = 1; }).catch(() => {}); };
   EV.addEventListener('pointermove', sharp, { once: true, signal: stop.signal }); if (window.requestIdleCallback) requestIdleCallback(() => setTimeout(sharp, 2500));
 
   const io = new IntersectionObserver(e => { vis = e[0].isIntersecting; go(); }), ro = new ResizeObserver(size); io.observe(hero); ro.observe(hero);
   document.addEventListener('visibilitychange', go, ON);
   cv.addEventListener('webglcontextlost', e => { e.preventDefault(); vis = false; hero.classList.remove('viu'); });
-  if (window.__stadion) window.__stadion({ kick, step, paint, set: o => { if ('q' in o) { q = o.q; size(); } if ('R' in o) R = o.R; }, get: () => ({ q, portar: KP && KP.st, text, B, act: act && act.k, foc, far, slow, s, cx, cy }) });   // folosit doar de teste
+  if (window.__stadion) window.__stadion({ kick, step, paint, set: o => { if ('goluri' in o) goluri = o.goluri; if ('q' in o) { q = o.q; size(); } if ('R' in o) R = o.R; }, get: () => ({ GO, q, portar: KP && KP.st, text, B, act: act && act.k, foc, far, slow, s, cx, cy }) });   // folosit doar de teste
   turn(.42, -.62); size(); step(.016); paint(); hero.classList.add('viu'); go();
   /* aplicația oprește scena după conectare: fără ascultători, fără buclă, memoria plăcii video eliberată */
-  const destroy = () => { vis = false; cancelAnimationFrame(raf); raf = 1; stop.abort(); io.disconnect(); ro.disconnect(); EV.style.cursor = ''; const x = gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); };
+  const destroy = () => { vis = false; cancelAnimationFrame(raf); raf = 1; stop.abort(); io.disconnect(); ro.disconnect(); EV.style.cursor = ''; const x = gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); if (GO) GO.distruge(); };
   if (window.__stadionGata) window.__stadionGata({ kick, destroy });
 }
 start().catch(e => console.warn('[stadion]', e && e.message));

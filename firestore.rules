@@ -196,7 +196,7 @@ service cloud.firestore {
           && validName(d.author) && d.postedAt is number
           && (!('text' in d) || sizeOk(d.text, 3000))
           && (!('image' in d) || sizeOk(d.image, 700000))
-          && (!('tickets' in d) || (d.tickets is list && d.tickets.size() <= 20))
+          && (!('tickets' in d) || (d.tickets is list && d.tickets.size() <= 7))
           && (!('likes' in d) || (d.likes is list && d.likes.size() <= 5000))
           && (!('dislikes' in d) || (d.dislikes is list && d.dislikes.size() <= 5000))
           && (!('comments' in d) || (d.comments is list && d.comments.size() <= 500));
@@ -267,7 +267,7 @@ service cloud.firestore {
     match /shared_tickets/{id} {
       function tkOk(d) {
         return d.keys().hasOnly(['id', 'author', 'postedAt', 'tickets', 'uid'])
-          && validName(d.author) && d.tickets is list && d.tickets.size() <= 20;
+          && validName(d.author) && d.tickets is list && d.tickets.size() <= 7;
       }
       allow read: if authed();
       /* uid-ul din document (dacă există) trebuie să fie al contului curent și nu se poate schimba la actualizare */

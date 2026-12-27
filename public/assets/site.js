@@ -50,6 +50,9 @@ try { if (JSON.parse(localStorage.getItem('rgd_session') || 'null')) $$('[data-c
 addEventListener('load', () => { const b = $('.sus'), l = document.querySelector('link[href*="site.css"]'), m = b && l && /url\(["']?([^"')]+)/.exec(getComputedStyle(b).getPropertyValue('--foaie')); if (!m || matchMedia('(prefers-reduced-motion:reduce)').matches) return; const i = new Image(); i.onload = () => document.documentElement.classList.add('mingi'); i.src = new URL(m[1], l.href).href; });
 { const b = $('.sus'); if (b && matchMedia('(hover:hover)').matches) b.addEventListener('pointermove', e => { b.style.setProperty('--mx', e.clientX + 'px'); const a = e.target.closest && e.target.closest('#meniu a'); if (a) { const r = a.getBoundingClientRect(); a.style.setProperty('--px', (e.clientX - r.left) + 'px'); a.style.setProperty('--py', (e.clientY - r.top) + 'px'); } }, { passive: true }); }
 
+/* insigna 18+: foaia cu rotația de 360° vine tot după pagină; cine a cerut mai puțină mișcare o vede pe loc, din față */
+addEventListener('load', () => { const b = $('.varsta'), l = $('link[href*="site.css"]'), m = b && l && /url\(["']?([^"')]+)/.exec(getComputedStyle(b).getPropertyValue('--foaie-v')); if (!m || matchMedia('(prefers-reduced-motion:reduce)').matches) return; const i = new Image(); i.onload = () => b.classList.add('gata'); i.src = new URL(m[1], l.href).href; });
+
 /* cursoarele: partea parcursă e luminată */
 $$('input[type=range]').forEach(c => { const u = () => c.style.setProperty('--p', `calc(17px + ${((c.value - c.min) / (c.max - c.min)).toFixed(4)} * (100% - 34px))`); c.addEventListener('input', u); u(); });
 

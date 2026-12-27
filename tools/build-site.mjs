@@ -114,9 +114,9 @@ export async function buildSite(ROOT) {
   const CSS = path.join(PUB, 'assets/site.css'), gata = new Map();   // fișierele se scriu toate la sfârșit: o greșeală nu lasă site-ul pe jumătate
   const h = crypto.createHash('sha256'), add = d => fs.readdirSync(d, { withFileTypes: true }).sort((a, b) => a.name < b.name ? -1 : 1).forEach(e => { const f = path.join(d, e.name); if (e.isDirectory()) add(f); else if (f !== CSS) h.update(e.name).update(fs.readFileSync(f)); });
   const css = fs.readFileSync(path.join(SITE, 'site.css'), 'utf8').replace(/\r\n/g, '\n');
-  /* singura mișcare care merge de la sine e scena de pe prima pagină, desenată de assets/stadion.js; restul răspunde la atingere sau se aprinde o dată, la deschidere.
+  /* singurele mișcări care merg de la sine sunt scena de pe prima pagină, desenată de assets/stadion.js, și insigna 18+ (varsta-rotire); restul răspunde la atingere sau se aprinde o dată, la deschidere.
      backdrop-filter ar face derularea să sacadeze pe calculatoarele mai vechi, iar sticla e deja desenată în rama-n.webp */
-  { const rau = css.replace(/\/\*[\s\S]*?\*\//g, '').match(/\binfinite\b|backdrop-filter|(?<!over)scroll-behavior/); if (rau) throw new Error('site.css: „' + rau[0] + '” nu este permis pe site'); }
+  { const rau = css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/animation:varsta-rotire [\d.]+s [\d.]+s infinite/, '').match(/\binfinite\b|backdrop-filter|(?<!over)scroll-behavior/); if (rau) throw new Error('site.css: „' + rau[0] + '” nu este permis pe site'); }
   add(path.join(PUB, 'assets')); h.update(css); const v = h.digest('hex').slice(0, 10);
   /* și imaginile sau fonturile cerute din CSS poartă versiunea, ca să poată fi ținute un an în browser */
   gata.set(CSS, css.replace(/url\((?!data:|"|'|%23|#)([^)?]+)\)/g, (_, u) => { if (!fs.existsSync(path.join(PUB, 'assets', u))) throw new Error('site.css: lipsește assets/' + u); return `url(${u}?v=${v})`; }));

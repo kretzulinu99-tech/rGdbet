@@ -56,7 +56,6 @@ img{max-width:100%;height:auto;display:block}
 .logo:hover{text-decoration:none}
 .logo svg{width:29px;height:23px;filter:drop-shadow(0 0 7px rgb(255 204 0 / .6))}
 .logo span{color:#22d3ff}
-.varsta{font:700 1rem/1 var(--text);color:#fff;padding:6px 7px;border-radius:50%;box-shadow:inset 0 0 0 2px #ff5f76,0 0 12px rgb(255 95 118 / .5)}
 #meniu{display:flex;flex-wrap:wrap;align-items:center;gap:2px;margin-left:auto;font-weight:600;font-size:1.04rem}
 #meniu a{position:relative;color:#c9dcee;text-decoration:none;padding:9px clamp(6px,calc((100vw - 1180px)/32),10px);border-radius:10px;white-space:nowrap}
 #meniu a::after{content:"";position:absolute;inset:auto clamp(6px,calc((100vw - 1180px)/32),10px) 3px;height:3px;border-radius:3px;background:rgb(var(--h));box-shadow:0 0 12px 1px rgb(var(--h) / .9);opacity:0;transform:scaleX(.2);transition:opacity .2s,transform .25s}
@@ -82,7 +81,16 @@ img{max-width:100%;height:auto;display:block}
 @media (hover:hover){.sus:hover{background:radial-gradient(260px 90px at var(--mx,50%) 0,rgb(255 255 255 / .26),rgb(var(--h) / .10) 55%,#0000 80%),#0b0e14 url(grinda.webp) 50% 0/640px 72px repeat-x}}
 .logo{text-shadow:0 2px 2px #000,0 0 18px rgb(34 211 255 / .5)}
 .logo svg{transition:transform .35s cubic-bezier(.2,.9,.3,1.5)}.logo:hover svg{transform:translate3d(0,-3px,0) rotate(-9deg) scale(1.15)}
-.varsta{background:radial-gradient(circle at 50% 22%,#5a1d29,#16060a 70%);box-shadow:inset 0 0 0 2px #ff5f76,inset 0 3px 4px rgb(255 255 255 / .2),0 0 0 2px #05070b,0 1px 0 2px rgb(255 255 255 / .2),0 4px 8px #000,0 0 14px rgb(255 95 118 / .5)}
+/* insigna 18+, randată 3D (tools/varsta): varsta.webp ține o jumătate de tur în 48 de cadre, iar fețele sunt la fel, deci două treceri fac 360°.
+   Se rotește o dată la șase secunde și stă cu fața în rest, ca să se poată citi; foaia vine după pagină (site.js), până atunci stă pe loc */
+.varsta{--v:60px;--foaie-v:url(varsta.webp);flex:none;width:var(--v);height:calc(var(--v) * .8);margin:0 -5px;background:url(varsta-mic.webp) 0 0/100% 100% no-repeat;color:#0000;font-size:0;overflow:hidden}
+.varsta.gata{background:var(--foaie-v) 0 0/4800% 100% repeat-x;animation:varsta-rotire 6s 1s infinite}
+@keyframes varsta-rotire{
+  0%{background-position-x:0;animation-timing-function:steps(8)}
+  6%{background-position-x:calc(var(--v) * -8);animation-timing-function:steps(80)}
+  36%{background-position-x:calc(var(--v) * -88);animation-timing-function:steps(8)}
+  44%,to{background-position-x:calc(var(--v) * -96)}
+}
 .limba,.hamb{border-radius:10px;background:linear-gradient(180deg,#2c3746,#141a23 52%,#0c1017);box-shadow:inset 0 1px 0 rgb(255 255 255 / .34),inset 0 -2px 0 rgb(0 0 0 / .6),0 0 0 1px #000,0 4px 0 #06080c,0 9px 14px rgb(0 0 0 / .7);transition:transform .16s,box-shadow .2s}
 .limba:hover,.hamb:hover{transform:translate3d(0,-2px,0);box-shadow:inset 0 1px 0 rgb(255 255 255 / .5),inset 0 0 14px rgb(var(--h) / .35),0 0 0 1px rgb(var(--h) / .8),0 6px 0 #06080c,0 14px 18px rgb(0 0 0 / .7),0 0 24px rgb(var(--h) / .45)}
 .limba:active,.hamb:active{transform:translate3d(0,3px,0);box-shadow:inset 0 2px 5px #000,0 0 0 1px #000,0 1px 0 #06080c}
@@ -144,7 +152,7 @@ img{max-width:100%;height:auto;display:block}
   .strans #meniu a[data-cont]{color:#1b1200;justify-content:center;background:linear-gradient(180deg,#ffd84d,#d98f00)}
   .strans #meniu a[data-cont] .ic{display:block;width:20px;height:20px;fill:#1b1200}
 }
-@media (max-width:420px){#meniu a:not([data-cont]){--m:30px;gap:8px;padding-inline:8px;font-size:1.08rem}.sus{column-gap:8px}.varsta{font-size:.92rem;padding:5px 6px}.limba{padding:9px 11px;gap:6px}.hamb{padding:12px;gap:7px}}
+@media (max-width:420px){#meniu a:not([data-cont]){--m:30px;gap:8px;padding-inline:8px;font-size:1.08rem}.sus{column-gap:8px}.varsta{--v:50px}.limba{padding:9px 11px;gap:6px}.hamb{padding:12px;gap:7px}}
 @media (max-width:374px){.limba b{display:none}}
 @media (max-width:340px){.hamb span{display:none}}
 
@@ -685,7 +693,7 @@ details>.lat{margin:0 14px 16px;padding:6px 16px 8px}
 @media (forced-colors:active){.locuri b{-webkit-text-fill-color:currentColor}.doneaza{border:2px solid;padding:20px}}
 
 @media (prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition:none!important}}
-@media (forced-colors:active){.s,.ghid,details,.btn,.camp input{border:1px solid}}
+@media (forced-colors:active){.varsta{forced-color-adjust:none}.s,.ghid,details,.btn,.camp input{border:1px solid}}
 @media print{
   :root{color-scheme:light;--corp:#000;--cerneala:#000;--secundar:#333;--legatura:#000;--minus:#900;--plus:#063;--linie:#999}
   body{background:none;color:#000;font-size:12pt}

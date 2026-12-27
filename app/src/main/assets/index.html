@@ -861,6 +861,7 @@ function navigateTo(pageId, btnEl, fromPopState) {
     }
   }
 
+  if (!window._rgBacking && currentPage !== pageId) { (window.rgNavStack = window.rgNavStack || []).push(currentPage); if (window.rgNavStack.length > 30) window.rgNavStack.shift(); }
   currentPage = pageId;
   if (typeof window.rgSaveResume === 'function') window.rgSaveResume();
   document.body.setAttribute('data-page', pageId);
@@ -904,6 +905,24 @@ function navigateTo(pageId, btnEl, fromPopState) {
   }
   if (document.readyState === 'complete') setTimeout(restore, 300); else window.addEventListener('load', function () { setTimeout(restore, 300); });
 })();
+
+/* ══ BUTONUL ÎNAPOI AL TELEFONULUI ══
+   Întâi închide ce e deschis deasupra (fereastra Pro, ferestre modale, un ghid din Info), apoi se întoarce la pagina anterioară.
+   Întoarce true dacă a tratat apăsarea; la false (pe Acasă, fără nimic deschis) aplicația se închide normal. */
+window.rgBack = function () {
+  try {
+    var up = document.getElementById('rg-up');
+    if (up) { var c = up.querySelector('.rg-close'); if (c) { c.click(); return true; } }
+    var ovs = Array.prototype.filter.call(document.querySelectorAll('.modal-overlay'), function (o) { return o.style.display && o.style.display !== 'none'; });
+    if (ovs.length) { var o = ovs[ovs.length - 1], x = o.querySelector('.modal-close'); if (x) x.click(); else o.style.display = 'none'; return true; }
+    if (currentPage === 'info' && typeof window.rgInfoBack === 'function' && window.rgInfoBack()) return true;
+    var st = window.rgNavStack || [], prev = null;
+    while (st.length) { var p = st.pop(); if (p && p !== currentPage) { prev = p; break; } }
+    if (!prev && currentPage !== 'home') prev = 'home';
+    if (prev) { window._rgBacking = true; navigateTo(prev, null); setTimeout(function () { window._rgBacking = false; }, 400); return true; }
+  } catch (e) {}
+  return false;
+};
 
 /* Tasta fizica Inapoi (Android/Chrome) — daca suntem in Profil, navigam la Acasa
    in loc sa lasam browserul sa iasa din aplicatie. */

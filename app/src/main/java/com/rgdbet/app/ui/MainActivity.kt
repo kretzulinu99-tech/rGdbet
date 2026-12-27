@@ -294,11 +294,15 @@ class MainActivity : AppCompatActivity() {
     private fun setupBackNavigation() {
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
-                if (binding.webView.canGoBack()) {
-                    binding.webView.goBack()
-                } else {
-                    isEnabled = false
-                    onBackPressedDispatcher.onBackPressed()
+                // întâi se întoarce în aplicație (ferestre deschise, pagina anterioară); doar de pe Acasă iese
+                binding.webView.evaluateJavascript("(function(){try{return !!(window.rgBack&&window.rgBack());}catch(e){return false;}})()") { handled ->
+                    if (handled == "true") return@evaluateJavascript
+                    if (binding.webView.canGoBack()) {
+                        binding.webView.goBack()
+                    } else {
+                        isEnabled = false
+                        onBackPressedDispatcher.onBackPressed()
+                    }
                 }
             }
         })

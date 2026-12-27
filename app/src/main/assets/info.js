@@ -56,6 +56,8 @@
   }
   function go(id, sec) { view = id; openId = sec || null; render(); }
 
+  window.rgInfoBack = function () { if (view === 'home') return false; q = ''; go('home'); return true; };
+
   window.buildInfoPage = function () {
     var r = root(); if (!r) return;
     if (!r._wired) {

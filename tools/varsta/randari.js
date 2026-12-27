@@ -1,4 +1,4 @@
-/* randari.js — insigna 18+ din bara de sus: placă ovală cu ramă de metal, inel de neon roșu, email și cifre în relief, cu umbra ei pe grindă.
+/* randari.js — insigna +18 din bara de sus: placă ovală cu ramă de metal, inel de neon roșu, email și cifre în relief, cu umbra ei pe grindă.
    Fețele sunt la fel, deci foaia ține o jumătate de tur; pagina o parcurge de două ori pentru 360°. Pornit de randeaza.mjs. */
 (() => {
   const cv = document.createElement('canvas'), gl = cv.getContext('webgl2');
@@ -41,20 +41,21 @@ void main(){float a=A,ca=cos(a),sa=sin(a),b=.13,cb=cos(b),sb=sin(b);R=mat3(1,0,0
   /* cifrele: conturul fontului devine hartă de distanțe */
   const cifre = () => {
     const W = 480, H = 300, w = 240, h = 150, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d', { willReadFrequently: true });
-    x.font = '900 100px "Arial Black",Arial,sans-serif'; x.textAlign = 'center'; const m = x.measureText('18+'), la = m.actualBoundingBoxLeft + m.actualBoundingBoxRight, inalt = m.actualBoundingBoxAscent;
-    x.translate(W / 2, H / 2); x.scale(1.83 * 200 / la, .84 * 200 / inalt); x.fillStyle = '#000'; x.fillText('18+', (m.actualBoundingBoxLeft - m.actualBoundingBoxRight) / 2, inalt / 2);
+    x.font = '900 100px "Arial Black",Arial,sans-serif'; x.textAlign = 'center'; const m = x.measureText('+18'), la = m.actualBoundingBoxLeft + m.actualBoundingBoxRight, inalt = m.actualBoundingBoxAscent;
+    x.translate(W / 2, H / 2); x.scale(1.83 * 200 / la, .84 * 200 / inalt); x.fillStyle = '#000'; x.fillText('+18', (m.actualBoundingBoxLeft - m.actualBoundingBoxRight) / 2, inalt / 2);
     const p = x.getImageData(0, 0, W, H).data, plin = (i, j) => i >= 0 && j >= 0 && i < W && j < H && p[(j * W + i) * 4 + 3] > 127, d = new Float32Array(w * h), Q = 36;
     for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const X = i * 2, Y = (h - 1 - j) * 2, e = plin(X, Y); let b = Q * Q; for (let v = -Q; v <= Q; v++) for (let u = -Q; u <= Q; u++) { const r = u * u + v * v; if (r < b && plin(X + u, Y + v) !== e) b = r; } d[j * w + i] = (e ? -1 : 1) * (Math.sqrt(b) - .5) / 200; }
     const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R16F, w, h, 0, gl.RED, gl.FLOAT, d);
     for (const [k, q] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, k, q);
     return t;
   };
-  window.insigna = (w, h, K) => {
+  window.insigna = (w, h, X, Y) => {   // X × Y cadre, pe rânduri, ca foaia să încapă în orice placă video
+    const K = X * Y, W = w * X, H = h * Y;
     const p = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, FS]]) { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(x)); gl.attachShader(p, x); } gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
-    const T = cifre(), f = gl.createFramebuffer(), t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, w * K, h); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
-    gl.bindVertexArray(gl.createVertexArray()); gl.viewport(0, 0, w * K, h); gl.useProgram(p); gl.bindTexture(gl.TEXTURE_2D, T); const u = n => gl.getUniformLocation(p, n); gl.uniform2f(u('M'), w, h); gl.enable(gl.SCISSOR_TEST);
-    for (let i = 0; i < K; i++) { gl.uniform2f(u('O'), i * w, 0); gl.uniform1f(u('A'), i / K * Math.PI); for (let y = 0; y < h; y += 30) { gl.scissor(i * w, y, w, 30); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.finish(); } }
-    const d = new Uint8Array(w * K * h * 4); gl.readPixels(0, 0, w * K, h, gl.RGBA, gl.UNSIGNED_BYTE, d); let s = ''; for (let i = 0; i < d.length; i += 32768) s += String.fromCharCode.apply(null, d.subarray(i, i + 32768)); return JSON.stringify([w * K, h, btoa(s)]);
+    const T = cifre(), f = gl.createFramebuffer(), t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, W, H); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
+    gl.bindVertexArray(gl.createVertexArray()); gl.viewport(0, 0, W, H); gl.useProgram(p); gl.bindTexture(gl.TEXTURE_2D, T); const u = n => gl.getUniformLocation(p, n); gl.uniform2f(u('M'), w, h); gl.enable(gl.SCISSOR_TEST);
+    for (let i = 0; i < K; i++) { const x = i % X * w, y0 = (Y - 1 - Math.floor(i / X)) * h; gl.uniform2f(u('O'), x, y0); gl.uniform1f(u('A'), i / K * Math.PI); for (let y = 0; y < h; y += 30) { gl.scissor(x, y0 + y, w, 30); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.finish(); } }
+    const d = new Uint8Array(W * H * 4); gl.readPixels(0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, d); let s = ''; for (let i = 0; i < d.length; i += 32768) s += String.fromCharCode.apply(null, d.subarray(i, i + 32768)); return JSON.stringify([W, H, btoa(s)]);
   };
   window.ok = 1;
 })();

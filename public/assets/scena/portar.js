@@ -1,8 +1,10 @@
 /* portar.js — portarul din poartă: model 3D desenat în timp real și mișcat cu fizică (îl încarcă stadion.js).
    Modelul, portar.bin, e făcut de tools/jucator/portar3d.mjs. Lumea: metri, iarba la y = 0, camera în (0, .17, .92);
    +x = dreapta ecranului = stânga portarului. O poziție a corpului e un șir de 35 de numere (vezi POZA).
-   La șut: tresare, își ia avânt, se desprinde, zboară pe o traiectorie balistică cu mâinile întinse spre minge,
-   cade, alunecă, ridică iarbă, se uită după minge, se ridică și revine. Nu o prinde niciodată. */
+   În așteptare: își mută greutatea de pe un picior pe altul, face pași adevărați (talpa de sprijin stă pe iarbă), bate mărunt din picioare, privește în jur, bate din palme.
+   La șut: se lasă în genunchi, împinge în iarbă până prinde viteză, zboară pe o traiectorie balistică cu mâinile întinse spre minge, cade, alunecă până îl oprește frecarea,
+   se strânge, ridică iarbă, se uită după minge, se ridică și se întoarce mergând. Nu o prinde niciodată.
+   Pozițiile sunt doar ținte: corpul ajunge la ele cu inerție (vezi „arc”), trunchiul primul, brațele și palmele cu întârziere, ca la un om. */
 const RAD = Math.PI / 180, GR = 9.81;
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v, ss = (a, b, x) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); }, mix = (a, b, t) => a + (b - a) * t, intre = (a, b) => a + Math.random() * (b - a);
 const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]], sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], sc = (a, k) => [a[0] * k, a[1] * k, a[2] * k], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
@@ -25,11 +27,18 @@ const POZA = (ro, inc, indoi, cap, st, dr, bs, bd, cl = 6, rs = 0, yaw = 0) => {
 const brate = (u, v, p) => [[u, v, p], [u, v, p].map(x => [-x[0], x[1], x[2]])], DREPT = (inc, cap, pic, b, cl) => POZA(0, inc, 0, cap, pic, pic, b[0], b[1], cl);
 const TRESARIRE = DREPT(21, [0, -16, 0], [40, 22, 60], brate([.76, -.55, .35], [.52, .06, .85], [-.3, .02, .95]), 6),
   AVANT = POZA(9, 30, 9, [20, -16, 5], [62, 14, 104], [30, 42, 40], [[.55, -.78, .30], [.44, -.36, .82], [-.2, 0, .98]], [[-.34, -.78, .52], [.40, -.38, .83], [.25, 0, .97]], 4),
-  SPRE_CAP = DREPT(5, [0, 17, 0], [8, 8, 14], brate([.62, -.30, .72], [-.10, .93, .36], [-.3, -.2, -.93]), 9),
-  MAINI_IN_CAP = DREPT(6, [0, 20, 0], [8, 8, 14], brate([.80, .40, .28], [-.74, .66, -.02], [-.2, -.92, .2]), 16),
-  MAINI_IN_SOLD = DREPT(5, [0, 18, 0], [8, 9, 14], brate([.58, -.78, -.2], [-.78, -.42, .42], [-.9, 0, -.42]), 4),
-  palme = d => DREPT(15, [0, -8, 0], [34, 14, 46], brate([.28 + .22 * d, -.55, .79], [-.62 + .4 * d, .2, .76], [-1, 0, .05]), 5);
-const ATERIZARE = POZA(90, 8, 3, [14, 6, 16], [20, -4, 40, -14], [44, 6, 80, -12], [[.14, .97, .2], [.02, .93, .36], [-.7, 0, .7]], [[-.1, .55, .83], [.12, .78, .61], [0, -.8, .6]], 14);
+  palme = d => DREPT(17, [0, -8, 0], [38, 14, 50], brate([.28 + .22 * d, -.55, .79], [-.62 + .4 * d, .2, .76], [-1, 0, .05]), 5);
+/* garda: genunchii îndoiți, trunchiul aplecat, palmele deschise în dreptul coapselor; mersul: drept, cu brațele pe lângă corp */
+const GARDA = DREPT(25, [0, -15, 0], [48, 15, 62], brate([.74, -.62, .26], [.50, -.34, .80], [-.35, .10, .93]), 5),
+  MERS = DREPT(6, [0, 4, 0], [10, 3, 16], brate([.22, -.97, .02], [.10, -.88, .46], [-.95, 0, .3]), 3);
+/* după ce se ridică: necaz arătat în trei feluri, niciodată la fel pe ambele părți */
+const NECAZ = [
+  [POZA(1, 10, 4, [6, 26, 6], [9, 8, 15, 0], [10, 8, 17, 0], [[.60, -.76, -.2], [-.78, -.42, .42], [-.9, 0, -.42]], [[-.50, -.34, .80], [.44, .88, -.06], [.2, -.3, -.93]], 9), .035],            // o mână în șold, cealaltă la frunte
+  [POZA(-2, 7, -4, [-14, 16, -4], [8, 8, 14, 0], [9, 9, 16, 0], [[.62, -.76, -.18], [-.76, -.42, .46], [-.9, 0, -.42]], [[-.26, -.96, .06], [-.06, -.90, .42], [.9, 0, .4]], 5), -.04],       // o mână în șold
+  [POZA(1, 4, 2, [6, 8, 3], [8, 9, 14, 0], [8, 9, 14, 0], [[.52, -.84, .16], [.70, -.26, .66], [.1, .9, .42]], [[-.46, -.88, .10], [-.62, -.44, .65], [-.1, .9, .42]], 13), .02]];              // brațele în lături: „ce să fac?”
+/* cum rămâne culcat: rostogolit puțin spre piept, piciorul de sus căzut în față, cu genunchiul pe iarbă */
+const REPAUS = POZA(85, 13, 5, [12, 4, 10], [30, -2, 62, -22], [64, -17, 92, -16], [[.30, .84, .45], [.10, .60, .79], [-.2, -.9, .4]], [[.34, .20, .92], [.80, .02, .58], [.75, -.55, .3]], 10, 0, 14);
+const ATERIZARE = POZA(90, 8, 3, [14, 6, 16], [22, -4, 44, -18], [46, -4, 80, -16], [[.14, .97, .2], [.02, .93, .36], [-.7, 0, .7]], [[.12, .72, .68], [.34, .74, .58], [.3, -.8, .5]], 14);
 /* ── ridicarea, după o cădere pe stânga ── [secunda, poziția, înălțimea bazinului, cât se mută bazinul în lateral, cât spre cameră]
    se strânge → se sprijină în cot și în palmă → împinge în mâini → un genunchi jos, cealaltă talpă pe iarbă → împinge în genunchi → se îndreaptă */
 const RIDICARE = [
@@ -43,8 +52,8 @@ const RIDICARE = [
   [2.44, POZA(0, 10, 0, [0, 14, 0], [10, 8, 14, 0], [12, 8, 16, 0], [[.24, -.97, .05], [.12, -.95, .28], [-.95, 0, .3]], [[-.24, -.97, .08], [-.12, -.95, .28], [.95, 0, .3]], 3, 0, 0), .925, 0, 0],
   [2.76, POZA(1, 4, 0, [-5, 20, -3], [6, 8, 9, 0], [7, 8, 10, 0], [[.23, -.97, 0], [.13, -.96, .22], [-.96, 0, .25]], [[-.23, -.97, 0], [-.13, -.96, .22], [.96, 0, .25]], 5, 0, 0), .935, 0, 0]];
 /* sprijinul: [secunda, cât ține, x, z, …] față de locul bazinului la începutul ridicării. Tălpile: + direcția vârfului, cât e ridicat călcâiul, cât e talpa în aer. */
-const TALPA_ST = [[.60, 0, .14, -.42, 6, 62, 0], [1.02, 1, .15, -.40, 6, 62, 0], [1.60, 1, .15, -.40, 6, 62, 0], [1.80, 1, .15, -.38, 7, 74, .01], [2.00, 1, .19, -.08, 9, 30, .09], [2.20, 1, .225, .165, 11, 0, 0], [3.80, 1, .225, .165, 11, 0, 0], [3.95, .5, .24, .165, 11, 10, .11], [4.10, 0, .26, .165, 11, 0, 0]],
-  TALPA_DR = [[.62, 0, -.24, .02, -8, 20, .10], [.92, .8, -.23, .08, -8, 14, .08], [1.16, 1, -.215, .20, -10, 0, 0], [4.08, 1, -.215, .20, -10, 0, 0], [4.23, .5, -.23, .19, -10, 10, .11], [4.38, 0, -.25, .18, -10, 0, 0]],
+const TALPA_ST = [[.60, 0, .14, -.42, 6, 62, 0], [1.02, 1, .15, -.40, 6, 62, 0], [1.60, 1, .15, -.40, 6, 62, 0], [1.80, 1, .15, -.38, 7, 74, .01], [2.00, 1, .19, -.08, 9, 30, .09], [2.20, 1, .225, .165, 11, 0, 0]],
+  TALPA_DR = [[.62, 0, -.24, .02, -8, 20, .10], [.92, .8, -.23, .08, -8, 14, .08], [1.16, 1, -.215, .20, -10, 0, 0]],
   PALMA_ST = [[.36, 0, .60, .24], [.76, 1, .60, .24], [1.24, 1, .60, .24], [1.48, 0, .52, .24]],
   PALMA_DR = [[.12, 0, .44, .40], [.36, 1, .44, .40], [1.06, 1, .44, .40], [1.30, 0, .30, .40]],
   PE_GENUNCHI = [[1.22, 0], [1.48, 1], [1.92, 1], [2.16, 0]];
@@ -55,10 +64,7 @@ const curba = (K, t) => {
   const [t0, a] = K[i], [t1, b] = K[i + 1], h = t1 - t0, u = (t - t0) / h, u2 = u * u, u3 = u2 * u, A = K[i - 1], Z = K[i + 2], panta = (x, y) => x * y > 0 ? 2 * x * y / (x + y) : 0;
   return a.map((x, k) => { const d = (b[k] - x) / h, m0 = A ? panta((x - A[1][k]) / (t0 - A[0]), d) : 0, m1 = Z ? panta(d, (Z[1][k] - b[k]) / (Z[0] - t1)) : 0; return (2 * u3 - 3 * u2 + 1) * x + (u3 - 2 * u2 + u) * h * m0 + (3 * u2 - 2 * u3) * b[k] + (u3 - u2) * h * m1; });
 };
-/* aceeași curbă, în cerc: saltul pe vârfuri din poziția de gardă */
-const ciclu = (L, f) => { const n = L.length, s = (f % 1) * n, i = Math.floor(s), u = s - i, p0 = L[(i + n - 1) % n], p1 = L[i % n], p2 = L[(i + 1) % n], p3 = L[(i + 2) % n]; return p1.map((x, k) => x + .5 * u * (p2[k] - p0[k] + u * (2 * p0[k] - 5 * x + 4 * p2[k] - p3[k] + u * (3 * (x - p2[k]) + p3[k] - p0[k])))); };
 const oglinda = q => { const r = q.slice(); for (const i of [0, 2, 3, 5, 33, 34]) r[i] = -q[i]; for (let k = 0; k < 4; k++) { r[6 + k] = q[10 + k]; r[10 + k] = q[6 + k]; } for (let k = 0; k < 9; k++) { const s = k % 3 ? 1 : -1; r[14 + k] = s * q[23 + k]; r[23 + k] = s * q[14 + k]; } return r; };
-const pasi = (q, faza, cat) => { const l = Math.sin(faza * 2 * Math.PI); for (const [o, v] of [[6, l], [10, -l]]) if (v > 0) { q[o] += 16 * v * cat; q[o + 2] += 30 * v * cat; q[o + 3] += 10 * v * cat; } return q; };
 
 /* ── fișierul: triunghiurile se refac din muchie în muchie (vezi tools/jucator/codec.mjs) ── */
 function despacheteaza(buf) {
@@ -251,7 +257,31 @@ export async function creeaza(gl, url, loc, gata = p => p) {
   const inalt = q => -Math.min(...puncte(schelet(rotire(q), [0, 0, 0])).map((p, i) => p[1] + cedeaza[i]));      // cât stă bazinul deasupra ierbii ca să o atingă
   const LBRAT = len(sub(B[12].a, B[10].a)) + len(sub(B[14].a, B[12].a)) + .17;
 
-  const st = { mod: 'garda', T: 0, t: 0, x: KX, y: .9, z: KZ, q: cadre[0].slice(), sens: 1, d: null, din: null, amestec: 0, bate: intre(4, 8), bataie: -1, mb: [0, 0], ecran: null, S: null, yaw: 0, pit: 0, h: null, merge: false, clip: 0, och: [0, 0], cl: 2, murd: [0, 0], vant: [0, 0, 0], vit: [0, 0, 0] }, fire = [];
+  /* același lucru fără brațe: culcat, se sprijină în umăr, șold și picioare, iar mâinile stau pe iarbă, nu îl ridică */
+  const faraBrate = A.atinge.map(p => { const o = p[3] >= 15 ? p[3] - 9 : p[3]; return o < 10; }), inaltTrup = q => -Math.min(...puncte(schelet(rotire(q), [0, 0, 0])).filter((p, i) => faraBrate[i]).map(p => p[1]));
+  /* unde sunt pernele tălpilor față de bazin, într-o poziție dată */
+  const perna = (S, s) => { const o = 8 + s * 9, c = B[o].a; return add(S.P[o], ap(S.R[o], sub([c[0], 0, c[2] + .125], c))); };
+  const yG = inalt(GARDA), yM = inalt(MERS) + .012, SG = schelet(rotire(GARDA), [0, yG, 0]), NX = perna(SG, 0)[0], NZ = perna(SG, 0)[2], LUNG = (L1C + L2C) * .988;
+  const talpaNoua = (x, z, dir) => ({ x, z, dir, h: 0, calcai: 0, zb: null });
+  const st = { mod: 'garda', T: 0, t: 0, x: KX, y: yG, yl: yG, z: KZ, q: GARDA.slice(), qi: GARDA.slice(), qv: new Array(35).fill(0), sens: 1, d: null, bate: intre(5, 9), bataie: -1, mb: [0, 0], ecran: null, S: null, yaw: 0, pit: 0, h: null, merge: false, clip: 0, och: [0, 0], cl: 2, murd: [0, 0], vant: [0, 0, 0], vit: [0, 0, 0],
+    f: [talpaNoua(KX + NX, KZ + NZ, 14), talpaNoua(KX - NX, KZ + NZ, -14)],
+    g: { mers: false, hs: 1, m: 0, tr: 0, mi: 0, jos: 0, tx: KX, tt: 1.5, px: KX, pz: KZ, v: 0, fi: 0, ult: 0, pauza: 0, trop: -1, urm: intre(3, 6), ochi: [0, 0], tO: 1 } }, fire = [];
+
+  /* inerția: fiecare unghi e legat de ținta lui printr-un arc. W = cât de repede răspunde [trunchi, cap, picioare, braț, antebraț, palmă], ζ = cât se amortizează; sub 1 trece puțin de țintă și revine */
+  const GRUP = Array.from({ length: 35 }, (_, i) => i < 3 || i > 31 ? 0 : i < 6 ? 1 : i < 14 ? 2 : 3 + Math.floor((i - 14) % 9 / 3));
+  const arc = (q, W, zeta, dt) => {
+    if (dt <= 0) { st.qi = q.slice(); st.qv.fill(0); return q; }
+    const n = Math.max(1, Math.ceil(dt * 300)), h = dt / n, y = st.q.slice(), v = st.qv;
+    for (let k = 0; k < 35; k++) { const w = W[GRUP[k]], a = st.qi[k], b = q[k], vi = (b - a) / dt; for (let i = 1; i <= n; i++) { v[k] += (w * w * (a + (b - a) * i / n - y[k]) + 2 * zeta * w * (.65 * vi - v[k])) * h; y[k] += v[k] * h; } }
+    st.qi = q.slice(); for (let i = 14; i < 32; i += 3) { const l = Math.hypot(y[i], y[i + 1], y[i + 2]); if (l > .05) for (let k = 0; k < 3; k++) y[i + k] /= l; } return y; };
+  /* corpul cu tălpile puse unde trebuie; dacă un picior nu ajunge, coboară bazinul. pic = [[picior, [cât ține, x, z, direcție, călcâi, în aer]], …] */
+  const cuTalpi = (q, x, y, z, pic, lin = 0) => { let S = schelet(rotire(q), [x, y, z]), jos = 0;
+    for (const [s, g] of pic) if (g[0] > .6) { const a = S.P[6 + s * 9], c = B[8 + s * 9].a, gl = add([g[1], g[5], g[2]], ap(mm(Ry(g[3]), Rx(g[4])), [0, c[1], -.125])), o = Math.hypot(a[0] - gl[0], a[2] - gl[2]); jos = Math.max(jos, ss(.6, 1, g[0]) * (a[1] - gl[1] - Math.sqrt(Math.max(0, LUNG * LUNG - o * o)))); }
+    if (lin) jos = st.g.jos += (Math.min(jos, .10) - st.g.jos) * Math.min(1, lin * 15);   // în mers coboară lin
+    if (jos > 1e-4) { y -= jos; S = schelet(rotire(q), [x, y, z]); } for (const [s, g] of pic) talpa(S, s, g); S.y = y; S.jos = jos; return S; };
+  /* neregularitate lină, între -1 și 1: nimeni nu se mișcă la fel de două ori */
+  const viu = (t, k) => .5 * Math.sin(t * 1.13 + k * 5.1) + .32 * Math.sin(t * 2.37 + k * 3.7) + .18 * Math.sin(t * 4.91 + k * 8.3);
+  const hermite = (p0, v0, p1, v1, h, u) => { u = clamp(u, 0, 1); const u2 = u * u, u3 = u2 * u; return (2 * u3 - 3 * u2 + 1) * p0 + (u3 - 2 * u2 + u) * h * v0 + (3 * u2 - 2 * u3) * p1 + (u3 - u2) * h * v1; };
 
   /* privirea urmează mingea, lin: când trece prin spate, capul rămâne întors pe partea pe care era */
   const priveste = (q, tinta, cat, dt) => { if (cat <= 0) return; const T = trunchi(q), d = ap(tr(T), norm(sub(tinta, add([st.x, st.y, st.z], ap(T, [0, .64, .03]))))), lat = Math.hypot(d[0], d[2]);
@@ -265,58 +295,107 @@ export async function creeaza(gl, url, loc, gata = p => p) {
 
   const sut = (minge, tc) => {
     const C = minge(tc), o = C[0] - st.x, gresit = Math.abs(o) < 2 || Math.random() < .08, sens = (o < 0 ? -1 : 1) * (gresit ? -1 : 1), sus = C[1] > .95;   // când mingea e prea aproape de el, ghicește greșit colțul
-    const M = sus ? [5, 6, 7, 8, 9, 10, 11, 12, 13] : [15, 16, 17, 18, 19, 20, 21, 21, 22], og = q => sens > 0 ? q : oglinda(q), K = n => og(cadre[n]);
-    const tOff = sus ? .34 : .30, x0 = st.x + sens * .17, y0 = inalt(K(M[1])), umar = schelet(rotire(K(M[4])), [0, 0, 0]).P[sens > 0 ? 19 : 10], Tf = tc - tOff;
-    /* viteza de la desprindere: cât să ajungă umărul la un braț întins (și încă puțin) de minge — deci mingea trece pe lângă mănuși */
-    const n = norm(sub(C, [x0, y0 + .45, KZ])), tinta = sub(sub(C, sc(n, LBRAT + intre(.3, .44))), umar);
-    let vx = (tinta[0] - x0) / Tf, vy = (tinta[1] - y0) / Tf + GR * Tf / 2;
-    if (gresit) { vx = sens * intre(2, 3.1); vy = sus ? intre(1.2, 2) : intre(.2, .7); }
-    vx = sens * clamp(vx * sens, 1.2, 5.8); vy = clamp(vy, .2, 3.7);
-    for (let i = 0; i < 24 && len(sub(C, add([x0 + vx * Tf, Math.max(.2, y0 + vy * Tf - GR / 2 * Tf * Tf), KZ], umar))) < LBRAT + .17; i++) { vx *= .93; vy *= .95; }
-    const zbor = (vy + Math.sqrt(vy * vy + 2 * GR * Math.max(.1, y0 - .2))) / GR, tJ = clamp(tOff + zbor, tc + .16, 1.3), supar = [MAINI_IN_CAP, MAINI_IN_CAP, MAINI_IN_SOLD][Math.random() * 3 | 0], ritm = intre(.84, .95), g0 = Math.max(1.42, tJ + .40), R = g0 + .3;
-    const chei = [[0, st.q], [.07, og(TRESARIRE)], [.19, og(AVANT)], [tOff - .06, K(M[0])], [tOff, K(M[1])], [tOff + .09, K(M[2])], [mix(tOff + .09, tc, .55), K(M[3])], [tc - .02, K(M[4])], [tc + .09, K(M[5])],
-      [tJ - .03, amesteca(K(M[6]), og(ATERIZARE), .6)], [tJ + .07, og(ATERIZARE)], [tJ + .24, og(ATERIZARE)], [g0, amesteca(og(ATERIZARE), K(M[8]), .7)]];
+    const M = sus ? [5, 6, 7, 8, 9, 10, 11, 12, 13] : [15, 16, 17, 18, 19, 20, 21, 21, 22], og = q => sens > 0 ? q : oglinda(q), K = n => og(cadre[n]), ap_ = sens > 0 ? 0 : 1;   // ap_ = piciorul din partea în care sare; din el se împinge
+    const tOff = sus ? .35 : .31, tP = .06, PL = K(M[1]), y0 = inalt(PL), SP = schelet(rotire(PL), [0, y0, 0]), pr = perna(SP, ap_), umar = schelet(rotire(K(M[4])), [0, 0, 0]).P[sens > 0 ? 19 : 10], Tf = tc - tOff;
+    /* viteza de la desprindere: cât să ajungă umărul la un braț întins (și încă puțin) de minge — deci mingea trece pe lângă mănuși. Locul desprinderii depinde de ea: cu cât pleacă mai repede, cu atât a împins mai mult */
+    let x0 = st.x + sens * .45, vx = 0, vy = 0; const lipsa = intre(.3, .44), vg = [intre(2, 3.1), sus ? intre(1.2, 2) : intre(.2, .7)];
+    for (let k = 0; k < 4; k++) {
+      const n = norm(sub(C, [x0, y0 + .45, KZ])), tinta = sub(sub(C, sc(n, LBRAT + lipsa)), umar);
+      vx = (tinta[0] - x0) / Tf; vy = (tinta[1] - y0) / Tf + GR * Tf / 2;
+      if (gresit) { vx = sens * vg[0]; vy = vg[1]; }
+      vx = sens * clamp(vx * sens, 1.2, 5.2); vy = clamp(vy, .2, 3.7);
+      for (let i = 0; i < 24 && len(sub(C, add([x0 + vx * Tf, Math.max(.2, y0 + vy * Tf - GR / 2 * Tf * Tf), KZ], umar))) < LBRAT + .17; i++) { vx *= .93; vy *= .95; }
+      x0 = st.x + sens * clamp(Math.abs(vx) * (tOff - tP) * .40, .18, .56);
+    }
+    const zbor = (vy + Math.sqrt(vy * vy + 2 * GR * Math.max(.1, y0 - .2))) / GR, tJ = clamp(tOff + zbor, tc + .16, 1.3), ritm = intre(.86, .98), g0 = Math.max(1.46, tJ + .52) + intre(0, .14), R = g0 + .3;
+    const chei = [[0, st.q], [.09, og(TRESARIRE)], [.20, og(AVANT)], [tOff - .05, amesteca(K(M[0]), PL, .5)], [tOff + .02, PL], [tOff + .10, K(M[2])], [mix(tOff + .10, tc, .55), K(M[3])], [tc - .02, K(M[4])], [tc + .09, K(M[5])],
+      [tJ - .03, amesteca(K(M[6]), og(ATERIZARE), .6)], [tJ + .08, og(ATERIZARE)], [tJ + .38, og(REPAUS)], [g0, og(REPAUS)]];
     for (let i = 1; i < chei.length; i++) chei[i][0] = Math.max(chei[i][0], chei[i - 1][0] + .035);
     /* ridicarea: aceeași curbă duce și bazinul (ultimele trei numere) */
-    const rid = [[0, [...chei[chei.length - 1][1], inalt(chei[chei.length - 1][1]), 0, 0]], ...RIDICARE.map(([u, q, y, dx, dz]) => [u * ritm, [...og(q), y, sens * dx, dz]])], uE = rid[rid.length - 1][0];
-    const pune = (u, q) => rid.push([uE + u * ritm, [...q, inalt(q), 0, 0]]);
-    if (supar === MAINI_IN_CAP) pune(.40, SPRE_CAP); pune(.72, supar); pune(1.02, supar); if (supar === MAINI_IN_CAP) pune(1.30, SPRE_CAP); pune(1.66, cadre[0]);
-    st.mod = 'sut'; st.t = 0; st.h = null; st.sens = sens; st.din = null; st.bataie = -1; st.d = { chei, rid, g0, ritm, uE, sens, xr: null, zr: 0, sare: st.y - inalt(st.q), z0: st.z - KZ, C, gresit, R, tc, tOff, xs: st.x, x0, y0, vx, vy, jos: null, xj: x0, xf: st.x };
+    const rid = [[0, [...og(REPAUS), inaltTrup(og(REPAUS)), 0, 0]], ...RIDICARE.map(([u, q, y, dx, dz]) => [u * ritm, [...og(q), y, sens * dx, dz]])], uE = rid[rid.length - 1][0];
+    const [nec, dn] = NECAZ[Math.random() * NECAZ.length | 0], part = Math.random() < .5, neg = part ? oglinda(nec) : nec, dnx = part ? -dn : dn; for (const u of [.5, 1.15]) rid.push([uE + u * ritm, [...neg, .925, dnx, 0]]); rid.push([uE + 1.6 * ritm, [...MERS, .93, 0, 0]]);
+    st.mod = 'sut'; st.t = 0; st.h = null; st.sens = sens; st.bataie = -1; const vs = clamp(st.vit[0], -1.6, 1.6), yc = Math.min(y0 - .02, y0 - vy * (tOff - .15) * .42, st.y - .08);
+    st.d = { chei, rid, g0, ritm, uE, sens, ap_, xr: null, zr: 0, z0: st.z - KZ, C, gresit, R, tc, tOff, tP, xs: st.x, vs, ys: st.y, yc, x0, y0, vx, vy, jos: null, xj: x0, clatina: nec === NECAZ[2][0], sarit: false,
+      f0: st.f.map(f => ({ ...f })), prop: [x0 + pr[0], KZ + pr[2]], varf: sens * 22 };
   };
 
-  const ridicaIarba = (q, x, y, z, vx) => { const jos = puncte(schelet(rotire(q), [x, y, z])).filter(p => p[1] < .18); if (!jos.length) return;
-    for (let i = 0; i < 70; i++) { const p = jos[Math.random() * jos.length | 0];
+  /* tălpile cât timp împinge: cea din partea saltului face un pas mic și rămâne înfiptă până la desprindere, cealaltă pleacă mai devreme */
+  const talpiSalt = (d, t) => { const a = d.f0[d.ap_], b = d.f0[1 - d.ap_], u = clamp((t - .02) / .13, 0, 1), k = ss(0, 1, u), g = 1 - ss(0, .10, t);
+    return [[d.ap_, [1 - ss(d.tOff, d.tOff + .08, t), mix(a.x, d.prop[0], k), mix(a.z, d.prop[1], k), mix(a.dir, d.varf, k), a.calcai * g + 46 * ss(d.tOff - .12, d.tOff + .02, t), a.h * g + .045 * Math.sin(Math.PI * u)]],
+      [1 - d.ap_, [1 - ss(.17, .29, t), b.x, b.z, b.dir, b.calcai * g + 48 * ss(.08, .24, t), b.h * g]]]; };
+
+  /* ── garda: greutatea trece de pe un picior pe altul, iar când bazinul se depărtează de tălpi face un pas; întors de la capătul porții, merge cu fața spre mijloc ── */
+  const garda = (dt, o) => {
+    const T = st.T, G = st.g, f = st.f, dist = KX - G.px, bat = o.minge && o.minge[2] > -.5; if (dt <= 0) return [GARDA.slice(), st.x, yG, st.z, []];
+    if (!G.mers && Math.abs(dist) > 1) { G.mers = true; G.hs = Math.sign(dist); } if (G.mers && Math.abs(dist) < .34) { G.mers = false; G.tx = KX; G.tt = T + 2; }
+    if (!G.mers && T > G.tt) { G.tt = T + intre(1.8, 4.6); G.tx = KX + (o.calm ? 0 : intre(-.34, .34)); }
+    const tx = G.mers ? KX : G.tx, rest = tx - G.px, vm = G.mers ? 1.45 : .62, vd = Math.abs(rest) < .015 ? 0 : clamp(rest * (G.mers ? 2 : 3), -vm, vm);
+    const inainte = Math.max(...f.map(p => p.zb ? -9 : (G.px - p.x) * Math.sign(vd || 1))), frana = G.mers ? 1 - ss(.26, .46, inainte) * (f[0].zb || f[1].zb ? .75 : 1) : 1;   // bazinul nu fuge de tălpi: întâi pasul, apoi corpul
+    G.v += clamp(vd * frana - G.v, -4 * dt, (G.mers ? 2.2 : 3) * dt); G.px += G.v * dt; G.pz += clamp((KZ - G.pz) * 2, -.4, .4) * dt; G.m += ((G.mers ? 1 : 0) - G.m) * Math.min(1, dt * 4.5);
+    const m = G.m, stat = 1 - m, yw = G.hs * 74 * ss(.05, .95, m), cy = Math.cos(yw * RAD), sy = Math.sin(yw * RAD), misca = clamp(Math.abs(G.v) / .3, 0, 1); G.tr += ((G.trop >= 0 ? 1 : 0) - G.tr) * Math.min(1, dt * 8); G.mi += (misca - G.mi) * Math.min(1, dt * 6);
+    if (!o.calm) G.fi += dt * 2 * Math.PI * (.40 + .13 * viu(T * .5, 1)); const b = o.calm ? 0 : Math.sin(G.fi) * stat * (1 - .7 * G.mi) * (1 - .8 * G.tr);   // unde e greutatea: 1 = pe stângul
+    /* pașii */
+    const locul = s => { const sg = s ? -1 : 1, a = mix(NX, .085, m), z = mix(NZ, .05, m); return [G.px + sg * a * cy + z * sy, G.pz - sg * a * sy + z * cy, yw + sg * mix(14, 6, m)]; };
+    if (!o.calm && G.trop < 0 && T > G.urm && !G.mers && Math.abs(G.v) < .1) G.trop = 0; if (G.trop >= 0) { G.trop += dt; if (G.trop > 1.15 || G.mers) { G.trop = -1; G.urm = T + intre(5, 11); } }
+    G.pauza -= dt; const N = [locul(0), locul(1)], er = N.map((n, s) => Math.hypot(n[0] - f[s].x, n[1] - f[s].z) + Math.max(0, Math.abs(n[2] - f[s].dir) - 12) * .006);
+    if (!f[0].zb && !f[1].zb && G.pauza <= 0) {
+      const prag = mix(misca > .2 ? .07 : .045, .10, m); let s = Math.abs(er[0] - er[1]) < .03 ? (G.v > 0 ? 0 : 1) : er[0] > er[1] ? 0 : 1; if (m > .4 && s === G.ult && er[1 - s] > prag * .5) s = 1 - s;
+      const tropot = G.trop >= 0; if (tropot) s = 1 - G.ult;
+      if (tropot || er[s] > prag) { const d = tropot ? .145 : mix(.21, .40, m), vp = G.v + (vd - G.v) * .55, l = tropot ? 0 : vp * (d + mix(.08, .16, m)), j = tropot ? .02 : .008; f[s].zb = { t: 0, d, x: f[s].x, z: f[s].z, dir: f[s].dir, X: N[s][0] + l + intre(-j, j), Z: N[s][1] + intre(-j, j), D: N[s][2], h: tropot ? .065 : mix(.04, .075, m), c: f[s].calcai, k: tropot ? 24 : mix(22, 40, m) }; G.ult = s; G.pauza = d + (tropot ? .012 : mix(.03, .05, m)); }
+    }
+    for (let s = 0; s < 2; s++) { const p = f[s], z = p.zb, sg = s ? -1 : 1;
+      if (z) { z.t += dt; const u = clamp(z.t / z.d, 0, 1), k = ss(.06, .96, u); p.x = mix(z.x, z.X, k); p.z = mix(z.z, z.Z, k); p.dir = mix(z.dir, z.D, k); p.h = z.h * Math.pow(Math.sin(Math.PI * Math.pow(u, .85)), 1.2); p.calcai = z.c * (1 - ss(0, .5, u)) + z.k * Math.sin(Math.PI * Math.pow(u, .6)) * (1 - u); if (u >= 1) { p.zb = null; p.h = 0; p.calcai = 0; } }
+      else { const urma = (G.px - p.x) * sy + (G.pz - p.z) * cy, tinta = 15 * ss(.30, 1, -sg * b) + m * 40 * ss(.08, .36, urma); p.h = 0; p.calcai += (tinta - p.calcai) * Math.min(1, dt * 14); } }
+    /* corpul */
+    const q = amesteca(GARDA, MERS, m), rs = o.calm ? 0 : Math.sin(T * 2 * Math.PI * .31), pas_ = clamp((((f[0].x - f[1].x) * sy) + (f[0].z - f[1].z) * cy) / .5, -1, 1) * m, w = o.calm ? 0 : stat;
+    q[34] = yw; q[0] += -1.8 * b + 1.2 * viu(T, 2) * w - clamp(G.v, -1, 1) * 5 * stat; q[1] += 1.1 * rs + 1.8 * viu(T * .8, 3) * w; q[2] += 3.4 * b; q[33] += 3.5 * viu(T * .9, 4) * w + 9 * pas_; q[32] += 1.3 * rs;
+    for (let s = 0; s < 2; s++) { const i = 14 + s * 9, sg = s ? -1 : 1, F = (s ? 1 : -1) * pas_, n = k => viu(T * 1.15, 10 + s * 7 + k) * w;   // brațele: fiecare cu mișcarea lui; la mers, opus piciorului
+      q[i] += sg * .09 * n(0); q[i + 1] += .11 * n(1) - .07 * sg * b; q[i + 2] += .09 * n(2) + .40 * F; q[i + 3] += sg * .15 * n(3); q[i + 4] += .19 * n(4) + .10 * Math.max(0, F); q[i + 5] += .10 * n(5) + .30 * F; q[i + 7] += .22 * n(6); }
+    if (!o.calm && st.bataie < 0 && T > st.bate && !G.mers) st.bataie = 0; let a = q;
+    if (st.bataie >= 0) { st.bataie += dt; const c = ss(0, .22, st.bataie) * (1 - ss(.78, 1.05, st.bataie)); a = amesteca(q, palme(.5 + .5 * Math.cos(st.bataie * 15)), c); a[34] = yw; if (st.bataie > 1.05) { st.bataie = -1; st.bate = T + intre(7, 13); } }
+    if (T > G.tO) { const l = Math.random() < .3; G.ochi = o.calm || !bat ? [0, 0] : l ? [intre(4, 8) * (Math.random() < .5 ? -1 : 1), intre(0, .8)] : [intre(-.5, .5), intre(-.1, .3)]; G.tO = T + (l ? intre(.5, .9) : intre(.9, 2.6)); }
+    if (o.minge) priveste(a, [o.minge[0] + G.ochi[0], o.minge[1] + G.ochi[1], o.minge[2]], G.mers ? .75 : .88, dt);
+    st.merge = G.mers || Math.abs(G.v) > .01 || !!f[0].zb || !!f[1].zb || m > .01;
+    const y = mix(yG, yM, m) + (.011 * Math.cos(2 * G.fi) - .012) * w - G.tr * .025, h = f.map((p, s) => [s, [1, p.x, p.z, p.dir, p.calcai, p.h]]);
+    return [a, G.px + .058 * b, st.yl + (y - st.yl) * Math.min(1, dt * 9), G.pz, h]; };
+
+  const ridicaIarba = (q, x, y, z, vx, cat = 70) => { const jos = puncte(schelet(rotire(q), [x, y, z])).filter(p => p[1] < .18); if (!jos.length) return;
+    for (let i = 0; i < cat; i++) { const p = jos[Math.random() * jos.length | 0];
       fire.push({ x: p[0] + intre(-.09, .09), y: intre(0, .05), z: p[2] + intre(-.1, .1), vx: vx * intre(.08, .42) + intre(-.6, .6), vy: intre(.4, 1.9), vz: intre(-.5, .7), t: 0, viata: intre(.35, .85), d: intre(.012, .03), c: Math.random() < .78 ? [intre(.2, .34), intre(.42, .6), intre(.1, .17)] : [.28, .21, .12] }); } };
 
   const pas = (dt, o) => {
-    st.T += dt; const T = st.T, casa = KX + (o.calm ? 0 : .2 * Math.sin(T * .85) + .06 * Math.sin(T * 2.3)); let q, x, y, z = KZ, S = null;
+    st.T += dt; let q, x, y, z = KZ, S = null;
     if (st.mod === 'sut') {
       const d = st.d, t = st.t += dt;
-      const u = t - d.g0; q = curba(d.chei, t); if (u > 0) q = curba(d.rid, u).slice(0, 35);
+      const u = t - d.g0; q = curba(d.chei, t);
+      if (u > 0) { const e = .11 * ss(d.uE - .2, d.uE + .25, u), l = d.sens > 0 ? 23 : 14; q = curba(d.rid, u).slice(0, 35); if (e > 0) q.splice(l, 9, ...curba(d.rid, u - e).slice(l, l + 9)); if (d.clatina) q[3] += 13 * Math.sin((u - d.uE) * 9) * ss(d.uE + .35, d.uE + .6, u) * (1 - ss(d.uE + 1.1, d.uE + 1.4, u)); }   // o mână pornește puțin după cealaltă
       priveste(q, o.minge, ss(0, .1, t) * (1 - ss(d.R - .2, d.R + .2, t)), dt);
       const cat = ss(d.tOff - .06, d.tc - .05, t) * (1 - ss(d.tc + .1, d.tc + .36, t)); if (cat > .001 && !d.gresit) intinde(q, d.C, cat);   // când a ghicit greșit, doar se uită după ea
-      const h = u > 0 ? 0 : inalt(q); z = KZ + .12 * ss(d.tOff, d.tc, t);
-      if (t < d.tOff) { x = d.xs + st.sens * .17 * ss(.06, d.tOff, t); y = h + (t < .12 ? .035 * Math.sin(Math.PI * t / .12) : 0) + d.sare * (1 - ss(0, .16, t)); z += d.z0 * (1 - ss(0, d.tOff, t)); }   // șut nou cât încă se ridica: pornește de unde era
-      else if (d.jos === null) { const s = t - d.tOff; x = d.x0 + d.vx * s; y = d.y0 + d.vy * s - GR / 2 * s * s; d.xf = x; if (y <= h && s > .12) { d.jos = t; d.xj = x; st.murd[st.sens > 0 ? 0 : 1] = 1; ridicaIarba(q, x, h, z, d.vx); } y = Math.max(y, h); }
-      else if (u <= 0) { const s = t - d.jos; x = d.xj + d.vx * .07 * (1 - Math.exp(-s / .07)); st.h = st.h === null ? h : st.h + (h - st.h) * Math.min(1, dt * 16); y = st.h + .045 * Math.exp(-7 * s) * Math.abs(Math.sin(15 * s)); d.xf = x; }
+      /* cât de repede îl ascultă corpul: încordat la împingere și în aer, moale după izbitură, liniștit când se ridică */
+      const moale = d.jos === null ? 0 : 1 - ss(.25, .6, t - d.jos), lin = u > 0 ? ss(0, .3, u) : 0, W = [46, 30, 40, 34, 28, 26].map((w, i) => mix(mix(w, [26, 17, 15, 15, 13, 13][i], d.jos === null ? 0 : 1), [24, 20, 24, 20, 17, 15][i], lin));
+      q = arc(q, W, mix(.78, .5, moale), dt);
+      const h = u > 0 ? 0 : d.jos === null ? inalt(q) : inaltTrup(q); z = KZ + .12 * ss(d.tOff, d.tc, t) + d.z0 * (1 - ss(0, d.tOff, t));
+      if (t < d.tOff) {   // se lasă jos și împinge: viteza crește treptat până la desprindere
+        x = t < d.tP ? d.xs + d.vs * t : hermite(d.xs + d.vs * d.tP, d.vs, d.x0, d.vx, d.tOff - d.tP, (t - d.tP) / (d.tOff - d.tP));
+        y = t < .15 ? hermite(d.ys, 0, d.yc, 0, .15, t / .15) : hermite(d.yc, 0, d.y0, d.vy, d.tOff - .15, (t - .15) / (d.tOff - .15)); S = cuTalpi(q, x, y, z, talpiSalt(d, t)); y = S.y; d.lipsa = S.jos; }
+      else if (d.jos === null) { const s = t - d.tOff; x = d.x0 + d.vx * s; y = d.y0 + d.vy * s - GR / 2 * s * s - (d.lipsa || 0) * Math.exp(-s * 12);
+        if (!d.sarit) { d.sarit = true; ridicaIarba(q, x, y, z, -d.vx * .4, 14); }
+        if (y <= h && s > .12) { d.jos = t; d.xj = x; d.vy1 = d.vy - GR * s; st.murd[st.sens > 0 ? 0 : 1] = 1; ridicaIarba(q, x, h, z, d.vx);
+          /* izbitura: capul, trunchiul și piciorul de sus își continuă căderea */
+          const f = clamp(-d.vy1 / 3.5, .3, 1.2), sus = d.sens > 0 ? 10 : 6, v = st.qv; v[2] -= d.sens * 70 * f; v[5] += d.sens * 110 * f; v[4] += 60 * f; v[sus + 1] -= 210 * f; v[sus + 2] += 190 * f; v[sus] += 120 * f; v[(d.sens > 0 ? 23 : 14) + 1] -= 4 * f; v[(d.sens > 0 ? 23 : 14) + 4] -= 6 * f; }
+        if (s > .12) y = Math.max(y, h); if (s < .08) { S = schelet(rotire(q), [x, y, z]); for (const [k, g] of talpiSalt(d, t)) talpa(S, k, g); } }
+      else if (u <= 0) { const s = t - d.jos, v = Math.abs(d.vx) * .60, sf = Math.min(s, v / 8); x = d.xj + d.sens * (v * sf - 4 * sf * sf); st.h = st.h === null ? h : st.h + (h - st.h) * Math.min(1, dt * 16); y = st.h + .03 * Math.exp(-8 * s) * Math.abs(Math.sin(14 * s));
+        S = schelet(rotire(q), [x, y, z]); for (let k = 0; k < 2; k++) mana(q, S, k, S.P[14 + k * 9], 0, mix(-.16, .05, ss(0, .1, s))); S = schelet(rotire(q), [x, y, z]); }   // alunecă până îl oprește frecarea
       else { /* se ridică: bazinul urmează curba, mâinile și tălpile stau unde s-au sprijinit */
         if (d.xr === null) { d.xr = st.x; d.zr = z; d.dy = st.y - d.rid[0][1][35]; }
-        const c = curba(d.rid, u), uP = u / d.ritm, spre = ss(d.uE + 1.02 * d.ritm, d.uE + 1.66 * d.ritm, u); x = d.xr + c[36]; y = c[35] + d.dy * Math.exp(-u * 9); z = d.zr + c[37] - .12 * spre; d.xf = x;
+        const c = curba(d.rid, u), uP = u / d.ritm; x = d.xr + c[36]; y = c[35] + d.dy * Math.exp(-u * 9); z = d.zr + c[37];
         q[32] += 2.2 * Math.sin(u * 7.5) * ss(0, .3, u); q[1] += .9 * Math.sin(u * 7.5 + .6);                       // respiră greu
         S = sprijinit(q, x, y, z, uP, d);
         const jos = Math.min(...puncte(S).map((p, i) => { const b = A.atinge[i][3], s = b >= 15 ? 1 : 0, o = b - s * 9; return (o >= 7 && o <= 8 && uP > .9) || o >= 10 ? 9 : p[1]; })); if (jos < 0) { y -= jos; S = sprijinit(q, x, y, z, uP, d); }   // nimic nu intră în iarbă
-        y = S.y;
+        y = S.y; for (const [s, g] of S.pic) st.f[s] = { ...talpaNoua(g[1], g[2], g[3]), calcai: g[4], h: g[5] };
       }
-      if (u >= d.uE + 1.66 * d.ritm) { st.mod = 'garda'; st.d = null; st.din = q.slice(); st.amestec = 0; st.bate = T + intre(3, 7); }
-    } else { // gardă: salturi pe vârfuri, pași într-o parte și în alta, din când în când bate din palme. Mouse-ul nu-l influențează: ritmul trebuie să rămână constant, altfel T / ritm sare și portarul tremură
-      const ritm = .74;
-      q = o.calm ? cadre[0].slice() : ciclu([cadre[0], cadre[1], cadre[2], cadre[3]], T / ritm);
-      if (!o.calm && st.bataie < 0 && T > st.bate) st.bataie = 0;
-      if (st.bataie >= 0) { st.bataie += dt; const w = ss(0, .22, st.bataie) * (1 - ss(.78, 1.05, st.bataie)); q = amesteca(q, palme(.5 + .5 * Math.cos(st.bataie * 15)), w); if (st.bataie > 1.05) { st.bataie = -1; st.bate = T + intre(6, 11); } }
-      x = st.x + clamp((casa - st.x) * 3.2, -1.6, 1.6) * dt; st.merge = Math.abs(casa - x) > .03 || !!st.din; if (!o.calm) { pasi(q, T * 2.6, clamp(Math.abs(x - st.x) / Math.max(dt, .001) / .3, 0, 1) * .7); priveste(q, o.minge, .85, dt || 1); }
-      if (st.din) { st.amestec += dt / .35; q = amesteca(st.din, q, ss(0, 1, st.amestec)); if (st.amestec >= 1) st.din = null; }
-      y = inalt(q) + (o.calm ? 0 : .022 * Math.max(0, Math.sin(2 * Math.PI * T / ritm)));
-    }
+      if (u >= d.uE + 1.42 * d.ritm) { st.mod = 'garda'; st.d = null; st.yl = y; st.bate = st.T + intre(4, 8); Object.assign(st.g, { px: x, pz: z, v: 0, m: 0, mers: false, tr: 0, mi: 0, jos: 0, trop: -1, urm: st.T + intre(5, 9), pauza: .1, fi: 0, tx: x, tt: st.T + .4 }); }
+    } else { const [t, X, Y, Z, pic] = garda(dt, o), c = st.bataie >= 0; q = arc(t, c ? [14, 24, 20, 36, 36, 30] : [10, 24, 20, 11, 9.5, 9], c ? .8 : .7, dt); x = X; y = Y; z = Z; if (pic.length) { S = cuTalpi(q, x, y, z, pic, dt); st.yl = y; y = S.y; } }
     x = clamp(x, loc.stanga, loc.dreapta);
     if (dt > 0) { const v = [(x - st.x) / dt, (y - st.y) / dt, (z - st.z) / dt], f = Math.min(1, dt * 10); for (let i = 0; i < 3; i++) { st.vit[i] += (clamp(v[i], -7, 7) - st.vit[i]) * f; st.vant[i] = -st.vit[i] * .011 - (i === 1 ? 0 : 0); } st.murd = st.murd.map(m => Math.max(0, m - dt / 45)); }
     st.q = q; st.x = x; st.y = y; st.z = z; st.S = S || schelet(rotire(q), [x, y, z]);
